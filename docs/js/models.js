@@ -2166,11 +2166,12 @@ function ferryGeo_(L, type = 'hat') {
   ferryCache.set(key, geo);
   return geo;
 }
+// baca bantları gövdenin dışında: gövde yukarı daraldığı için bant ondan ince olursa içine girip çıkar, uzaktan siyah çizgi titrer
 export function chimneyGeo() {
   return new Kit()
     .add(new THREE.CylinderGeometry(0.85, 1, 4.6, 14), 0xf3efe6, 0, 2.3, 0)
-    .add(new THREE.CylinderGeometry(0.87, 0.9, 0.5, 14), 0xc8352e, 0, 3.4, 0)
-    .add(new THREE.CylinderGeometry(0.88, 0.88, 0.8, 14), 0x16171c, 0, 4.25, 0)
+    .add(new THREE.CylinderGeometry(0.905, 0.92, 0.5, 14), 0xc8352e, 0, 3.4, 0)
+    .add(new THREE.CylinderGeometry(0.885, 0.905, 0.8, 14), 0x16171c, 0, 4.25, 0)
     .add(new THREE.CylinderGeometry(0.7, 0.7, 0.1, 14), 0x050507, 0, 4.66, 0)
     .build();
 }
@@ -2181,14 +2182,14 @@ export const FERRY_TYPES = [
   { id: 'motor', w: 0.25, lengths: [34, 38], hw: 0.75, hd: 1.15, top: 3.6, salon: false,
     chim: new Kit() // kısa, oval, kıça yatık baca
       .add(new THREE.CylinderGeometry(0.6, 0.7, 3.0, 12), 0xf3efe6, 0, 1.5, 0, 0.15, 0, 0, 1, 1, 1.3)
-      .add(new THREE.CylinderGeometry(0.58, 0.6, 0.45, 12), 0x2f6fb4, 0, 2.55, 0.2, 0.15, 0, 0, 1, 1, 1.3)
-      .add(new THREE.CylinderGeometry(0.57, 0.57, 0.5, 12), 0x16171c, 0, 3.15, 0.27, 0.15, 0, 0, 1, 1, 1.3).build() },
+      .add(new THREE.CylinderGeometry(0.635, 0.65, 0.45, 12), 0x2f6fb4, 0, 2.55, 0.2, 0.15, 0, 0, 1, 1, 1.3)
+      .add(new THREE.CylinderGeometry(0.61, 0.625, 0.5, 12), 0x16171c, 0, 3.15, 0.27, 0.15, 0, 0, 1, 1, 1.3).build() },
   { id: 'buyuk', w: 0.2, lengths: [60, 64], hw: 1.12, hd: 1.12, top: 5.1, salon: true,
     chim: new Kit() // geniş baca: lacivert bant, altın yaldız, siyah ağız
       .add(new THREE.CylinderGeometry(1.0, 1.12, 5.0, 16), 0xf3efe6, 0, 2.5, 0)
-      .add(new THREE.CylinderGeometry(1.02, 1.04, 0.6, 16), 0x1d3c78, 0, 3.55, 0)
-      .add(new THREE.CylinderGeometry(1.03, 1.03, 0.12, 16), 0xd9b24a, 0, 3.95, 0)
-      .add(new THREE.CylinderGeometry(1.01, 1.01, 0.9, 16), 0x16171c, 0, 4.6, 0)
+      .add(new THREE.CylinderGeometry(1.055, 1.07, 0.6, 16), 0x1d3c78, 0, 3.55, 0)
+      .add(new THREE.CylinderGeometry(1.075, 1.075, 0.12, 16), 0xd9b24a, 0, 3.95, 0)
+      .add(new THREE.CylinderGeometry(1.03, 1.05, 0.9, 16), 0x16171c, 0, 4.6, 0)
       .add(new THREE.CylinderGeometry(0.82, 0.82, 0.1, 16), 0x050507, 0, 5.06, 0).build() },
 ];
 export function pickFerryType() { let r = Math.random(); for (const t of FERRY_TYPES) if ((r -= t.w) < 0) return t; return FERRY_TYPES[0]; }

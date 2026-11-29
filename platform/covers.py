@@ -46,7 +46,7 @@ def main(out_dir):
         for name, (w, h, extra) in COVERS.items():
             page = b.new_page(viewport={"width": w, "height": h}, locale="en-US")
             page.route("**/*", lambda r: r.continue_() if r.request.url.startswith("http://127.0.0.1") else r.abort())
-            page.goto(f"http://127.0.0.1:{srv.server_port}/?q=2")
+            page.goto(f"http://127.0.0.1:{srv.server_port}/?q=3")
             page.wait_for_function("window.__game && __game.state === 'title' && !document.getElementById('loader')", timeout=60000)
             page.add_style_tag(content=CSS + extra)
             page.wait_for_function("__game.z < -60", timeout=60000)  # let the scene fill with ferries

@@ -4419,17 +4419,18 @@ const DPR = Math.min(2, devicePixelRatio || 1);
 // Telefon orta kaliteden başlar, çözünürlük basamakları daha dar: en düşükte de bulanıklaşmasın.
 // telefonda en düşük kalite bile keskin kalsın: 1.3'te görüntü hızlı geçişlerde bulanık/pikselli ("sansürlü") görünüyordu.
 // Kasmanın asıl sebebi çizim çağrısıydı (simitler toplu çizilince yarıya indi), çözünürlük değil.
-const PR = MOBILE ? [1.5, 1.6, 1.75] : [1.15, 1.5, 2];
+// en alttaki basamak yalnız 1.5'te de 42 fps altında kalan telefon için: biraz yumuşak görüntü kasmaktan iyidir (1.6 → 1.5 dolumu yalnız %12 azaltıyordu, zayıf telefon kasmaya devam ediyordu)
+const PR = MOBILE ? [1.2, 1.5, 1.6, 1.75] : [1, 1.15, 1.5, 2], QTOP = PR.length - 1;
 let shadowWant = true;
-let quality = 2, qFrames = 0, qTime = 0, fpsSmooth = 60, qWarm = 4, qGood = 0, qMax = 2;
-// ?q=0|1|2 kaliteyi sabitler (otomatik ayar kapanır) — ölçüm ve test için
-const qLock = /^[012]$/.test(QS.get('q') || '') ? +QS.get('q') : -1;
+let quality = QTOP, qFrames = 0, qTime = 0, fpsSmooth = 60, qWarm = 4, qGood = 0, qMax = QTOP;
+// ?q=0|1|2|3 kaliteyi sabitler (otomatik ayar kapanır) — ölçüm ve test için
+const qLock = /^[0123]$/.test(QS.get('q') || '') ? +QS.get('q') : -1;
 function setQuality(q) {
   quality = q;
   renderer.setPixelRatio(Math.min(DPR, PR[q]));
-  const size = q === 2 && !MOBILE ? 1024 : 512; // orta kalitede de gölge var, sadece daha kaba
+  const size = q === QTOP && !MOBILE ? 1024 : 512; // orta kalitede de gölge var, sadece daha kaba
   if (sunLight.shadow.mapSize.x !== size) { sunLight.shadow.mapSize.set(size, size); sunLight.shadow.map?.dispose(); sunLight.shadow.map = null; }
-  shadowWant = MOBILE ? q > 1 : q > 0; // telefonda gölge haritası yalnız en yüksek kalitede (martının altında blob gölge hep var)
+  shadowWant = MOBILE ? q > 2 : q > 1; // telefonda gölge haritası yalnız en yüksek kalitede (martının altında blob gölge hep var)
   if (state !== 'play' && state !== 'countdown' && state !== 'dead') applyShadows();
   resize();
 }
@@ -5352,7 +5353,7 @@ function resize() {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
-setQuality(qLock >= 0 ? qLock : MOBILE ? 1 : 2);
+setQuality(qLock >= 0 ? qLock : MOBILE ? 2 : QTOP);
 // telefon belleği sıkışınca GPU bağlamı düşebilir (siyah ya da bozuk ekran): uçuşu durdur, geri gelince sayfayı tazele
 renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); if (state === 'play') pause(); });
 renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());
