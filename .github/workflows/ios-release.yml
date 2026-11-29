@@ -1,0 +1,52 @@
+# iOS release: releases an App Store version of Simit Martısı that Apple approved and that waits for a manual release
+# (state PENDING_DEVELOPER_RELEASE). Touches only app 6838064190; does nothing for any other state.
+name: iOS release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version string to release (e.g. 3.13.23)"
+        required: true
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: pip install --quiet "pyjwt[crypto]" requests
+      - name: Release
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          VERSION: ${{ inputs.version }}
+        shell: python
+        run: |
+          import os, sys, time, jwt, requests
+          APP = "6838064190"
+          now = int(time.time())
+          tok = jwt.encode({"iss": os.environ["ASC_ISSUER_ID"], "iat": now, "exp": now + 600,
+                            "aud": "appstoreconnect-v1"}, os.environ["ASC_KEY_P8"], algorithm="ES256",
+                           headers={"kid": os.environ["ASC_KEY_ID"]})
+          H = {"Authorization": f"Bearer {tok}", "Content-Type": "application/json"}
+          base = "https://api.appstoreconnect.apple.com"
+          r = requests.get(f"{base}/v1/apps/{APP}/appStoreVersions", headers=H,
+                           params={"filter[versionString]": os.environ["VERSION"]}, timeout=30)
+          r.raise_for_status()
+          vs = r.json()["data"]
+          if not vs:
+              sys.exit("version not found")
+          v = vs[0]
+          state = v["attributes"]["appStoreState"]
+          print(os.environ["VERSION"], v["id"], state)
+          if state != "PENDING_DEVELOPER_RELEASE":
+              sys.exit(f"not releasable, state is {state}")
+          r = requests.post(f"{base}/v1/appStoreVersionReleaseRequests", headers=H, timeout=30, json={
+              "data": {"type": "appStoreVersionReleaseRequests",
+                       "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": v["id"]}}}}})
+          print(r.status_code, r.text[:300])
+          r.raise_for_status()
+          time.sleep(5)
+          r = requests.get(f"{base}/v1/appStoreVersions/{v['id']}", headers=H, timeout=30)
+          print("now:", r.json()["data"]["attributes"]["appStoreState"])
