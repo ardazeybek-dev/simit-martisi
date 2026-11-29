@@ -528,7 +528,7 @@ function spawnGap(first, fixLen, quiet) {
       fishes.push({ mesh: m, dir, ax: rand(-LANE + 1.2, LANE - 1.2), z: z0 - rand(12, len - 8), w: rand(2.8, 3.8), T: rand(0.75, 0.95), lag: rand(-0.06, 0.1), u: -1, done: false, spin: 0, splT: 0 });
     }
     seedAt('gf', genN); // balık atılıp atılmamasından bağımsız: günün uçuşunda güç ve şamandıralar herkes için aynı
-    if (segCount > 4 && Math.random() < 0.2) { // güçlendirme seyrek: açık suların ~%20'sinde, ilk birkaç açık suda yok (0,33 → 0,27 → 0,2: her yerde güçle dolaşılmasın)
+    if (segCount > 4 && Math.random() < 0.27) { // güçlendirme: açık suların ~%27'sinde, ilk birkaç açık suda yok (0,33 → 0,27 → 0,2 → 0,27: %20'de güç çok az geliyordu, Arda v3.13.25)
       const z = z0 - len * 0.5;
       const kind = pickPw(['magnet', 'double', 'shield', 'tea'].concat(perk('nazar') ? ['shield'] : [], perk('ari') ? ['magnet'] : [], city.id === 'rize' ? ['tea', 'tea'] : []).filter(k => pwFree(k, z) && (k !== 'shield' || -z / 2 > 1500))); // kalkan tek pay ve ilk 1,5 km'de yok (geç oyunda iki paydı) // Nazar: kalkan daha sık // Rize: çay üç pay
       if (kind) {
