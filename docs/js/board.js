@@ -6,7 +6,7 @@ import { nowMs } from './net.js';
 const KEY = 'simit-martisi-week';
 const DAY = 864e5;
 // pazartesi 00:00 (yerel) başlayan hafta; anahtar o pazartesinin tarihi
-export function week(now = nowMs()) { // sunucu saati (net.js weekKey ile aynı saat)
+export function week(now = nowMs()) { // sunucu saati
   const d = new Date(now); d.setHours(0, 0, 0, 0);
   const start = d.getTime() - ((d.getDay() + 6) % 7) * DAY, end = start + 7 * DAY;
   const s = new Date(start);

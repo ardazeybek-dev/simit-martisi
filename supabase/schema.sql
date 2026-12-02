@@ -549,3 +549,51 @@ begin
 end $$;
 revoke all on function delete_player(uuid, uuid) from public;
 grant execute on function delete_player(uuid, uuid) to anon, authenticated;
+
+-- çevrimdışı uçuş da sıralamaya girer (2026-12-02): submit_score bileti olmayan, bileti bir günü geçen ya da bağlantı uçuşta kopunca
+-- kontrol noktası eksik kalan skoru alamıyordu. Aynı akla yatkınlık sınırları burada istemcinin bildirdiği uçuş süresine (p_secs) uygulanır;
+-- süre, oyuncunun sunucudan aldığı son biletten (yoksa kayıttan) beri geçen zamana sığmalı: yeni hesap açıp anında skor yazılamaz.
+-- Süre istemciden geldiği için bilet kadar güvenli değildir: böyle yazılan satır offline = true olur, şüpheli skor buradan bulunur.
+-- p_ago: uçuş biteli kaç saniye oldu (geçen haftanın uçuşu bu haftanın tablosuna yazılmaz). Uymayan skor score_rejects'e yazılır.
+alter table scores add column if not exists offline boolean not null default false;
+alter table wscores add column if not exists offline boolean not null default false;
+create or replace function submit_score2(p_id uuid, p_secret uuid, p_run uuid, p_score int, p_dist int, p_city text, p_secs int, p_ago int) returns int
+language plpgsql security definer set search_path = public as $$
+declare w date := sm_week(); best int; r runs; pl players; off boolean := false; bad text; d int := greatest(0, coalesce(p_dist, 0)); t float8; gap float8; since timestamptz;
+  cm float8 := case p_city when 'izmir' then 1.1 when 'antalya' then 1.2 when 'mugla' then 1.3 when 'canakkale' then 1.4 when 'trabzon' then 1.5 when 'samsun' then 1.6 when 'rize' then 1.7 when 'mersin' then 1.8 else 1 end; pts float8;
+begin
+  select * into pl from players where id = p_id and secret = p_secret;
+  if not found then raise exception 'unknown player'; end if;
+  pts := p_score / cm - d / 10;
+  select * into r from runs where id = p_run and player_id = p_id and started_at > now() - interval '1 day';
+  if not found then off := true;
+  else
+    t := extract(epoch from now() - r.started_at);
+    off := d > 35 * t + 100 or pts > 1500 * t + 3000 or d - r.md > 3000 or d - r.md > 35 * extract(epoch from now() - coalesce(r.mt, r.started_at)) + 100;
+  end if;
+  if off then
+    select coalesce(max(started_at), pl.created_at) into since from runs where player_id = p_id;
+    gap := extract(epoch from now() - since) + 30; -- 30 sn: cevabı istemciye ulaşmayan bilet uçuştan biraz sonra yazılmış olabilir
+    t := coalesce(p_secs, d / 15); -- eski sürümün bekleyen kaydında süre yok: ortalama hızdan
+  end if;
+  if p_score is null or p_score < d / 10 then bad := 'score<dist';
+  elsif pts > 25 * d + 3000 then bad := 'pts>dist';
+  elsif off and t > gap then bad := 'offline>time';
+  elsif off and d > 35 * t + 100 then bad := 'dist>time';
+  elsif off and pts > 1500 * t + 3000 then bad := 'pts>time'; end if;
+  if bad is not null then
+    insert into score_rejects(player_id, run, score, dist, city, t, reason) values (p_id, p_run, p_score, d, left(p_city, 16), t, bad);
+  else
+    insert into scores(player_id, week, city, score, dist, offline) values (p_id, w, left(p_city, 16), p_score, d, off)
+    on conflict (player_id, week) do update set score = excluded.score, dist = excluded.dist, city = excluded.city, offline = excluded.offline, updated_at = now()
+      where scores.score < excluded.score;
+    if sm_wk(now() - make_interval(secs => greatest(0, coalesce(p_ago, 0)))) = sm_wk() then
+      insert into wscores(player_id, wk, score, dist, offline) values (p_id, sm_wk(), p_score, d, off)
+      on conflict (player_id, wk) do update set score = excluded.score, dist = excluded.dist, offline = excluded.offline, updated_at = now() where wscores.score < excluded.score;
+    end if;
+  end if;
+  select coalesce(max(score), 0) into best from scores where player_id = p_id;
+  return (select count(*) + 1 from (select max(s.score) m from scores s join players p on p.id = s.player_id where not p.hidden group by s.player_id) x where x.m > best);
+end $$;
+revoke all on function submit_score2(uuid, uuid, uuid, int, int, text, int, int) from public;
+grant execute on function submit_score2(uuid, uuid, uuid, int, int, text, int, int) to anon, authenticated;

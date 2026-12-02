@@ -168,28 +168,26 @@ async function syncOnce() {
     }
     const q = store.get(KEY_PENDING, null);
     if (q) {
-      {
-        const r = await rpc('submit_score', { p_id: p.id, p_secret: p.secret, p_run: q.run, p_score: q.score, p_dist: q.dist, p_city: q.city });
-        if (r !== null) { if (r !== REJECT) lastRank = r; store.set(KEY_PENDING, null); } // reddedilen skor bırakılır
-      }
+      const ago = q.at ? Math.max(0, Math.round((Date.now() - q.at) / 1000)) : 0;
+      const r = await rpc('submit_score2', { p_id: p.id, p_secret: p.secret, p_run: q.run || null, p_score: q.score, p_dist: q.dist, p_city: q.city, p_secs: q.secs == null ? null : q.secs, p_ago: Math.min(ago, 1e8) });
+      if (r === null) return false; // skor gitmedi: yeni bilet alınmasın (sunucu çevrimdışı uçuşu son biletten beri geçen süreyle denetler)
+      if (r !== REJECT) lastRank = r;
+      const now = store.get(KEY_PENDING, null); // istek giderken daha iyi bir skor yazıldıysa o kalır
+      if (now && now.score === q.score) store.set(KEY_PENDING, null); // reddedilen skor bırakılır (sunucuda score_rejects'te durur)
     }
     return true;
   }
 }
 
-// istemci tarafı hafta anahtarı (yalnızca bekleyen skoru eskitmek için; asıl hafta sunucuda İstanbul saatiyle)
-const weekKey = (now = nowMs()) => { const d = new Date(now); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
-
 // uçuş başı: sunucudan bilet. Skor bu biletin alındığı andan beri geçen süreye göre denetlenir;
-// bileti olmayan uçuş (ad yok, uçuş başında ağ yok) sıralamaya girmez, yalnızca yerel haftalık en iyiye yazılır.
+// bileti olmayan uçuş (uçuş başında ağ yok) uçuş süresiyle saklanır, internet gelince gönderilir (submit_score2).
 let runP = null, runId = null; // runId: bu uçuşun bileti (sayfa kapanırken skoru saklamak için eşzamanlı lazım)
 export function startRun() {
   runId = null;
   runP = (async () => {
     if (!netOn()) return null;
-    await sync();
-    const p = profile();
-    if (!p.id) return null;
+    const ok = await sync(), p = profile();
+    if (!ok || !p.id) return null;
     const r = await rpc('start_run', { p_id: p.id, p_secret: p.secret });
     return (runId = typeof r === 'string' ? r : null);
   })();
@@ -198,18 +196,17 @@ export function startRun() {
 export function markRun(d) { const p = profile(); if (runId && p.id) rpc('run_mark', { p_id: p.id, p_secret: p.secret, p_run: runId, p_dist: Math.floor(d) }); }
 // uçuş yarıda kalırken (sekme gizlendi, sayfa yenilendi/kapandı): skor bekleyen olarak saklanır, sonraki açılışta sync onu gönderir.
 // Bilet bir gün geçerli; sunucu süreyi biletten sayar, geç gelen skor yine akla yatkın kalır.
-export function stashScore(score, dist, city) {
-  if (!runId || !(score > 0)) return;
+export function stashScore(score, dist, city, secs) {
+  if (!netOn() || !(score > 0) || store.get(KEY_OFF, false)) return; // hesabını silen cihaz skor biriktirmez
   const q = store.get(KEY_PENDING, null);
-  if (!q || score > q.score) store.set(KEY_PENDING, { week: weekKey(), run: runId, score, dist, city });
+  if (!q || score > q.score) store.set(KEY_PENDING, { run: runId, score, dist, city, secs: Math.ceil(secs), at: Date.now() });
 }
 
-// uçuş sonu: dönen değer bu haftaki sıra ya da null (ağ yok / ad yok / bilet yok)
-export async function submitScore(score, dist, city) {
-  const run = runP ? await runP : null; // bilet ikinci şansta da geçerli: canlanıp devam eden uçuşun son skoru da gider
-  if (!run) return null;
-  const q = store.get(KEY_PENDING, null), wk = weekKey();
-  if (!q || score > q.score) store.set(KEY_PENDING, { week: wk, run, score, dist, city });
+// uçuş sonu: dönen değer sıra ya da null (ağ yok: skor cihazda bekler, açılışta / internet gelince / sonraki uçuşta gider)
+export async function submitScore(score, dist, city, secs) {
+  stashScore(score, dist, city, secs); // beklemeden önce: uygulama hemen kapatılırsa skor kaybolmasın
+  const run = runP ? await runP : null, q = store.get(KEY_PENDING, null);
+  if (run && q && !q.run && q.score === score) { q.run = run; store.set(KEY_PENDING, q); } // bilet uçuş bittikten sonra geldiyse
   if (syncing) await syncing; // yarıda kalan eşitleme bu skoru görmemiş olabilir
   lastRank = null;
   return (await sync()) ? lastRank : null;

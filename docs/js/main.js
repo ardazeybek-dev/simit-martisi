@@ -2849,14 +2849,14 @@ function showOver() {
     const d = dayRun(), dayBest = final > d.best, gift = d.paid ? 0 : dayGift(d.streak);
     store.set(KEY_DAYRUN, { day: dayKey(), best: Math.max(d.best, final), streak: d.streak, runs: Math.max(1, d.runs), paid: true });
     if (gift) { wallet += gift; store.set(KEY_WALLET, wallet); }
-    recordRun(final); submitScore(final, Math.floor(dist), city.id); // günün uçuşu da haftalık sıralamaya girer
+    recordRun(final); submitScore(final, Math.floor(dist), city.id, runReal); // günün uçuşu da haftalık sıralamaya girer
     void dayBest;
     $('overRank').textContent = `${tr(dayRule.name)} · ${fmt(dayLeft())}/${DAY_RUNS} ${tr('hak')}`;
   } else { // haftalık sıra: sunucudan gelir; gelene kadar (ya da ağ yoksa) cihazdaki haftalık en iyi görünür
     recordRun(final);
     const seq = ++overSeq;
     $('overRank').textContent = ''; // sıra yazılmaz (sıralama panelinde görünür)
-    submitScore(final, Math.floor(dist), city.id).then(r => {
+    submitScore(final, Math.floor(dist), city.id, runReal).then(r => {
       if (!r || seq !== overSeq) return;
       myRank = r;
       if (askName) $('overNameT').textContent = tr('Sıralamada {n}. oldun! Adın görünsün mü?').replace('{n}', fmt(r));
@@ -4448,7 +4448,7 @@ syncToggles();
 // Skor sıralamaya bekleyen olarak, simitler cüzdana, rekor cihaza, başarım sayaçları ve görevler kayda. Hepsi farkla çalışır: uçuş sürerse iki kez sayılmaz
 const stashRun = () => {
   if (state !== 'play' && state !== 'paused' && state !== 'dead') return;
-  stashScore(total(), Math.floor(dist), city.id); bank(); achRecord(); store.set(KEY_MIS, missions);
+  stashScore(total(), Math.floor(dist), city.id, runReal); bank(); achRecord(); store.set(KEY_MIS, missions);
   if (!daily && total() > (+store.get(KEY_BEST, 0) || 0)) store.set(KEY_BEST, total()); // ekrandaki 'yeni rekor' rozeti bozulmasın diye yalnız kayda yazılır
 };
 setInterval(() => { if (state === 'play') stashRun(); }, 10000); // çökme ya da zorla kapatmaya karşı 10 sn'de bir
