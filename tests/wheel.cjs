@@ -1,0 +1,52 @@
+// Wheel and costume-set check: the wheel must not pay (return below the cost for both currencies), free and paid spins
+// draw from the same table, prizes are saved at spin time, set rows wear the set; every new text exists in all languages.
+// Usage: PORT=8777 node tests/wheel.cjs [screenshot-folder]
+const fs = require('fs'), path = require('path'), http = require('http'), { spawn } = require('child_process');
+const NPM = path.join(process.env.APPDATA || '', 'npm/node_modules');
+let playwright;
+for (const p of [path.join(NPM, '@playwright/cli/node_modules/playwright'), path.join(NPM, 'playwright'), 'playwright']) { try { playwright = require(p); break; } catch (e) {} }
+const ROOT = path.join(__dirname, '..'), JS = path.join(ROOT, 'docs/js'), PORT = +process.env.PORT || 8765, SHOTS = process.argv[2];
+const main = fs.readFileSync(path.join(JS, 'main.js'), 'utf8'), fail = [], ok = (c, m) => { console.log((c ? '  ok  ' : 'FAIL  ') + m); if (!c) fail.push(m); };
+const WHEEL = eval(main.match(/const WHEEL = (\[\[.*?\]\]);/)[1]), COL = eval(main.match(/WHEEL_COL = (\[.*?\]);/)[1]);
+const SIMIT = +main.match(/SPIN_SIMIT = (\d+)/)[1], SELL = +main.match(/SHOP_SELL = \[(\d+)/)[1], POWER = 40;
+const sum = WHEEL.reduce((s, w) => s + w[2], 0), again = WHEEL.filter(w => w[0] === 'r').reduce((s, w) => s + w[2] / sum, 0);
+const ev = f => WHEEL.reduce((s, [k, v, w]) => s + w / sum * (k === 's' ? v : k === 'f' ? v * f : k === 'p' ? POWER : 0), 0) / (1 - again);
+console.log(`simit spin returns ${(100 * ev(281) / SIMIT).toFixed(1)}% at most, fish spin ${(100 * ev(SELL) / SELL).toFixed(1)}%, at least the cost back: ${WHEEL.filter(([k, v]) => k === 'f' || (k === 's' && v >= SIMIT)).reduce((s, w) => s + w[2], 0).toFixed(1)}%`);
+ok(Math.abs(sum - 100) < 1e-9, 'weights add up to 100'); ok(COL.length === WHEEL.length, 'one colour per slice');
+ok(ev(281) < SIMIT * 0.92 && ev(SELL) < SELL * 0.92, 'the wheel does not pay');
+const texts = ['Setler', 'Sıradaki uçuşta', ...[...main.slice(main.indexOf('const SETS = ['), main.indexOf('const SET_PERK')).matchAll(/(?:name|perk): '([^']+)'/g)].map(m => m[1])];
+for (const f of ['i18n.js', ...fs.readdirSync(path.join(JS, 'lang')).map(x => 'lang/' + x)]) { const t = fs.readFileSync(path.join(JS, f), 'utf8'); for (const s of texts) if (t.split(`"${s}":`).length - 1 + t.split(`'${s}':`).length - 1 < (f === 'i18n.js' ? 3 : 1)) ok(false, `${f}: missing "${s}"`); }
+
+const up = () => new Promise(res => { const r = http.get(`http://localhost:${PORT}/`, x => { x.resume(); res(true); }); r.on('error', () => res(false)); });
+(async () => {
+  let srv; if (!(await up())) { srv = spawn('python', ['serve.py', String(PORT)], { cwd: ROOT, stdio: 'ignore', windowsHide: true }); for (let i = 0; i < 40 && !(await up()); i++) await new Promise(r => setTimeout(r, 250)); }
+  const browser = await playwright.chromium.launch({ headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+  try {
+    const ctx = await browser.newContext({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, locale: 'tr-TR' });
+    await ctx.route(/supabase/, r => r.abort());
+    await ctx.addInitScript(() => { localStorage.clear(); for (const [k, v] of Object.entries({ 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2026-11-09': '1', 'simit-martisi-tut': 'true', 'simit-martisi-wallet': '1000', 'simit-martisi-look': JSON.stringify({ owned: ['chef', 'mustache', 'durum', 'tray'], on: ['tray'], fresh: [] }) })) localStorage.setItem(k, v); });
+    const page = await ctx.newPage(), errs = []; page.on('pageerror', e => errs.push(e.message));
+    const g = (f, a) => page.evaluate(f, a), ls = k => g(k => JSON.parse(localStorage.getItem('simit-martisi-' + k)), k), click = id => g(i => document.getElementById(i).click(), id);
+    await page.goto(`http://localhost:${PORT}/?q=1`); await page.waitForFunction(() => window.__game && __game.state === 'title', null, { timeout: 60000 }); await page.waitForTimeout(1500);
+    await click('dailyBtn'); await click('tabWheel'); await page.waitForTimeout(400);
+    const at = i => (WHEEL.slice(0, i).reduce((s, w) => s + w[2], 0) + WHEEL[i][2] / 2) / sum;
+    const spin = async (id, i) => { await g(x => { const r = Math.random; Math.random = () => { Math.random = r; return x; }; }, at(i)); await click(id); };
+    const shown = id => g(i => !document.getElementById(i).classList.contains('hidden'), id), idx = k => WHEEL.findIndex(w => w[0] === k);
+    await spin('spinFree', idx('r')); ok(await ls('extraspin') === 1, 'extra spin is saved as soon as the wheel turns'); await page.waitForTimeout(4800);
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'wheel.png') });
+    ok(await shown('spinFree'), 'the won spin is offered');
+    await spin('spinFree', idx('p')); ok(await ls('extraspin') === 0 && (await ls('startpw'))[0] === 'magnet', 'a free spin can win a power-up, kept for the next flight'); await page.waitForTimeout(4800);
+    ok(!(await shown('spinFree')), 'no free spin left'); console.log('      note: ' + await g(() => document.getElementById('wheelNote').textContent));
+    await click('spinSimit'); await spin('spinSimit', WHEEL.findIndex(w => w[1] === 500)); ok(await g(() => __game.wallet) === 1000 - SIMIT + 500, 'paid spin: cost taken, 500 paid'); await page.waitForTimeout(4800);
+    await click('closeWheel');
+    await g(() => __game.openWardrobe()); await page.waitForTimeout(700); await g(() => document.querySelector('[data-tab=setler]').click()); await page.waitForTimeout(400);
+    await g(() => document.querySelector('[data-set=tray]').click()); ok((await g(() => __game.look.on)).join() === 'tray', 'incomplete set: preview only'); await page.waitForTimeout(300);
+    await g(() => document.querySelector('[data-set=chef]').click()); await page.waitForTimeout(500);
+    ok((await g(() => __game.look.on)).sort().join() === 'chef,durum,mustache', 'complete set: worn with one tap'); ok(/30/.test(await g(() => document.getElementById('wardSet').textContent)), 'the strip shows the bonus of this set');
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'sets.png') });
+    await click('closeWardrobe'); await page.waitForTimeout(500); await g(() => __game.startGame()); await page.waitForTimeout(300);
+    ok(await g(() => __game.powers.magnet) > 0 && (await ls('startpw')).length === 0, 'the flight starts with the magnet, used once');
+    ok(!errs.length, 'no page errors ' + errs.join(' | '));
+  } finally { await browser.close(); if (srv) srv.kill(); }
+  console.log(fail.length ? `WHEEL FAIL (${fail.length})` : 'WHEEL OK'); process.exit(fail.length ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

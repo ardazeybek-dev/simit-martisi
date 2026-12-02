@@ -154,6 +154,15 @@ export function updateFx(dt) {
 // Uçuşta yalnızca simidi kapılan yolcunun lafı yazı olarak çıkar; puan, rüzgâr vb. yazısı yok.
 const v3 = new THREE.Vector3();
 const popLayer = document.getElementById('pops');
+// balonun genişliği yazı tipinden hesaplanır: offsetWidth uçuşun ortasında bütün sayfanın düzenini hesaplatıyordu (zayıf telefonda ~15 ms)
+const popG = document.createElement('canvas').getContext('2d'), popFont = {};
+function popWidth(el, text, cls) {
+  const key = `${cls}|${innerWidth}x${innerHeight}`;
+  let f = popFont[key];
+  if (!f) { const s = getComputedStyle(el); f = popFont[key] = { font: `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`, pad: ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((n, k) => n + (parseFloat(s[k]) || 0), 0) }; }
+  popG.font = f.font;
+  return Math.ceil(popG.measureText(text).width + f.pad);
+}
 export function popText(text, worldPos, cls = '', edge = null) { // edge: { p: dünya noktası, side: ±1 } → balon o noktadan dışa doğru açılır
   v3.copy(edge ? edge.p : worldPos).project(camera);
   if (v3.z > 1 || (!edge && Math.abs(v3.x) > 1.05) || Math.abs(v3.y) > 1.05) return; // kenar balonu dar ekranda dışarı düşse de ekrana sıkıştırılır
@@ -161,7 +170,7 @@ export function popText(text, worldPos, cls = '', edge = null) { // edge: { p: d
   el.className = 'pop ' + cls; el.textContent = text;
   const x = (v3.x * 0.5 + 0.5) * innerWidth, y = (-v3.y * 0.5 + 0.5) * innerHeight;
   popLayer.appendChild(el);
-  let w = el.offsetWidth;
+  let w = popWidth(el, text, cls);
   // yolcu lafı tek satır, genişliği içeriği kadar (dar boşluğa sıkıştırınca "Ciddi misin şu / an?" diye bölünüyordu);
   // ekrana sığmayan uzun çeviri kelime sınırında dengeli iki satıra iner. Açılışta balon 1,12 kat büyür: pay ona göre
   const wMax = Math.floor((edge ? innerWidth * 0.46 : innerWidth - 12) / 1.12); // laf balonu ekranın yarısını geçmez: yolu ve ekranı kapatmasın

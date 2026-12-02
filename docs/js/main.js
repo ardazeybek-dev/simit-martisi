@@ -4,7 +4,7 @@ import { MOBILE, renderer, scene, camera, sky, far, farShips, FAR_SHIP_W, update
 import { CITIES, cityOf } from './cities.js';
 import { pickWeather, weatherOk, setWeatherFx, updateWeatherFx } from './weather.js';
 import { initShipLights, addShipLights, tickShipLights, tickLamps } from './shiplights.js';
-import { syncBatches, goldMat, makeGull, RIVAL_POP, setKiteGlow, flapGull, makeSimit, makePerson, ferryGeo, FERRY_TYPES, pickFerryType, MAST, FLAG, flagMat, makeKite, BUOY, makeChevron, makeSimitBoat, makeSimitPiece, makeFishingBoat, makeSailboat, makeYacht, makeCruise, cargoGeo, tankerGeo, animCrowd, makeMaiden, BENCH, DOLPHIN, BRIDGE, BRIDGE_Y, bridgeMat, ROD_TIP, FISHERS, FLINE, flineMat, BOBBER, FISH, BIN, BIN_LID, CRATES, ROPE, CAT, SALON_LEN, SALON_GAP, SALON_TOP, salonGeo, glassMat, makePowerUp, makeShieldOrb, POWER, ICON_SVG, DECK, GEO, COSTUMES, COSTUME_SVG, dressGull, paintGull, PIER, LIGHTHOUSE, makeStopGate, warmPeople, setBait, TITLE_SETS, SIMITCI_LOOK, makeSimitCart, makeSimitStand, makePirateShip, PIRATE_GATE, PIRATE_GAP, makeFalls, makeDiveSite, makeWindmill, CUP_JIB, fallsMat, BEACH_COLS, umbrellaGeo, SUNBED, makeBeach, makeRegattaBoat, REGATTA_COLS, REGATTA_BOX, MARK, BALLOONS, BALLOON_COLS, KORDON, MARINA, FLAMINGO, FLAMINGO_FLY, flamingoWing, shoalGeo, SPEEDBOAT, chuteGeo, ROPE_UNIT, ropeMat, PENNANT, makeCarFerry, FERRY_GATE, FERRY_GAP, bridge15Geo, cradleGeo, rope15Geo, BR15_RZ, CRADLE_HW, ROPE15_HW, truvaGeo, TRUVA_LEGS, TRUVA_LEG_R, TRUVA_TOP, WAVE_GATE, WAVE_GAP, makeWave, telLineGeo, cabinGeo, basketGeo, TEL_Y, TEL_SLOPE, TEL_HANG, TEL_PX, BASKET_Y, HORON_LEN, HORON_DECK, horonBoatGeo, horonDancerGeo, MENDIL_ARM, makeHoronThrower, makeKemenceci, KEMENCE, girgirGeo, GIRGIR_RING, hamsiGeo, BANDIRMA_GATE, BANDIRMA_GAP, BANDIRMA_DECK, makeBandirma, deltaBird, reedbedGeo, IRMAK_LEN, riverBankGeo, driftGeo, VINC_PX, VINC_Y, VINC_JIB, CONT_Y, CONT_HOOK, vincGeo, trolleyGeo, containerGeo, CONT_COLS, makeDocker, turtleGeo, TURTLE_FLIP, hivesGeo, HONEY, BEE, gliderGeo, MAVNA_DECK, MAVNA_GATE, MAVNA_GAP, makeMavna, makeKule, KULE_H, KULE_QR, KULE_RING_TEX, KULE_CHASE_TEX, kuleRingMat, kuleLedMat, runwayGeo, RUNWAY_LEN, RUNWAY_X, planeGeo, PLANE_LEN, PLANE_EXH, planeGlowMat, PLANE_GLOW, kaleGeo, kaleFadeMats, KALE_HZ, KALE_FLOOR, KALE_TOP, KALE_MERLON, KALE_GATE, KALE_T, colGeo, colonnadeGeo, COL_FALL, COL_SLOT, COL_SLOTS, COL_X, COL_R, COL_PIV, COL_FL, NAR_COLS, narBoatGeo, crateStackGeo, citrusRingGeo, NAR_LOOKS } from './models.js';
+import { commonGeoJobs, syncBatches, goldMat, makeGull, RIVAL_POP, setKiteGlow, flapGull, makeSimit, makePerson, ferryGeo, FERRY_TYPES, pickFerryType, MAST, FLAG, flagMat, makeKite, BUOY, makeChevron, makeSimitBoat, makeSimitPiece, makeFishingBoat, makeSailboat, makeYacht, makeCruise, cargoGeo, tankerGeo, animCrowd, makeMaiden, BENCH, DOLPHIN, BRIDGE, BRIDGE_Y, bridgeMat, ROD_TIP, FISHERS, FLINE, flineMat, BOBBER, FISH, BIN, BIN_LID, CRATES, ROPE, CAT, SALON_LEN, SALON_GAP, SALON_TOP, salonGeo, glassMat, makePowerUp, makeShieldOrb, POWER, ICON_SVG, DECK, GEO, COSTUMES, COSTUME_SVG, dressGull, paintGull, PIER, LIGHTHOUSE, makeStopGate, warmPeople, setBait, TITLE_SETS, SIMITCI_LOOK, makeSimitCart, makeSimitStand, makePirateShip, PIRATE_GATE, PIRATE_GAP, makeFalls, makeDiveSite, makeWindmill, CUP_JIB, fallsMat, BEACH_COLS, umbrellaGeo, SUNBED, makeBeach, makeRegattaBoat, REGATTA_COLS, REGATTA_BOX, MARK, BALLOONS, BALLOON_COLS, KORDON, MARINA, FLAMINGO, FLAMINGO_FLY, flamingoWing, shoalGeo, SPEEDBOAT, chuteGeo, ROPE_UNIT, ropeMat, PENNANT, makeCarFerry, FERRY_GATE, FERRY_GAP, bridge15Geo, cradleGeo, rope15Geo, BR15_RZ, CRADLE_HW, ROPE15_HW, truvaGeo, TRUVA_LEGS, TRUVA_LEG_R, TRUVA_TOP, WAVE_GATE, WAVE_GAP, makeWave, telLineGeo, cabinGeo, basketGeo, TEL_Y, TEL_SLOPE, TEL_HANG, TEL_PX, BASKET_Y, HORON_LEN, HORON_DECK, horonBoatGeo, horonDancerGeo, MENDIL_ARM, makeHoronThrower, makeKemenceci, KEMENCE, girgirGeo, GIRGIR_RING, hamsiGeo, BANDIRMA_GATE, BANDIRMA_GAP, BANDIRMA_DECK, makeBandirma, deltaBird, reedbedGeo, IRMAK_LEN, riverBankGeo, driftGeo, VINC_PX, VINC_Y, VINC_JIB, CONT_Y, CONT_HOOK, vincGeo, trolleyGeo, containerGeo, CONT_COLS, makeDocker, turtleGeo, TURTLE_FLIP, hivesGeo, HONEY, BEE, gliderGeo, MAVNA_DECK, MAVNA_GATE, MAVNA_GAP, makeMavna, makeKule, KULE_H, KULE_QR, KULE_RING_TEX, KULE_CHASE_TEX, kuleRingMat, kuleLedMat, runwayGeo, RUNWAY_LEN, RUNWAY_X, planeGeo, PLANE_LEN, PLANE_EXH, planeGlowMat, PLANE_GLOW, kaleGeo, kaleFadeMats, KALE_HZ, KALE_FLOOR, KALE_TOP, KALE_MERLON, KALE_GATE, KALE_T, colGeo, colonnadeGeo, COL_FALL, COL_SLOT, COL_SLOTS, COL_X, COL_R, COL_PIV, COL_FL, NAR_COLS, narBoatGeo, crateStackGeo, citrusRingGeo, NAR_LOOKS } from './models.js';
 import { chunks, flats, sparkle, sparkPts, puff, updateSpeedLines, updateFx, clearFx, popText } from './fx.js';
 import { audio, sfx } from './audio.js';
 import { map, bindMapInput, mapDraw, mapHome, mapZoom, buildCities, mapSelect, mapState, mapReveal, buildFar } from './worldmap.js';
@@ -210,19 +210,29 @@ const PERKS = { crown: 'Altın simit %20 daha sık çıkar', simitcrown: 'Simit 
   fisher: 'Balık yakalama şansı +%25', buoy: 'Açlık %20 yavaş bastırır', pirate: 'Altın simitler %33 daha değerli',
   ari: 'Mıknatıs daha sık çıkar', snorkel: 'Dirilmek yarı balık ister', medal: 'Rekorda cüzdan bonusu +%25', cini: '2x Puan +%12 süre' };
 // aynı şeyi iyileştiren parçalar (açlık, üşüme, görev ödülü) toplanmaz: giyililerin en güçlüsü işler
-// kostüm setleri: üç parçası birlikte giyilince simit puanı +%10. Her sette bir şapka var: aynı anda tek set tamamlanır
+// kostüm setleri: üç parçası birlikte giyilince set bonusu işler (perk yoksa simit puanı +%10; aynı işi yapan parça bonusuyla toplanmaz, set geçer). Her sette bir şapka var: aynı anda tek set tamamlanır
 const SETS = [
   { name: 'Kış seti', ids: ['beanie', 'scarf', 'ice'] },
   { name: 'Beyefendi seti', ids: ['tophat', 'bowtie', 'mustache'] },
   { name: 'İstanbul seti', ids: ['fes', 'nazar', 'cini'] },
   { name: 'Denizci seti', ids: ['captain', 'buoy', 'snorkel'] },
   { name: 'Altın seti', ids: ['crown', 'medal', 'golden'] },
+  // kendi bonusu olan setler (k): puana değil uçuşun rahatına işler, sıralama satın alınmasın
+  { name: 'Aşçı seti', ids: ['chef', 'mustache', 'durum'], k: 'chef', perk: 'Açlık %30 yavaş bastırır' },
+  { name: 'Simitçi seti', ids: ['tray', 'bowtie', 'kurye'], k: 'tray', perk: 'Görev ödülleri +%20' },
+  { name: 'Sevgili seti', ids: ['simitcrown', 'hearts', 'pink'], k: 'love', perk: 'Kombo süresi +%15' },
+  { name: 'Korsan seti', ids: ['pirate', 'bigglasses', 'night'], k: 'pirate', perk: 'Altın simit %20 daha sık çıkar' },
+  { name: 'Balıkçı seti', ids: ['fisher', 'scarf', 'sunset'], k: 'fisher', perk: 'Balık yakalama şansı +%40' },
 ];
 const SET_PERK = 'Simit puanı +%10';
 const setOf = ids => SETS.find(st => st.ids.every(id => ids.includes(id)));
-const setOn = () => { try { return !!setOf(look.on); } catch (e) { return false; } };
+const setOn = () => { try { const st = setOf(look.on); return !!st && !st.k; } catch (e) { return false; } };
+const setPerk = st => st.perk || SET_PERK;
+const setIs = k => SETS.find(st => st.k === k).ids.every(perk);
+const misK = () => (setIs('tray') ? 1.2 : perk('tray') ? 1.12 : perk('kurye') ? 1.1 : 1); // görev ödülü çarpanı
+const fishK = () => (setIs('fisher') ? 1.4 : perk('fisher') ? 1.25 : 1);
 const perk = id => { try { return look.on.includes(id); } catch (e) { return false; } };
-const comboT0 = () => COMBO_T * (perk('hearts') ? 1.08 : 1); // Kalpli gözlük: kombo süresi +%8
+const comboT0 = () => COMBO_T * (setIs('love') ? 1.15 : perk('hearts') ? 1.08 : 1); // Kalpli gözlük: kombo süresi +%8
 const PW_PERK = { magnet: 'captain', tea: 'chef', shield: 'glasses', double: 'cini' }; // bu kostümler o gücü +%12 uzatır (Güneş gözlüğü kalkanı +%10) // açılışta look henüz yoksa (dünya üretimi) özellik yok
 // mod boyları: Tombul martı iri ve hantal, Hıçkıran martı hıçkırınca bir an şişer
 const gullBase = () => (ruleOn('chubby') ? 1.2 : 0.95);
@@ -287,12 +297,13 @@ function trailTick(dt, on, m, life) {
     const h = trailHist[wi];
     w.hand.localToWorld(_tip.set(0.95, 0, 0));
     if (h.length && h[0].distanceToSquared(_tip) > 400) h.length = 0; // yeni uçuş / ışınlanma: eski iz sürüklenmesin
-    h.unshift(_tip.clone()); if (h.length > TRAIL_N) h.pop();
+    h.unshift((h.length >= TRAIL_N ? h.pop() : new THREE.Vector3()).copy(_tip)); // en eski nokta yeniden kullanılır
     for (let i = 0; i < TRAIL_N; i++) {
       const q = h[Math.min(i, h.length - 1)], u = i / (TRAIL_N - 1), wd = TRAIL_W * (1 - u * 0.7), v = (wi * TRAIL_N + i) * 2;
-      trailPos.set([q.x - wd, q.y, q.z, q.x + wd, q.y, q.z], v * 3);
+      const p = v * 3, c = v * 4; // dizi üretmeden yaz: kare başına onlarca geçici dizi çöp toplamayı tetikliyordu
+      trailPos[p] = q.x - wd; trailPos[p + 3] = q.x + wd; trailPos[p + 1] = trailPos[p + 4] = q.y; trailPos[p + 2] = trailPos[p + 5] = q.z;
       const a = trailK * (1 - u) * (1 - u) * (i < h.length ? 1 : 0);
-      trailCol.set([_tc.r, _tc.g, _tc.b, a, _tc.r, _tc.g, _tc.b, a], v * 4);
+      trailCol[c] = trailCol[c + 4] = _tc.r; trailCol[c + 1] = trailCol[c + 5] = _tc.g; trailCol[c + 2] = trailCol[c + 6] = _tc.b; trailCol[c + 3] = trailCol[c + 7] = a;
     }
   });
   trailGeo.attributes.position.needsUpdate = trailGeo.attributes.color.needsUpdate = true;
@@ -344,7 +355,7 @@ const wakeMat = new THREE.MeshBasicMaterial({
 const WAKE = new THREE.PlaneGeometry(6.5, 26);
 
 // altın simit nadir: rastgele altın çıkan her yer bu oranla çarpılır (iskele kapısı ve şelale tepesi her zaman altın)
-const GOLD_RATE = 0.35, goldRoll = p => Math.random() < p * GOLD_RATE * (ruleOn('gold') ? 2 : 1) * (perk('crown') ? 1.2 : 1); // Altın taç: +%20
+const GOLD_RATE = 0.35, goldRoll = p => Math.random() < p * GOLD_RATE * (ruleOn('gold') ? 2 : 1) * (perk('crown') || setIs('pirate') ? 1.2 : 1); // Altın taç: +%20
 let genLog = null; // deneme: __game.genLog(true) → üretilen simit/rakip konumları
 function addSimit(x, y, z, gold, piece = false) {
   if (genLog) genLog.push(`s${x.toFixed(2)},${z.toFixed(1)}${gold ? 'g' : ''}`);
@@ -1305,7 +1316,7 @@ function hamsiCatch(f) {
   full = Math.min(1, full + 0.04); // altı hamsi bir simit kadar doyurur
   sfx.catch(s.n); vibrate(10); flashScore('dolph');
   sparkle(tmp2.set(f.mesh.position.x, f.mesh.position.y, f.z), 10, 0xcfe3ee, 3, 0.5, 0.3);
-  if (!s.rolled && s.n >= Math.ceil(s.total * HAMSI_FISH)) { s.rolled = true; if (!fishRun && dist >= FISH_MIN_M && fishToday() < FISH_DAY && Math.random() < fishCatch * (perk('fisher') ? 1.25 : 1)) catchFish(f, true); }
+  if (!s.rolled && s.n >= Math.ceil(s.total * HAMSI_FISH)) { s.rolled = true; if (!fishRun && dist >= FISH_MIN_M && fishToday() < FISH_DAY && Math.random() < fishCatch * fishK()) catchFish(f, true); }
 }
 // ---------------- Kordon balonları (İzmir) ----------------
 // Kordon'daki balonacı bir demet balonu salar: her balonun ipinde bir gevrek asılı. Balonlar martı gelirken şeride süzülür,
@@ -2747,7 +2758,7 @@ function showTitle() {
   if (daily) { daily = false; const c = cityOf(store.get(KEY_CITY, 'istanbul')); useCity(cityOpen(c) ? c : CITIES[0]); }
   if (opened && cityOpen(opened)) { useCity(opened); store.set(KEY_CITY, opened.id); applyWeather(weather); } // yeni açılan şehir menüde seçili gelir
   opened = null;
-  state = 'title'; applyShadows(); bank(); resetWorld(); refillMissions(); gullSize();
+  state = 'title'; applyQUp(); applyShadows(); bank(); resetWorld(); refillMissions(); gullSize();
   document.querySelector('.legend').classList.toggle('hidden', !tutorialPending);
   document.querySelectorAll('.menu-side').forEach(n => n.classList.toggle('hidden', tutorialPending));
   show('profileBtn'); renderNameChip(); // yeni cihaz ilk uçuştan önce de hesabını taşıyabilsin
@@ -2785,6 +2796,7 @@ function startGame() {
   for (const m of missions) { m.p0 = misDef(m.k).total ? m.p || 0 : 0; m.wasDone = m.done; m.v = null; } // görevler panelinde çubuk buradan dolar
   misPending = true;
   resetWorld(daily || state !== 'title'); state = 'play';
+  if (!daily && !tutorialPending) { const l = startPws(); if (l.length) { pw[l[0]] = dur(l[0]); store.set(KEY_STARTPW, l.slice(1)); } } // çarktan kazanılan güç (günün uçuşu herkese eşit: orada beklemede kalır)
   qWarm = 4;
   show('title', false); show('over', false); show('hud'); show('pause', false);
   for (const id of ['missionsPanel', 'achPanel', 'dailyPanel', 'upPanel', 'boardPanel', 'profilePanel', 'settings', 'dayRunPanel', 'roadPanel', 'shopPanel', 'giftPanel']) show(id, false);
@@ -2820,7 +2832,7 @@ function crash(why) {
 }
 function showOver() {
   show('warm', false); shownWarm = -1; show('hungry', false); shownFull = -1;
-  state = 'over'; overLock = 0.8; applyShadows();
+  state = 'over'; overLock = 0.8; applyQUp(); applyShadows();
   const final = total(), cm = cityMult();
   $('overMult').textContent = cm > 1 ? ` ×${cm}` : '';
   const isBest = !daily && final > best, prevBest = best, askName = isBest && final > 0 && netOn() && !myName();
@@ -3131,7 +3143,7 @@ function renderSet(ids) {
   const el = $('wardSet'), best = SETS.map(st => [st, st.ids.filter(id => ids.includes(id)).length]).sort((a, b) => b[1] - a[1])[0];
   if (!best || best[1] < 2) { show('wardSet', false); setShown = ''; return; }
   const [st, n] = best, done = n === st.ids.length, miss = st.ids.find(id => !ids.includes(id));
-  el.innerHTML = done ? `✨ ${esc(tr(st.name))} · ${esc(tr(SET_PERK))}`
+  el.innerHTML = done ? `✨ ${esc(tr(st.name))} · ${esc(tr(setPerk(st)))}`
     : `${esc(tr(st.name))} ${fmt(n)}/${fmt(st.ids.length)} <span class="n">· ${esc(tr(COSTUMES.find(c => c.id === miss).name))}</span>`;
   el.classList.toggle('done', done); show('wardSet');
   const key = done ? st.name : '';
@@ -3218,7 +3230,7 @@ function closeWardrobe() {
   closeShopAsk(); // Esc ile kapanınca "Emin misin?" menüde açık kalmasın
   seeTab(wardTab); dressing = false; show('wardrobe', false);
   if (window.__reloadOnTitle && state === 'title') return reloadKeep(); // bekleyen sürüm yenilemesi: menüye dönünce, hava aynı
-  if (cosSel) { cosSel = null; applyLook(); } // satın alınmayan önizleme çıkarılır
+  cosSel = null; applyLook(); // satın alınmayan önizleme çıkarılır
   if (state === 'title') { $('titleWallet').textContent = walletTxt(); renderMenuBadges(); show('title'); }
 }
 // sekmeler: Kıyafet (göz, boyun, yüz), Deri (tüy rengi), Şapka (baş)
@@ -3228,7 +3240,7 @@ let wardTab = 'kiyafet';
 // sekmedeki yeni kostümler: sekme rozetinde sayılır; sekmeye bakıp ayrılınca (ya da gardırop kapanınca) görülmüş sayılır, "Yeni" etiketi bakarken durur
 const freshIn = t => look.fresh.filter(id => tabOf(COSTUMES.find(x => x.id === id)) === t).length;
 function seeTab(t) { if (!freshIn(t)) return; look.fresh = look.fresh.filter(id => tabOf(COSTUMES.find(x => x.id === id)) !== t); store.set(KEY_LOOK, look); }
-function setWardTab(t) { if (wardTab === t) return; seeTab(wardTab); wardTab = t; if (cosSel) { cosSel = null; applyLook(); } $('wardNote').textContent = ''; sfx.click(); renderWardrobe(); }
+function setWardTab(t) { if (wardTab === t) return; seeTab(wardTab); wardTab = t; cosSel = null; applyLook(); $('wardNote').textContent = ''; sfx.click(); renderWardrobe(); }
 for (const b of document.querySelectorAll('#wardTabs button')) b.addEventListener('click', e => { e.stopPropagation(); setWardTab(b.dataset.tab); });
 function renderWardrobe() {
   $('walletN').textContent = fmt(wallet);
@@ -3240,6 +3252,7 @@ function renderWardrobe() {
   }
   renderSlots();
   const box = $('costumes'); box.textContent = '';
+  if (wardTab === 'setler') { renderSets(box); show('cosAct', false); return; }
   for (const c of COSTUMES) {
     if (tabOf(c) !== wardTab) continue;
     const own = look.owned.includes(c.id), on = look.on.includes(c.id);
@@ -3268,6 +3281,22 @@ function renderWardrobe() {
   if (!own && c.lv) act.textContent = `${tr('Martı Yolu')} · ${tr('Sv')} ${fmt(c.lv)}`;
   else if (!own) act.innerHTML = `${tr('Satın al')} <svg class="ico"><use href="#i-simit"/></svg>${fmt(priceOf(c))}`;
   else act.textContent = look.on.includes(c.id) ? tr('Çıkar') : tr('Giy');
+}
+// Setler sekmesi: her set parçaları ve bonusuyla; hepsi alınmışsa dokunuş giydirir (giyiliyse çıkarır), eksikse yalnız önizler ve eksiği söyler
+function renderSets(box) {
+  for (const st of SETS) {
+    const has = st.ids.filter(id => look.owned.includes(id)).length, on = st.ids.every(id => look.on.includes(id)), b = document.createElement('button');
+    b.className = 'set-row' + (on ? ' on' : ''); b.dataset.set = st.ids[0];
+    b.innerHTML = `<span class="set-i">${st.ids.map(id => `<i class="${look.owned.includes(id) ? '' : 'no'}">${COSTUME_SVG[id]}</i>`).join('')}</span><span class="set-t"><b>${esc(tr(st.name))}</b><small>★ ${esc(tr(setPerk(st)))}</small></span><em>${on ? '✓' : `${fmt(has)}/${fmt(st.ids.length)}`}</em>`;
+    b.addEventListener('click', e => {
+      e.stopPropagation(); flapBurst = 1;
+      const worn = st.ids.reduce((l, id) => withItem(l, COSTUMES.find(c => c.id === id)), look.on), miss = st.ids.filter(id => !look.owned.includes(id));
+      if (miss.length) { applyLook(worn); sfx.click(); $('wardNote').textContent = `${fmt(has)}/${fmt(st.ids.length)} · ${miss.map(id => { const c = COSTUMES.find(x => x.id === id); return tr(c.name) + (c.lv ? ` (${tr('Sv')} ${fmt(c.lv)})` : ''); }).join(', ')}`; return; }
+      look.on = on ? look.on.filter(id => !st.ids.includes(id)) : worn; $('wardNote').textContent = '';
+      store.set(KEY_LOOK, look); applyLook(); sfx.click(); renderWardrobe();
+    });
+    box.appendChild(b);
+  }
 }
 const PART_SVG = {
   eyes: '<svg viewBox="0 0 24 24"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>',
@@ -3515,7 +3544,7 @@ function checkMissions() {
   if (daily) return; // Günün Uçuşu (özel mod) görev ilerletmez: yalnız eğlence ve simit için
   for (const m of missions) {
     if (m.done || misProgress(m) < m.n) continue;
-    m.done = true; wallet += Math.round(m.r * (perk('tray') ? 1.12 : perk('kurye') ? 1.1 : 1)); store.set(KEY_WALLET, wallet); store.set(KEY_MIS, missions); // Kurye: +%10, Tablası +%12
+    m.done = true; wallet += Math.round(m.r * misK()); store.set(KEY_WALLET, wallet); store.set(KEY_MIS, missions); // Kurye: +%10, Tablası +%12
     if (state === 'play') {
       sfx.gold(); vibrate([20, 30, 20]);
     }
@@ -3539,7 +3568,7 @@ function renderMissions(box, fill = false) {
 }
 // görevler paneli: son uçuşun ilerlemesi burada dolar, biten görevin üstü çizilir, ödülü cüzdana tık tık sayılır
 function openMissions() {
-  const fill = misPending, gain = fill ? missions.filter(m => m.done && !m.wasDone).reduce((t, m) => t + Math.round(m.r * (perk('tray') ? 1.12 : perk('kurye') ? 1.1 : 1)), 0) : 0;
+  const fill = misPending, gain = fill ? missions.filter(m => m.done && !m.wasDone).reduce((t, m) => t + Math.round(m.r * misK()), 0) : 0;
   renderMissions($('titleMis'), fill);
   $('misSet').textContent = `${tr('Bugünkü görev seti')} ${Math.min(Math.max(1, misLv.sets), MIS_SETS)}/${MIS_SETS}`; // günde üç set: kaçıncıdasın
   $('misWallet').textContent = fmt(wallet - gain);
@@ -3802,19 +3831,24 @@ async function claimDaily() {
 
 // ---------------- şans çarkı (günlük ödül panelinin ikinci sekmesi) ----------------
 // Balıkla ya da simitle çevrilir; ödül çevirir çevirmez cüzdana yazılır (panel kapansa da kaybolmaz), çark durunca gösterilir.
-// Ayar: WHEEL (tür s=simit / f=balık, miktar, ağırlık), SPIN_FISH, SPIN_SIMIT. Ortalama kazanç bedelin altında: çark kazandırmaz, heyecan verir.
-const WHEEL = [['s', 100, 50], ['f', 1, 2.5], ['s', 150, 28], ['s', 500, 5], ['s', 250, 14], ['f', 3, 0.3], ['s', 1000, 0.15], ['s', 3000, 0.05]]; // kumar kazandırmaz: ortalama ~170 simit (bedelin ~%60'ı); 1000 ~667'de, 3000 ~2000'de bir. Balık seyrek: çıkan balıkla yeniden çevrilir
+// Ayar: WHEEL (tür s=simit / f=balık / p=sıradaki uçuşa bu güçle başla / r=bedava bir çevirme daha, değer, ağırlık %), SPIN_FISH, SPIN_SIMIT. Bedava ve ücretli çevirme aynı çark.
+// Kumar kazandırmaz: ortalama dönüş simitle çevirmede ~%79, balıkla ~%88 (balık 253, güç 40 simit sayılır). Değiştirince node tests/wheel.cjs
+const WHEEL = [['s', 150, 20], ['f', 1, 7], ['s', 200, 17], ['p', 'magnet', 8], ['s', 500, 6], ['s', 250, 15], ['r', 1, 6.8], ['s', 1000, 1], ['s', 300, 12], ['p', 'double', 7], ['s', 3000, 0.2]];
+const KEY_EXTRA = 'simit-martisi-extraspin', KEY_STARTPW = 'simit-martisi-startpw'; // çarktan kazanılan ek çevirme sayısı; sıradaki uçuşları bekleyen güçler (dizi, uçuş başına biri)
+let hideExtra = 0; // çark dönerken kazanılan ek çevirme henüz görünmesin
+const extraSpins = () => Math.max(0, (+store.get(KEY_EXTRA, 0) | 0) - hideExtra);
+const startPws = () => { const l = store.get(KEY_STARTPW, []); return Array.isArray(l) ? l.filter(k => POWER[k]) : []; };
 let spinArmT = 0, spinArmK = ''; // ücretli çevirme onayı bekliyor mu, hangi düğme ('f' balık, 's' simit) (aşağıda spinWheel)
 // her ücretli çevirmeden önce sorulur; o gün kaçıncı çevirmeyse o laf gelir, liste bitince 4. laftan başa döner (kumardan tatlı bir uzak durma)
 const SPIN_WARN = ['Emin misin?', 'Yapma!!?', 'Kumar kötüdür, git buradan -_-', 'Kasa hep kazanır :)', 'O simitle bir martı doyardı…', 'Annen bunu biliyor mu?', 'Bak, martılar sana bakıyor.', 'Çark döner, simit gider.', 'Son kez soruyorum: emin misin?', 'Tamam, ben karışmam ¯\_(ツ)_/¯'];
 const KEY_SPINWARN = 'simit-martisi-spin-warn';
 const spinWarnN = () => { const w = store.get(KEY_SPINWARN, null); return w && w.d === dayKey() ? w.n : 0; };
 const spinWarn = () => { const n = spinWarnN(), L = SPIN_WARN.length; return SPIN_WARN[n < L ? n : 3 + (n - L) % (L - 3)]; };
-const SPIN_FISH = 1, SPIN_SIMIT = 280, WHEEL_COL = ['#f0a04b', '#fff4e2', '#3fb6a8', '#fff4e2', '#e5484d', '#fff4e2', '#6a5acd', '#ffc23a'];
+const SPIN_FISH = 1, SPIN_SIMIT = 280, WHEEL_COL = ['#f0a04b', '#fff4e2', '#3fb6a8', '#fff4e2', '#e5484d', '#fff4e2', '#6a5acd', '#ffc23a', '#3a8fd6', '#fff4e2', '#ffc23a'];
 let wheelRot = 0, spinning = false, wheelBuilt = false;
 const KEY_FREESPIN = 'simit-martisi-freespin';
-const freeSpin = () => { const k = store.get(KEY_FREESPIN, ''); return k !== dayKey() && !ahead(k); }; // günde bir bedava çevirme
-const FREE_W = [97, 3]; // bedava çevirme yalnız iki dilimde durur: 100 simit (%97) ya da 1 balık (%3); ücretli çarkın ikramiyeleri bedavada yok
+const dayFree = () => { const k = store.get(KEY_FREESPIN, ''); return k !== dayKey() && !ahead(k); }; // günde bir bedava çevirme
+const freeSpin = () => dayFree() || extraSpins() > 0;
 function buildWheel() {
   if (wheelBuilt) return; wheelBuilt = true;
   const n = WHEEL.length, a = (Math.PI * 2) / n, pt = (r, t) => `${(Math.sin(t) * r).toFixed(2)} ${(-Math.cos(t) * r).toFixed(2)}`;
@@ -3822,9 +3856,10 @@ function buildWheel() {
   WHEEL.forEach(([k, v], i) => {
     const t0 = i * a, t1 = t0 + a, mid = ((t0 + a / 2) * 180) / Math.PI, dark = WHEEL_COL[i] !== '#fff4e2' && WHEEL_COL[i] !== '#ffc23a';
     h += `<path d="M0 0 L${pt(94, t0)} A94 94 0 0 1 ${pt(94, t1)} Z" fill="${WHEEL_COL[i]}" stroke="#2a2552" stroke-width="1.5"/>`;
-    const lbl = v >= 10000 ? `${v / 1000}K` : fmt(v), col = dark ? '#fff4e2' : '#2a1503';
-    h += `<g transform="rotate(${mid})"><use href="#${k === 'f' ? 'i-fish' : 'i-simit'}" x="-9" y="-86" width="18" height="18"/>`
-      + `<text y="-56" text-anchor="middle" font-size="${lbl.length > 4 ? 15 : 17}" fill="${col}">${lbl}</text></g>`;
+    const lbl = k === 'r' ? '+1' : k === 'p' ? '' : fmt(v), col = dark ? '#fff4e2' : '#2a1503';
+    h += `<g transform="rotate(${mid})">${k === 'p' ? `<g color="${POWER[v].color}"><circle cy="-70" r="15" fill="#fff" stroke="#2a2552" stroke-width="1"/>${ICON_SVG[v].replace('<svg ', '<svg x="-11" y="-81" width="22" height="22" ')}</g>`
+      : k === 'r' ? `<path d="M6.5 -81.5 A8 8 0 1 0 8 -75" fill="none" stroke="${col}" stroke-width="3"/><path d="M10.5 -86 L9.5 -77 L2.5 -81 Z" fill="${col}"/>` : `<use href="#${k === 'f' ? 'i-fish' : 'i-simit'}" x="-9" y="-88" width="18" height="18"/>`}`
+      + `<text y="-56" text-anchor="middle" font-size="${lbl.length > 4 ? 11.5 : 14.5}" fill="${col}">${lbl}</text></g>`;
   });
   for (let i = 0; i < n; i++) h += `<circle cx="${pt(96, i * a).split(' ')[0]}" cy="${pt(96, i * a).split(' ')[1]}" r="2.6" fill="#fff4e2"/>`;
   $('wheel').innerHTML = `<g id="wheelRot">${h}</g>`;
@@ -3866,12 +3901,12 @@ function spinWheel(pay) {
     return renderWheelUi(tr(pay === 'f' ? 'Yeterli balık yok' : 'Yeterli simit yok'));
   }
   $('spinFree').dataset.on = pay === 'free' ? '1' : '';
-  if (pay === 'free') store.set(KEY_FREESPIN, dayKey()); else if (pay === 'f') setFish(fish - SPIN_FISH); else wallet -= SPIN_SIMIT;
+  if (pay === 'free') { if (dayFree()) store.set(KEY_FREESPIN, dayKey()); else store.set(KEY_EXTRA, extraSpins() - 1); } else if (pay === 'f') setFish(fish - SPIN_FISH); else wallet -= SPIN_SIMIT;
   let x = Math.random() * WHEEL.reduce((s, w) => s + w[2], 0), i = 0;
   while ((x -= WHEEL[i][2]) > 0) i++;
-  if (pay === 'free') i = Math.random() * (FREE_W[0] + FREE_W[1]) < FREE_W[0] ? 0 : 1; // dilim 0: 100 simit, dilim 1: 1 balık
   const [k, v] = WHEEL[i];
-  if (k === 'f') setFish(fish + v); else wallet += v;
+  if (k === 'f') setFish(fish + v); else if (k === 's') wallet += v;
+  else if (k === 'r') { store.set(KEY_EXTRA, extraSpins() + 1); hideExtra = 1; } else store.set(KEY_STARTPW, startPws().concat(v));
   store.set(KEY_WALLET, wallet);
   // dilim i'nin ortası iğneye (tepeye) gelsin: birkaç tam tur + dilim içinde küçük sapma
   const seg = 360 / WHEEL.length, c = i * seg + seg / 2 + rand(-seg * 0.32, seg * 0.32);
@@ -3885,11 +3920,11 @@ function spinWheel(pay) {
     const g = document.getElementById('wheelRot'); if (g) g.setAttribute('transform', `rotate(${wheelRot.toFixed(2)})`);
     const tick = Math.floor(wheelRot / seg); if (tick !== lastTick) { lastTick = tick; sfx.click(); }
     if (u < 1) return requestAnimationFrame(step);
-    wheelRot %= 360; spinning = false; $('spinFree').dataset.on = '';
+    wheelRot %= 360; spinning = false; hideExtra = 0; $('spinFree').dataset.on = '';
     const big = k === 's' && v >= 2500;
     sfx.gold(); vibrate(big ? [40, 40, 40, 40, 80] : [20, 30, 20]);
-    const what = k === 'f' ? `<b>+${fmt(v)}</b> ${tr('balık')}` : `<b>+${fmt(v)}</b> ${tr('simit')}`;
-    renderWheelUi((v >= 10000 ? `${tr('Büyük ikramiye!')} ` : big ? `${tr('Harika!')} ` : '') + what);
+    const what = k === 'p' ? `${tr('Sıradaki uçuşta')}: <b>${esc(tr(POWER[v].name))}</b>` : k === 'r' ? `<b>+1</b> ${tr('Bedava çevir')}` : k === 'f' ? `<b>+${fmt(v)}</b> ${tr('balık')}` : `<b>+${fmt(v)}</b> ${tr('simit')}`;
+    renderWheelUi((big ? `${tr('Harika!')} ` : '') + what);
     $('titleWallet').textContent = walletTxt(); $('titleFish').textContent = fmt(fish);
   };
   requestAnimationFrame(step);
@@ -4425,6 +4460,11 @@ let shadowWant = true;
 let quality = QTOP, qFrames = 0, qTime = 0, fpsSmooth = 60, qWarm = 4, qGood = 0, qMax = QTOP;
 // ?q=0|1|2|3 kaliteyi sabitler (otomatik ayar kapanır) — ölçüm ve test için
 const qLock = /^[0123]$/.test(QS.get('q') || '') ? +QS.get('q') : -1;
+// öğrenilen kalite saklanır: zayıf telefon her açılışta ağır ayardan başlayıp ilk uçuşta yeniden düşmesin. max (çıkılamayan basamak) 3 gün sonra unutulur, yeniden denenir
+const KEY_Q = 'simit-martisi-quality';
+let qUp = -1; // uçuşta yükseltme yapılmaz (tampon yeniden ayrılırken kare düşer): menüye ya da oyun sonuna dönünce uygulanır
+function saveQ() { if (qLock < 0 && MOBILE) store.set(KEY_Q, { q: quality, max: qMax, t: Date.now() }); }
+function applyQUp() { if (qUp > quality) { setQuality(qUp); qGood = -1; saveQ(); } qUp = -1; }
 function setQuality(q) {
   quality = q;
   renderer.setPixelRatio(Math.min(DPR, PR[q]));
@@ -4629,8 +4669,8 @@ function frame() {
     if (qTime > 2.5) {
       const f = qFrames / qTime;
       if (qLock >= 0) {}
-      else if (f < 42 && quality > 0) { if (qGood < 0) qMax = quality - 1; setQuality(quality - 1); qGood = 0; }
-      else if (f > 56 && quality < qMax && ++qGood >= 4) { setQuality(quality + 1); qGood = -1; } // -1: yeni çıkıldı
+      else if (f < 42 && quality > 0) { if (qGood < 0) qMax = quality - 1; qUp = -1; setQuality(quality - 1); qGood = 0; saveQ(); }
+      else if (f > 56 && quality < qMax && ++qGood >= 4) { if (MOBILE) { qUp = quality + 1; qGood = 0; } else { setQuality(quality + 1); qGood = -1; } } // -1: yeni çıkıldı
       else if (f <= 56 && qGood > 0) qGood = 0;
       qFrames = 0; qTime = 0;
     }
@@ -5004,7 +5044,7 @@ function frame() {
     }
     if (!f.done && state === 'play' && u > 0.2 && u < 0.8 && Math.abs(g.x - x) < 1.7 && Math.abs(g.z - f.z) < 2 && Math.abs(g.y - y) < 1.8) {
       f.done = true;
-      if (!fishRun && dist >= FISH_MIN_M && fishToday() < FISH_DAY && Math.random() < fishCatch * (perk('fisher') ? 1.25 : 1)) catchFish(f); else slipFish(f); // ikinci kilit: erken ya da kotası dolmuşken asla yakalanmaz
+      if (!fishRun && dist >= FISH_MIN_M && fishToday() < FISH_DAY && Math.random() < fishCatch * fishK()) catchFish(f); else slipFish(f); // ikinci kilit: erken ya da kotası dolmuşken asla yakalanmaz
     }
   }
   if (MOBILE) for (const s of simits) { const far = g.z - s.z > SIMIT_VIEW; if (far && s.mesh.visible) { s.mesh.visible = false; s.culled = true; } else if (!far && s.culled) { s.mesh.visible = true; s.culled = false; } }
@@ -5228,7 +5268,7 @@ function judgeTurn(u) {
 function hungerTick(dt) {
   if (weather === 'snow' || tutorialPending) { if (shownFull >= 0) { show('hungry', false); shownFull = -1; } return; }
   const was = full;
-  if (dist >= 50) full = Math.max(0, full - dt / (city.hunger || 8) * (perk('buoy') ? 0.8 : perk('durum') ? 0.82 : 1)); // Can simidi %20, Dürüm martı %18 yavaş acıkır (en güçlüsü işler)
+  if (dist >= 50) full = Math.max(0, full - dt / (city.hunger || 8) * (setIs('chef') ? 0.7 : perk('buoy') ? 0.8 : perk('durum') ? 0.82 : 1)); // Can simidi %20, Dürüm martı %18 yavaş acıkır (en güçlüsü işler)
   if (was >= 0.25 && full < 0.25) { sfx.shiver(); vibrate(20); } // titreme başladı: 2 sn sonra düşer
   starve = full < 0.25; // son çeyrek (8 sn'lik barda son 2 sn): martı titrer, başı düşer
   if (full <= 0) { crash('açlıktan'); if (state === 'play') full = 0.35; } // açlıktan düşer (kalkan yutarsa biraz doyar)
@@ -5353,7 +5393,9 @@ function resize() {
   camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
-setQuality(qLock >= 0 ? qLock : MOBILE ? 2 : QTOP);
+{ const s = MOBILE && qLock < 0 ? store.get(KEY_Q, null) : null, n = v => Number.isInteger(v) && v >= 0 && v <= QTOP;
+  if (s && n(s.q) && n(s.max) && Date.now() - s.t < 3 * 864e5) qMax = Math.max(s.q, s.max);
+  setQuality(qLock >= 0 ? qLock : MOBILE ? (s && n(s.q) ? s.q : 2) : QTOP); }
 // telefon belleği sıkışınca GPU bağlamı düşebilir (siyah ya da bozuk ekran): uçuşu durdur, geri gelince sayfayı tazele
 renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); if (state === 'play') pause(); });
 renderer.domElement.addEventListener('webglcontextrestored', () => location.reload());
@@ -5417,6 +5459,22 @@ setTimeout(() => sync(), 1500); // açılışta bekleyen skor (yarıda kalan gö
   scene.remove(warm);
 }
 requestAnimationFrame(frame);
+// compile() yalnız derler; sürücü asıl işi ilk çizimde yapar (kalkışta 80-140 ms donma). Menüde boş anlarda her program alansız bir üçgenle bir kez çizilir
+function warmProgram(p) {
+  const gl = renderer.getContext();
+  try {
+    p.getUniforms(); gl.useProgram(p.program);
+    const unit = { [gl.SAMPLER_2D]: 0, [gl.SAMPLER_CUBE]: 1, [gl.SAMPLER_2D_SHADOW]: 2, [gl.SAMPLER_3D]: 3, [gl.SAMPLER_2D_ARRAY]: 4 }; // farklı türler aynı birimi paylaşırsa çizim hata verir
+    for (let i = 0, n = gl.getProgramParameter(p.program, gl.ACTIVE_UNIFORMS); i < n; i++) {
+      const u = gl.getActiveUniform(p.program, i); if (!u || !(u.type in unit)) continue;
+      gl.uniform1iv(gl.getUniformLocation(p.program, u.name), new Int32Array(u.size).fill(unit[u.type]));
+    }
+    gl.bindVertexArray(null); gl.drawArraysInstanced(gl.TRIANGLES, 0, 3, 1);
+  } catch (e) {}
+  renderer.resetState(); // three.js'in durum önbelleği elle değişti
+}
+setTimeout(() => preBuild((renderer.info.programs || []).slice().map(p => () => warmProgram(p))), 1200);
+setTimeout(() => preBuild([-1, 1].map(s => () => salonGeo(s * SALON_EDGE_X, SALON_EDGE_G)).concat(commonGeoJobs())), 1500);
 
 // deneme (yalnız localhost): ?gece3 → Gece martısı giyili + saat 03 sayılır, gardırop açılır · ?amk → gardırop Deri sekmesinde açılır, Ar.Me.Ka bir kez kendiliğinden fışkırır
 if (QS.has('gece3') || QS.has('amk')) {

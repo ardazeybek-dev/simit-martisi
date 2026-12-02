@@ -284,21 +284,21 @@ export function syncBatches(scene, camera) {
       _sph.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); _sph.radius *= 1.3;
       if (!_frus.intersectsSphere(_sph)) return;
     }
-    const key = o.geometry.id + ':' + o.material.id;
+    const key = o.geometry.id * 2 + (o.material === goldMat ? 1 : 0); // sayı anahtar: kare başına yüzlerce yazı üretip çöp toplamayı tetiklemesin
     let b = batches.get(key);
     if (!b || b.n >= b.cap) b = growBatch(scene, key, o, b);
     o.matrixWorld.toArray(b.im.instanceMatrix.array, b.n * 16); b.n++;
     if (o.castShadow) b.im.castShadow = true;
     if (o.receiveShadow) b.im.receiveShadow = true;
   });
-  for (const [key, b] of batches) {
+  batches.forEach((b, key) => {
     b.im.count = b.n; b.im.visible = b.n > 0;
     if (b.n) { // yalnızca kullanılan kısım GPU'ya gider (tampon iki katına büyüyerek ayrılıyor)
       b.idle = 0; const im = b.im.instanceMatrix; im.clearUpdateRanges(); im.addUpdateRange(0, b.n * 16); im.needsUpdate = true;
       if (b.im.parent !== scene) scene.add(b.im);
     }
     else if (++b.idle > 600) { scene.remove(b.im); b.im.dispose(); batches.delete(key); } // uzun süre kullanılmayan
-  }
+  });
 }
 function growBatch(scene, key, m, old) {
   const cap = old ? old.cap * 2 : 16, im = new THREE.InstancedMesh(m.geometry, instMat(m.material), cap);
@@ -620,6 +620,8 @@ function sailboatGeo_(ci, mo = 0) {
   }
   return (sailCache[key] = k.build());
 }
+// uçuşta ilk çıktığında kurulup kareyi düşüren ortak maketler: menüde boş anlarda birer birer kurulur (main.js preBuild)
+export const commonGeoJobs = () => [...SAIL_COLS.flatMap((_, c) => SAIL_MOTIFS.map((_, m) => () => sailboatGeo(c, m))), ...FISH_COLS.map((_, i) => () => fishingBoatGeo(i)), ...KITE_COLS.map((_, i) => () => kiteAssets(i))];
 export function makeSailboat(ci = (Math.random() * SAIL_COLS.length) | 0, mo = (Math.random() * SAIL_MOTIFS.length) | 0) {
   const g = new THREE.Group();
   const h = new THREE.Mesh(sailboatGeo(ci, mo), vcMat); h.castShadow = true; g.add(h);
@@ -2082,7 +2084,7 @@ function salonGeo_(tx, gap = SALON_GAP) { // gap: geçidin yarı genişliği
   for (let z = -Lz / 2; z <= Lz / 2 + 0.01; z += 3.5) k.add(new THREE.BoxGeometry(gap * 2 + 0.2, 0.12, 0.14), 0xf3efe6, tx, SALON_TOP - 0.1, z); // geçidin tavan kirişleri
   gk.add(new THREE.BoxGeometry(gap * 2, 0.05, Lz), 0xffffff, tx, SALON_TOP - 0.15, 0); // cam tavan
   const out = { solid: k.build(), glass: gk.build() };
-  salonCache.set(tx, out);
+  salonCache.set(key, out);
   return out;
 }
 // Vapur çeşitleri. Genişlik hep ±4: şerit = gövde, martı küpeşte içinde kalır (main.js EDGE). Boy, pruva/kıç, bantlar, pencere sırası, köşk ve baca değişir.

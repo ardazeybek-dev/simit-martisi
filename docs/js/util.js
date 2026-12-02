@@ -73,8 +73,19 @@ export function kitStep(ms) { // kuyruk bittiyse true
   } finally { Math.random = R; }
   return !jobs.length;
 }
+// three.js'in toNonIndexed'i köşeleri tek tek iter (açılışın en pahalı işlerinden); Kit yalnız konum, normal ve rengi kullanır: doğrudan dizi kopyası
+function flat(geo) {
+  const ix = geo.index.array, n = ix.length, out = new THREE.BufferGeometry();
+  for (const name of ['position', 'normal', 'color']) {
+    const at = geo.attributes[name]; if (!at) continue;
+    const s = at.itemSize, a = at.array, b = new Float32Array(n * s);
+    for (let i = 0, o = 0; i < n; i++) for (let k = 0, j = ix[i] * s; k < s; k++) b[o++] = a[j++];
+    out.setAttribute(name, new THREE.BufferAttribute(b, s));
+  }
+  return out;
+}
 const partOf = p => { // tembel parça: geometri (make), kopya ve dönüşüm şimdi yapılır
-  const geo = p.make ? p.make() : p.geo, g = geo.index ? geo.toNonIndexed() : p.make ? geo : geo.clone();
+  const geo = p.make ? p.make() : p.geo, g = geo.index ? flat(geo) : p.make ? geo : geo.clone();
   return p.m ? g.applyMatrix4(p.m) : g;
 };
 export class Kit {
@@ -84,7 +95,7 @@ export class Kit {
   add(geo, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = sx, sz = sx) {
     _m.compose(_p.set(x, y, z), _q.setFromEuler(_e.set(rx, ry, rz)), _s.set(sx, sy, sz));
     if (lazy) { this.parts.push({ geo, m: _m.clone(), color }); return this; }
-    const g = geo.index ? geo.toNonIndexed() : geo.clone();
+    const g = geo.index ? flat(geo) : geo.clone();
     g.applyMatrix4(_m);
     this.parts.push({ g, color });
     return this;
@@ -93,7 +104,7 @@ export class Kit {
   addMade(make, color) {
     if (lazy) { this.parts.push({ make, color }); return this; }
     const g = make();
-    this.parts.push({ g: g.index ? g.toNonIndexed() : g, color });
+    this.parts.push({ g: g.index ? flat(g) : g, color });
     return this;
   }
   // smooth: parçaların kendi normalleri korunur (küre, silindir yumuşak; kutu köşeli kalır). Yoksa her yüz düz gölgelenir.

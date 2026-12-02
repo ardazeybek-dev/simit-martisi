@@ -1301,3 +1301,15 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 @keyframes amkRain { 0% { opacity: 0; transform: translateY(0) rotate(0) scale(var(--s)); } 10% { opacity: 1; } 100% { opacity: 1; transform: translateY(120vh) rotate(var(--r)) scale(var(--s)); } }
 @keyframes amkFly { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.2); } 12% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--r)) scale(var(--s)); } }
 @keyframes amkBig { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); } 25%, 70% { transform: translate(-50%, -50%) scale(1); filter: brightness(1.4); } 45% { filter: brightness(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.1); } }
+
+/* gardırop: Setler sekmesi */
+.set-row { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 2px solid transparent; border-radius: 12px; background: rgba(255, 255, 255, .1); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.set-row.on { border-color: #ffc23a; background: rgba(255, 194, 58, .18); }
+.set-i { display: flex; flex: none; gap: 2px; }
+.set-i i { width: 34px; height: 34px; }
+.set-i svg { width: 100%; height: 100%; }
+.set-i .no { filter: grayscale(1); opacity: .4; }
+.set-t { flex: 1; min-width: 0; }
+.set-t b, .set-t small { display: block; line-height: 1.25; }
+.set-t small { font-size: 12px; opacity: .85; }
+.set-row em { flex: none; font-style: normal; font-weight: 800; }

@@ -241,7 +241,7 @@ export async function fetchBoard() {
 // Eski cihaz kod alır: simit-martisi* kayıtlarının ham kopyası sunucuya gider (transfer_make, 15 dk, tek kullanım).
 // Yeni cihaz kodu girer: kimlik + kopya gelir, buradaki ilerleme silinir, sayfa yenilenir. Taşınmayanlar: profil (sunucudan
 // yeniden kurulur), bekleyen skor, gelmiş hediyeler (iki cihazda birden cüzdana eklenmesin), cihaz ayarları, sıfırlama işaretleri.
-const NO_MOVE = /^simit-martisi-(profile|pending|gift|gift-fish|gift-week|settings|spin-warn)$|-reset-/;
+const NO_MOVE = /^simit-martisi-(profile|pending|gift|gift-fish|gift-week|settings|spin-warn|quality)$|-reset-/;
 const movable = k => !!k && k.startsWith('simit-martisi') && !NO_MOVE.test(k);
 export const fmtCode = c => String(c || '').replace(/^(.{4})(.{4})$/, '$1-$2');
 // dönen: kod | 'net' (ağ yok) | 'err' (sunucu reddetti)
