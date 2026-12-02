@@ -3665,12 +3665,13 @@ const ACH = [
   { id: 'dolphin', name: 'Yunus dostu', text: 'Toplam {n} yunusun üstünden geç', n: [100, 600, 2000, 3000, 5000, 8000, 12000, 20000, 35000] },
   { id: 'bridge', name: 'Köprü altı', text: 'Toplam {n} kez köprü altından geç', n: [30, 150, 500, 800, 1200, 1800, 2500, 4000, 6000] },
   { id: 'runs', name: 'Sadık martı', text: '{n} kez uç', n: [100, 500, 2000, 3000, 5000, 7500, 10000, 15000, 25000] },
+  { id: 'playH', name: 'Zaman yolcusu', text: 'Toplam {n} saat oyna', n: [1, 3, 5, 10, 20, 35, 50, 75, 100] },
   { id: 'owned', name: 'Moda martı', text: '{n} kostüm al', n: [3, 5, 8, 10, 12, 14, 15, 16, 17] },
 ];
 // v3.9.3: üç evre (bronz, gümüş, altın), her evrede üç nokta: dokuz adım. Eski üç kademe = bronz evre (alınmış ödüller yerinde kalır)
 const ACH_R = [25, 50, 75, 100, 150, 200, 300, 450, 700], ACH_STEPS = 9;
 // her başarımın kendi simgesi (hepsi aynı madalya olunca liste şablon gibi duruyordu)
-const ACH_ICON = { simit: 'i-simit', gold: 'i-sun', maxDist: 'i-pin', maxScore: 'i-trophy', maxCombo: 'i-bolt', steal: 'i-hand', near: 'i-near', turn: 'i-turn', dolphin: 'i-wave', bridge: 'i-bridge', runs: 'i-play', owned: 'i-hanger' };
+const ACH_ICON = { simit: 'i-simit', gold: 'i-sun', maxDist: 'i-pin', maxScore: 'i-trophy', maxCombo: 'i-bolt', steal: 'i-hand', near: 'i-near', turn: 'i-turn', dolphin: 'i-wave', bridge: 'i-bridge', runs: 'i-play', playH: 'i-clock', owned: 'i-hanger' };
 const ach = Object.assign({ st: {}, got: {} }, store.get(KEY_ACH, {}));
 let achRun = {}; // bu uçuşta istatistiğe eklenmiş olan (ikinci şansta iki kez sayılmasın)
 function achVal(id) {
@@ -3678,6 +3679,7 @@ function achVal(id) {
   if (id === 'maxScore') return Math.max(s.maxScore || 0, best);
   if (id === 'maxDist') return s.maxDist || 0; // varılan iskelenin metresi eklenmez: v3.3'te hat uzayınca uçulmamış metre sayılıyordu (eski varışlar taşımada kayda geçti)
   if (id === 'owned') return look.owned.length;
+  if (id === 'playH') return Math.floor((s.playSec || 0) / 360) / 10; // saat, onda birlik
   return s[id] || 0;
 }
 const achTier = id => ACH.find(a => a.id === id).n.filter(n => achVal(id) >= n).length;
