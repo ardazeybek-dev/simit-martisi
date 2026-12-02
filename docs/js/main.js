@@ -3248,11 +3248,12 @@ function renderWardrobe() {
     b.classList.toggle('on', b.dataset.tab === wardTab);
     const n = b.dataset.tab === wardTab ? 0 : freshIn(b.dataset.tab);
     let i = b.querySelector('.badge'); if (!i) { i = document.createElement('i'); i.className = 'badge'; b.appendChild(i); }
-    i.textContent = n; i.classList.toggle('hidden', !n);
+    const hint = b.dataset.tab === 'setler' && wardTab !== 'setler' && !store.get(KEY_SETSEEN, false); // setler sekmesine hiç bakılmadıysa "!"
+    i.textContent = hint ? '!' : n; i.classList.toggle('hidden', !n && !hint);
   }
   renderSlots();
   const box = $('costumes'); box.textContent = '';
-  if (wardTab === 'setler') { renderSets(box); show('cosAct', false); return; }
+  if (wardTab === 'setler') { store.set(KEY_SETSEEN, true); renderSets(box); show('cosAct', false); return; }
   for (const c of COSTUMES) {
     if (tabOf(c) !== wardTab) continue;
     const own = look.owned.includes(c.id), on = look.on.includes(c.id);
@@ -3282,8 +3283,10 @@ function renderWardrobe() {
   else if (!own) act.innerHTML = `${tr('Satın al')} <svg class="ico"><use href="#i-simit"/></svg>${fmt(priceOf(c))}`;
   else act.textContent = look.on.includes(c.id) ? tr('Çıkar') : tr('Giy');
 }
+const KEY_SETSEEN = 'simit-martisi-setseen';
 // Setler sekmesi: her set parçaları ve bonusuyla; hepsi alınmışsa dokunuş giydirir (giyiliyse çıkarır), eksikse yalnız önizler ve eksiği söyler
 function renderSets(box) {
+  const tip = document.createElement('p'); tip.className = 'set-tip'; tip.textContent = tr('Üç parçayı birlikte giy, bonusu kazan!'); box.appendChild(tip);
   for (const st of SETS) {
     const has = st.ids.filter(id => look.owned.includes(id)).length, on = st.ids.every(id => look.on.includes(id)), b = document.createElement('button');
     b.className = 'set-row' + (on ? ' on' : ''); b.dataset.set = st.ids[0];
@@ -3335,7 +3338,12 @@ function pickCostume(c) {
   if (look.on.includes(c.id)) sfx.click(); else { sfx.wear(c.slot, c.id); podSpark(c, 16, 3); }
   flapBurst = 1;
   const own = look.owned.includes(c.id);
-  $('wardNote').textContent = PERKS[c.id] ? `★ ${tr(PERKS[c.id])}` : ''; // özellik varsa yazar
+  const st = SETS.find(x => x.ids.includes(c.id)), note = $('wardNote');
+  note.textContent = PERKS[c.id] ? `★ ${tr(PERKS[c.id])}` : ''; // özellik varsa yazar
+  if (st) { // hangi setin parçası: dokununca Setler sekmesi açılır
+    const b = document.createElement('button'); b.className = 'set-link'; b.textContent = `${tr(st.name)} ${fmt(st.ids.filter(id => look.owned.includes(id)).length)}/${fmt(st.ids.length)} · ${tr(setPerk(st))} ›`;
+    b.addEventListener('click', e => { e.stopPropagation(); setWardTab('setler'); }); note.appendChild(b);
+  }
   renderWardrobe();
   eggTap(c.id);
 }

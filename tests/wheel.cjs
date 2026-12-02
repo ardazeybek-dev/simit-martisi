@@ -14,7 +14,7 @@ const ev = f => WHEEL.reduce((s, [k, v, w]) => s + w / sum * (k === 's' ? v : k 
 console.log(`simit spin returns ${(100 * ev(281) / SIMIT).toFixed(1)}% at most, fish spin ${(100 * ev(SELL) / SELL).toFixed(1)}%, at least the cost back: ${WHEEL.filter(([k, v]) => k === 'f' || (k === 's' && v >= SIMIT)).reduce((s, w) => s + w[2], 0).toFixed(1)}%`);
 ok(Math.abs(sum - 100) < 1e-9, 'weights add up to 100'); ok(COL.length === WHEEL.length, 'one colour per slice');
 ok(ev(281) < SIMIT * 0.92 && ev(SELL) < SELL * 0.92, 'the wheel does not pay');
-const texts = ['Setler', 'Sıradaki uçuşta', ...[...main.slice(main.indexOf('const SETS = ['), main.indexOf('const SET_PERK')).matchAll(/(?:name|perk): '([^']+)'/g)].map(m => m[1])];
+const texts = ['Üç parçayı birlikte giy, bonusu kazan!', 'Setler', 'Sıradaki uçuşta', ...[...main.slice(main.indexOf('const SETS = ['), main.indexOf('const SET_PERK')).matchAll(/(?:name|perk): '([^']+)'/g)].map(m => m[1])];
 for (const f of ['i18n.js', ...fs.readdirSync(path.join(JS, 'lang')).map(x => 'lang/' + x)]) { const t = fs.readFileSync(path.join(JS, f), 'utf8'); for (const s of texts) if (t.split(`"${s}":`).length - 1 + t.split(`'${s}':`).length - 1 < (f === 'i18n.js' ? 3 : 1)) ok(false, `${f}: missing "${s}"`); }
 
 const up = () => new Promise(res => { const r = http.get(`http://localhost:${PORT}/`, x => { x.resume(); res(true); }); r.on('error', () => res(false)); });
@@ -39,7 +39,10 @@ const up = () => new Promise(res => { const r = http.get(`http://localhost:${POR
     ok(!(await shown('spinFree')), 'no free spin left'); console.log('      note: ' + await g(() => document.getElementById('wheelNote').textContent));
     await click('spinSimit'); await spin('spinSimit', WHEEL.findIndex(w => w[1] === 500)); ok(await g(() => __game.wallet) === 1000 - SIMIT + 500, 'paid spin: cost taken, 500 paid'); await page.waitForTimeout(4800);
     await click('closeWheel');
-    await g(() => __game.openWardrobe()); await page.waitForTimeout(700); await g(() => document.querySelector('[data-tab=setler]').click()); await page.waitForTimeout(400);
+    await g(() => __game.openWardrobe()); await page.waitForTimeout(700);
+    ok(await g(() => document.querySelector('[data-tab=setler] .badge').textContent) === '!', 'the Sets tab is marked until it is opened'); await g(() => document.querySelector('[data-tab=sapka]').click()); await g(() => document.querySelector('.cos[data-id=chef]').click()); await page.waitForTimeout(500);
+    ok(/1|3/.test(await g(() => document.querySelector('.set-link').textContent)), 'a piece names its set'); if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'piece.png') });
+    await g(() => document.querySelector('.set-link').click()); ok(await g(() => !!document.querySelector('.set-tip') && document.querySelector('[data-tab=setler] .badge').classList.contains('hidden')), 'the set line opens the Sets tab'); await page.waitForTimeout(400);
     await g(() => document.querySelector('[data-set=tray]').click()); ok((await g(() => __game.look.on)).join() === 'tray', 'incomplete set: preview only'); await page.waitForTimeout(300);
     await g(() => document.querySelector('[data-set=chef]').click()); await page.waitForTimeout(500);
     ok((await g(() => __game.look.on)).sort().join() === 'chef,durum,mustache', 'complete set: worn with one tap'); ok(/30/.test(await g(() => document.getElementById('wardSet').textContent)), 'the strip shows the bonus of this set');
