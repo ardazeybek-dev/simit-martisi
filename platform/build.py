@@ -74,6 +74,21 @@ def patch_main(js):
               "  if (isBest) { if (best > 0) PF.happy(); best = final; store.set(KEY_BEST, best); }", "happytime")
     js = sub1(js, "if (firstFrame) { firstFrame = false;", "if (firstFrame) { firstFrame = false; PF.loaded();", "loaded")
 
+    # first minute (CrazyGames: new users land in gameplay immediately): a new player skips the menu
+    js = sub1(js, "if (firstFrame) { firstFrame = false; PF.loaded();",
+              "if (firstFrame) { firstFrame = false; PF.loaded(); if (tutorialPending) setTimeout(() => { if (state === 'title' && !menuModal()) { window.focus(); startGame(); } }, 0);", "auto start")
+    # first impression: the first flight is always in clear weather
+    js = sub1(js, "(ruleOn('fog') ? 'fog' : 'clear') : pickWeather(city.wx);", "(ruleOn('fog') ? 'fog' : 'clear') : tutorialPending ? 'clear' : pickWeather(city.wx);", "first weather")
+    # no menu tap any more, so sound is unlocked by the first key or finger lift (touch pointerdown is no user gesture)
+    js = sub1(js, "  keys[e.code] = true;\n", "  keys[e.code] = true; if (state !== 'paused') audio.unlock();\n", "key unlock")
+    js = sub1(js, "addEventListener('pointerup', padUp);",
+              "addEventListener('pointerup', e => { padUp(e); if (state !== 'paused') audio.unlock(); });", "touch unlock")
+    # one free continue in each of the first 3 flights, when no rewarded ad can be offered.
+    # the flight is counted for the missions here: showOver skips flights that were continued
+    js = sub1(js, "if (state === 'dead' && crashT > 1.4) showOver();",
+              "if (state === 'dead' && crashT > 1.4) { if (!daily && !revives && (ach.st.runs || 0) < 3 && !PF.canReward())"
+              " { countMission('runs'); revive(); } else showOver(); }", "free continue")
+
     # ad break only on "play again" after game over: CrazyGames forbids ads on menu buttons.
     # startGame is blocked while the ad runs
     # leaveOver may first play the record celebration; the ad comes after it, right before the new flight
@@ -125,6 +140,9 @@ def patch_html(html, target):
     html = html.replace(sw.group(0), (
         "<script>\n"
         "  PF.translateDom();\n"
+        # desktop: keys and mouse instead of "slide your finger" (no words, so nothing to translate)
+        "  if (!matchMedia('(pointer: coarse)').matches) document.querySelector('.tut-intro').innerHTML ="
+        " '<b>&larr; &rarr; &nbsp; A D &nbsp; &#x1F5B1;&#xFE0F;</b>';\n"
         "  setTimeout(function () { var m = document.getElementById('loaderMsg'); if (m && document.getElementById('loader'))"
         " m.textContent = PF.t('Oyun yüklenemedi. Bağlantını kontrol edip sayfayı yenile.'); }, 15000);\n"
         "</script>\n"))  # classic script: runs before the deferred main.js module
