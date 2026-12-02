@@ -597,3 +597,28 @@ begin
 end $$;
 revoke all on function submit_score2(uuid, uuid, uuid, int, int, text, int, int) from public;
 grant execute on function submit_score2(uuid, uuid, uuid, int, int, text, int, int) to anon, authenticated;
+
+-- hediyede özel mesaj: note = 'msg:Metin' (hediye ekranında görünür). Mesajı gösteremeyen eski istemci (claim_gifts2) bu satıra dokunmaz;
+-- yeni istemci (3.13.29+) claim_gifts3 ile hepsini alır
+create or replace function claim_gifts2(p_id uuid, p_secret uuid) returns json
+language plpgsql security definer set search_path = public as $$
+declare r json;
+begin
+  if not exists (select 1 from players where id = p_id and secret = p_secret) then raise exception 'unknown player'; end if;
+  with c as (update gifts set claimed_at = now() where player_id = p_id and claimed_at is null and (note is null or note not like 'msg:%') returning amount, fish, note)
+  select json_build_object('simit', coalesce(sum(amount), 0), 'fish', coalesce(sum(fish), 0),
+                           'notes', coalesce(json_agg(note) filter (where note is not null), '[]'::json)) into r from c;
+  return r;
+end $$;
+create or replace function claim_gifts3(p_id uuid, p_secret uuid) returns json
+language plpgsql security definer set search_path = public as $$
+declare r json;
+begin
+  if not exists (select 1 from players where id = p_id and secret = p_secret) then raise exception 'unknown player'; end if;
+  with c as (update gifts set claimed_at = now() where player_id = p_id and claimed_at is null returning amount, fish, note)
+  select json_build_object('simit', coalesce(sum(amount), 0), 'fish', coalesce(sum(fish), 0),
+                           'notes', coalesce(json_agg(note) filter (where note is not null), '[]'::json)) into r from c;
+  return r;
+end $$;
+revoke all on function claim_gifts3(uuid, uuid) from public;
+grant execute on function claim_gifts3(uuid, uuid) to anon, authenticated;

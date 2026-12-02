@@ -5416,14 +5416,14 @@ if (QS.has('go')) setTimeout(() => { if (state === 'title') startGame(); }, 400)
 if (netOn()) refreshBoard();
 // hediye / haftalık ödül: sunucudan gelince cüzdana kendiliğinden eklenmez, bekler (simit-martisi-gift*). Menüde başka pencere yokken
 // ödül toplama ekranı açılır; "Topla" ile cüzdana geçer. Uçuş sırasında gelirse menüye dönünce açılır
-const giftWait = () => ({ n: Math.max(0, Math.floor(+store.get('simit-martisi-gift', 0) || 0)), f: Math.max(0, Math.floor(+store.get('simit-martisi-gift-fish', 0) || 0)), wk: +store.get('simit-martisi-gift-week', 0) || 0 });
+const giftWait = () => ({ n: Math.max(0, Math.floor(+store.get('simit-martisi-gift', 0) || 0)), f: Math.max(0, Math.floor(+store.get('simit-martisi-gift-fish', 0) || 0)), wk: +store.get('simit-martisi-gift-week', 0) || 0, msg: String(store.get('simit-martisi-gift-msg', '') || '') });
 function giftOffer() {
   const g = giftWait();
   if ((!g.n && !g.f) || state !== 'title' || mapping || dressing || document.querySelector('.screen.modal:not(.hidden)')) return; // harita/gardırop modal değil: hediye kartı altında kalıp basılamıyordu
   const sim = '<svg class="ico"><use href="#i-simit"/></svg>', fi = '<svg class="ico"><use href="#i-fish"/></svg>';
   $('giftIco').textContent = g.wk ? '🏆' : '🎁';
   $('giftTitle').textContent = tr(g.wk ? 'Haftalık ödül' : 'Hediye');
-  $('giftText').textContent = g.wk ? tr('Haftalık sıralamada {r}. oldun!').replace('{r}', fmt(g.wk)) : tr('Sana hediye geldi!');
+  $('giftText').textContent = g.wk ? tr('Haftalık sıralamada {r}. oldun!').replace('{r}', fmt(g.wk)) + (g.msg ? ' · ' + g.msg : '') : g.msg || tr('Sana hediye geldi!');
   $('giftAmt').innerHTML = (g.n ? `<span>${sim}<b id="giftN">${fmt(g.n)}</b></span>` : '') + (g.f ? `<span>${fi}<b id="giftF">${fmt(g.f)}</b></span>` : '');
   $('giftTake').disabled = false;
   show('giftPanel'); sfx.record();
@@ -5433,7 +5433,7 @@ function giftTake() {
   const g = giftWait(), w0 = wallet, f0 = fish;
   if ($('giftTake').disabled) return;
   $('giftTake').disabled = true;
-  store.set('simit-martisi-gift', 0); store.set('simit-martisi-gift-fish', 0); store.set('simit-martisi-gift-week', 0);
+  store.set('simit-martisi-gift', 0); store.set('simit-martisi-gift-fish', 0); store.set('simit-martisi-gift-week', 0); store.set('simit-martisi-gift-msg', '');
   wallet += g.n; store.set(KEY_WALLET, wallet); if (g.f) setFish(fish + g.f);
   show('giftPanel', false);
   $('titleWallet').textContent = fmt(w0); $('titleFish').textContent = fmt(f0);

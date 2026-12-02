@@ -95,7 +95,7 @@ async function main() {
       await ctx2.route(/supabase/, r => r.abort());
       await ctx2.route('**/rest/v1/rpc/**', r => {
         const fn = r.request().url().split('/rpc/')[1]; c2.push(fn);
-        if (fn === 'claim_gifts2') return r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message: 'unknown player' }) });
+        if (fn === 'claim_gifts3') return r.fulfill({ status: 400, contentType: 'application/json', body: JSON.stringify({ code: 'P0001', message: 'unknown player' }) });
         r.fulfill({ status: 200, contentType: 'application/json', body: 'null' });
       });
       await ctx2.addInitScript(seed => { if (sessionStorage.getItem('seeded')) return; sessionStorage.setItem('seeded', '1'); localStorage.clear(); for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v); }, SEED);
@@ -105,7 +105,7 @@ async function main() {
       await wait(3000);
       await p2.evaluate(async () => { const n = await import('/js/net.js'); await n.sync(); await n.sync(); });
       const st = await p2.evaluate(() => localStorage.getItem('simit-martisi-profile') + ' off=' + localStorage.getItem('simit-martisi-off'));
-      if (!c2.includes('claim_gifts2')) fail = 'stale case: claim_gifts2 never called';
+      if (!c2.includes('claim_gifts3')) fail = 'stale case: claim_gifts3 never called';
       else if (st !== 'null off=true') fail = 'stale id was kept: ' + st;
       else if (c2.includes('register')) fail = 'stale id case re-registered: ' + c2.join(',');
       await ctx2.close();

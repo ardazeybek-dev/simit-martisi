@@ -151,9 +151,9 @@ async function syncOnce() {
       p = save({ claimed: true });
     }
     if (!giftDone) {
-      // claim_gifts2: { simit, fish, notes: ['week:N', ...] } (haftalık ödülde N = sıra)
+      // claim_gifts3: { simit, fish, notes: ['week:N', 'msg:Metin', ...] } (haftalık ödülde N = sıra; msg = hediye ekranındaki özel mesaj)
       gone = false;
-      const g = await rpc('claim_gifts2', { p_id: p.id, p_secret: p.secret });
+      const g = await rpc('claim_gifts3', { p_id: p.id, p_secret: p.secret });
       // silinmiş hesabın kimliği geri geldiyse: yerel kimlik unutulur, silinmiş sayılır (ad girince yeniden katılır); ilerleme cihazda kalır
       if (g === REJECT && gone) { store.set(KEY_OFF, true); store.set(KEY_PROFILE, null); store.set(KEY_PENDING, null); edits++; return false; }
       if (g !== null && g !== REJECT) {
@@ -161,6 +161,8 @@ async function syncOnce() {
         const s = Math.max(0, +(g && g.simit) || 0), f = Math.max(0, +(g && g.fish) || 0);
         const wk = ((g && g.notes) || []).map(x => /^week:(\d+)$/.exec(x)).filter(Boolean).map(m => +m[1]);
         if (wk.length) store.set('simit-martisi-gift-week', Math.min(...wk));
+        const msg = ((g && g.notes) || []).map(String).filter(x => x.startsWith('msg:')).map(x => x.slice(4, 124)).pop();
+        if (msg) store.set('simit-martisi-gift-msg', msg);
         if (f) store.set('simit-martisi-gift-fish', (+store.get('simit-martisi-gift-fish', 0) || 0) + f);
         if (s) store.set(KEY_GIFT, (+store.get(KEY_GIFT, 0) || 0) + s);
         if ((s || f) && giftCb) giftCb();
@@ -238,7 +240,7 @@ export async function fetchBoard() {
 // Eski cihaz kod alır: simit-martisi* kayıtlarının ham kopyası sunucuya gider (transfer_make, 15 dk, tek kullanım).
 // Yeni cihaz kodu girer: kimlik + kopya gelir, buradaki ilerleme silinir, sayfa yenilenir. Taşınmayanlar: profil (sunucudan
 // yeniden kurulur), bekleyen skor, gelmiş hediyeler (iki cihazda birden cüzdana eklenmesin), cihaz ayarları, sıfırlama işaretleri.
-const NO_MOVE = /^simit-martisi-(profile|pending|gift|gift-fish|gift-week|settings|spin-warn|quality)$|-reset-/;
+const NO_MOVE = /^simit-martisi-(profile|pending|gift|gift-fish|gift-week|gift-msg|settings|spin-warn|quality)$|-reset-/;
 const movable = k => !!k && k.startsWith('simit-martisi') && !NO_MOVE.test(k);
 export const fmtCode = c => String(c || '').replace(/^(.{4})(.{4})$/, '$1-$2');
 // dönen: kod | 'net' (ağ yok) | 'err' (sunucu reddetti)
@@ -274,7 +276,7 @@ export async function claimMoveCode(code) {
   if (r === null) return 'net';
   if (r === REJECT || !r || !r.id || !r.secret || !r.data || typeof r.data !== 'object') return 'bad';
   try {
-    for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (movable(k) || /^simit-martisi-(profile|pending|gift|gift-fish|gift-week)$/.test(k)) localStorage.removeItem(k); }
+    for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (movable(k) || /^simit-martisi-(profile|pending|gift|gift-fish|gift-week|gift-msg)$/.test(k)) localStorage.removeItem(k); }
     for (const [k, v] of Object.entries(r.data)) if (movable(k) && typeof v === 'string') localStorage.setItem(k, v);
     const auto = /^Martı \d{4}$/.test(r.name || ''); // otomatik ad taşınırsa menü yine ad sorar
     localStorage.setItem(KEY_PROFILE, JSON.stringify({ id: r.id, secret: r.secret, name: auto ? '' : r.name, srv: r.name, auto: auto ? r.name : '', cc: r.cc, claimed: true, dirty: false, ccDirty: false }));

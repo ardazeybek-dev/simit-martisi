@@ -45,11 +45,12 @@ async function main() {
   try {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' });
     let net = false;
+    const gifts = [{ simit: 31, fish: 1, notes: ["msg:Penguş'un hediyesi 😉"] }];
     await ctx.route(/supabase/, r => {
       if (!net) return r.abort();
       const fn = r.request().url().split('/rpc/')[1];
       calls.push([fn, r.request().postDataJSON()]);
-      const body = { submit_score2: 3, start_run: '55555555-5555-5555-5555-555555555555', claim_gifts2: { simit: 0, fish: 0, notes: [] }, set_level: 1 }[fn];
+      const body = { submit_score2: 3, start_run: '55555555-5555-5555-5555-555555555555', claim_gifts3: (fn === 'claim_gifts3' && gifts.shift()) || { simit: 0, fish: 0, notes: [] }, set_level: 1 }[fn];
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body === undefined ? null : body) });
     });
     await ctx.addInitScript(seed => {
@@ -75,6 +76,14 @@ async function main() {
     const rank = await page.evaluate(async () => { const n = await import('/js/net.js'); n.startRun(); return n.submitScore(900, 150, 'mugla', 12); });
     const last = calls.filter(c => c[0] === 'submit_score2').pop();
     ok(rank === 3 && last && last[1].p_run === '55555555-5555-5555-5555-555555555555', 'online flight lost its ticket');
+    const card = await page.evaluate(async () => {
+      const $ = id => document.getElementById(id), t = Date.now();
+      while ($('giftPanel').classList.contains('hidden') && Date.now() - t < 8000) { document.querySelectorAll('.modal:not(.hidden) [id^="close"]').forEach(b => b.click()); await new Promise(r => setTimeout(r, 300)); }
+      const out = [$('giftPanel').classList.contains('hidden'), $('giftText').textContent, $('giftAmt').textContent]; $('giftTake').click();
+      return out.concat(JSON.parse(localStorage.getItem('simit-martisi-wallet')), JSON.parse(localStorage.getItem('simit-martisi-fish')), JSON.parse(localStorage.getItem('simit-martisi-gift-msg')));
+    });
+    ok(!card[0] && card[1] === "Penguş'un hediyesi 😉" && card[2] === '311' && card[5] === '', 'gift message: ' + JSON.stringify(card));
+    console.log(JSON.stringify(card));
   } finally {
     await browser.close();
     if (server) try { execSync(`taskkill /pid ${server.pid} /T /F`, { stdio: 'ignore' }); } catch (e) {}
