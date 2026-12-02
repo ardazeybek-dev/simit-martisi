@@ -5456,24 +5456,12 @@ setTimeout(() => sync(), 1500); // açılışta bekleyen skor (yarıda kalan gö
   flats.emit(warm.position, 1, { speed: 1, life: 0.1, size: 0.01, color: 0xffffff });
   updateFx(0);
   parkFar(true); syncBatches(scene); try { renderer.compile(scene, camera); } catch (e) {} // kamera elemesi yok: hepsi derlensin (park edilenler de)
+  // compile() yalnız derler, sürücü asıl işi ilk çizimde yapar (uçuşta takılırdı): hepsi ekran açılmadan bir kez çizilir, ilk kare üstünü kapatır
+  warm.traverse(o => { o.frustumCulled = false; });
+  try { renderer.render(scene, camera); } catch (e) {}
   scene.remove(warm);
 }
 requestAnimationFrame(frame);
-// compile() yalnız derler; sürücü asıl işi ilk çizimde yapar (kalkışta 80-140 ms donma). Menüde boş anlarda her program alansız bir üçgenle bir kez çizilir
-function warmProgram(p) {
-  const gl = renderer.getContext();
-  try {
-    p.getUniforms(); gl.useProgram(p.program);
-    const unit = { [gl.SAMPLER_2D]: 0, [gl.SAMPLER_CUBE]: 1, [gl.SAMPLER_2D_SHADOW]: 2, [gl.SAMPLER_3D]: 3, [gl.SAMPLER_2D_ARRAY]: 4 }; // farklı türler aynı birimi paylaşırsa çizim hata verir
-    for (let i = 0, n = gl.getProgramParameter(p.program, gl.ACTIVE_UNIFORMS); i < n; i++) {
-      const u = gl.getActiveUniform(p.program, i); if (!u || !(u.type in unit)) continue;
-      gl.uniform1iv(gl.getUniformLocation(p.program, u.name), new Int32Array(u.size).fill(unit[u.type]));
-    }
-    gl.bindVertexArray(null); gl.drawArraysInstanced(gl.TRIANGLES, 0, 3, 1);
-  } catch (e) {}
-  renderer.resetState(); // three.js'in durum önbelleği elle değişti
-}
-setTimeout(() => preBuild((renderer.info.programs || []).slice().map(p => () => warmProgram(p))), 1200);
 setTimeout(() => preBuild([-1, 1].map(s => () => salonGeo(s * SALON_EDGE_X, SALON_EDGE_G)).concat(commonGeoJobs())), 1500);
 
 // deneme (yalnız localhost): ?gece3 → Gece martısı giyili + saat 03 sayılır, gardırop açılır · ?amk → gardırop Deri sekmesinde açılır, Ar.Me.Ka bir kez kendiliğinden fışkırır
