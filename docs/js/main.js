@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { rand, pick, clamp, damp, store, vcMat, softMat, canvasTex, seeded, hash, kitLazy, kitStep, kitJob, kitIdle } from './util.js';
-import { MOBILE, renderer, scene, camera, sky, far, farShips, FAR_SHIP_W, updateWater, waveAt, placeSun, sunLight, BEND, BEND2, LEVEL, setHeading, applyWeather, setCityLook, tickFar } from './scene.js';
+import { MOBILE, renderer, scene, camera, sky, far, farShips, FAR_SHIP_W, updateWater, waveAt, placeSun, sunLight, BEND, BEND2, LEVEL, setHeading, applyWeather, setCityLook, tickFar, duskLook, PAL } from './scene.js';
 import { CITIES, cityOf } from './cities.js';
 import { pickWeather, weatherOk, setWeatherFx, updateWeatherFx } from './weather.js';
 import { initShipLights, addShipLights, tickShipLights, tickLamps } from './shiplights.js';
@@ -4594,62 +4594,21 @@ function padTick() {
 // Kostüm paneli açıkken dünya çizilmez: martı ayrı bir sahnede, gün batımında Boğaz'a bakan ahşap bir iskele babasının üstünde durur.
 // Kendi kendine yavaşça döner; parmak/fare ile sürüklenince elle çevrilir, bırakınca savrulup yavaşlar.
 // Oyun mantığı martıyı dünyadaki yerinde sürmeye devam eder; her karede o yer saklanır, çizimden sonra geri konur.
-const pod = { scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(30, 1, 0.1, 120), on: false, parent: null, yaw: 0.6, vel: 0.55, drag: -1, dx: 0, lx: 0, idle: 99, goal: null, // goal: düğmeyle istenen yön (0 arkası, π önü) // idle: parmak kalkalı kaç sn oldu
+const pod = { scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(30, 1, 0.1, 1600), dusk: 0, boats: null, on: false, parent: null, yaw: 0.6, vel: 0.55, drag: -1, dx: 0, lx: 0, idle: 99, goal: null, // goal: düğmeyle istenen yön (0 arkası, π önü) // idle: parmak kalkalı kaç sn oldu
  
   home: { p: new THREE.Vector3(), q: new THREE.Quaternion() }, box: new THREE.Box3(), size: new THREE.Vector3(), ctr: new THREE.Vector3(), f: { ok: false, cx: 0, cz: 0, my: 0 } };
 const _podB = new THREE.Box3(), _podS = new THREE.Vector3(), _podC = new THREE.Vector3();
 pod.cam.layers.enable(1); // toplu çizime alınmış parçalar (models.js syncBatches) burada tek tek çizilir
 {
   const s = pod.scene;
-  // gökyüzü: yukarıda lacivert, ufka doğru mor-pembe-turuncu
-  s.background = canvasTex(4, 256, (g) => { const r = g.createLinearGradient(0, 0, 0, 256);
-    r.addColorStop(0, '#2a3a78'); r.addColorStop(0.35, '#7a4f9a'); r.addColorStop(0.62, '#f08a7a'); r.addColorStop(0.8, '#ffc27a'); r.addColorStop(1, '#ffdca0'); g.fillStyle = r; g.fillRect(0, 0, 4, 256); });
-  s.add(new THREE.HemisphereLight(0xffd8b8, 0x4a3a6a, 1.15));
-  const front = new THREE.DirectionalLight(0xfff0dc, 1.25); front.position.set(1.5, 3, 6); s.add(front);
-  const back = new THREE.DirectionalLight(0xffa860, 1.6); back.position.set(-2, 2.5, -6); s.add(back); // güneşten kontur
-  const FAR = -55, SEA_Y = -0.72;
-  // güneş: ufkun hemen üstünde, sıcak hale
-  const sun = new THREE.Mesh(new THREE.PlaneGeometry(26, 26), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false,
-    map: canvasTex(256, 256, (g) => { const r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-      r.addColorStop(0, 'rgba(255,236,190,1)'); r.addColorStop(0.15, 'rgba(255,190,105,1)'); r.addColorStop(0.19, 'rgba(255,140,80,.55)'); r.addColorStop(0.5, 'rgba(255,120,90,.18)'); r.addColorStop(1, 'rgba(255,140,110,0)');
-      g.fillStyle = r; g.fillRect(0, 0, 256, 256); }) }));
-  sun.position.set(-9, SEA_Y + 5.5, FAR - 4); s.add(sun);
-  // karşı kıyı: tepeler, kubbeler, minareler, kule; iki katman (uzak soluk, yakın koyu), pencerelerde ışık
-  const sky = canvasTex(2048, 384, (g, W, H) => {
-    let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    const hills = (base, amp, col, n) => { g.fillStyle = col; g.beginPath(); g.moveTo(0, H);
-      for (let x = 0; x <= W; x += 16) g.lineTo(x, base - amp * (0.5 + 0.5 * Math.sin(x / 260 + n) * Math.sin(x / 97 + n * 2)));
-      g.lineTo(W, H); g.fill(); };
-    hills(H - 120, 70, 'rgba(160,96,140,.85)', 1.3); // uzak tepeler
-    const dark = '#3a2449';
-    hills(H - 60, 34, dark, 4.1);
-    const mosque = (cx, sc) => { g.fillStyle = dark; const b = H - 60;
-      g.fillRect(cx - 70 * sc, b - 50 * sc, 140 * sc, 50 * sc);
-      g.beginPath(); g.arc(cx, b - 50 * sc, 46 * sc, Math.PI, 0); g.fill();
-      for (const k of [-1, 1]) { g.beginPath(); g.arc(cx + k * 58 * sc, b - 44 * sc, 22 * sc, Math.PI, 0); g.fill(); }
-      g.fillRect(cx - 2 * sc, b - 112 * sc, 4 * sc, 18 * sc);
-      for (const k of [-1, 1, -1.35, 1.35]) { const mx = cx + k * 96 * sc, h = (Math.abs(k) > 1 ? 120 : 150) * sc;
-        g.fillRect(mx - 5 * sc, b - h, 10 * sc, h); g.beginPath(); g.moveTo(mx - 6 * sc, b - h); g.lineTo(mx, b - h - 34 * sc); g.lineTo(mx + 6 * sc, b - h); g.fill();
-        g.fillRect(mx - 8 * sc, b - h * 0.72, 16 * sc, 4 * sc); } };
-    const tower = (cx, sc) => { const b = H - 60; g.fillStyle = dark; g.fillRect(cx - 16 * sc, b - 120 * sc, 32 * sc, 120 * sc);
-      g.beginPath(); g.moveTo(cx - 20 * sc, b - 120 * sc); g.lineTo(cx, b - 170 * sc); g.lineTo(cx + 20 * sc, b - 120 * sc); g.fill(); };
-    for (let x = 0; x < W; x += 14 + rnd() * 24) { const h = 14 + rnd() * 34, w = 12 + rnd() * 18; g.fillStyle = dark; g.fillRect(x, H - 60 - h, w, h + 4);
-      if (rnd() < 0.55) { g.fillStyle = 'rgba(255,214,130,.9)'; g.fillRect(x + 3 + rnd() * (w - 7), H - 60 - h + 5 + rnd() * (h - 10), 3, 3); } }
-    mosque(560, 1.25); mosque(1460, 0.95); tower(1060, 1.1);
-    g.fillStyle = dark; g.fillRect(0, H - 62, W, 62);
-  });
-  sky.anisotropy = 4; sky.wrapS = THREE.RepeatWrapping; sky.repeat.x = 3;
-  const shore = new THREE.Mesh(new THREE.PlaneGeometry(96, 6), new THREE.MeshBasicMaterial({ map: sky, transparent: true, depthWrite: false, fog: false }));
-  shore.position.set(0, SEA_Y + 3 - 0.35, FAR); s.add(shore);
-  // deniz: uzakta gökyüzünün rengini alır, yakında koyu lacivert; güneşin altında parıltı yolu
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(150, 80), new THREE.MeshBasicMaterial({ fog: false,
-    map: canvasTex(512, 512, (g, W, H) => { const r = g.createLinearGradient(0, 0, 0, H);
-      r.addColorStop(0, '#f2a07e'); r.addColorStop(0.18, '#a8608c'); r.addColorStop(0.5, '#3d3a74'); r.addColorStop(1, '#1d2550'); g.fillStyle = r; g.fillRect(0, 0, W, H);
-      let seed = 3; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-      for (let i = 0; i < 420; i++) { const y = Math.pow(rnd(), 1.7) * H, cx = W * 0.44 + (rnd() - 0.5) * (30 + y * 0.5), w = 3 + rnd() * 14 * (1 - y / H * 0.5);
-        g.fillStyle = `rgba(255,${210 + rnd() * 40 | 0},150,${0.55 * (1 - y / H) + 0.08})`; g.fillRect(cx - w / 2, y, w, 1.6 + y / H * 2); }
-      for (let i = 0; i < 220; i++) { const y = rnd() * H, x = rnd() * W; g.fillStyle = `rgba(255,255,255,${0.03 + rnd() * 0.04})`; g.fillRect(x, y, 3 + rnd() * 9, 0.8); } }) }));
-  sea.rotation.x = -Math.PI / 2; sea.position.set(0, SEA_Y, FAR + 40); s.add(sea);
+  // arka plan seçili şehrin kendisi: oyunun gök kubbesi ve uzak dekoru (siluet + ufuk gemileri) her karede ödünç alınır (podDraw).
+  // Deniz ve ışıklar podEnter'da şehrin paletine (akşamsa alacakaranlığa) boyanır; önden iki tekne geçer.
+  pod.hemi = new THREE.HemisphereLight(0xffd8b8, 0x4a3a6a, 1.15); s.add(pod.hemi);
+  const front = new THREE.DirectionalLight(0xfff0dc, 1.25); front.position.set(1.5, 3, 6); s.add(front); pod.front = front;
+  const back = new THREE.DirectionalLight(0xffa860, 1.6); back.position.set(-2, 2.5, -6); s.add(back); pod.back = back; // güneşten kontur
+  const SEA_Y = -0.72; pod.seaY = SEA_Y;
+  pod.sea = new THREE.Mesh(new THREE.PlaneGeometry(3000, 1000), new THREE.MeshBasicMaterial({ fog: false }));
+  pod.sea.rotation.x = -Math.PI / 2; pod.sea.position.set(0, SEA_Y, -480); s.add(pod.sea);
   // iskele babası: ahşap kalas tepeli kalın direk, üstünde halat sarılı
   const plank = canvasTex(256, 256, (g) => { g.fillStyle = '#9a6a3e'; g.fillRect(0, 0, 256, 256);
     for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? '#a7764a' : '#8e5f36'; g.fillRect(0, i * 32, 256, 30); g.fillStyle = '#5e3c1f'; g.fillRect(0, i * 32 + 30, 256, 2);
@@ -4678,6 +4637,24 @@ pod.cam.layers.enable(1); // toplu çizime alınmış parçalar (models.js syncB
 function podEnter() {
   pod.on = true; pod.parent = gull.parent; pod.yaw = 0.6; pod.vel = 0.55; pod.drag = -1; pod.idle = 99; pod.goal = null; turnLabel(); pod.f.ok = false;
   pod.home.p.copy(gull.position); pod.home.q.copy(gull.quaternion);
+  podLook();
+}
+// podyumun arka planı: seçili şehrin paleti; 19:00'dan sabah 6'ya akşam (gök, siluet, deniz ve ışık alacakaranlığa döner)
+const _pc1 = new THREE.Color(), _pc2 = new THREE.Color();
+function podLook() {
+  const h = new Date().getHours(), dk = h >= 19 || h < 6 ? 1 : 0;
+  pod.dusk = dk; duskLook(dk);
+  const css = (hex, to, a) => '#' + _pc1.setHex(hex).lerp(_pc2.setHex(to), a).getHexString();
+  const old = pod.sea.material.map;
+  pod.sea.material.map = canvasTex(4, 256, (g) => { const r = g.createLinearGradient(0, 0, 0, 256);
+    r.addColorStop(0, css(PAL.seaFar, dk ? 0xd8746c : PAL.horizon, dk ? 0.7 : 0.25)); r.addColorStop(0.05, css(PAL.seaFar, 0x40305e, dk * 0.75));
+    r.addColorStop(0.3, css(PAL.seaShallow, 0x141a40, dk * 0.82)); r.addColorStop(1, css(PAL.seaDeep, 0x0a0f2a, dk * 0.82)); g.fillStyle = r; g.fillRect(0, 0, 4, 256); });
+  pod.sea.material.needsUpdate = true; if (old) old.dispose();
+  pod.hemi.color.setHex(dk ? 0xffc8b0 : 0xfff2e2); pod.hemi.groundColor.setHex(dk ? 0x3a3060 : 0x5a7394); pod.hemi.intensity = dk ? 1.0 : 1.3;
+  pod.front.intensity = dk ? 0.95 : 1.3; pod.back.color.setHex(dk ? 0xff9a58 : 0xffe2b8); pod.back.intensity = dk ? 1.6 : 1.1;
+  if (!pod.boats) { // önden geçen iki tekne: yelkenli soldan sağa, balıkçı ters yönde, uzakta
+    pod.boats = [[makeSailboat(), -150, 3.2], [makeFishingBoat(1), -200, -2.6]].map(([b, z, v], i) => { b.position.set(i ? 16 : -12, pod.seaY, z); b.rotation.y = v > 0 ? -Math.PI / 2 : Math.PI / 2; b.userData.v = v; pod.scene.add(b); return b; });
+  }
 }
 // martının dönmemiş hâline göre yuvanın yüksekliği: parıltı parçanın çıktığı yerden saçılır
 const POD_SPK_Y = { head: 0.86, eyes: 0.72, face: 0.6, neck: 0.5, body: 0.55 };
@@ -4691,7 +4668,7 @@ function turnLabel() { const b = $('wardTurn'); if (!b) return; const back = pod
 function podRestore() { // karenin başında: martı dünyadaki yerine döner, oyun mantığı onu oradan sürer
   gull.position.copy(pod.home.p); gull.quaternion.copy(pod.home.q);
   if (gull.parent !== pod.parent && pod.parent) pod.parent.add(gull);
-  if (!dressing && pod.on) { pod.on = false; renderer.setPixelRatio(Math.min(DPR, PR[quality])); } // uçuşun çözünürlüğüne dön
+  if (!dressing && pod.on) { pod.on = false; renderer.setPixelRatio(Math.min(DPR, PR[quality])); if (pod.dusk) { pod.dusk = 0; duskLook(0); } } // uçuşun çözünürlüğüne, havanın kendi tonuna dön
 }
 const POD_PR = Math.min(3, devicePixelRatio || 1); // podyumda yalnız martı çizilir: ekranın tam çözünürlüğü bedava (telefonda uçuş çözünürlüğüyle martı bulanık görünüyordu)
 function podDraw(dt) {
@@ -4732,10 +4709,15 @@ function podDraw(dt) {
   const span = Math.max(pod.size.x, pod.size.z, 2.4), H = pod.size.y + 0.6;
   const vis = land ? 0.5 : 0.46, fit = Math.max(H / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * vis), span / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect * (land ? 0.42 : 0.86)));
   const d = fit * 0.95 + 1;
-  cam.position.set(0, H * 0.55 + d * 0.1, d); cam.lookAt(0, H * 0.48, 0); // neredeyse yandan: ufuk ve karşı kıyı görünsün
+  cam.position.set(0, H * 0.5, d); cam.lookAt(0, H * 0.48, 0); // neredeyse yandan: ufuk ve karşı kıyı görünsün
   if (land) cam.setViewOffset(w, h, w * 0.24, 0, w, h); else cam.setViewOffset(w, h, 0, h * 0.35, w, h); // dikeyde martı yukarıda; podyum küçük olduğundan altındaki büyük kutular martıya yakın durur
   cam.updateProjectionMatrix();
-  pod.scene.add(sparkPts); renderer.render(pod.scene, cam); scene.add(sparkPts); // giyme parıltısı podyumda da görünsün
+  for (const b of pod.boats || []) { b.position.x += b.userData.v * dt; if (Math.abs(b.position.x) > 48) b.position.x = -Math.sign(b.userData.v) * 48; b.position.y = pod.seaY + Math.sin(t * 1.7 + b.position.z) * 0.06; b.rotation.z = Math.sin(t * 1.3 + b.position.z) * 0.04; }
+  // şehrin gök kubbesi ve uzak dekoru bu kare için podyuma taşınır, sonra yerine döner
+  const fp = far.parent, fx = far.position.clone(), fry = far.rotation.y, sp = sky.position.clone();
+  if (pod.dusk) duskLook(pod.dusk); // uçuş tarafı havayı yeniden boyadıysa akşam kalsın
+  far.position.set(0, pod.seaY, -220); far.rotation.y = 0; // biraz geride: siluet alçalır, gök görünür sky.position.copy(cam.position);
+  pod.scene.add(sky, far, sparkPts); renderer.render(pod.scene, cam); scene.add(sparkPts, sky); fp.add(far); far.position.copy(fx); far.rotation.y = fry; sky.position.copy(sp); // giyme parıltısı podyumda da görünsün
   // cam kutular martının ayağının altında (podyumun önünde); dikeyde alttaki panelin üstüne binmez
   const sl = $('wardSlots'), card = sl.nextElementSibling;
   _podC.set(0, -0.75, 1.15).project(cam); // podyumun ön alt kenarı: kutular onun altından başlar, podyuma değmez

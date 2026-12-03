@@ -1247,3 +1247,14 @@ export function applyWeather(kind) {
   }
   applyMist();
 }
+
+// Kostüm podyumu akşamı: gök ve uzak siluet alacakaranlık tonuna çekilir (a: 0..1). duskLook(0) havanın kendi tonuna döndürür.
+const DUSK = { top: 0x10163a, mid: 0x3a2d66, low: 0xc85e6a, hor: 0xff9660 }, _d = new THREE.Color();
+export function duskLook(a) {
+  if (!a) return applyWeather(mistKind);
+  const u = skyMat.uniforms;
+  for (const [k, p] of [['top', 'skyTop'], ['mid', 'skyMid'], ['low', 'skyLow'], ['hor', 'horizon']]) u[k].value.setHex(PAL[p]).lerp(_d.setHex(DUSK[k]), a);
+  u.sunCol.value.setHex(0xff9a58).multiplyScalar(0.8);
+  _d.setHex(0x2a2048);
+  for (const m of farMats) { if (m.userData.wash) m.userData.wash.value.set(_d.r, _d.g, _d.b, 0.62 * a); else m.color.setHex(m.userData.base).lerp(_d, 0.62 * a); }
+}
