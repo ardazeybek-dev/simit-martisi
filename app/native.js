@@ -10,9 +10,9 @@
   var H = (C.Plugins && C.Plugins.Haptics) || (C.registerPlugin && C.registerPlugin('Haptics'));
   if (H) {
     var ios = C.getPlatform && C.getPlatform() === 'ios';
-    var buzz = function (ms) {
-      if (ios) H.impact({ style: ms < 20 ? 'LIGHT' : ms < 45 ? 'MEDIUM' : 'HEAVY' }).catch(function () {});
-      else H.vibrate({ duration: Math.min(ms, 400) }).catch(function () {});
+    var buzz = function (ms) { // 40 ms altı çoğu Android telefonda hissedilmiyor
+      if (ios) H.impact({ style: ms < 20 ? 'MEDIUM' : 'HEAVY' }).catch(function () {});
+      else H.vibrate({ duration: Math.min(Math.max(ms * 1.5, 40), 400) }).catch(function () {});
     };
     try {
       Object.defineProperty(navigator, 'vibrate', { configurable: true, value: function (p) {
@@ -95,8 +95,8 @@
 /* Uygulama içi güncelleme (oyun dosyaları, mağazasız). app/ota.py yeni sürümün zip'ini GitHub Releases'e koyar,
    docs/app-update.json'u yazar: { version, url, checksum, minNative, store }.
    - Açılışta oyun yüklenince notifyAppReady: yüklenemeyen (bozuk) paket 30 sn içinde kendiliğinden eskisine döner.
-   - Menüde dururken bildirime bakar; daha yeni sürüm varsa arka planda indirir, next() ile sıraya koyar:
-     uygulama arka plana gidip dönünce ya da yeniden açılınca yeni sürüm gelir (uçuş asla kesilmez).
+   - Menüde dururken bildirime bakar; daha yeni sürüm varsa arka planda indirir ve menüde hemen açar (set).
+     Menüde açılamazsa next() sırası: arka plana gidince gelir; yarım uçuş kayıtta durur (main.js KEY_FLIGHT).
    - Paket yerel kabuğun desteklemediği bir sürüm isterse (minNative > versionCode) yalnız menüde "Güncelle" kartı → mağaza.
    - Geri alınan sürüm bir daha indirilmez. Capgo sunucusuna hiçbir şey gitmez (capacitor.config: statsUrl/updateUrl boş). */
 function ota(U, App, platform) {
@@ -115,14 +115,18 @@ function ota(U, App, platform) {
   // önceki açılışta sıraya konan sürüm gelmediyse geri alınmıştır: bir daha deneme
   // (bozuk paketin native.js'i de çalışır: işaret ancak oyun gerçekten açılınca silinir, yoksa geri dönüşte yakalanır)
   var pend = ls.get('otaPending');
-  if (pend && pend !== cur) { ls.set('otaBad', pend); ls.set('otaPending', null); }
+  // (paket hâlâ sağlam duruyorsa sayfa yalnız yenilenmiştir: bozuk sayılmaz, sırada kalır)
+  if (pend && pend !== cur) U.list().then(function (l) {
+    if ((l.bundles || []).some(function (b) { return b.version === pend && b.status !== 'error'; })) return;
+    ls.set('otaBad', pend); ls.set('otaPending', null);
+  }).catch(function () {});
   var G = function () { return window.__game; };
   var t0 = Date.now(), readyTimer = setInterval(function () {
     if (G()) { clearInterval(readyTimer); U.notifyAppReady().catch(function () {}); if (ls.get('otaPending') === cur) ls.set('otaPending', null); setTimeout(tidy, 2000); setTimeout(check, 4000); }
     else if (Date.now() - t0 > 60000) clearInterval(readyTimer);
   }, 250);
 
-  var card = null, storeUrl = '', busy = false, lastCheck = 0;
+  var card = null, storeUrl = '', busy = false, lastCheck = 0, ready = null; // ready: inmiş, açılmayı bekleyen paket
   var showCard = function (on) {
     if (on && !card) {
       card = document.createElement('a');
@@ -165,11 +169,21 @@ function ota(U, App, platform) {
         storeUrl = (m.store && m.store[platform]) || ''; return;
       }
       if (ls.get('otaBad') === m.version) return;
-      return U.download({ url: m.url, version: m.version, checksum: m.checksum }).then(function (b) {
-        return U.next({ id: b.id }).then(function () { ls.set('otaPending', m.version); });
+      return U.list().catch(function () { return {}; }).then(function (l) {
+        var have = (l.bundles || []).filter(function (b) { return b.version === m.version && (b.status === 'pending' || b.status === 'success'); })[0];
+        return have || U.download({ url: m.url, version: m.version, checksum: m.checksum });
+      }).then(function (b) {
+        return U.next({ id: b.id }).then(function () { ls.set('otaPending', m.version); ready = b.id; });
       });
     }).catch(function () {}).then(function () { busy = false; });
   }
-  // uzun süre arka planda kalıp dönünce yeniden bak (en çok saatte bir)
-  App.addListener('appStateChange', function (s) { if (s.isActive && Date.now() - lastCheck > 3600e3) check(); });
+  // inen sürüm ana menüde, panel kapalıyken hemen açılır (uçuş ve yazı yazma kesilmez); olmazsa next() sırası zaten bekler
+  setInterval(function () {
+    var g = G();
+    if (!ready || document.hidden || !g || g.state !== 'title' || g.busy) return;
+    var id = ready; ready = null; U.set({ id: id }).catch(function () {});
+  }, 1000);
+  // uygulamaya dönünce (en çok 2 dk'da bir) ve menüde beklerken 10 dk'da bir yeniden bak
+  App.addListener('appStateChange', function (s) { if (s.isActive && Date.now() - lastCheck > 120e3) check(); });
+  setInterval(function () { var g = G(); if (!document.hidden && g && g.state === 'title' && Date.now() - lastCheck > 600e3) check(); }, 30000);
 }

@@ -2208,8 +2208,8 @@ export const flagMat = new THREE.MeshBasicMaterial({ map: flagTex, side: THREE.D
 export const FLAG = new THREE.PlaneGeometry(1.5, 1, 6, 1);
 
 // ---------------- uçurtma ----------------
-// renkler turkuaz denize karışmasın: doygun kırmızı/sarı, pembe/beyaz, turuncu/lacivert, mor/sarı (eski turkuaz-krem uçurtma suda kayboluyordu)
-const KITE_COLS = [[0xf0222e, 0xffd21a], [0xff3d8b, 0xffffff], [0xff7a00, 0x1d2b6b], [0x7b2cbf, 0xffe14d]];
+// renkler turkuaz denize karışmasın: doygun, açık/koyu karşıt çiftler; takım renkleri azınlıkta (sarı-kırmızı sekizde bir, sarı-lacivert ve bordo-mavi yok) (eski turkuaz-krem uçurtma suda kayboluyordu)
+const KITE_COLS = [[0x1a1a22, 0xffffff], [0x12a150, 0xffffff], [0xff3d8b, 0xffffff], [0x7b2cbf, 0xff9a2e], [0xe8322e, 0xffffff], [0xff7a00, 0x3a1f5c], [0x7b2cbf, 0xffe14d], [0xf0222e, 0xffd21a]];
 const kiteCache = [];
 const KITE_BOW = new THREE.PlaneGeometry(0.34, 0.16);
 const KITE_LINE = new THREE.CylinderGeometry(0.03, 0.03, 7, 4);

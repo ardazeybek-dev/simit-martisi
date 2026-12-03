@@ -1147,7 +1147,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 #wardrobe .cos-i { width: 58px; height: 58px; }
 #wardrobe .cos b { font-size: 14px; }
 #wardrobe .cos small { font-size: 14.5px; }
-@media (orientation: portrait) { #wardrobe .costumes { max-height: min(29vh, 400px); } } /* dikeyde panel uzarsa kutular podyuma biner */
+@media (orientation: portrait) { #wardrobe .costumes { max-height: min(23vh, 340px); } } /* dikeyde panel uzarsa kutular podyuma biner */
 @media (orientation: landscape) { #wardrobe .card { max-width: 580px; } #wardrobe .costumes { max-height: min(56vh, 560px); grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); } #wardrobe .cos-i { width: 64px; height: 64px; } }
 
 /* Martı Yolu = ödül yolu: gece denizi zemininde her seviye bir rütbe nişanı (kalkan); nişanların arkasında kalın ilerleme rayı (geçilen kısım mavi ışıkla dolu).
@@ -1238,7 +1238,11 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 }
 @media (max-width: 380px) and (min-height: 501px) { .menu-top { grid-template-columns: auto 1fr auto; } } /* dar telefonda rekor tam ortaya sığmaz: aradaki boşluğun ortasında */
 /* hesap taşıma: pasaportun son sayfası */
-#profilePanel .move-open { display: block; margin: 6px auto 0; font-size: 14px; }
+#profilePanel .prof-btn { display: grid; place-items: center; box-sizing: border-box; width: 100%; min-height: 44px; margin: 8px 0 0; padding: 8px 10px; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 800; line-height: 1.2; text-align: center; text-decoration: none; color: #fff4e2; background: rgba(255, 244, 226, .12); border: 1.5px solid rgba(255, 244, 226, .4); cursor: pointer; text-shadow: none; opacity: 1; }
+#profilePanel .prof-btn:active { transform: scale(.97); }
+#profilePanel .prof-btn.del { color: #fff; border-color: #e5737b; background: #b8333c; }
+#quitBtn.arm { opacity: 1; color: #fff; background: #e5484d; border-radius: 12px; }
+#flightPanel .btn { width: 100%; margin-top: 10px; }
 #profilePanel .move-box { margin: 8px -2px 0; padding: 10px 14px 12px; border-radius: 10px; background: #eaf3e6; color: #1f2d25; text-align: left; text-shadow: none; }
 #profilePanel .move-box .btn.ghost { width: 100%; margin: 0; padding: 10px; font-size: 16px; color: #1f2d25; background: rgba(43, 63, 52, .08); border-color: rgba(43, 63, 52, .3); }
 #profilePanel .move-box .btn.ghost.move-go { width: auto; flex: none; padding: 8px 18px; }
@@ -1249,9 +1253,8 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 #profilePanel .move-note { margin: 8px 0 0; font-size: 12.5px; line-height: 1.35; opacity: .75; }
 #profilePanel { justify-content: flex-start; } /* uzun kart (silme kutusu açık, küçük ekran) üstten kesilmesin, kaydırılsın */
 #profilePanel > .card { margin-block: auto; }
-#settings .set-priv { display: block; margin: 0 auto 6px; font-size: 13px; opacity: .6; color: inherit; text-align: center; }
-#profilePanel .prof-foot { display: flex; justify-content: center; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
-#profilePanel .prof-foot .link { margin-top: 2px; font-size: 13px; opacity: .6; color: inherit; }
+#profilePanel .prof-foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+#profilePanel .prof-foot .prof-btn { overflow-wrap: anywhere; hyphens: auto; }
 #profilePanel #delBox .move-note { margin: 0 0 8px; }
 #profilePanel #delBox .btn.del-go { color: #fff; background: #b8333c; border-color: #8f2129; }
 #profilePanel .move-note.err { color: #a3242e; opacity: 1; font-weight: 700; }
@@ -1298,7 +1301,14 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 .ward-set { position: fixed; z-index: 3; left: 12px; top: calc(16px + env(safe-area-inset-top)); max-width: calc(100vw - 150px); padding: 6px 14px; border-radius: 16px; line-height: 1.3; white-space: normal; overflow-wrap: anywhere;
   font-weight: 700; font-size: 13.5px; color: #fff; background: rgba(30, 6, 18, .45); border: 1px solid rgba(255, 255, 255, .18); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 .ward-set .n { opacity: .75; font-weight: 600; }
-.ward-set { transform-origin: left center; }
+.ward-set { transform-origin: left center; font-size: 12px; padding: 4px 10px; }
+.costumes .cos-tip, .costumes .cos-h { grid-column: 1 / -1; margin: 0; }
+.costumes .cos-tip { font-size: 12.5px; opacity: .75; }
+.costumes .cos-h { display: flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 800; color: var(--gold); }
+.costumes .cos-h svg { width: 20px; height: 20px; }
+.cos-swap { display: block; color: #ff9d8f; }
+@media (orientation: landscape) { .ward-turn { right: auto; left: 12px; } .ward-set { top: calc(60px + env(safe-area-inset-top)); max-width: 40vw; } .ward-slots { width: min(44vw, 460px); } #wardrobe .card { max-width: min(580px, 50vw); } } /* yanda Arkadan düğmesi panele binmesin */
+@media (orientation: landscape) and (max-height: 500px) { #wardrobe .costumes { max-height: 38vh; } }
 .ward-set.done { color: #3a2208; background: linear-gradient(180deg, #ffe08a, #f2b437); border-color: #fff3c4; box-shadow: 0 4px 16px rgba(242, 180, 55, .45); }
 .ward-set.pop { animation: setPop .5s ease-out; }
 @keyframes setPop { 0% { transform: scale(.8); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
@@ -1310,7 +1320,9 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 .amk-egg b { font-size: 64px; letter-spacing: .04em; animation: amkBig 3s ease-out forwards; }
 .amk-egg.rain span { top: -12%; font-size: 24px; opacity: .9; text-shadow: none; animation-name: amkRain; animation-timing-function: linear; }
 .amk-egg.rain b { -webkit-text-stroke: 1.5px #6b3a00; paint-order: stroke fill; }
-.amk-egg.rain b { font-size: 40px; }
+.amk-egg.rain b { font-size: 40px; animation-name: amkBigLite; }
+.amk-egg span { will-change: transform, opacity; }
+@keyframes amkBigLite { 0%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(.6); } 15%, 80% { opacity: 1; transform: translate(-50%, -50%) scale(1); } } /* parlaklık filtresi uçuşta kare düşürüyordu */
 @keyframes amkRain { 0% { opacity: 0; transform: translateY(0) rotate(0) scale(var(--s)); } 10% { opacity: 1; } 100% { opacity: 1; transform: translateY(120vh) rotate(var(--r)) scale(var(--s)); } }
 @keyframes amkFly { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.2); } 12% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--r)) scale(var(--s)); } }
 @keyframes amkBig { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); } 25%, 70% { transform: translate(-50%, -50%) scale(1); filter: brightness(1.4); } 45% { filter: brightness(1); } 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.1); } }

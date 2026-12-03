@@ -1,5 +1,5 @@
 // 18 sürprizleri + Dürüm martı (3418 simit, açlık %18 yavaş). Usage: PORT=8777 node tests/egg18.cjs (serve.py running)
-// Checks: 1818 m rain pays 18 simits once per flight, combo 18 flash only with Dürüm worn, a score ending in 18 bursts on the game-over card,
+// Checks: 18118 m rain pays 18 simits once per flight, combo 18 flash only with Dürüm worn, a score ending in 18 bursts on the game-over card,
 // 18:18 on the menu pays 18 simits once a day with Dürüm worn.
 const path = require('path'); const NPM = path.join(process.env.APPDATA, 'npm/node_modules');
 let pw; for (const p of [path.join(NPM, '@playwright/cli/node_modules/playwright'), path.join(NPM, 'playwright')]) { try { pw = require(p); break; } catch (e) {} }
@@ -36,17 +36,17 @@ const egg = page => page.evaluate(() => { const e = document.getElementById('amk
     ok(!(await egg(page)) && (await page.evaluate(() => window.__game.wallet)) === 18, '18:18 only once a day');
     const look = await page.evaluate(() => window.__game.look);
     ok(look.on.includes('durum'), 'Dürüm worn');
-    // 1818 m
+    // 18118 m
     await page.evaluate(() => { const g = window.__game; g.setGod(true); g.startGame(); });
     await page.waitForFunction(() => window.__game.state === 'play', null, { timeout: 10000 });
-    await page.evaluate(() => { window.__rains = 0; new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.id === 'amkEgg' && n.classList.contains('rain')) window.__rains++; }).observe(document.body, { childList: true }); window.__game.warp(1790); }); await page.waitForTimeout(2500); // iskele ödemeleri ölçümden önce bitsin
+    await page.evaluate(() => { window.__rains = 0; new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.id === 'amkEgg' && n.classList.contains('rain')) window.__rains++; }).observe(document.body, { childList: true }); window.__game.warp(18090); }); await page.waitForTimeout(2500); // iskele ödemeleri ölçümden önce bitsin
     const w0 = await page.evaluate(() => window.__game.wallet);
     await page.waitForFunction(() => document.getElementById('amkEgg'), null, { timeout: 12000 }).catch(() => {});
     const r = await egg(page), w1 = await page.evaluate(() => window.__game.wallet);
-    ok(r && r.rain && r.n === 26 && /1818/.test(r.big), `1818 m rain: ${JSON.stringify(r)}`);
-    ok(w1 - w0 >= 18, `1818 m paid 18 (${w0} → ${w1})`);
+    ok(r && r.rain && r.n === 14 && /18.118/.test(r.big), `18118 m rain: ${JSON.stringify(r)}`);
+    ok(w1 - w0 >= 18, `18118 m paid 18 (${w0} → ${w1})`);
     await page.waitForTimeout(3000);
-    { const [n, d2] = await page.evaluate(() => [window.__rains, Math.round(window.__game.dist)]); ok(n === 1, `1818 m rain once per flight (${n}x by ${d2} m)`); }
+    { const [n, d2] = await page.evaluate(() => [window.__rains, Math.round(window.__game.dist)]); ok(n === 1, `18118 m rain once per flight (${n}x by ${d2} m)`); }
     // kombo 18: 17'den bir simit yakala
     await page.evaluate(() => window.__game.setCombo(17));
     let fl = null; const t0 = Date.now();

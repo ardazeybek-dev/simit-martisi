@@ -9,7 +9,7 @@ import { chunks, flats, sparkle, sparkPts, puff, updateSpeedLines, updateFx, cle
 import { audio, sfx } from './audio.js';
 import { map, bindMapInput, mapDraw, mapHome, mapZoom, buildCities, mapSelect, mapState, mapReveal, buildFar } from './worldmap.js';
 import { flag, recordRun, COUNTRIES } from './board.js';
-import { netOn, myName, shownName, setName, setCountry, validName, rudeName, oddName, ccOf, onGift, sync, startRun, markRun, submitScore, stashScore, fetchBoard, dailyRpc, fishDayRpc, nowMs, makeMoveCode, claimMoveCode, fmtCode, deleteAccount } from './net.js';
+import { netOn, myName, shownName, setName, setCountry, validName, rudeName, oddName, ccOf, onGift, sync, startRun, resumeRun, runTicket, markRun, submitScore, stashScore, fetchBoard, dailyRpc, fishDayRpc, nowMs, makeMoveCode, claimMoveCode, fmtCode, deleteAccount } from './net.js';
 
 const $ = id => document.getElementById(id);
 // çeviri: js/i18n.js (window.I18N); portal kopyasında reklam köprüsü window.PF ayrıca gelir
@@ -2560,7 +2560,7 @@ let weather = 'clear', wind = 0, gustT = 0, gustDir = 1, gustNext = 8, boltNext 
 const GUST = 4.5, COLD_S = 8; // GUST: esinti gücü, COLD_S: hiç simit yemeden kaç saniyede donarsın
 const run = { near: 0, power: 0, steal: 0, turn: 0, dolphin: 0, bridge: 0, feed: 0, piece: 0, fish: 0, fast: 0 }; // görevler ve başarımlar için uçuş sayaçları
 
-function resetWorld(newWeather = true) {
+function resetWorld(newWeather = true, at = AT_M) {
   seedAt('w'); genN = 0; turnN = 0;
   clearWorld(); genZ = -8; segCount = 0; convoy = longSea = false; lastGap = ''; lastPw = ''; sceneryZ = 10; maidenZ = city.maiden ? rand(-500, -300) : -Infinity; cruiseZ = rand(-120, -40); anchorZ = rand(-60, -10);
   bridgeZ = !(city.bridges || city.kopru) ? -Infinity : BRIDGE_SOON || KOPRU_SOON ? -90 : city.kopru ? -rand(2650, 2850) : -rand(1150, 1450); // ilk köprü Karaköy'den sonra, 1915 Köprüsü Köprübaşı'ndan önce (~1,35 km)
@@ -2589,7 +2589,7 @@ function resetWorld(newWeather = true) {
   wind = 0; gustT = 0; gustNext = rand(6, 9); boltNext = rand(4, 9); hornNext = rand(5, 10); warmth = 1; shownWarm = -1;
   show('warm', false); $('warm').classList.remove('cold');
   full = 1; starve = false; shownFull = -1; markAt = 400; show('hungry', false); $('hungry').classList.remove('cold');
-  if (AT_M > 0) warpTo(AT_M);
+  if (at > 0) warpTo(at);
   generate(gull.position.z - 280); placeMarks();
   camera.position.set(0, FLY_Y + 5.4, gull.position.z + 13.5);
 }
@@ -2784,6 +2784,30 @@ function cityWeather() { // menüde şehir değişince o şehirde olmayan hava (
   if (!daily && !weatherOk(weather, city.wx)) weather = pickWeather(city.wx);
   setWeatherFx(weather, city.rainK); // yağmur yoğunluğu şehre göre (Rize sağanak)
 }
+// yarım uçuş: durdurup menüye çıkan, telefonu kapatan ya da güncelleme gelen oyuncu kaldığı yerden sürdürür (günün uçuşu hariç).
+// stashRun her yazışında tazeler (cüzdan da o an yazılır: simit iki kez sayılmaz); çarpınca ya da yeni uçuşta silinir.
+const KEY_FLIGHT = 'simit-martisi-flight';
+let resuming = null; // startGame bunu görünce yeni uçuş yerine kayıttakini kurar
+const savedFlight = () => { const f = store.get(KEY_FLIGHT, null); return f && f.v === 1 && f.dist > 0 && CITIES.some(c => c.id === f.city && !c.soon) ? f : null; };
+function saveFlight() {
+  if (daily || tutorialPending || dist < 50 || (state !== 'play' && state !== 'paused')) return;
+  store.set(KEY_FLIGHT, { v: 1, at: Date.now(), city: city.id, weather, ticket: runTicket(), score: total(), best, dist, points, simitCount, goldCount, banked, recPaid, recBase, carry0, bestCombo, playT, runReal, noEat, full, warmth,
+    egg1818, revives, fishRev, adRevived, fishRun, fishTry, fishEarly, xpGot, recRun, run: { ...run }, ach: { ...achRun }, pw: { ...pw }, bag: bagUsed });
+}
+function restoreFlight(f) { // resetWorld dünyayı f.dist'ten kurduktan sonra uçuşun sayaçları
+  ({ best, points, simitCount, goldCount, banked, recPaid, recBase, carry0, bestCombo, playT, runReal, noEat, full, warmth, egg1818, revives, fishRev, adRevived, fishRun, fishTry, fishEarly, xpGot, recRun } = f);
+  Object.assign(run, f.run); achRun = { ...f.ach }; Object.assign(pw, f.pw); bagUsed = { ...f.bag };
+  lastEatD = dist; invuln = 2.5; tierN = Math.floor(tierAt(dist) + 1e-6);
+}
+function resumeFlight(end) {
+  const f = savedFlight(); if (!f || state !== 'title') return;
+  show('flightPanel', false);
+  if (city.id !== f.city) { useCity(cityOf(f.city)); store.set(KEY_CITY, f.city); }
+  resuming = f; startGame(); resuming = null;
+  if (state !== 'play') return;
+  if (end) { cause = 'quit'; showOver(); show('reviveBtn', false); show('fishBtn', false); return; }
+  state = 'countdown'; countdown = CD_STEP * 3; cdShown = 0; show('countdown');
+}
 function startGame() {
   recShowClose();
   if (!cityOpen(city)) { bump($('cityPick'), 'shake'); vibrate(30); return; }
@@ -2791,15 +2815,18 @@ function startGame() {
   show('giftPill', false);
   audio.unlock();
   sfx.click();
-  misPending = false; refillMissions(); startRun(); fishSync(false); gullSize(); hicT = 2.5; hicY = 0; // sıralama bileti: skor uçuş süresine göre denetlenir
+  const back = resuming;
+  if (!back && !daily) store.set(KEY_FLIGHT, null);
+  misPending = false; refillMissions(); if (back) resumeRun(Date.now() - back.at < 2e7 ? back.ticket : null); else startRun(); fishSync(false); gullSize(); hicT = 2.5; hicY = 0; // sıralama bileti: skor uçuş süresine göre denetlenir
   achRun = {}; saidRun.clear(); recRun = false; recPend = 0; tierN = Math.floor(tierAt(AT_M) + 1e-6);
-  for (const m of missions) { m.p0 = misDef(m.k).total ? m.p || 0 : 0; m.wasDone = m.done; m.v = null; } // görevler panelinde çubuk buradan dolar
+  if (!back) for (const m of missions) { m.p0 = misDef(m.k).total ? m.p || 0 : 0; m.wasDone = m.done; m.v = null; } // görevler panelinde çubuk buradan dolar
   misPending = true;
-  resetWorld(daily || state !== 'title'); state = 'play';
-  bagUsed = {}; renderBag();
+  if (back) { weather = back.weather; applyWeather(weather); setWeatherFx(weather, city.rainK); }
+  resetWorld(!back && (daily || state !== 'title'), back ? back.dist : AT_M); state = 'play';
+  bagUsed = {}; if (back) restoreFlight(back); renderBag();
   qWarm = 4;
   show('title', false); show('over', false); show('hud'); show('pause', false);
-  for (const id of ['missionsPanel', 'achPanel', 'dailyPanel', 'upPanel', 'boardPanel', 'profilePanel', 'settings', 'dayRunPanel', 'roadPanel', 'shopPanel', 'giftPanel']) show(id, false);
+  for (const id of ['missionsPanel', 'achPanel', 'dailyPanel', 'upPanel', 'boardPanel', 'profilePanel', 'settings', 'dayRunPanel', 'roadPanel', 'shopPanel', 'giftPanel', 'flightPanel']) show(id, false);
   shownScore = shownSimit = shownDist = shownFish = -1; shownMult = 0; scoreLen = -1;
   ui.combo.classList.remove('on');
   renderPowers();
@@ -2821,6 +2848,7 @@ function crash(why) {
     sfx.shieldBreak(); vibrate(40); renderPowers();
     return;
   }
+  if (!daily) store.set(KEY_FLIGHT, null);
   state = 'dead'; cause = why; crashT = 0; vy = 5.5; crashObs = null; ui.powers.textContent = '';
   hitStop = 0.14; timeScale = 0.3; trauma = 0.6; // çarpma anında kısa bir vuruş; sonrası sakin
   bump(ui.flash, 'flashing');
@@ -2831,10 +2859,10 @@ function crash(why) {
   hideTutorial();
 }
 function showOver() {
+  if (!daily) store.set(KEY_FLIGHT, null);
   show('warm', false); shownWarm = -1; show('hungry', false); shownFull = -1;
   state = 'over'; overLock = 0.8; applyQUp(); applyShadows();
-  const final = total(), cm = cityMult();
-  $('overMult').textContent = cm > 1 ? ` ×${cm}` : '';
+  const final = total();
   const isBest = !daily && final > best, prevBest = best, askName = isBest && final > 0 && netOn() && !myName();
   if (isBest) { best = final; store.set(KEY_BEST, best); }
   const msg = { quit: 'Uçuş bitti', 'rakip martıya': 'Martı kavgası!', 'uçurtmaya': 'Uçurtmaya dolandın!', 'bacaya': 'Bacaya çarptın!', 'direğe': 'Direğe çarptın!', 'yelkene': 'Yelkene takıldın!', 'oltaya': 'Oltaya takıldın!', 'cama': 'Cama çarptın!', 'korsana': 'Korsan teknesine çarptın!', 'gulete': 'Gulete çarptın!', 'feribota': 'Feribota çarptın!', 'mavnaya': 'Çay mavnasına çarptın!', 'dalgaya': 'Dalgaya kapıldın!', 'teleferiğe': 'Teleferik halatına takıldın!', 'vapura': 'Bandırma Vapuruna çarptın!', 'vince': 'Vinç halatına takıldın!', 'truvaya': 'Truva Atına çarptın!', 'kaleye': 'Kızkalesi surlarına çarptın!', 'sütuna': 'Devrilen sütuna çarptın!', 'halata': 'Halata takıldın!', 'boyacıya': 'Boyacı iskelesine çarptın!', 'paraşüt ipine': 'Paraşüt ipine takıldın!', 'paraşütçüye': 'Paraşütçüye çarptın!', 'açlıktan': 'Açlıktan düştün!', 'soğuktan': 'Donup düştün!' };
@@ -3019,7 +3047,7 @@ const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const refreshBoard = () => fetchBoard().then(b => { if (b) { boardCache = b; if (b.me) myRank = b.me.rank; } return b; });
 // şikâyet et / engelle (App Store 1.2: kullanıcı içeriği = sıralamadaki oyuncu adı). Başka birinin şeridine dokununca altında iki düğme açılır.
 // Şikâyet: hazır e-posta (ad, ülke, sıra, liste). Engelle: o ad bu cihazda sıralamadan gizlenir (sunucuda kimlik gösterilmediği için ada göre).
-const REPORT_MAIL = 'info@techtalentspace.com', KEY_BLOCKED = 'simit-martisi-blocked';
+const REPORT_MAIL = 'pengu6476@gmail.com', KEY_BLOCKED = 'simit-martisi-blocked';
 let blocked = new Set(store.get(KEY_BLOCKED, []));
 const setBlocked = s => { blocked = s; store.set(KEY_BLOCKED, [...s].slice(-200)); };
 function reportName(name, cc, r) {
@@ -3168,7 +3196,7 @@ let dressing = false, showcase = 0, cosSel = null; // cosSel: panelde dokunulan 
 function openWardrobe() {
   if (state !== 'title') return;
   dressing = true; cosSel = null; $('wardNote').textContent = '';
-  for (const id of ['missionsPanel', 'achPanel', 'dailyPanel', 'upPanel', 'boardPanel', 'profilePanel', 'settings', 'dayRunPanel', 'roadPanel', 'shopPanel', 'giftPanel']) show(id, false);
+  for (const id of ['missionsPanel', 'achPanel', 'dailyPanel', 'upPanel', 'boardPanel', 'profilePanel', 'settings', 'dayRunPanel', 'roadPanel', 'shopPanel', 'giftPanel', 'flightPanel']) show(id, false);
   renderWardrobe(); show('title', false); show('wardrobe'); podEnter(); setShown = setOf(look.on)?.name || ''; renderSet(look.on); // açılışta ses yok
 }
 function reloadKeep() { try { sessionStorage.setItem('simit-martisi-keepw', weather); } catch (e) {} location.reload(); }
@@ -3176,7 +3204,7 @@ function reloadKeep() { try { sessionStorage.setItem('simit-martisi-keepw', weat
 let mapping = false;
 function openMap() {
   if (state !== 'title' || mapping) return;
-  for (const id of ['missionsPanel', 'achPanel', 'dailyPanel', 'upPanel', 'boardPanel', 'profilePanel', 'settings', 'dayRunPanel', 'roadPanel', 'shopPanel', 'giftPanel']) show(id, false);
+  for (const id of ['missionsPanel', 'achPanel', 'dailyPanel', 'upPanel', 'boardPanel', 'profilePanel', 'settings', 'dayRunPanel', 'roadPanel', 'shopPanel', 'giftPanel', 'flightPanel']) show(id, false);
   mapping = true; map.on = true; mapHome(); mapPick(city.id, true);
   mapLayer();
   show('title', false); show('worldMap');
@@ -3254,8 +3282,12 @@ function renderWardrobe() {
   renderSlots();
   const box = $('costumes'); box.textContent = '';
   if (wardTab === 'setler') { store.set(KEY_SETSEEN, true); renderSets(box); show('cosAct', false); return; }
-  for (const c of COSTUMES) {
-    if (tabOf(c) !== wardTab) continue;
+  // Kıyafet: göz / surat / boyun başlıkları (aynı başlıktakiler birbirinin yerine geçer)
+  const PARTS = { eyes: 'Göz', face: 'Surat', neck: 'Boyun' }, inTab = COSTUMES.filter(c => tabOf(c) === wardTab), parts = wardTab === 'kiyafet';
+  if (parts) { const p = document.createElement('p'); p.className = 'cos-tip'; p.textContent = tr('Her bölümden bir parça takılır'); box.appendChild(p); }
+  let part = '';
+  for (const c of parts ? Object.keys(PARTS).flatMap(k => inTab.filter(x => x.slot === k)) : inTab) {
+    if (parts && c.slot !== part) { part = c.slot; const h = document.createElement('p'); h.className = 'cos-h'; h.innerHTML = `${PART_SVG[part]}<span>${esc(tr(PARTS[part]))}</span>`; box.appendChild(h); }
     const own = look.owned.includes(c.id), on = look.on.includes(c.id);
     const b = document.createElement('button');
     const price = priceOf(c), deal = !own && price < c.price;
@@ -3340,6 +3372,8 @@ function pickCostume(c) {
   const own = look.owned.includes(c.id);
   const st = SETS.find(x => x.ids.includes(c.id)), note = $('wardNote');
   note.textContent = PERKS[c.id] ? `★ ${tr(PERKS[c.id])}` : ''; // özellik varsa yazar
+  { const old = tabOf(c) === 'kiyafet' && !look.on.includes(c.id) && COSTUMES.find(x => x.slot === c.slot && look.on.includes(x.id)); // aynı bölümde takılı parça varsa almadan önce söyler
+    if (old) { const s = document.createElement('span'); s.className = 'cos-swap'; s.textContent = `${tr('Yerine geçer')}: ${tr(old.name)}`; note.appendChild(s); } }
   if (st) { // hangi setin parçası: dokununca Setler sekmesi açılır
     const b = document.createElement('button'); b.className = 'set-link'; b.textContent = `${tr(st.name)} ${fmt(st.ids.filter(id => look.owned.includes(id)).length)}/${fmt(st.ids.length)} · ${tr(setPerk(st))} ›`;
     b.addEventListener('click', e => { e.stopPropagation(); setWardTab('setler'); }); note.appendChild(b);
@@ -3356,7 +3390,7 @@ function eggTap(id) {
   if (eggN < 18) return;
   eggN = 0; amkBurst();
 }
-// 18 sürprizleri (hepsi Dürüm / Ar.Me.Ka teması): skor …18 ile biterse bitiş ekranında, uçuşta tam 1818 m'de çiğ köfte yağmuru + 18 simit,
+// 18 sürprizleri (hepsi Dürüm / Ar.Me.Ka teması): skor …18 ile biterse bitiş ekranında, uçuşta 18.118 m'de çiğ köfte yağmuru + 18 simit,
 // saat 18:18'de menüde (Dürüm giyiliyse günde bir 18 simit), Dürüm giyiliyken kombo 18'de kısa parlama
 function amkBurst(o = {}) {
   const n = o.n || 34, txt = o.txt || 'Ar.Me.Ka', life = o.life || 3200;
@@ -3376,10 +3410,11 @@ function amkBurst(o = {}) {
 const EGG_SIMIT = 18;
 function eggGift() { wallet += EGG_SIMIT; store.set(KEY_WALLET, wallet); }
 let egg1818 = false; // uçuş başına bir kez
+const EGG_M = 18118;
 function egg1818Tick() {
-  if (egg1818 || dist < 1818) return;
+  if (egg1818 || dist < EGG_M) return;
   egg1818 = true; eggGift();
-  amkBurst({ rain: true, txt: '🌯', n: 26, big: '1818 m · +' + EGG_SIMIT + ' 🌯', life: 3600 });
+  amkBurst({ rain: true, txt: '🌯', n: 14, big: fmt(EGG_M) + ' m · +' + EGG_SIMIT + ' 🌯', life: 3600 });
 }
 const KEY_EGG_CLOCK = 'simit-martisi-egg-1818';
 let eggClockT = 0;
@@ -3622,7 +3657,11 @@ function renderMode() {
   $('modeClassic').classList.toggle('on', !d); $('modeDaily').classList.toggle('on', d);
 }
 function pickMode(m) { playMode = m; store.set(KEY_MODE, m); renderMode(); show('dayRunPanel', false); }
-function playSel() { if (playMode === 'daily') startDaily(); else startGame(); }
+function playSel() {
+  if (playMode === 'daily') return startDaily();
+  const f = savedFlight(); if (!f || state !== 'title') return startGame();
+  $('flightInfo').textContent = `${tr(cityOf(f.city).name)} · ${fmt(Math.floor(f.dist))} m · ${fmt(f.score)} ${tr('Puan')}`; show('flightPanel');
+}
 function startDaily() {
   if (state !== 'title') return;
   const d = dayRun();
@@ -3892,7 +3931,7 @@ function dailyTab(t) {
   const w = t === 'wheel';
   $('tabDaily').classList.toggle('on', !w); $('tabWheel').classList.toggle('on', w);
   show('dailyBox', !w); show('wheelBox', w);
-  if (w) { buildWheel(); renderWheelUi(spinning ? undefined : tr(freeSpin() ? 'Bugünkü bedava çevirmen hazır!' : 'Balıkla ya da simitle çevir, şansını dene!')); }
+  if (w) { buildWheel(); renderWheelUi(spinning ? undefined : freeSpin() ? tr('Bugünkü bedava çevirmen hazır!') : ''); }
 }
 // ücretli çevirme (balık ya da simit): ilk dokunuş yalnız kurar ("Emin misin?"), 5 sn içinde aynı düğmeye ikinci dokunuş çevirir (yanlışlıkla harcanmasın)
 function disarmSpin() { clearTimeout(spinArmT); spinArmT = 0; spinArmK = ''; $('spinSimit').classList.remove('arm'); $('spinFish').classList.remove('arm'); $('spinSimitCost').textContent = fmt(SPIN_SIMIT); $('spinFishCost').textContent = fmt(SPIN_FISH); }
@@ -3900,7 +3939,7 @@ function spinWheel(pay) {
   if (spinning) return;
   if (pay !== 'free' && (pay === 'f' ? fish >= SPIN_FISH : wallet >= SPIN_SIMIT) && spinArmK !== pay) {
     disarmSpin(); spinArmK = pay;
-    $(pay === 'f' ? 'spinFish' : 'spinSimit').classList.add('arm'); vibrate(15); spinArmT = setTimeout(() => { disarmSpin(); renderWheelUi(tr(freeSpin() ? 'Bugünkü bedava çevirmen hazır!' : 'Balıkla ya da simitle çevir, şansını dene!')); }, 5000);
+    $(pay === 'f' ? 'spinFish' : 'spinSimit').classList.add('arm'); vibrate(15); spinArmT = setTimeout(() => { disarmSpin(); renderWheelUi(freeSpin() ? tr('Bugünkü bedava çevirmen hazır!') : ''); }, 5000);
     const how = pay === 'f' ? tr('Bir daha bas: {n} balık harcanır').replace('{n}', fmt(SPIN_FISH)) : tr('Bir daha bas: {n} simit harcanır').replace('{n}', fmt(SPIN_SIMIT));
     return renderWheelUi(`<b>${esc(tr(spinWarn(pay)))}</b><br>${esc(how)}`);
   }
@@ -3960,12 +3999,12 @@ const BADGES = [
   ...fam('sim', 'i-simit', [[100000, 'Simit sevdalısı'], [1000000, 'Simit sarayı']], 'Toplam {n} simit kap', () => ach.st.simit || 0),
   ...CITIES.filter(c => !c.soon).map(c => ({ id: 'city-' + c.id, fam: 'city', icon: 'i-trophy', n: 1, name: c.name, text: c.end, lab: c.name, v: () => (routeOf(c) === c.stops.length - 1 ? 1 : 0) })),
   ...fam('nefes', 'i-trophy', [[1, 'Tek nefes'], [3, 'Güçlü kanat'], [9, 'Türkiye turu']], '{n} farklı şehri, her birini kendi uçuşunda ölmeden ve ikinci şanssız baştan sona uç', () => (ach.st.oneRun || []).length, n => `${n} ${tr('şehir')}`),
-  { id: 'fun-perhiz', fam: 'fun', icon: 'i-simit', n: 115, name: 'Perhizkâr', text: 'Simit yemeden {n} m uç', lab: '115 m', v: () => ach.st.fast || 0 },
+  { id: 'fun-perhiz', fam: 'fun', icon: 'i-simit', n: 90, name: 'Perhizkâr', text: 'Simit yemeden {n} m uç', lab: '90 m', v: () => ach.st.fast || 0 },
   { id: 'fun-kil', fam: 'fun', icon: 'i-near', n: 105, name: 'Kıl payı ustası', text: 'Bir uçuşta {n} kez kıl payı geç', lab: '105', v: () => ach.st.nearRun || 0 },
   { id: 'fun-altin', fam: 'fun', icon: 'i-medal', n: 250, name: 'Altın yağmuru', text: 'Bir uçuşta {n} altın simit kap', lab: '250', v: () => ach.st.goldRun || 0 },
   { id: 'fun-gece', fam: 'fun', icon: 'i-sun', n: 1, name: 'Gece kuşu', text: 'Gece yarısından sonra uç', lab: '?', v: () => ach.st.night || 0 },
   ...[['rain', 'i-drop', 'Yağmur kuşu', 'Yağmurda bir uçuşta {n} m uç'], ['snow', 'i-snow', 'Kar tanesi', 'Karda bir uçuşta {n} m uç'], ['fog', 'i-fog', 'Sis kaptanı', 'Siste bir uçuşta {n} m uç']]
-    .map(([w, icon, name, text]) => ({ id: 'wx-' + w, fam: 'wx', icon, n: 2000, name, text, lab: '2000 m', v: () => ach.st['wx_' + w] || 0 })),
+    .map(([w, icon, name, text]) => ({ id: 'wx-' + w, fam: 'wx', icon, n: 20000, name, text, lab: '20 km', v: () => ach.st['wx_' + w] || 0 })),
 ];
 ach.bseen ||= [];
 const badgeOn = b => b.v() >= b.n;
@@ -4045,7 +4084,7 @@ function revive() {
   shownScore = shownSimit = shownDist = -1; shownMult = 0; scoreLen = -1;
   ui.combo.classList.remove('on'); renderPowers(); updateHud();
   sfx.power(); audio.music(true); audio.duck(false);
-  state = 'countdown'; countdown = 1.5; cdShown = 0; show('countdown');
+  state = 'countdown'; countdown = CD_STEP * 3; cdShown = 0; show('countdown');
 }
 function confetti(id = 'confetti', n = 46) {
   const box = $(id); box.textContent = '';
@@ -4180,21 +4219,20 @@ function pause() {
   if (state !== 'play' && state !== 'countdown') return;
   state = 'paused'; show('pause'); show('countdown', false); $('pauseTime').textContent = clock2(runReal);
   $('pauseWallet').textContent = fmt(Math.floor(wallet)); $('pauseFish').textContent = fmt(fish); // cüzdan: elindeki simit ve balık
-  { // kalan görevler: bu uçuşun ilerlemesiyle birlikte (nerede olduğun, kaç görev kaldığı)
-    const left = missions.filter(m => !m.done && misProgress(m) < m.n).length;
+  { // kalan görevler: bu uçuşun ilerlemesiyle birlikte
     $('pauseMis').parentElement.classList.toggle('hidden', !missions.length || daily); // Günün Uçuşu görev ilerletmez: duraklatmada görev listesi yok
     renderMissions($('pauseMis')); // bu çağrı yorumun içine kaymıştı: duraklatmada liste boş kalıyordu
-    $('pauseMisH').textContent = `${tr('Görevler')} · ${left ? tr('{n} görev kaldı').replace('{n}', fmt(left)) : tr('Görevlerin hepsi bitti!')}`;
   }
   audio.suspend();
 }
 function resume() {
   if (state !== 'paused') return;
   show('pause', false); audio.resume();
-  state = 'countdown'; countdown = 1.5; cdShown = 0;
+  state = 'countdown'; countdown = CD_STEP * 3; cdShown = 0;
   show('countdown');
 }
 let cdShown = 0, shownSign = 0;
+const CD_STEP = 2.5 / 3; // 3-2-1'de her rakam kaç saniye
 
 // ---------------- girdi ----------------
 // Fare: ekranın X konumu = martının hedefi. Dokunmatik: göreli sürükleme — parmak nereye konursa konsun martı
@@ -4225,7 +4263,7 @@ function setTx(v) {
     if (side && side !== tutLastSide) { tutMoves++; tutLastSide = side; }
   }
 }
-const menuModal = () => !$('giftPanel').classList.contains('hidden') || !$('dayRunPanel').classList.contains('hidden') || !$('achPanel').classList.contains('hidden') || !$('upPanel').classList.contains('hidden') || !$('missionsPanel').classList.contains('hidden') || !$('dailyPanel').classList.contains('hidden') || !$('settings').classList.contains('hidden') || !$('boardPanel').classList.contains('hidden') || !$('profilePanel').classList.contains('hidden') || !$('roadPanel').classList.contains('hidden') || !$('shopPanel').classList.contains('hidden');
+const menuModal = () => !$('flightPanel').classList.contains('hidden') || !$('giftPanel').classList.contains('hidden') || !$('dayRunPanel').classList.contains('hidden') || !$('achPanel').classList.contains('hidden') || !$('upPanel').classList.contains('hidden') || !$('missionsPanel').classList.contains('hidden') || !$('dailyPanel').classList.contains('hidden') || !$('settings').classList.contains('hidden') || !$('boardPanel').classList.contains('hidden') || !$('profilePanel').classList.contains('hidden') || !$('roadPanel').classList.contains('hidden') || !$('shopPanel').classList.contains('hidden');
 const isUi = e => e.target.closest && e.target.closest('button, .card, .no-steer');
 addEventListener('pointerdown', e => {
   audio.unlock();
@@ -4360,7 +4398,7 @@ async function moveGo() {
   moveBusy = true;
   const r = await claimMoveCode(v);
   moveBusy = false;
-  if (r === 'ok') { moveNote('Hesap geldi! Yükleniyor…'); sfx.gold(); setTimeout(() => location.reload(), 700); return; }
+  if (r === 'ok') { store.set(KEY_FLIGHT, null); moveNote('Hesap geldi! Yükleniyor…'); sfx.gold(); setTimeout(() => location.reload(), 700); return; }
   moveNote(r === 'net' ? MOVE_NET : 'Kod yanlış ya da süresi dolmuş. Eski cihazında yeni kod al.', true); vibrate(40);
 }
 onBtn('moveGo', () => moveGo());
@@ -4403,7 +4441,10 @@ onBtn('wardTurn', () => { pod.goal = pod.goal === 0 ? Math.PI : 0; turnLabel(); 
 onBtn('pauseBtn', () => pause());
 onBtn('resumeBtn', () => resume());
 // duraklatmadan çıkış uçuşu bitirir: skor sıralamaya gider, simitler cüzdana, görevler sayılır (eskiden hepsi kayboluyordu)
-onBtn('quitBtn', () => { audio.resume(); show('pause', false); for (const k of Object.keys(pw)) pw[k] = 0; smokeT = 0; invuln = 0; crashObs = null; renderPowers(); if (total() > 0 && !tutorialPending) { cause = 'quit'; showOver(); show('reviveBtn', false); show('fishBtn', false); } else showTitle(); });
+onBtn('flightGo', () => resumeFlight(false)); onBtn('flightEnd', () => resumeFlight(true));
+let quitArm = 0; // 4 km'yi geçen uçuşta Ana menü önce "Emin misin?" sorar (4 sn)
+const quitReset = () => { clearTimeout(quitArm); quitArm = 0; $('quitBtn').textContent = tr('Ana menü'); $('quitBtn').classList.remove('arm'); };
+onBtn('quitBtn', () => { if (dist >= 4000 && !quitArm) { $('quitBtn').textContent = tr('Emin misin?'); $('quitBtn').classList.add('arm'); vibrate(30); quitArm = setTimeout(quitReset, 4000); return; } quitReset(); if (!daily && !tutorialPending && dist >= 50) { stashRun(); audio.resume(); show('pause', false); smokeT = 0; showTitle(); sync(); return; } audio.resume(); show('pause', false); for (const k of Object.keys(pw)) pw[k] = 0; smokeT = 0; invuln = 0; crashObs = null; renderPowers(); if (total() > 0 && !tutorialPending) { cause = 'quit'; showOver(); show('reviveBtn', false); show('fishBtn', false); } else showTitle(); });
 onBtn('settingsBtn', () => { show('settings'); syncToggles(); $('setPlayTime').textContent = hoursTxt((ach.st.playSec || 0) + (state === 'play' || state === 'paused' ? runReal - (achRun.playSec || 0) : 0)); });
 onBtn('closeSettings', () => show('settings', false));
 // panelin dışına (karartılmış boşluğa) dokunmak paneli kapatır; kendi kapatma düğmesine basılmış gibi, oyun başlamaz
@@ -4475,7 +4516,7 @@ syncToggles();
 // Skor sıralamaya bekleyen olarak, simitler cüzdana, rekor cihaza, başarım sayaçları ve görevler kayda. Hepsi farkla çalışır: uçuş sürerse iki kez sayılmaz
 const stashRun = () => {
   if (state !== 'play' && state !== 'paused' && state !== 'dead') return;
-  stashScore(total(), Math.floor(dist), city.id, runReal); bank(); achRecord(); store.set(KEY_MIS, missions);
+  stashScore(total(), Math.floor(dist), city.id, runReal); bank(); achRecord(); store.set(KEY_MIS, missions); saveFlight();
   if (!daily && total() > (+store.get(KEY_BEST, 0) || 0)) store.set(KEY_BEST, total()); // ekrandaki 'yeni rekor' rozeti bozulmasın diye yalnız kayda yazılır
 };
 setInterval(() => { if (state === 'play') stashRun(); }, 10000); // çökme ya da zorla kapatmaya karşı 10 sn'de bir
@@ -4674,7 +4715,7 @@ function podDraw(dt) {
   const vis = land ? 0.5 : 0.46, fit = Math.max(H / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * vis), span / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect * (land ? 0.42 : 0.86)));
   const d = fit * 0.95 + 1;
   cam.position.set(0, H * 0.55 + d * 0.1, d); cam.lookAt(0, H * 0.48, 0); // neredeyse yandan: ufuk ve karşı kıyı görünsün
-  if (land) cam.setViewOffset(w, h, w * 0.24, 0, w, h); else cam.setViewOffset(w, h, 0, h * 0.4, w, h); // dikeyde martı yukarıda; podyum küçük olduğundan altındaki büyük kutular martıya yakın durur
+  if (land) cam.setViewOffset(w, h, w * 0.24, 0, w, h); else cam.setViewOffset(w, h, 0, h * 0.35, w, h); // dikeyde martı yukarıda; podyum küçük olduğundan altındaki büyük kutular martıya yakın durur
   cam.updateProjectionMatrix();
   pod.scene.add(sparkPts); renderer.render(pod.scene, cam); scene.add(sparkPts); // giyme parıltısı podyumda da görünsün
   // cam kutular martının ayağının altında (podyumun önünde); dikeyde alttaki panelin üstüne binmez
@@ -4729,7 +4770,7 @@ function frame() {
     if (!kitIdle()) { kitStep(35); cdHold += realDt; if (cdHold > 4) kitStep(1e9); } // ufuk bitmeden kalkış yok: gerekirse "1" biraz uzar
     countdown -= realDt;
     if (countdown <= 0 && !kitIdle()) countdown = 0.001;
-    const n = Math.ceil(countdown / 0.5);
+    const n = Math.ceil(countdown / CD_STEP);
     if (n !== cdShown && n > 0) { cdShown = n; $('countdown').textContent = Math.min(3, n); bump($('countdown')); sfx.count(); }
     if (countdown <= 0) { state = 'play'; show('countdown', false); sfx.go(); }
     dt = 0;
@@ -5519,7 +5560,7 @@ window.__game = {
   addFish: (ahead = 40, x = 0) => { const dir = 1, mm = new THREE.Mesh(FISH, vcMat); mm.visible = false; scene.add(mm); fishes.push({ mesh: mm, dir, ax: x, z: gull.position.z - ahead, w: 3.2, T: 0.85, lag: 0, u: -1, done: false, spin: 0, splT: 0 }); },
   setTx: v => (tx = v), autopilot, startGame, showTitle, crash: (why = 'bacaya') => { const s = pw.shield, i = invuln, gd = god; pw.shield = 0; invuln = 0; god = false; crash(why); god = gd; if (state === 'play') { pw.shield = s; invuln = i; } },
   get rivals() { return rivals.map(r => r.kind); }, addRival: (kind, ahead = 30, x = 0, sw = 2) => addRival(gull.position.z - ahead, x, sw, kind), addKite: (ahead = 30, x = 0, sw = 1.5) => addKite(x, gull.position.z - ahead, sw), get weather() { return weather; }, get ferries() { return ferries.map(f => ({ zFront: f.zFront, zBack: f.zBack, x: f.x })); },
-  get farStop() { return farStop; }, reloadKeep, get busy() { return dressing || mapping || ['missionsPanel', 'achPanel', 'dailyPanel', 'upPanel', 'boardPanel', 'profilePanel', 'settings', 'dayRunPanel', 'roadPanel', 'shopPanel', 'giftPanel'].some(id => !$(id).classList.contains('hidden')); }, get pws() { return powerups.map(p => p.kind); }, get thrown() { return { ...thrownStat }; },
+  get farStop() { return farStop; }, reloadKeep, get busy() { return dressing || mapping || ['missionsPanel', 'achPanel', 'dailyPanel', 'upPanel', 'boardPanel', 'profilePanel', 'settings', 'dayRunPanel', 'roadPanel', 'shopPanel', 'giftPanel', 'flightPanel'].some(id => !$(id).classList.contains('hidden')); }, get pws() { return powerups.map(p => p.kind); }, get thrown() { return { ...thrownStat }; },
   get tempo() { return { k: +tempoK.toFixed(3), speed: +speed.toFixed(2), list: tempos.map(u => `${u.kind}${(-u.z0 / 2) | 0}-${(-u.z1 / 2) | 0}`) }; },
   get cam() { return camera.position.toArray().map(v => +v.toFixed(2)); }, get pirateZ() { return pirates.map(p => ({ z: p.z, x: +p.g.position.x.toFixed(2) })); }, get crashY() { return +gull.position.y.toFixed(2); }, get deadPose() { return { cam: [...camera.position.toArray(), camera.rotation.z].map(v => +v.toFixed(4)), wing: +gull.userData.wings[0].arm.rotation.z.toFixed(4), y: +gull.position.y.toFixed(3) }; }, get obsAll() { return obstacles.map(o => ({ kind: o.kind, x: +o.x.toFixed(2), z: +o.z.toFixed(2), hd: o.hd, hw: o.hw, top: o.top, fix: !!o.fix })); }, get simAll() { return simits.filter(s => !s.person).map(s => ({ x: +(s.th ? s.th.cx : s.x).toFixed(2), y: +s.y.toFixed(2), z: +(s.th ? s.th.cz : s.z).toFixed(2), th: !!s.th })); }, get rivAll() { return rivals.map(r => ({ x: +r.mesh.position.x.toFixed(2), z: +r.mesh.position.z.toFixed(2) })); }, get kiteAll() { return kites.map(k => ({ x: +k.g.position.x.toFixed(2), z: +k.z.toFixed(2) })); }, get ferryAll() { return ferries.map(f => ({ zFront: f.zFront, zBack: f.zBack })); }, get decorIn() { return decor.filter(d => Math.abs(d.mesh.position.x) < 7).length; },
   get obs() { return obstacles.filter(o => o.top < 30 && o.z < gull.position.z && o.z > gull.position.z - 120).map(o => ({ kind: o.kind, x: +o.x.toFixed(2), z: +o.z.toFixed(2), hd: o.hd, hw: o.hw })); },

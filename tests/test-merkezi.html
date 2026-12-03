@@ -53,6 +53,11 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'Yarım uçuş ve düzeltmeler · 3 Aralık', id: 'yarim-ucus', t: '⏸️ Yarım uçuş, kostüm ekranı, profil düğmeleri', look: [
+      'Uçuşta durdur → Ana menü → Oyna: “Yarım uçuşun var” çıkmalı, Devam et aynı yerden sürdürmeli. Uygulamayı kapatıp açınca da aynı. 4.000 m’den sonra Ana menü “Emin misin?” sormalı.',
+      'Kostümler → Kıyafet: Göz, Surat, Boyun başlıkları; takılı papyon varken nazar boncuğuna dokununca “Yerine geçer: Papyon” yazmalı.',
+      'Ayarlar’da gizlilik linki yok; Profil’de dört gerçek düğme var.'],
+    links: [['Oyun', '/']] },
   { g: 'Çark · 3 Aralık', id: 'guc-cantasi', t: '🎒 Güç çantası + çarkta yeni laflar', look: [
       'Çarkta balıkla çevir: günün ilkinde “Simit yerine balık mı? Hadi ama!” (simit 280’den azsa “Simit bitti, balığa mı geçtin?”) çıkmalı.',
       'Çarktan mıknatıs ya da 2x kazan, uçuşa gir: sol kenarda sayılı düğme olmalı, basınca güç başlamalı, kalanlar sonraki uçuşa kalmalı.',
@@ -65,7 +70,7 @@ const ITEMS = [
     links: [['Oyun', '/']] },
   { g: 'Dürüm · 18 sürprizleri · 26 Kasım', id: 'durum-18', t: '🌯 Dürüm martı 3418 simit, açlık %18 yavaş + dört 18 sürprizi', look: [
       'Gardırop: Dürüm martı 3418 simit, özelliği “Açlık %18 yavaş bastırır” (dili değiştirip bak).',
-      'Bir uçuşta 1818 m’yi geç: ekrandan çiğ köfte yağar, “1818 m · +18 🌯” yazar, cüzdana 18 simit girer (uçuşta bir kez). Otomatik test: PORT=8777 node tests/egg18.cjs',
+      'Bir uçuşta 18.118 m’yi geç: ekrandan çiğ köfte yağar, “18.118 m · +18 🌯” yazar, cüzdana 18 simit girer (uçuşta bir kez). Otomatik test: PORT=8777 node tests/egg18.cjs',
       'Dürüm giyiliyken art arda 18 simit yakala: kısa Ar.Me.Ka parlaması. Skor …18 ile biterse (318, 1418) bitiş ekranında Ar.Me.Ka + skor.',
       'Saat 18:18’de menüdeysen: “18:18 🌯”; Dürüm giyiliyse günde bir kez +18 simit.'],
     links: [['Oyun', '/']] },
@@ -79,7 +84,7 @@ const ITEMS = [
     links: [['Oyun', '/']] },
   { g: 'Mağaza kuralı · 24 Kasım', id: 'sikayet-engelle', t: '🚩 Sıralamada Şikâyet et / Engelle (TTS, App Store 1.2)', look: [
       'Sıralamayı aç, başka bir oyuncunun satırına dokun: altında Şikâyet et / Engelle açılmalı; aynı satıra tekrar dokununca kapanmalı.',
-      'Şikâyet et: info@techtalentspace.com adresine hazır e-posta açılır, satırda teşekkür + adres yazar.',
+      'Şikâyet et: pengu6476@gmail.com adresine hazır e-posta açılır, satırda teşekkür + adres yazar.',
       'Engelle: ad listeden kalkar, altta “1 engelli oyuncu · engelleri kaldır” çıkar; ona basınca ad geri gelir. Kendi satırına dokununca hiçbir şey olmamalı.'],
     links: [['Oyun', '/']] },
   { g: 'Donma · 23 Kasım', id: 'gardirop-ayar', t: '👕 Gardırop ve Ayarlar ilk açılışta takılmıyor', look: [

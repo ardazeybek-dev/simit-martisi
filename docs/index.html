@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="app-version" content="3.13.32">
+<meta name="app-version" content="3.13.33">
 <title>Simit Martısı</title>
 <meta name="description" content="İstanbul vapurlarının üstünde simit kapan bir martı ol. Tek parmakla oynanan, tarayıcıda ve telefonda çalışan 3D oyun.">
 <meta name="theme-color" content="#1c2456">
@@ -223,15 +223,24 @@
     <p class="prof-h">Ülken</p>
     <select id="ccSelect" class="name-input cc-select" aria-label="Ülken"></select>
     <button class="btn primary" id="saveName">Kaydet</button>
-    <button class="link move-open" id="moveOpen">Hesabını başka cihaza taşı</button>
+    <button class="prof-btn" id="moveOpen">Hesabını başka cihaza taşı</button>
     <div class="move-box hidden" id="moveBox">
       <div id="moveOld"><button class="btn ghost" id="moveMake">Taşıma kodu al</button><p class="move-code hidden" id="moveCode"></p></div>
       <div class="name-row" id="moveNew"><input id="moveInput" class="name-input" type="text" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button class="btn ghost move-go" id="moveGo">Getir</button></div>
       <p class="move-note" id="moveNote"></p>
     </div>
-    <div class="prof-foot"><button class="link" id="delOpen">Hesabımı sil</button><a class="link" id="privLink" href="https://ardazeybek-dev.github.io/simit-martisi/gizlilik.html" target="_blank" rel="noopener">Gizlilik politikası</a></div>
+    <div class="prof-foot"><button class="prof-btn del" id="delOpen">Hesabımı sil</button><a class="prof-btn" id="privLink" href="https://ardazeybek-dev.github.io/simit-martisi/gizlilik.html" target="_blank" rel="noopener">Gizlilik politikası</a></div>
     <div class="move-box hidden" id="delBox"><p class="move-note" id="delNote"></p><button class="btn ghost del-go" id="delGo">Evet, sil</button></div>
-    <button class="link" id="skipName">Kapat</button>
+    <button class="prof-btn" id="skipName">Kapat</button>
+  </div>
+</section>
+
+<section id="flightPanel" class="screen modal hidden">
+  <div class="card">
+    <h2>Yarım uçuşun var</h2>
+    <p class="fine" id="flightInfo"></p>
+    <button class="btn primary" id="flightGo">Devam et</button>
+    <button class="btn ghost" id="flightEnd">Uçuşu bitir</button>
   </div>
 </section>
 
@@ -313,7 +322,6 @@
     </div>
     <label class="lang-row"><span>Dil</span><select id="langSel" aria-label="Dil"></select></label>
     <p class="play-row"><span>Toplam oyun süresi</span><b id="setPlayTime">0 dk</b></p>
-    <a class="link set-priv" href="https://ardazeybek-dev.github.io/simit-martisi/gizlilik.html" target="_blank" rel="noopener">Gizlilik politikası</a>
     <button class="btn primary" id="closeSettings">Tamam</button>
   </div>
 </section>
@@ -350,7 +358,7 @@
   <div class="card over-card">
     <div id="confetti"></div>
     <p class="cause" id="overTitle">Pat!</p>
-    <p class="label">Puan<span id="overMult" class="mult-tag"></span></p>
+    <p class="label">Puan</p>
     <div class="big" id="overScore">0</div>
     <div id="newRecord" class="record hidden">Yeni rekor!</div>
     <div class="stats">

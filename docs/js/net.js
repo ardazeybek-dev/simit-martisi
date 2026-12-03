@@ -194,6 +194,8 @@ export function startRun() {
     return (runId = typeof r === 'string' ? r : null);
   })();
 }
+export const runTicket = () => runId;
+export function resumeRun(id) { runId = id || null; runP = Promise.resolve(runId); } // yarım uçuş aynı biletle sürer
 // uçuş kontrol noktası: oyun her 400 m'de çağırır, beklenmez (ağ yoksa sessizce geçer)
 export function markRun(d) { const p = profile(); if (runId && p.id) rpc('run_mark', { p_id: p.id, p_secret: p.secret, p_run: runId, p_dist: Math.floor(d) }); }
 // uçuş yarıda kalırken (sekme gizlendi, sayfa yenilendi/kapandı): skor bekleyen olarak saklanır, sonraki açılışta sync onu gönderir.

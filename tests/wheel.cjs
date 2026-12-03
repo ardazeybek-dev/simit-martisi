@@ -14,7 +14,7 @@ const ev = f => WHEEL.reduce((s, [k, v, w]) => s + w / sum * (k === 's' ? v : k 
 console.log(`simit spin returns ${(100 * ev(281) / SIMIT).toFixed(1)}% at most, fish spin ${(100 * ev(SELL) / SELL).toFixed(1)}%, at least the cost back: ${WHEEL.filter(([k, v]) => k === 'f' || (k === 's' && v >= SIMIT)).reduce((s, w) => s + w[2], 0).toFixed(1)}%`);
 ok(Math.abs(sum - 100) < 1e-9, 'weights add up to 100'); ok(COL.length === WHEEL.length, 'one colour per slice');
 ok(ev(281) < SIMIT * 0.92 && ev(SELL) < SELL * 0.92, 'the wheel does not pay');
-const texts = ['Üç parçayı birlikte giy, bonusu kazan!', 'Setler', 'Çantana girdi', 'Uçuşta düğmesine bas, istediğin an kullan', ...[...main.slice(main.indexOf('const SETS = ['), main.indexOf('const SET_PERK')).matchAll(/(?:name|perk): '([^']+)'/g)].map(m => m[1]),
+const texts = ['Üç parçayı birlikte giy, bonusu kazan!', 'Setler', 'Çantana girdi', 'Yarım uçuşun var', 'Uçuşu bitir', 'Göz', 'Surat', 'Boyun', 'Her bölümden bir parça takılır', 'Yerine geçer', 'Uçuşta düğmesine bas, istediğin an kullan', ...[...main.slice(main.indexOf('const SETS = ['), main.indexOf('const SET_PERK')).matchAll(/(?:name|perk): '([^']+)'/g)].map(m => m[1]),
   ...eval(main.match(/const SPIN_WARN = (\[.*?\]);/)[1]).slice(1, -1), ...eval(main.match(/SPIN_WARN_FISH = (\[.*?\]);/)[1])];
 for (const f of ['i18n.js', ...fs.readdirSync(path.join(JS, 'lang')).map(x => 'lang/' + x)]) { const t = fs.readFileSync(path.join(JS, f), 'utf8'); for (const s of texts) if (t.split(`"${s}":`).length - 1 + t.split(`'${s}':`).length - 1 < (f === 'i18n.js' ? 3 : 1)) ok(false, `${f}: missing "${s}"`); }
 
