@@ -4335,13 +4335,13 @@ function warmMap() {
   if (mapping || !renderer.compileAsync) return;
   if (state !== 'title' || !kitIdle() || document.hidden) { setTimeout(warmMap, 3000); return; }
   try { mapHome(); renderer.compileAsync(map.scene, map.cam).catch(() => {}); } catch (e) {}
-  setTimeout(warmPanels, 2500);
 }
-setTimeout(warmMap, 5000);
+// gardırop/ayarlar haritadan önce ısınır: menüye gelen oyuncu çoğu zaman önce onları açar (zayıf telefonda harita sırası geç geliyordu)
+setTimeout(warmPanels, 1200); setTimeout(warmMap, 5000);
 // gardırop ve ayarlar da ilk açılışta takılıyordu (telefonda ~0,3 sn): podyum sahnesinin gölgelendiricileri martıyla birlikte
 // arka planda derlenir, iki panel görünmez açılıp aynı anda kapanır (ilk stil/yerleşim işi önceden yapılır). Yalnız menüde, boşken, bir kez.
 function warmPanels() {
-  if (state !== 'title' || dressing || mapping || menuModal() || document.hidden) { setTimeout(warmPanels, 3000); return; }
+  if (state !== 'title' || dressing || mapping || menuModal() || document.hidden) { setTimeout(warmPanels, 1000); return; }
   // tekneler, şehir silueti, gök ve giyme parıltısı da podyumun ışığında (sissiz) ayrıca derlenir. compile yalnız görünenleri derler:
   // gizli kostüm parçaları bir anlığına açılır (yoksa ilk açılışta telefonda ~0,5 sn takılıyordu)
   try {

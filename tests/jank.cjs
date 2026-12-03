@@ -1,4 +1,8 @@
-// Jank scan: Redmi Note 12 (Snapdragon 685, about 6x slower CPU than the dev PC, 1080x2400 screen; RATE=4 for a faster phone), opens every menu panel, the wardrobe, the world map
+// Jank scan for a phone class (PHONE=low|mid|high, default mid; RATE overrides the CPU slowdown):
+//   low  = budget phone (Helio G36 / Snapdragon 4xx class, about 10x slower CPU than the dev PC, 720x1600 screen)
+//   mid  = Redmi Note 12 (Snapdragon 685, about 6x slower, 1080x2400)
+//   high = recent flagship (about 2.5x slower, 1080x2400)
+// opens every menu panel, the wardrobe, the world map
 // (each city picked) and the first 12 s of flight in each city; lists every main-thread task over 200 ms by step.
 // Usage: PORT=8777 node tests/jank.cjs   (prints JANK OK when no task exceeds LIMIT ms)
 const path = require('path');
@@ -53,13 +57,16 @@ function stopServer(child) {
   try { if (process.platform === 'win32') execSync(`taskkill /pid ${child.pid} /T /F`, { stdio: 'ignore' }); else child.kill(); } catch (e) {}
 }
 
-const LIMIT = +process.env.LIMIT || 400;
+const PHONES = { low: { rate: 10, w: 360, h: 800, dpr: 2, limit: 700 }, mid: { rate: 6, w: 393, h: 873, dpr: 2.75, limit: 400 }, high: { rate: 2.5, w: 393, h: 873, dpr: 2.75, limit: 250 } };
+const PH = PHONES[process.env.PHONE || 'mid'] || PHONES.mid;
+console.log('phone class: ' + (process.env.PHONE || 'mid'));
+const LIMIT = +process.env.LIMIT || PH.limit;
 (async () => {
   const server = await startServer();
   const browser = await playwright.chromium.launch({ headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'] });
   let worst = 0;
   try {
-    const ctx = await browser.newContext({ viewport: { width: 393, height: 873 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2.75 });
+    const ctx = await browser.newContext({ viewport: { width: PH.w, height: PH.h }, isMobile: true, hasTouch: true, deviceScaleFactor: PH.dpr });
     await ctx.route(/supabase/, r => r.abort());
     await ctx.addInitScript(seed => {
       window.__jank = []; window.__jl = 'load';
@@ -68,7 +75,7 @@ const LIMIT = +process.env.LIMIT || 400;
       localStorage.clear(); for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
     }, SEED);
     const page = await ctx.newPage();
-    const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.RATE || 6 });
+    const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.RATE || PH.rate });
     const g = (f, a) => page.evaluate(f, a);
     const label = l => g(x => { window.__jl = x; }, l);
     await page.goto(URL);
@@ -94,7 +101,7 @@ const LIMIT = +process.env.LIMIT || 400;
     const by = {}; for (const [l, d] of j) (by[l] = by[l] || []).push(d);
     const rows = Object.entries(by).map(([l, ds]) => [l, Math.max(...ds), ds.length]).sort((a, b) => b[1] - a[1]);
     for (const [l, mx, n] of rows) console.log(`${String(mx).padStart(5)} ms  x${n}  ${l}`);
-    worst = rows.length ? rows[0][1] : 0;
+    worst = Math.max(0, ...rows.filter(r => r[0] !== 'load').map(r => r[1])); // load runs behind the loading screen: listed, not judged
   } finally { await browser.close(); stopServer(server); }
   console.log(worst > LIMIT ? `JANK: worst ${worst} ms > ${LIMIT}` : `JANK OK (worst ${worst} ms)`);
   process.exit(worst > LIMIT ? 1 : 0);

@@ -1380,3 +1380,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 #shopPanel .shop-it.wide .pay { margin: 10px 14px 10px 0; padding: 0 0 0 14px; border-top: 0; border-left: 2px dashed rgba(75, 36, 22, .28); }
 #shopPanel .shop-it.wide .rib { right: auto; left: 12px; top: -9px; background: var(--paper); color: #2d74b5; box-shadow: inset 0 0 0 1.5px var(--paper), inset 0 0 0 3px rgba(45, 116, 181, .45); transform: rotate(-6deg); }
 #shopPanel .shop-it:disabled { filter: none; opacity: .5; background: #e2c393; }
+
+/* Kostüm kartları: ekran dışındakiler kaydırılıp görünene dek yerleştirilmez/çizilmez (zayıf telefonda panel açılışı ~0,6 sn yerleşimdi).
+   Köşeden taşan "-20%"/"Yeni" etiketi ve seçili gölgesi kesilmesin diye 8 px pay. */
+#costumes .cos { content-visibility: auto; contain-intrinsic-size: auto 118px; overflow-clip-margin: 8px; }
