@@ -4,7 +4,7 @@ import { MOBILE, renderer, scene, camera, sky, far, farShips, FAR_SHIP_W, update
 import { CITIES, cityOf } from './cities.js';
 import { pickWeather, weatherOk, setWeatherFx, updateWeatherFx } from './weather.js';
 import { initShipLights, addShipLights, tickShipLights, tickLamps } from './shiplights.js';
-import { commonGeoJobs, syncBatches, goldMat, makeGull, RIVAL_POP, setKiteGlow, flapGull, makeSimit, makePerson, ferryGeo, FERRY_TYPES, pickFerryType, MAST, FLAG, flagMat, makeKite, BUOY, makeChevron, makeSimitBoat, makeSimitPiece, makeFishingBoat, makeSailboat, makeYacht, makeCruise, cargoGeo, tankerGeo, animCrowd, makeMaiden, BENCH, DOLPHIN, BRIDGE, BRIDGE_Y, bridgeMat, ROD_TIP, FISHERS, FLINE, flineMat, BOBBER, FISH, BIN, BIN_LID, CRATES, ROPE, CAT, SALON_LEN, SALON_GAP, SALON_TOP, salonGeo, glassMat, makePowerUp, makeShieldOrb, POWER, ICON_SVG, DECK, GEO, COSTUMES, COSTUME_SVG, dressGull, paintGull, PIER, LIGHTHOUSE, makeStopGate, warmPeople, setBait, TITLE_SETS, SIMITCI_LOOK, makeSimitCart, makeSimitStand, makePirateShip, PIRATE_GATE, PIRATE_GAP, makeFalls, makeDiveSite, makeWindmill, CUP_JIB, fallsMat, BEACH_COLS, umbrellaGeo, SUNBED, makeBeach, makeRegattaBoat, REGATTA_COLS, REGATTA_BOX, MARK, BALLOONS, BALLOON_COLS, KORDON, MARINA, FLAMINGO, FLAMINGO_FLY, flamingoWing, shoalGeo, SPEEDBOAT, chuteGeo, ROPE_UNIT, ropeMat, PENNANT, makeCarFerry, FERRY_GATE, FERRY_GAP, bridge15Geo, cradleGeo, rope15Geo, BR15_RZ, CRADLE_HW, ROPE15_HW, truvaGeo, TRUVA_LEGS, TRUVA_LEG_R, TRUVA_TOP, WAVE_GATE, WAVE_GAP, makeWave, telLineGeo, cabinGeo, basketGeo, TEL_Y, TEL_SLOPE, TEL_HANG, TEL_PX, BASKET_Y, HORON_LEN, HORON_DECK, horonBoatGeo, horonDancerGeo, MENDIL_ARM, makeHoronThrower, makeKemenceci, KEMENCE, girgirGeo, GIRGIR_RING, hamsiGeo, BANDIRMA_GATE, BANDIRMA_GAP, BANDIRMA_DECK, makeBandirma, deltaBird, reedbedGeo, IRMAK_LEN, riverBankGeo, driftGeo, VINC_PX, VINC_Y, VINC_JIB, CONT_Y, CONT_HOOK, vincGeo, trolleyGeo, containerGeo, CONT_COLS, makeDocker, turtleGeo, TURTLE_FLIP, hivesGeo, HONEY, BEE, gliderGeo, MAVNA_DECK, MAVNA_GATE, MAVNA_GAP, makeMavna, makeKule, KULE_H, KULE_QR, KULE_RING_TEX, KULE_CHASE_TEX, kuleRingMat, kuleLedMat, runwayGeo, RUNWAY_LEN, RUNWAY_X, planeGeo, PLANE_LEN, PLANE_EXH, planeGlowMat, PLANE_GLOW, kaleGeo, kaleFadeMats, KALE_HZ, KALE_FLOOR, KALE_TOP, KALE_MERLON, KALE_GATE, KALE_T, colGeo, colonnadeGeo, COL_FALL, COL_SLOT, COL_SLOTS, COL_X, COL_R, COL_PIV, COL_FL, NAR_COLS, narBoatGeo, crateStackGeo, citrusRingGeo, NAR_LOOKS } from './models.js';
+import { commonGeoJobs, regattaGeo, setHeldSimit, syncBatches, goldMat, makeGull, RIVAL_POP, setKiteGlow, flapGull, makeSimit, makePerson, ferryGeo, FERRY_TYPES, pickFerryType, MAST, FLAG, flagMat, makeKite, BUOY, makeChevron, makeSimitBoat, makeSimitPiece, makeFishingBoat, makeSailboat, makeYacht, makeCruise, cargoGeo, tankerGeo, animCrowd, makeMaiden, BENCH, DOLPHIN, BRIDGE, BRIDGE_Y, bridgeMat, ROD_TIP, FISHERS, FLINE, flineMat, BOBBER, FISH, BIN, BIN_LID, CRATES, ROPE, CAT, SALON_LEN, SALON_GAP, SALON_TOP, salonGeo, glassMat, makePowerUp, makeShieldOrb, POWER, ICON_SVG, DECK, GEO, COSTUMES, COSTUME_SVG, dressGull, paintGull, PIER, LIGHTHOUSE, makeStopGate, warmPeople, setBait, TITLE_SETS, SIMITCI_LOOK, makeSimitCart, makeSimitStand, makePirateShip, PIRATE_GATE, PIRATE_GAP, makeFalls, makeDiveSite, makeWindmill, CUP_JIB, fallsMat, BEACH_COLS, umbrellaGeo, SUNBED, makeBeach, makeRegattaBoat, REGATTA_COLS, REGATTA_BOX, MARK, BALLOONS, BALLOON_COLS, KORDON, MARINA, FLAMINGO, FLAMINGO_FLY, flamingoWing, shoalGeo, SPEEDBOAT, chuteGeo, ROPE_UNIT, ropeMat, PENNANT, makeCarFerry, FERRY_GATE, FERRY_GAP, bridge15Geo, cradleGeo, rope15Geo, BR15_RZ, CRADLE_HW, ROPE15_HW, truvaGeo, TRUVA_LEGS, TRUVA_LEG_R, TRUVA_TOP, WAVE_GATE, WAVE_GAP, makeWave, telLineGeo, cabinGeo, basketGeo, TEL_Y, TEL_SLOPE, TEL_HANG, TEL_PX, BASKET_Y, HORON_LEN, HORON_DECK, horonBoatGeo, horonDancerGeo, MENDIL_ARM, makeHoronThrower, makeKemenceci, KEMENCE, girgirGeo, GIRGIR_RING, hamsiGeo, BANDIRMA_GATE, BANDIRMA_GAP, BANDIRMA_DECK, makeBandirma, deltaBird, reedbedGeo, IRMAK_LEN, riverBankGeo, driftGeo, VINC_PX, VINC_Y, VINC_JIB, CONT_Y, CONT_HOOK, vincGeo, trolleyGeo, containerGeo, CONT_COLS, makeDocker, turtleGeo, TURTLE_FLIP, hivesGeo, HONEY, BEE, gliderGeo, MAVNA_DECK, MAVNA_GATE, MAVNA_GAP, makeMavna, makeKule, KULE_H, KULE_QR, KULE_RING_TEX, KULE_CHASE_TEX, kuleRingMat, kuleLedMat, runwayGeo, RUNWAY_LEN, RUNWAY_X, planeGeo, PLANE_LEN, PLANE_EXH, planeGlowMat, PLANE_GLOW, kaleGeo, kaleFadeMats, KALE_HZ, KALE_FLOOR, KALE_TOP, KALE_MERLON, KALE_GATE, KALE_T, colGeo, colonnadeGeo, COL_FALL, COL_SLOT, COL_SLOTS, COL_X, COL_R, COL_PIV, COL_FL, NAR_COLS, narBoatGeo, crateStackGeo, citrusRingGeo, NAR_LOOKS } from './models.js';
 import { chunks, flats, sparkle, sparkPts, puff, updateSpeedLines, updateFx, clearFx, popText } from './fx.js';
 import { audio, sfx } from './audio.js';
 import { map, bindMapInput, mapDraw, mapHome, mapZoom, buildCities, mapSelect, mapState, mapReveal, buildFar } from './worldmap.js';
@@ -101,7 +101,7 @@ const difficulty = () => clamp(-genZ / 650 + HARD() * 0.3 * Math.max(0, -genZ - 
 // şehrin son 3 iskelesi (İstanbul Rumeli Hisarı → Karadeniz, İzmir Alsancak → Bostanlı, Antalya Falez → Kundu): sıklık kademe kademe
 // artar (bölge başında 1, son iskelede 3): kırmızı/mavi rakip, camlı salon, konvoy, ek uçurtma/rakip daha sık. Açık su zaten dolu (rakiplerin
 // ~%35'i aralık kuralına sığmıyor), o yüzden sayı değil nitelik artar. Son iskeleden sonra 500 m'de eski hâline döner. Hız ve baca aralığı aynı: imkânsız yer çıkmaz
-const endBm = m => { const n = STOPS ? STOPS.length : 0; if (n < 4 || daily) return 0; const a = STOPS[n - 4].m, z = STOPS[n - 1].m;
+const endBm = m => { const n = STOPS ? STOPS.length : 0; if (n < 4) return 0; const a = STOPS[n - 4].m, z = STOPS[n - 1].m;
   return m <= a ? 0 : m <= z ? 1 + 2 * (m - a) / (z - a) : Math.max(0, 3 - (m - z) / 170); };
 const endB = () => endBm(-genZ / 2), END_SPD = 0.02; // hız da kademe başına +%2 (son iskelede +%6): bölge dolu, asıl hissedilen kaldıraç bu
 // zamanla hafif kalabalık: 2 km'den sonra kalabalık biraz daha artar (6 km'de +0,4 tavan; Arda 6 km'de denedi, beğendi). ?zor=0 → eski hâl (yalnız yerelde, karşılaştırma)
@@ -126,7 +126,7 @@ const SPD_TAB = (() => { const a = []; let t = 0, d = 0; while (d < 30000) { con
 const CITY_SPD = 0.08;
 // hız basamağı Çanakkale'ye kadar tam (+%32), sonra yarım: Trabzon +%36, Samsun +%40; Samsun'dan sonra yine tam: Rize +%48 (açık su artık her yerde dolu:
 // kalabalık tavanda, yeni şehri zorlaştıran asıl kaldıraç hız); kalabalık (cityG) sırayla tam büyümeye devam eder
-const cityRank = () => (daily ? 0 : Math.max(0, CITIES.indexOf(city))), cityIdx = () => Math.min(4, cityRank()) + 0.5 * Math.max(0, Math.min(6, cityRank()) - 4) + Math.max(0, cityRank() - 6),
+const cityRank = () => Math.max(0, CITIES.indexOf(city)), cityIdx = () => Math.min(4, cityRank()) + 0.5 * Math.max(0, Math.min(6, cityRank()) - 4) + Math.max(0, cityRank() - 6),
   cityBand = m => clamp((m - 500) / 1000, 0, 1) * clamp((14000 - m) / 6000, 0, 1);
 const cityKAt = m => 1 + CITY_SPD * cityIdx() * clamp((m - 500) / 3500, 0, 1) * clamp((14000 - m) / 6000, 0, 1); // şehir hızı 4 km'ye yayılır (2. km'de Samsun İstanbul'un 8. km'si gibiydi); kalabalık (cityBand) 1,5 km'de tam
 // şehir baskısı: aynı bantta heat'e sıra başına ek (özel bölgeler seyrek kaldığı için İzmir zamanla bakınca İstanbul'dan kolaydı: daha çok rakip, kısa açık su, sık yelkenli)
@@ -145,6 +145,8 @@ function useCity(c, lazy = false) { // lazy: haritadan seçim, ufuk silüeti kar
   const job = setCityLook(c.id, lazy); if (job) kitJob(job);
   setBait(c.bait);
   if (c.sutun || c.kale) preBuild([...COL_FALL.map((_, i) => () => colonnadeGeo(i)), ...KALE_OFF_ALL.map(o => () => kaleGeo(o))]);
+  // iskele tabelası (yazılı doku) ve yarış tekneleri de uçuşun ortasında ilk kez kurulunca takılıyordu: boşta önceden
+  preBuild([...STOPS.slice(1).map(st => () => makeStopGate(st.name)), ...(c.regatta || c.cup ? [0, 1, 2, 3].flatMap(ci => [-1, 1].map(sd => () => regattaGeo(ci, sd, !!c.cup))) : [])]);
 }
 // şehre özgü maket çeşitleri uçuşta ilk çıktıklarında kurulursa telefonda 60-90 ms takılır: şehir seçilince boş anlarda birer birer önceden kurulur (önbellekte kalır)
 const preQ = [];
@@ -189,8 +191,11 @@ const RULES = [
   { id: 'chubby', name: 'Tombul martı', text: 'Martı simitleri fazla kaçırdı: kocaman, hantal ama simit kapmada usta.', icon: 'i-simit' },
   { id: 'giant', name: 'Dev simitler', text: 'Simitler kocaman: her biri iki simit sayılır.', icon: 'i-simit' },
   { id: 'hiccup', name: 'Hıçkıran martı', text: 'Martı hıçkırık tuttu: arada bir yana sıçrar, toparla.', icon: 'i-bolt' },
+  { id: 'wind', name: 'Poyraz', text: 'Sert rüzgâr martıyı yana iter, karşı koy.', icon: 'i-fog' },
+  { id: 'fog', name: 'Sisli sabah', text: 'Boğaz sisli: engeller geç görünür.', icon: 'i-fog' },
+  { id: 'fish', name: 'Balık bereketi', text: 'Balıklar üç kat sık zıplar.', icon: 'i-fish' },
 ];
-const DAY_RUNS = 3; // günün uçuşunda günlük hak (ikinci şans hak yemez)
+const DAY_RUNS = 3; // her modun günlük hakkı (ikinci şans hak yemez)
 let daily = false, daySeed = 0, dayRule = null, genN = 0, turnN = 0;
 const R0 = Math.random;
 const ruleOn = id => daily && dayRule && dayRule.id === id;
@@ -198,12 +203,22 @@ const RULE_Q = RULES.find(r => r.id === QS.get('rule')); // ?rule=gold|fast|chub
 const todayRule = () => RULE_Q || RULES[hash('rule', dayKey()) % RULES.length];
 function seedAt(...k) { Math.random = daily ? seeded(hash(daySeed, ...k)) : R0; } // günün uçuşunda üretim tohumdan
 const dayGift = n => 15 + 5 * Math.min(n - 1, 6); // gün serisi: 15 → 45 simit
-function dayRun() {
+// Modlar: Klasik dışında her kural ayrı bir mod. Her modun günde DAY_RUNS hakkı ve günlük en iyisi var; uçuş seçili şehirde,
+// gün + mod + şehir tohumlu (aynı gün aynı modu aynı şehirde uçan herkes aynı rotayı görür). Skor gerçek: rekor, sıralama, görev, başarım.
+// Kayıt: { day, streak, paid, runs: { modId: n }, best: { modId: puan } } (eski kayıt: runs/best tek sayı → o günün kuralına yazılır)
+const ruleOf = id => RULES.find(r => r.id === id);
+function dayRun(id) {
   const d = store.get(KEY_DAYRUN, {}) || {}, today = dayKey(), y = new Date(nowMs()); y.setDate(y.getDate() - 1);
   const done = d.day === today || ahead(d.day), streak = done ? d.streak || 1 : d.day === dayKey(y) ? (d.streak || 0) + 1 : 1;
-  return { done, best: done ? d.best || 0 : 0, streak, runs: done ? d.runs || 0 : 0, paid: done ? d.paid ?? true : false }; // paid: seri ödülü bugün verildi
+  const per = k => (!done ? {} : typeof d[k] === 'number' ? { [todayRule().id]: d[k] } : { ...(d[k] || {}) });
+  const runs = per('runs'), best = per('best');
+  return { done, streak, runsAll: runs, bestAll: best, runs: id ? runs[id] || 0 : 0, best: id ? best[id] || 0 : 0, paid: done ? d.paid ?? true : false }; // paid: seri ödülü bugün verildi
 }
-const dayLeft = () => Math.max(0, DAY_RUNS - dayRun().runs);
+function dayRunSet(id, f) { // f(kayıt) → değişiklik; gün dönmüşse sıfırdan
+  const d = dayRun(id), o = { day: dayKey(), streak: d.streak, paid: d.paid, runs: d.runsAll, best: d.bestAll };
+  f(o); store.set(KEY_DAYRUN, o);
+}
+const dayLeft = id => Math.max(0, DAY_RUNS - dayRun(id).runs);
 // kostüm özellikleri: yalnızca giyili parça işler (panelde önizleme işlemez). Küçük tutuldu: cüzdana etkisi uçuş başı 1-2 simit
 const PERKS = { crown: 'Altın simit %20 daha sık çıkar', simitcrown: 'Simit kapma alanı %6 daha geniş', tophat: 'Güçlendirmeler +%8 süre', nazar: 'Kalkan daha sık çıkar', scarf: 'Karda %30 yavaş üşür', golden: 'Yakaladığın simitler cüzdana +%12', kurye: 'Görev ödülleri +%10', taksi: 'Kıl payı puanı x2',
   fes: 'Simit puanı +%4', beanie: 'Karda %15 yavaş üşür', chef: 'Çay molası +%12 süre', captain: 'Mıknatıs +%12 süre', tray: 'Görev ödülleri +%12', glasses: 'Kalkan +%10 süre', hearts: 'Kombo süresi +%8', bigglasses: 'Kıl payı alanı %15 daha geniş', mustache: 'Kıl payı puanı +%20', pacifier: 'Dirilince kalkan +%20 süre', bowtie: 'Yunus bonusu +%40', pink: 'Simit puanı +%5', night: 'Yağmurda rüzgâr %15 az iter', mint: 'Baca dumanı öksürtmez', sunset: 'Mesafeden cüzdana +%10', ice: 'Karda %50 yavaş üşür', durum: 'Açlık %18 yavaş bastırır',
@@ -2129,7 +2144,7 @@ function parkFar(all = false) {
 }
 let shedT = 0, shedOn = false;
 function updateShed(dt, gz) {
-  const near = state === 'play' ? obstacles.filter(o => o.z < gz + 5 && o.z > gz - 120).length + rivals.length + kites.length : 0;
+  let near = 0; if (state === 'play') { for (const o of obstacles) if (o.z < gz + 5 && o.z > gz - 120) near++; near += rivals.length + kites.length; } // filter değil: her kare yeni dizi açmasın
   if (state === 'play' && (fpsSmooth < 48 || near > 8)) shedT = SHED_T; else shedT -= dt;
   const on = shedT > 0;
   if (!on && !shedOn) return;
@@ -2321,7 +2336,9 @@ function purgeSimits(os) {
   });
   powerups = powerups.filter(p => (os.some(o => o.top < 30 && Math.abs(p.x - o.x) < o.hw + 0.5 && Math.abs(p.z - o.z) < o.hd + 0.5) ? (scene.remove(p.g), false) : true));
 }
-function cleanup(z) {
+let cleanZ = Infinity; // cleanup her karede ~20 dizi kopyalıyordu (çöp toplayıcı telefonda kare düşürür): martı 6 birim ilerledikçe bir kez
+function cleanup(z, force = false) {
+  if (!force && z > cleanZ - 6 && z <= cleanZ) return; cleanZ = z;
   const behind = z + 30;
   ferries = ferries.filter(f => (f.zFront > behind ? (scene.remove(f.group), false) : true));
   obstacles = obstacles.filter(o => o.z < behind);
@@ -2583,7 +2600,7 @@ function resetWorld(newWeather = true, at = AT_M) {
   crashObs = null; crashT = 0; vy = 0; trauma = 0; hitStop = 0; timeScale = 1; invuln = 0; smokeT = 0; splashed = false; revives = 0; fishRev = 0; adRevived = false; fishRun = 0; fishTry = 0; fishEarly = false; xpGot = 0;
   pw.magnet = pw.shield = pw.double = pw.tea = 0; teaK = 1;
   for (const k in run) run[k] = 0; tempos = []; tempoZ = 0; tempoN = 0; tempoK = 1; tempoIn = null; stopI = 1; pierI = 1; stopM = STOPS.map(s => s.m); shownStop = -1; newStop = 0; slowT = 0;
-  Math.random = R0;
+  Math.random = R0; setHeldSimit(ruleOn('giant') ? 2 : 1); // Dev simitler: yolcuların elindeki simit de dev
   if (newWeather) { weather = daily ? (ruleOn('fog') ? 'fog' : 'clear') : pickWeather(city.wx); applyWeather(weather); setWeatherFx(weather, city.rainK); } // başlıkta görülen hava uçuşta da sürer
   boltFx = 0; renderer.toneMappingExposure = 1;
   wind = 0; gustT = 0; gustNext = rand(6, 9); boltNext = rand(4, 9); hornNext = rand(5, 10); warmth = 1; shownWarm = -1;
@@ -2717,7 +2734,7 @@ function bump(el, cls = 'bump') {
   if (el._bumpRaf) cancelAnimationFrame(el._bumpRaf);
   el._bumpRaf = requestAnimationFrame(() => { el._bumpRaf = 0; el.classList.add(cls); });
 }
-const cityMult = () => (daily ? 1 : city.mult || 1); // şehir puan çarpanı: İzmir ×1.1, Antalya ×1.2; günün uçuşu hep ×1
+const cityMult = () => city.mult || 1; // şehir puan çarpanı: İzmir ×1.1, Antalya ×1.2 (modlarda da şehrin kendi çarpanı)
 const total = () => Math.floor((points + Math.floor(dist / 10)) * cityMult());
 // sayı biçimleyici bir kez kurulur: toLocaleString her çağrıda yeni Intl nesnesi kurar (HUD her kare çağırıyor)
 const NF = new Intl.NumberFormat(window.I18N.locale), fmt = n => NF.format(n);
@@ -2755,7 +2772,7 @@ function showTitle() {
     Promise.race([Promise.resolve().then(sync).catch(() => {}), new Promise(r => setTimeout(r, 3000))]).finally(() => { reloadKeep(); setTimeout(() => { window.__reloadFailed = true; window.__reloading = false; showTitle(); }, 2500); });
     return;
   }
-  if (daily) { daily = false; const c = cityOf(store.get(KEY_CITY, 'istanbul')); useCity(cityOpen(c) ? c : CITIES[0]); }
+  if (daily) { daily = false; const c = cityOf(store.get(KEY_CITY, 'istanbul')), to = cityOpen(c) ? c : CITIES[0]; if (to !== city) useCity(to); } // mod uçuşu zaten seçili şehirde: yeniden kurma (takılır)
   if (opened && cityOpen(opened)) { useCity(opened); store.set(KEY_CITY, opened.id); applyWeather(weather); } // yeni açılan şehir menüde seçili gelir
   opened = null;
   state = 'title'; applyQUp(); applyShadows(); bank(); resetWorld(); refillMissions(); gullSize();
@@ -2863,7 +2880,7 @@ function showOver() {
   show('warm', false); shownWarm = -1; show('hungry', false); shownFull = -1;
   state = 'over'; overLock = 0.8; applyQUp(); applyShadows();
   const final = total();
-  const isBest = !daily && final > best, prevBest = best, askName = isBest && final > 0 && netOn() && !myName();
+  const isBest = final > best, prevBest = best, askName = isBest && final > 0 && netOn() && !myName();
   if (isBest) { best = final; store.set(KEY_BEST, best); }
   const msg = { quit: 'Uçuş bitti', 'rakip martıya': 'Martı kavgası!', 'uçurtmaya': 'Uçurtmaya dolandın!', 'bacaya': 'Bacaya çarptın!', 'direğe': 'Direğe çarptın!', 'yelkene': 'Yelkene takıldın!', 'oltaya': 'Oltaya takıldın!', 'cama': 'Cama çarptın!', 'korsana': 'Korsan teknesine çarptın!', 'gulete': 'Gulete çarptın!', 'feribota': 'Feribota çarptın!', 'mavnaya': 'Çay mavnasına çarptın!', 'dalgaya': 'Dalgaya kapıldın!', 'teleferiğe': 'Teleferik halatına takıldın!', 'vapura': 'Bandırma Vapuruna çarptın!', 'vince': 'Vinç halatına takıldın!', 'truvaya': 'Truva Atına çarptın!', 'kaleye': 'Kızkalesi surlarına çarptın!', 'sütuna': 'Devrilen sütuna çarptın!', 'halata': 'Halata takıldın!', 'boyacıya': 'Boyacı iskelesine çarptın!', 'paraşüt ipine': 'Paraşüt ipine takıldın!', 'paraşütçüye': 'Paraşütçüye çarptın!', 'açlıktan': 'Açlıktan düştün!', 'soğuktan': 'Donup düştün!' };
   $('overTitle').textContent = tr(msg[cause] || 'Pat!');
@@ -2873,17 +2890,15 @@ function showOver() {
   renderRouteLine();
   $('overBest').textContent = ''; // rekor yazılmaz; yeni rekorda ayrı rozet çıkar
   $('newRecord').classList.toggle('hidden', !isBest);
-  if (daily) { // günün uçuşu: kendi günlük en iyisi ve gün serisi; ilk uçuş seri ödülünü verir
-    const d = dayRun(), dayBest = final > d.best, gift = d.paid ? 0 : dayGift(d.streak);
-    store.set(KEY_DAYRUN, { day: dayKey(), best: Math.max(d.best, final), streak: d.streak, runs: Math.max(1, d.runs), paid: true });
+  if (daily) { // mod uçuşu: modun günlük en iyisi; günün ilk mod uçuşu seri ödülünü verir. Skor rekora ve sıralamaya da gider (aşağıda)
+    const id = dayRule.id, d = dayRun(id), gift = d.paid ? 0 : dayGift(d.streak);
+    dayRunSet(id, o => { o.best[id] = Math.max(d.best, final); o.runs[id] = Math.max(1, d.runs); o.paid = true; });
     if (gift) { wallet += gift; store.set(KEY_WALLET, wallet); }
-    recordRun(final); submitScore(final, Math.floor(dist), city.id, runReal); // günün uçuşu da haftalık sıralamaya girer
-    void dayBest;
-    $('overRank').textContent = `${tr(dayRule.name)} · ${fmt(dayLeft())}/${DAY_RUNS} ${tr('hak')}`;
-  } else { // haftalık sıra: sunucudan gelir; gelene kadar (ya da ağ yoksa) cihazdaki haftalık en iyi görünür
+  }
+  { // haftalık sıra: sunucudan gelir; gelene kadar (ya da ağ yoksa) cihazdaki haftalık en iyi görünür
     recordRun(final);
     const seq = ++overSeq;
-    $('overRank').textContent = ''; // sıra yazılmaz (sıralama panelinde görünür)
+    $('overRank').textContent = daily ? `${tr(dayRule.name)} · ${fmt(dayLeft(dayRule.id))}/${DAY_RUNS} ${tr('hak')}` : ''; // sıra yazılmaz (sıralama panelinde görünür)
     submitScore(final, Math.floor(dist), city.id, runReal).then(r => {
       if (!r || seq !== overSeq) return;
       myRank = r;
@@ -2901,7 +2916,7 @@ function showOver() {
   }
   const achBefore = achReady(), bdgBefore = badgesGot(); achRecord();
   if (!revives) countMission('runs');
-  checkMissions(); if (!daily) for (const m of missions) m.v = misProgress(m); // Günün Uçuşu görevleri ilerletmez; menüye dönünce uçuş sayaçları sıfırlanır: panel bu uçuşun ilerlemesini buradan dolar
+  checkMissions(); for (const m of missions) m.v = misProgress(m); // menüye dönünce uçuş sayaçları sıfırlanır: panel bu uçuşun ilerlemesini buradan dolar
   store.set(KEY_MIS, missions); bank();
   // rekor bonusu: rekor kıran, bu uçuşta cüzdana kazandığı kadar bir daha alır (yeniden doğuşla ikinci rekorda yalnız yeni kısmı)
   const recNew = isBest ? Math.max(0, banked - recBase) : 0, recGain = Math.round(recNew * (perk('medal') ? 1.25 : 1)); // Altın madalya: +%25
@@ -3582,9 +3597,8 @@ function refillMissions() {
   }
   store.set(KEY_MIS, missions); store.set(KEY_MISLV, misLv);
 }
-function countMission(k, n = 1) { if (daily) return; for (const m of missions) if (!m.done && m.k === k) m.p = (m.p || 0) + n; }
+function countMission(k, n = 1) { for (const m of missions) if (!m.done && m.k === k) m.p = (m.p || 0) + n; }
 function checkMissions() {
-  if (daily) return; // Günün Uçuşu (özel mod) görev ilerletmez: yalnız eğlence ve simit için
   for (const m of missions) {
     if (m.done || misProgress(m) < m.n) continue;
     m.done = true; wallet += Math.round(m.r * misK()); store.set(KEY_WALLET, wallet); store.set(KEY_MIS, missions); // Kurye: +%10, Tablası +%12
@@ -3636,48 +3650,53 @@ function openMissions() {
 // menüdeki rozetler: biten görev sayısı, alınmamış günlük ödül
 function openDayRun() {
   if (state !== 'title') return;
-  const r = todayRule(), d = dayRun();
-  $('drIcon').setAttribute('href', '#' + r.icon);
-  $('drRule').textContent = tr(r.name); $('drText').textContent = tr(r.text);
-  $('drBest').textContent = d.done ? `${tr('Günün en iyin')} ${fmt(d.best)}` : ''; // uçmadıysa boş: hak zaten görünüyor
-  const left = Math.max(0, DAY_RUNS - d.runs);
-  $('drStreak').innerHTML = left ? `<b>${fmt(left)}/${DAY_RUNS} ${tr('hak')}</b>` : `<b>${tr('Bugünkü hakların bitti, yarın yeni mod!')}</b>`;
+  const box = $('modeList'); box.textContent = '';
+  for (const r of RULES) {
+    const d = dayRun(r.id), left = Math.max(0, DAY_RUNS - d.runs), b = document.createElement('button');
+    b.className = 'mode-card rule' + (left ? '' : ' spent'); b.dataset.mode = r.id;
+    b.innerHTML = `<span class="mode-head"><svg class="dr-i"><use href="#${r.icon}"/></svg><b></b><i class="mode-on"></i></span><small class="mode-txt2"></small><span class="mode-meta"><b class="mode-left"></b><span class="mode-best"></span></span>`;
+    b.querySelector('b').textContent = tr(r.name); b.querySelector('.mode-on').textContent = tr('Seçili'); b.querySelector('.mode-txt2').textContent = tr(r.text);
+    b.querySelector('.mode-left').textContent = `${fmt(left)}/${DAY_RUNS} ${tr('hak')}`;
+    b.querySelector('.mode-best').textContent = d.best ? `${tr('Günün en iyin')} ${fmt(d.best)}` : '';
+    box.appendChild(b);
+  }
   renderMode(); show('dayRunPanel');
 }
-// menüdeki mod seçici: Oyna seçili modu başlatır (ileride yeni modlar buraya eklenir)
+// menüdeki mod seçici: Oyna seçili modu başlatır (Klasik ya da bir kural modu)
 const KEY_MODE = 'simit-martisi-mode';
-let playMode = store.get(KEY_MODE, 'classic') === 'daily' ? 'daily' : 'classic';
+let playMode = store.get(KEY_MODE, 'classic');
+const modeRule = () => ruleOf(playMode) || (playMode === 'daily' ? todayRule() : null); // eski kayıt 'daily' → günün kuralı (dayKey açılışta henüz yok: tembel)
 function renderMode() {
-  const d = playMode === 'daily';
-  const left = dayLeft();
-  $('modeName').textContent = d ? `${tr('Günün uçuşu')} ${fmt(left)}/${DAY_RUNS}` : tr('Klasik');
-  $('playBtn').classList.toggle('spent', d && !left);
-  $('modeIco').setAttribute('href', d ? '#' + todayRule().icon : '#i-simit');
-  $('modeBtn').classList.toggle('daily', d); $('title').classList.toggle('daily-mode', d);
-  $('modeClassic').classList.toggle('on', !d); $('modeDaily').classList.toggle('on', d);
+  const r = modeRule(), left = r ? dayLeft(r.id) : 0;
+  $('modeName').textContent = r ? `${tr(r.name)} ${fmt(left)}/${DAY_RUNS}` : tr('Klasik');
+  $('playBtn').classList.toggle('spent', !!r && !left);
+  $('modeIco').setAttribute('href', r ? '#' + r.icon : '#i-simit');
+  $('modeBtn').classList.toggle('daily', !!r); $('title').classList.toggle('daily-mode', !!r);
+  $('modeClassic').classList.toggle('on', !r);
+  for (const b of $('modeList').children) b.classList.toggle('on', !!r && b.dataset.mode === r.id);
 }
 function pickMode(m) { playMode = m; store.set(KEY_MODE, m); renderMode(); show('dayRunPanel', false); }
 function playSel() {
-  if (playMode === 'daily') return startDaily();
+  if (modeRule()) return startDaily();
   const f = savedFlight(); if (!f || state !== 'title') return startGame();
   $('flightInfo').textContent = `${tr(cityOf(f.city).name)} · ${fmt(Math.floor(f.dist))} m · ${fmt(f.score)} ${tr('Puan')}`; show('flightPanel');
 }
-function startDaily() {
+function startDaily(id = (modeRule() || todayRule()).id) {
   if (state !== 'title') return;
-  const d = dayRun();
+  if (!cityOpen(city)) { bump($('cityPick'), 'shake'); vibrate(30); return; }
+  const d = dayRun(id);
   if (d.runs >= DAY_RUNS) { bump($('playBtn'), 'shake'); vibrate(30); openDayRun(); return; }
-  store.set(KEY_DAYRUN, { day: dayKey(), best: d.best, streak: d.streak, runs: d.runs + 1, paid: d.paid }); // hak kalkışta düşer: yarıda bırakılan uçuş da sayılır
-  daily = true; dayRule = todayRule(); daySeed = hash('day', dayKey());
-  if (city !== CITIES[0]) useCity(CITIES[0]); // günün uçuşu herkes için İstanbul
+  dayRunSet(id, o => { o.runs[id] = d.runs + 1; }); // hak kalkışta düşer: yarıda bırakılan uçuş da sayılır
+  daily = true; dayRule = RULE_Q || ruleOf(id); daySeed = hash('day', dayKey(), dayRule.id, city.id); // seçili şehirde: aynı gün, aynı mod, aynı şehir → herkese aynı rota
   startGame();
 }
-// bitiş ekranından tekrar uç: günün uçuşunda her deneme bir hak düşürür; hak bittiyse ya da gün döndüyse menüye
+// bitiş ekranından tekrar uç: mod uçuşunda her deneme bir hak düşürür; hak bittiyse ya da gün döndüyse menüye
 function replay() {
   if (overLock > 0) return;
   if (!daily) return startGame();
-  const d = dayRun();
+  const id = dayRule.id, d = dayRun(id);
   if (!d.done || d.runs >= DAY_RUNS) return showTitle();
-  store.set(KEY_DAYRUN, { day: dayKey(), best: d.best, streak: d.streak, runs: d.runs + 1, paid: d.paid });
+  dayRunSet(id, o => { o.runs[id] = d.runs + 1; });
   startGame();
 }
 function renderMenuBadges() {
@@ -3724,7 +3743,6 @@ function achVal(id) {
 const achTier = id => ACH.find(a => a.id === id).n.filter(n => achVal(id) >= n).length;
 const achReady = () => ACH.reduce((k, a) => k + Math.max(0, achTier(a.id) - (ach.got[a.id] || 0)), 0);
 function achRecord() { // uçuş sonu: farkı ekle, en iyileri güncelle
-  if (daily) { const ps = Math.floor(runReal); ach.st.playSec = (ach.st.playSec || 0) + ps - (achRun.playSec || 0); achRun.playSec = ps; store.set(KEY_ACH, ach); return; } // Günün Uçuşu başarım/rozet sayaçlarına yazılmaz; oyun süresi yine sayılır
   const now = { simit: Math.floor(simitCount), gold: Math.floor(goldCount), steal: run.steal, near: run.near, turn: run.turn, dolphin: run.dolphin, bridge: run.bridge, runs: 1, distTot: Math.floor(dist), fish: fishRun, playSec: Math.floor(runReal) };
   for (const k in now) { ach.st[k] = (ach.st[k] || 0) + now[k] - (achRun[k] || 0); achRun[k] = now[k]; }
   ach.st.maxScore = Math.max(ach.st.maxScore || 0, total());
@@ -4220,7 +4238,7 @@ function pause() {
   state = 'paused'; show('pause'); show('countdown', false); $('pauseTime').textContent = clock2(runReal);
   $('pauseWallet').textContent = fmt(Math.floor(wallet)); $('pauseFish').textContent = fmt(fish); // cüzdan: elindeki simit ve balık
   { // kalan görevler: bu uçuşun ilerlemesiyle birlikte
-    $('pauseMis').parentElement.classList.toggle('hidden', !missions.length || daily); // Günün Uçuşu görev ilerletmez: duraklatmada görev listesi yok
+    $('pauseMis').parentElement.classList.toggle('hidden', !missions.length);
     renderMissions($('pauseMis')); // bu çağrı yorumun içine kaymıştı: duraklatmada liste boş kalıyordu
   }
   audio.suspend();
@@ -4350,7 +4368,7 @@ onBtn('closeUps', () => { show('upPanel', false); $('titleWallet').textContent =
 onBtn('dailyBtn', () => openDaily());
 onBtn('modeBtn', () => openDayRun());
 onBtn('modeClassic', () => pickMode('classic'));
-onBtn('modeDaily', () => pickMode('daily'));
+$('modeList').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) { sfx.click(); pickMode(b.dataset.mode); } });
 onBtn('closeDayRun', () => show('dayRunPanel', false));
 onBtn('boardBtn', () => { renderBoard(); show('boardPanel'); });
 $('boardList').addEventListener('click', boardRowTap); $('boardTier').addEventListener('click', boardRowTap);
@@ -4517,7 +4535,7 @@ syncToggles();
 const stashRun = () => {
   if (state !== 'play' && state !== 'paused' && state !== 'dead') return;
   stashScore(total(), Math.floor(dist), city.id, runReal); bank(); achRecord(); store.set(KEY_MIS, missions); saveFlight();
-  if (!daily && total() > (+store.get(KEY_BEST, 0) || 0)) store.set(KEY_BEST, total()); // ekrandaki 'yeni rekor' rozeti bozulmasın diye yalnız kayda yazılır
+  if (total() > (+store.get(KEY_BEST, 0) || 0)) store.set(KEY_BEST, total()); // ekrandaki 'yeni rekor' rozeti bozulmasın diye yalnız kayda yazılır
 };
 setInterval(() => { if (state === 'play') stashRun(); }, 10000); // çökme ya da zorla kapatmaya karşı 10 sn'de bir
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); audio.suspend(); stashRun(); } else if (state !== 'paused') audio.resume(); });
@@ -4953,7 +4971,7 @@ function frame() {
       }
       if (comboT > 0) { comboT -= dt * (pw.tea > 0 ? 0.5 : 1); if (comboT <= 0) comboDrop(); } // Çay Molası: dünya %60'a iner, kombo halkası ayrıca yarı hızda boşalır (simitlerle aynı oranda yavaşlayınca fark edilmiyordu)
       if ((cryT -= dt) < 0) { cryT = rand(6, 12); sfx.cry(0.08 + Math.random() * 0.05); }
-      for (const k of Object.keys(pw)) if (pw[k] > 0) { pw[k] -= k === 'tea' ? dt / teaK : dt; if (pw[k] <= 0) { pw[k] = 0; renderPowers(); } } // çayın kendi süresi gerçek zamanla iner, diğer güçler yavaşlar
+      for (const k in pw) if (pw[k] > 0) { pw[k] -= k === 'tea' ? dt / teaK : dt; if (pw[k] <= 0) { pw[k] = 0; renderPowers(); } } // çayın kendi süresi gerçek zamanla iner, diğer güçler yavaşlar
       if (invuln > 0) invuln -= dt;
       if (smokeT > 0) smokeT -= dt;
       // öğretici
@@ -5191,9 +5209,10 @@ function frame() {
   sky.position.copy(camera.position);
   // önümüzdeki en fazla iki viraj çizimde yay olarak bükülür; ufuk, güneş ve siluet yönle döner
   bendOn = damp(bendOn, dressing ? 0 : 1 - showcase, 2, realDt);
-  const ahead = turns.filter(u => u.z1 < g.z), wD = Math.max(4, camera.position.z - g.z);
-  for (const [i, B] of [BEND, BEND2].entries()) {
-    const u = ahead[i];
+  _ahead[0] = _ahead[1] = undefined; for (let i = 0, n = 0; i < turns.length && n < 2; i++) if (turns[i].z1 < g.z) _ahead[n++] = turns[i]; // filter değil: her kare yeni dizi açmasın
+  const ahead = _ahead, wD = Math.max(4, camera.position.z - g.z);
+  for (let i = 0; i < 2; i++) {
+    const B = i ? BEND2 : BEND, u = ahead[i];
     if (u) B.value.set(u.k * bendOn, Math.max(0, g.z - u.z0), g.z - u.z1, wD); else B.value.set(0, 1e4, 1e4, wD);
   }
   // bükme çerçevesi: kameranın bütün dönüşü çıkarılır (dünya eksenleri), yanal başlangıç şeridin ortası (scene.js LEVEL, BEND2.w)
@@ -5279,7 +5298,7 @@ function shout(p, s, cheer) {
   shoutEl[side] = popText(talk(tr(say)), tmp2.set(s.x, s.y + 1.3, s.z), cheer ? 'shout cheer' : 'shout', { p: tmp.set(side * (LANE + 0.4), gull.position.y + 1.6, gull.position.z - 3), side }); // şerit sınırının hemen dışı, martının biraz önü ve üstü
 }
 // kapılan simit, martının ekrandaki yerinden HUD'daki simit sayacına uçar (seyrekleştirilmiş: telefonda DOM yükü olmasın)
-const coinV = new THREE.Vector3();
+const coinV = new THREE.Vector3(), _ahead = [];
 let coinT = 0;
 const coinRect = {}; addEventListener('resize', () => { for (const k in coinRect) delete coinRect[k]; });
 function coinFly(gold, sel = '.sub .ico', icon = 'i-simit') {
@@ -5302,8 +5321,8 @@ function takeSimit(s) {
   if (combo === 18 && perk('durum')) amkBurst({ n: 12, life: 1600, big: '', quiet: true });
   const m = mult() * (pw.double > 0 ? 2 : 1) * (perk('fes') ? 1.04 : 1) * (perk('pink') ? 1.05 : 1) * (setOn() ? 1.1 : 1); // Fes +%4, Pembe tüy +%5, tamam set +%10 simit puanı (mesafe puanına dokunmaz)
   // simit parçası (atılan, çöpten çıkan) çeyrek simittir: puanın ve cüzdana katkısının dörtte biri
-  const q = (s.piece && !s.gold ? 0.25 : 1) * (ruleOn('giant') ? 2 : 1), base = s.gold ? 50 : 10, gain = Math.max(1, Math.round(base * m * q));
-  points += gain; simitCount += q; countMission('simitTotal', q);
+  const q = s.piece && !s.gold ? 0.25 : 1, base = s.gold ? 50 : 10, gain = Math.max(1, Math.round(base * m * q)), qs = q * (ruleOn('giant') ? 2 : 1); // Dev simit: cüzdana iki simit, puan aynı (sıralama adil kalsın)
+  points += gain; simitCount += qs; countMission('simitTotal', qs);
   if (s.turn) s.turn.got++;
   if (s.reg) s.reg.got++;
   if (s.th) thrownStat.caught++;
@@ -5423,7 +5442,7 @@ function catchFish(f, quiet = false) { // quiet: hamsi sürüsünden gelen balı
   points += 25 * mult(); if (combo > 0) comboT = comboT0();
   sfx.gold(); vibrate([20, 30, 20]); hitStop = 0.06; trauma = Math.min(1, trauma + 0.2); flapBurst = 1;
   sparkle(tmp2.set(f.mesh.position.x, f.mesh.position.y, f.z), 30, 0x8fdcff, 5, 0.8, 0.3);
-  if (!quiet) popText(tr(city.hamsi && !daily ? 'Hamsi!' : 'Balık!'), tmp2.set(f.mesh.position.x, f.mesh.position.y + 1.2, f.z), 'shout cheer');
+  if (!quiet) popText(tr(city.hamsi ? 'Hamsi!' : 'Balık!'), tmp2.set(f.mesh.position.x, f.mesh.position.y + 1.2, f.z), 'shout cheer');
   updateHud();
 }
 // değdin ama elinden kaydı: balık çırpınarak suya döner

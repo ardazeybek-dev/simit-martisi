@@ -459,6 +459,8 @@ const LOOKS = Array.from({ length: 40 }, (_, id) => {
 export const SIMITCI_LOOK = { id: 'simitci', shirt: 0xf2efe6, pants: 0x262c3a, skin: 0xd49b74, hair: 1, hat: 'kasket', hatCol: 0x3b3b3b, scarf: true, scarfCol: 0xc8352e, pose: 'down' };
 // simidin elde durduğu yer (yolcunun yerel ekseninde)
 const SIMIT_AT = { '': [0.34, 2.56, 0], feed: [0.3, 2.3, 0.66] };
+let heldK = 1; // elde tutulan simidin boyu (Dev simitler modunda 2)
+export const setHeldSimit = k => { heldK = k; };
 export function makePerson(hold, look = pick(LOOKS), mode = '') {
   const mesh = new THREE.Mesh(personGeo(look, hold, false, mode), vcMat);
   mesh.castShadow = true;
@@ -467,7 +469,7 @@ export function makePerson(hold, look = pick(LOOKS), mode = '') {
   const kid = !hold && Math.random() < 0.08;
   if (!hold) mesh.scale.setScalar(kid ? 0.68 : rand(0.92, 1.08));
   let simit = null;
-  if (hold) { simit = makeSimit(); simit.position.set(...SIMIT_AT[mode] || SIMIT_AT['']); mesh.add(simit); }
+  if (hold) { simit = makeSimit(); simit.position.set(...SIMIT_AT[mode] || SIMIT_AT['']); if (heldK !== 1) simit.scale.multiplyScalar(heldK); mesh.add(simit); }
   const angryGeo = () => personGeo(look, false, true, mode === 'sit' ? 'sit' : '');
   return { mesh, simit, sy: simit ? simit.position.y : 0, angryGeo, calmGeo: mesh.geometry, angry: 0, ph: Math.random() * 6, feeder: mode === 'feed', sit: mode === 'sit', kind: kid ? 'cocuk' : look.kind || 'amca' };
 }
