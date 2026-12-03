@@ -118,6 +118,8 @@ Then open http://localhost:8765. An internet connection is needed the first time
 
 `node tests/smoke.cjs` is the smoke test: it serves the game on 8765 (or uses the running server), blocks every Supabase request, opens and closes each menu panel on a 390x844 phone window, flies ~20 s on autopilot in all three cities and exits with code 1 on any page or console error, otherwise prints `SMOKE OK`. It runs headless on the GPU and muted, so no window or sound appears. It loads Playwright from the global `@playwright/cli` install (`%APPDATA%/npm/node_modules/@playwright/cli`); without it, run `npm i -g playwright` and `npx playwright install chromium`.
 
+`node tests/layout.cjs` opens every panel, the pause card and the game over card at 320, 360, 390 and 412 px in all 20 languages (`LANGS=tr,de` for a few) and fails when something sticks out of its card or a volume label is cut. Run it after any change to `style.css`, panel HTML or translations.
+
 `node tests/wheel.cjs [folder]` checks that the lucky wheel does not pay, its prizes and the outfit set rows.
 
 `node tests/costumes.cjs [shot.png]` checks that every costume has an icon, a perk with a real effect, its size entry and a name/perk translation in all 20 languages, then wears the newest pieces in the browser and flies a few seconds (optional wardrobe screenshot).
