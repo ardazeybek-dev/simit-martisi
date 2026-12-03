@@ -4342,7 +4342,13 @@ setTimeout(warmMap, 5000);
 // arka planda derlenir, iki panel görünmez açılıp aynı anda kapanır (ilk stil/yerleşim işi önceden yapılır). Yalnız menüde, boşken, bir kez.
 function warmPanels() {
   if (state !== 'title' || dressing || mapping || menuModal() || document.hidden) { setTimeout(warmPanels, 3000); return; }
-  try { const par = gull.parent; pod.scene.add(gull); renderer.compileAsync(pod.scene, pod.cam).catch(() => {}); if (par) par.add(gull); } catch (e) {}
+  // tekneler, şehir silueti, gök ve giyme parıltısı da podyumun ışığında (sissiz) ayrıca derlenir. compile yalnız görünenleri derler:
+  // gizli kostüm parçaları bir anlığına açılır (yoksa ilk açılışta telefonda ~0,5 sn takılıyordu)
+  try {
+    podBoats(); const par = gull.parent, hid = []; gull.traverse(o => { if (!o.visible) { hid.push(o); o.visible = true; } });
+    pod.scene.add(gull, sky, far, sparkPts); renderer.compileAsync(pod.scene, pod.cam).catch(() => {});
+    scene.add(sky, far, sparkPts); for (const o of hid) o.visible = false; if (par) par.add(gull);
+  } catch (e) {}
   const els = ['settings', 'wardrobe'].map($).filter(e => e && e.classList.contains('hidden'));
   for (const e of els) { e.style.visibility = 'hidden'; e.classList.remove('hidden'); void e.offsetHeight; e.classList.add('hidden'); e.style.visibility = ''; } // aynı adımda geri: oyuncunun açtığı paneli kapatma riski yok
 }
@@ -4607,7 +4613,7 @@ pod.cam.layers.enable(1); // toplu çizime alınmış parçalar (models.js syncB
   const front = new THREE.DirectionalLight(0xfff0dc, 1.25); front.position.set(1.5, 3, 6); s.add(front); pod.front = front;
   const back = new THREE.DirectionalLight(0xffa860, 1.6); back.position.set(-2, 2.5, -6); s.add(back); pod.back = back; // güneşten kontur
   const SEA_Y = -0.72; pod.seaY = SEA_Y;
-  pod.sea = new THREE.Mesh(new THREE.PlaneGeometry(3000, 1000), new THREE.MeshBasicMaterial({ fog: false }));
+  pod.sea = new THREE.Mesh(new THREE.PlaneGeometry(3000, 1000), new THREE.MeshBasicMaterial({ fog: false, map: canvasTex(1, 1, (g) => { g.fillStyle = '#07607e'; g.fillRect(0, 0, 1, 1); }) })); // doku baştan var: ısınmada derlenir, sonra yalnız değişir
   pod.sea.rotation.x = -Math.PI / 2; pod.sea.position.set(0, SEA_Y, -480); s.add(pod.sea);
   // iskele babası: ahşap kalas tepeli kalın direk, üstünde halat sarılı
   const plank = canvasTex(256, 256, (g) => { g.fillStyle = '#9a6a3e'; g.fillRect(0, 0, 256, 256);
@@ -4649,12 +4655,13 @@ function podLook() {
   pod.sea.material.map = canvasTex(4, 256, (g) => { const r = g.createLinearGradient(0, 0, 0, 256);
     r.addColorStop(0, css(PAL.seaFar, dk ? 0xd8746c : PAL.horizon, dk ? 0.7 : 0.25)); r.addColorStop(0.05, css(PAL.seaFar, 0x40305e, dk * 0.75));
     r.addColorStop(0.3, css(PAL.seaShallow, 0x141a40, dk * 0.82)); r.addColorStop(1, css(PAL.seaDeep, 0x0a0f2a, dk * 0.82)); g.fillStyle = r; g.fillRect(0, 0, 4, 256); });
-  pod.sea.material.needsUpdate = true; if (old) old.dispose();
+  if (old) old.dispose();
   pod.hemi.color.setHex(dk ? 0xffc8b0 : 0xfff2e2); pod.hemi.groundColor.setHex(dk ? 0x3a3060 : 0x5a7394); pod.hemi.intensity = dk ? 1.0 : 1.3;
   pod.front.intensity = dk ? 0.95 : 1.3; pod.back.color.setHex(dk ? 0xff9a58 : 0xffe2b8); pod.back.intensity = dk ? 1.6 : 1.1;
-  if (!pod.boats) { // önden geçen iki tekne: yelkenli soldan sağa, balıkçı ters yönde, uzakta
-    pod.boats = [[makeSailboat(), -150, 3.2], [makeFishingBoat(1), -200, -2.6]].map(([b, z, v], i) => { b.position.set(i ? 16 : -12, pod.seaY, z); b.rotation.y = v > 0 ? -Math.PI / 2 : Math.PI / 2; b.userData.v = v; pod.scene.add(b); return b; });
-  }
+  podBoats();
+}
+function podBoats() { // önden geçen iki tekne: yelkenli soldan sağa, balıkçı ters yönde, uzakta
+  if (!pod.boats) pod.boats = [[makeSailboat(), -150, 3.2], [makeFishingBoat(1), -200, -2.6]].map(([b, z, v], i) => { b.position.set(i ? 16 : -12, pod.seaY, z); b.rotation.y = v > 0 ? -Math.PI / 2 : Math.PI / 2; b.userData.v = v; pod.scene.add(b); return b; });
 }
 // martının dönmemiş hâline göre yuvanın yüksekliği: parıltı parçanın çıktığı yerden saçılır
 const POD_SPK_Y = { head: 0.86, eyes: 0.72, face: 0.6, neck: 0.5, body: 0.55 };

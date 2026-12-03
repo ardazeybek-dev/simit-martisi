@@ -1,4 +1,4 @@
-// Jank scan: 4x slower CPU (a mid-range phone), opens every menu panel, the wardrobe, the world map
+// Jank scan: Redmi Note 12 (Snapdragon 685, about 6x slower CPU than the dev PC, 1080x2400 screen; RATE=4 for a faster phone), opens every menu panel, the wardrobe, the world map
 // (each city picked) and the first 12 s of flight in each city; lists every main-thread task over 200 ms by step.
 // Usage: PORT=8777 node tests/jank.cjs   (prints JANK OK when no task exceeds LIMIT ms)
 const path = require('path');
@@ -59,7 +59,7 @@ const LIMIT = +process.env.LIMIT || 400;
   const browser = await playwright.chromium.launch({ headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'] });
   let worst = 0;
   try {
-    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+    const ctx = await browser.newContext({ viewport: { width: 393, height: 873 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2.75 });
     await ctx.route(/supabase/, r => r.abort());
     await ctx.addInitScript(seed => {
       window.__jank = []; window.__jl = 'load';
@@ -68,7 +68,7 @@ const LIMIT = +process.env.LIMIT || 400;
       localStorage.clear(); for (const [k, v] of Object.entries(seed)) localStorage.setItem(k, v);
     }, SEED);
     const page = await ctx.newPage();
-    const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.RATE || 6 });
     const g = (f, a) => page.evaluate(f, a);
     const label = l => g(x => { window.__jl = x; }, l);
     await page.goto(URL);
