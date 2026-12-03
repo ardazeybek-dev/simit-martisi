@@ -1,4 +1,4 @@
-// Layout test: opens every menu panel, the pause card and the game over card on narrow phones in all languages
+// Layout test: opens every menu panel, the pause card and the game over card on phones (upright and on their side) and desktop in all languages
 // and fails when anything sticks out of its card or off the screen sideways.
 // Usage: node tests/layout.cjs   (uses serve.py on port 8765; starts it if nothing is listening; PORT=8777 to change)
 'use strict';
@@ -13,7 +13,7 @@ for (const p of [path.join(NPM, '@playwright/cli/node_modules/playwright'), path
 if (!playwright) { console.error('Playwright not found: npm i -g playwright && npx playwright install chromium'); process.exit(1); }
 
 const PORT = +process.env.PORT || 8765;
-const WIDTHS = [320, 360, 390, 412];
+const SIZES = [[320, 800], [360, 800], [390, 844], [412, 915], [844, 390], [1280, 800]]; // phones, a phone on its side, desktop
 const OPEN = ['settingsBtn', 'shopBtn', 'missionsBtn', 'dailyBtn', 'achBtn', 'boardBtn', 'upsBtn', 'modeBtn'];
 const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2026-11-09': '1', 'simit-martisi-tut': 'true' };
 
@@ -85,8 +85,8 @@ function scan() {
         await page.evaluate(i => i[0] === '#' ? document.querySelector(i).classList.remove('hidden') : document.getElementById(i).click(), id);
         await page.waitForTimeout(350);
         if (!await page.evaluate(() => !!document.querySelector('.screen.modal:not(.hidden) .card'))) throw new Error(`${id} (${lang}) opened nothing`);
-        for (const w of WIDTHS) {
-          await page.setViewportSize({ width: w, height: 800 });
+        for (const [w, h] of SIZES) {
+          await page.setViewportSize({ width: w, height: h });
           await page.waitForTimeout(40);
           scans++;
           for (const m of await page.evaluate(scan)) {
