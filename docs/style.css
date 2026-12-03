@@ -139,8 +139,8 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 .pw .bar i { display: block; height: 100%; background: var(--c); transform-origin: left; border-radius: 9px; }
 .pw.ending { animation: pwEnd 1.1s ease-in-out infinite; } /* biterken yavaş ve yumuşak söner (eskiden saniyede 3 kez sert yanıp sönüyordu, telefonda göz yoruyordu) */
 @keyframes pwEnd { 50% { opacity: .5; } }
-/* güç çantası: çarktan kazanılan, uçuşta basınca açılan güçler (sağ kenar, gösterge çubuğunun üstünde) */
-#bag { position: fixed; right: calc(14px + var(--sar)); top: 38%; display: flex; flex-direction: column; gap: 10px; }
+/* güç çantası: çarktan kazanılan, uçuşta basınca açılan güçler (sol kenar, süren güçlerin altında) */
+#bag { position: fixed; left: calc(14px + var(--sal)); bottom: max(25%, 26px + var(--sab)); display: flex; flex-direction: column; gap: 10px; }
 .bag-btn { position: relative; width: 52px; height: 52px; padding: 0; display: grid; place-items: center; border-radius: 50%; pointer-events: auto; touch-action: none;
   background: var(--glass); border: 2px solid var(--c); color: var(--c); cursor: pointer; }
 .bag-btn.used { opacity: .4; }
@@ -672,6 +672,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
   .big { font-size: 56px; }
   .score { font-size: 34px; }
   #powers { top: calc(98px + var(--sat)); }
+  #bag { bottom: calc(16px + var(--sab)); flex-direction: row; }
   #tutorial { bottom: calc(8vh + 60px + var(--sab)); }
 }
 /* yatay ekranda kostüm paneli sağda: soldaki martı (önizleme) görünür kalsın */
