@@ -4108,7 +4108,7 @@ function renderBag() {
   if (daily || tutorialPending) return;
   const l = startPws();
   for (const k of ['magnet', 'double']) {
-    const n = l.filter(x => x === k).length; if (!n || bagUsed[k]) continue;
+    const n = l.filter(x => x === k).length; if (!n) continue;
     const b = document.createElement('button');
     b.className = 'bag-btn'; b.dataset.k = k; b.style.setProperty('--c', POWER[k].color); b.setAttribute('aria-label', tr(POWER[k].name));
     b.innerHTML = `${ICON_SVG[k]}<b>${n}</b>`;
@@ -4121,7 +4121,9 @@ function useBag(k) {
   const l = startPws(), i = l.indexOf(k); if (i < 0) return;
   if (pw[k] > 0) { const b = $('bag').querySelector(`[data-k=${k}]`); if (b) bump(b, 'shake'); return; } // aynısı zaten açık: boşa gitmesin
   l.splice(i, 1); store.set(KEY_STARTPW, l); bagUsed[k] = true;
-  pw[k] = dur(k); sfx.power(); vibrate(20); renderPowers(); renderBag();
+  pw[k] = dur(k); sfx.power(); vibrate(20); renderPowers();
+  const b = $('bag').querySelector(`[data-k=${k}]`), n = l.filter(x => x === k).length; // düğme yerinde kalır: kalanlar görünsün (soluk = sonraki uçuşa), basan parmak yönlendirmeyi sürdürsün
+  if (b) { b.classList.add('used'); b.querySelector('b').textContent = n; }
 }
 function tickPowers() {
   for (const el of ui.powers.children) {
@@ -4227,7 +4229,7 @@ const menuModal = () => !$('giftPanel').classList.contains('hidden') || !$('dayR
 const isUi = e => e.target.closest && e.target.closest('button, .card, .no-steer');
 addEventListener('pointerdown', e => {
   audio.unlock();
-  if ((state !== 'play' && state !== 'countdown') || isUi(e)) return;
+  if ((state !== 'play' && state !== 'countdown') || (isUi(e) && !e.target.closest('.bag-btn'))) return; // çanta düğmesine basan parmak da yönlendirir
   if (e.pointerType === 'mouse') { if (state === 'play') steerFromX(e.clientX); return; }
   if (padId >= 0 && !e.isPrimary) return; // ikinci parmak, yönlendiren parmağı çalmasın (yeni birincil parmak = öncekiler kalkmış)
   padId = e.pointerId; padX0 = e.clientX; padV = tx; // yeni parmak: o anki konumdan devam

@@ -56,7 +56,8 @@ const up = () => new Promise(res => { const r = http.get(`http://localhost:${POR
     const bag = () => g(() => [...document.querySelectorAll('#bag button')].map(b => b.dataset.k + b.querySelector('b').textContent).join()), press = k => page.locator(`#bag [data-k=${k}]`).dispatchEvent('pointerdown');
     ok(await g(() => !(__game.powers.magnet > 0)) && await bag() === 'magnet2,double1', 'nothing is spent at take-off, the bag shows every won power: ' + await bag());
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'bag.png') });
-    await press('magnet'); ok(await g(() => __game.powers.magnet) > 0 && (await ls('startpw')).join() === 'double,magnet' && await bag() === 'double1', 'the magnet starts on tap, one per flight, the rest is kept');
+    await press('magnet'); ok(await g(() => __game.powers.magnet) > 0 && (await ls('startpw')).join() === 'double,magnet' && await bag() === 'magnet1,double1' && await g(() => document.querySelector('#bag [data-k=magnet]').classList.contains('used')), 'the magnet starts on tap, the rest is kept and stays visible');
+    await g(() => __game.power('magnet')); await press('magnet'); ok((await ls('startpw')).length === 2, 'one of each kind per flight');
     await g(() => __game.power('double')); await press('double'); ok((await ls('startpw')).length === 2, 'a power that is already on is not wasted');
     ok(!errs.length, 'no page errors ' + errs.join(' | '));
   } finally { await browser.close(); if (srv) srv.kill(); }
