@@ -2796,7 +2796,7 @@ function startGame() {
   for (const m of missions) { m.p0 = misDef(m.k).total ? m.p || 0 : 0; m.wasDone = m.done; m.v = null; } // görevler panelinde çubuk buradan dolar
   misPending = true;
   resetWorld(daily || state !== 'title'); state = 'play';
-  if (!daily && !tutorialPending) { const l = startPws(); if (l.length) { pw[l[0]] = dur(l[0]); store.set(KEY_STARTPW, l.slice(1)); } } // çarktan kazanılan güç (günün uçuşu herkese eşit: orada beklemede kalır)
+  bagUsed = {}; renderBag();
   qWarm = 4;
   show('title', false); show('over', false); show('hud'); show('pause', false);
   for (const id of ['missionsPanel', 'achPanel', 'dailyPanel', 'upPanel', 'boardPanel', 'profilePanel', 'settings', 'dayRunPanel', 'roadPanel', 'shopPanel', 'giftPanel']) show(id, false);
@@ -3841,19 +3841,20 @@ async function claimDaily() {
 
 // ---------------- şans çarkı (günlük ödül panelinin ikinci sekmesi) ----------------
 // Balıkla ya da simitle çevrilir; ödül çevirir çevirmez cüzdana yazılır (panel kapansa da kaybolmaz), çark durunca gösterilir.
-// Ayar: WHEEL (tür s=simit / f=balık / p=sıradaki uçuşa bu güçle başla / r=bedava bir çevirme daha, değer, ağırlık %), SPIN_FISH, SPIN_SIMIT. Bedava ve ücretli çevirme aynı çark.
+// Ayar: WHEEL (tür s=simit / f=balık / p=güç çantasına bu güç / r=bedava bir çevirme daha, değer, ağırlık %), SPIN_FISH, SPIN_SIMIT. Bedava ve ücretli çevirme aynı çark.
 // Kumar kazandırmaz: ortalama dönüş simitle çevirmede ~%79, balıkla ~%88 (balık 253, güç 40 simit sayılır). Değiştirince node tests/wheel.cjs
 const WHEEL = [['s', 150, 20], ['f', 1, 7], ['s', 200, 17], ['p', 'magnet', 8], ['s', 500, 6], ['s', 250, 15], ['r', 1, 6.8], ['s', 1000, 1], ['s', 300, 12], ['p', 'double', 7], ['s', 3000, 0.2]];
-const KEY_EXTRA = 'simit-martisi-extraspin', KEY_STARTPW = 'simit-martisi-startpw'; // çarktan kazanılan ek çevirme sayısı; sıradaki uçuşları bekleyen güçler (dizi, uçuş başına biri)
+const KEY_EXTRA = 'simit-martisi-extraspin', KEY_STARTPW = 'simit-martisi-startpw'; // çarktan kazanılan ek çevirme sayısı; güç çantası (dizi, bkz. renderBag)
 let hideExtra = 0; // çark dönerken kazanılan ek çevirme henüz görünmesin
 const extraSpins = () => Math.max(0, (+store.get(KEY_EXTRA, 0) | 0) - hideExtra);
 const startPws = () => { const l = store.get(KEY_STARTPW, []); return Array.isArray(l) ? l.filter(k => POWER[k]) : []; };
 let spinArmT = 0, spinArmK = ''; // ücretli çevirme onayı bekliyor mu, hangi düğme ('f' balık, 's' simit) (aşağıda spinWheel)
 // her ücretli çevirmeden önce sorulur; o gün kaçıncı çevirmeyse o laf gelir, liste bitince 4. laftan başa döner (kumardan tatlı bir uzak durma)
-const SPIN_WARN = ['Emin misin?', 'Yapma!!?', 'Kumar kötüdür, git buradan -_-', 'Kasa hep kazanır :)', 'O simitle bir martı doyardı…', 'Annen bunu biliyor mu?', 'Bak, martılar sana bakıyor.', 'Çark döner, simit gider.', 'Son kez soruyorum: emin misin?', 'Tamam, ben karışmam ¯\_(ツ)_/¯'];
+const SPIN_WARN = ['Emin misin?', 'Yapma!!?', 'Kumar kötüdür, git buradan -_-', 'Kasa hep kazanır :)', 'O simitle bir martı doyardı…', 'Annen bunu biliyor mu?', 'Bak, martılar sana bakıyor.', 'Çark döner, simit gider.', 'Dur, derin bir nefes al.', 'Git biraz uç, hava güzel.', 'Cüzdanın ağlıyor, duyuyor musun?', 'Bir çay iç, sakinleş.', 'Bu sefer kesin diyen çok martı gördüm.', 'Yine mi sen?', 'Simitçi amca üzüldü.', 'Çarkın da başı döndü artık.', 'Zengin olan tek şey bu çark.', 'Kaptan bile başını salladı.', 'Şans dediğin, uçana güler.', 'Bunu kimseye anlatmam, söz.', 'Son kez soruyorum: emin misin?', 'Tamam, ben karışmam ¯\_(ツ)_/¯'];
+const SPIN_WARN_FISH = ['Simit bitti, balığa mı geçtin?', 'Simit yerine balık mı? Hadi ama!']; // günün ilk balıkla çevirmesi: simit yetmiyorsa ilki, yetiyorsa ikincisi (genel sırayı ilerletmez)
 const KEY_SPINWARN = 'simit-martisi-spin-warn';
-const spinWarnN = () => { const w = store.get(KEY_SPINWARN, null); return w && w.d === dayKey() ? w.n : 0; };
-const spinWarn = () => { const n = spinWarnN(), L = SPIN_WARN.length; return SPIN_WARN[n < L ? n : 3 + (n - L) % (L - 3)]; };
+const spinWarnSt = () => { const w = store.get(KEY_SPINWARN, null); return w && w.d === dayKey() ? w : { d: dayKey(), n: 0 }; }; // n: genel sıra, f: bugün balık lafı söylendi
+const spinWarn = pay => { const w = spinWarnSt(), n = w.n, L = SPIN_WARN.length; if (pay === 'f' && !w.f) return SPIN_WARN_FISH[wallet < SPIN_SIMIT ? 0 : 1]; return SPIN_WARN[n < L ? n : 3 + (n - L) % (L - 3)]; };
 const SPIN_FISH = 1, SPIN_SIMIT = 280, WHEEL_COL = ['#f0a04b', '#fff4e2', '#3fb6a8', '#fff4e2', '#e5484d', '#fff4e2', '#6a5acd', '#ffc23a', '#3a8fd6', '#fff4e2', '#ffc23a'];
 let wheelRot = 0, spinning = false, wheelBuilt = false;
 const KEY_FREESPIN = 'simit-martisi-freespin';
@@ -3893,18 +3894,18 @@ function dailyTab(t) {
   show('dailyBox', !w); show('wheelBox', w);
   if (w) { buildWheel(); renderWheelUi(spinning ? undefined : tr(freeSpin() ? 'Bugünkü bedava çevirmen hazır!' : 'Balıkla ya da simitle çevir, şansını dene!')); }
 }
-// ücretli çevirme (balık ya da simit): ilk dokunuş yalnız kurar ("Emin misin?"), 3 sn içinde aynı düğmeye ikinci dokunuş çevirir (yanlışlıkla harcanmasın)
+// ücretli çevirme (balık ya da simit): ilk dokunuş yalnız kurar ("Emin misin?"), 5 sn içinde aynı düğmeye ikinci dokunuş çevirir (yanlışlıkla harcanmasın)
 function disarmSpin() { clearTimeout(spinArmT); spinArmT = 0; spinArmK = ''; $('spinSimit').classList.remove('arm'); $('spinFish').classList.remove('arm'); $('spinSimitCost').textContent = fmt(SPIN_SIMIT); $('spinFishCost').textContent = fmt(SPIN_FISH); }
 function spinWheel(pay) {
   if (spinning) return;
   if (pay !== 'free' && (pay === 'f' ? fish >= SPIN_FISH : wallet >= SPIN_SIMIT) && spinArmK !== pay) {
     disarmSpin(); spinArmK = pay;
-    $(pay === 'f' ? 'spinFish' : 'spinSimit').classList.add('arm'); vibrate(15); spinArmT = setTimeout(() => { disarmSpin(); renderWheelUi(tr(freeSpin() ? 'Bugünkü bedava çevirmen hazır!' : 'Balıkla ya da simitle çevir, şansını dene!')); }, 3000);
+    $(pay === 'f' ? 'spinFish' : 'spinSimit').classList.add('arm'); vibrate(15); spinArmT = setTimeout(() => { disarmSpin(); renderWheelUi(tr(freeSpin() ? 'Bugünkü bedava çevirmen hazır!' : 'Balıkla ya da simitle çevir, şansını dene!')); }, 5000);
     const how = pay === 'f' ? tr('Bir daha bas: {n} balık harcanır').replace('{n}', fmt(SPIN_FISH)) : tr('Bir daha bas: {n} simit harcanır').replace('{n}', fmt(SPIN_SIMIT));
-    return renderWheelUi(`<b>${esc(tr(spinWarn()))}</b><br>${esc(how)}`);
+    return renderWheelUi(`<b>${esc(tr(spinWarn(pay)))}</b><br>${esc(how)}`);
   }
   disarmSpin();
-  if (pay !== 'free' && (pay === 'f' ? fish >= SPIN_FISH : wallet >= SPIN_SIMIT)) store.set(KEY_SPINWARN, { d: dayKey(), n: spinWarnN() + 1 });
+  if (pay !== 'free' && (pay === 'f' ? fish >= SPIN_FISH : wallet >= SPIN_SIMIT)) { const w = spinWarnSt(); store.set(KEY_SPINWARN, pay === 'f' && !w.f ? { ...w, f: 1 } : { ...w, n: w.n + 1 }); }
   const btn = $(pay === 'f' ? 'spinFish' : pay === 'free' ? 'spinFree' : 'spinSimit');
   if (pay === 'free' ? !freeSpin() : pay === 'f' ? fish < SPIN_FISH : wallet < SPIN_SIMIT) {
     bump(btn, 'shake'); vibrate(30);
@@ -3933,7 +3934,7 @@ function spinWheel(pay) {
     wheelRot %= 360; spinning = false; hideExtra = 0; $('spinFree').dataset.on = '';
     const big = k === 's' && v >= 2500;
     sfx.gold(); vibrate(big ? [40, 40, 40, 40, 80] : [20, 30, 20]);
-    const what = k === 'p' ? `${tr('Sıradaki uçuşta')}: <b>${esc(tr(POWER[v].name))}</b>` : k === 'r' ? `<b>+1</b> ${tr('Bedava çevir')}` : k === 'f' ? `<b>+${fmt(v)}</b> ${tr('balık')}` : `<b>+${fmt(v)}</b> ${tr('simit')}`;
+    const what = k === 'p' ? `${tr('Çantana girdi')}: <b>${esc(tr(POWER[v].name))} ×${startPws().filter(x => x === v).length}</b><br>${esc(tr('Uçuşta düğmesine bas, istediğin an kullan'))}` : k === 'r' ? `<b>+1</b> ${tr('Bedava çevir')}` : k === 'f' ? `<b>+${fmt(v)}</b> ${tr('balık')}` : `<b>+${fmt(v)}</b> ${tr('simit')}`;
     renderWheelUi((big ? `${tr('Harika!')} ` : '') + what);
     $('titleWallet').textContent = walletTxt(); $('titleFish').textContent = fmt(fish);
   };
@@ -4099,6 +4100,29 @@ function renderPowers() {
     ui.powers.appendChild(d);
   }
 }
+// güç çantası: çarktan kazanılan güçler birikir, oyuncu uçuşta istediği an düğmeye (ya da 1 / 2 tuşuna) basıp açar.
+// Her türden uçuş başına bir tane (puan satın alınmasın); günün uçuşu herkese eşit, orada ve öğreticide çanta kapalı.
+let bagUsed = {};
+function renderBag() {
+  const box = $('bag'); box.textContent = '';
+  if (daily || tutorialPending) return;
+  const l = startPws();
+  for (const k of ['magnet', 'double']) {
+    const n = l.filter(x => x === k).length; if (!n || bagUsed[k]) continue;
+    const b = document.createElement('button');
+    b.className = 'bag-btn'; b.dataset.k = k; b.style.setProperty('--c', POWER[k].color); b.setAttribute('aria-label', tr(POWER[k].name));
+    b.innerHTML = `${ICON_SVG[k]}<b>${n}</b>`;
+    b.addEventListener('pointerdown', e => { e.preventDefault(); useBag(k); }); // click değil: öbür parmak yönlendirirken ikinci dokunuş click üretmez
+    box.appendChild(b);
+  }
+}
+function useBag(k) {
+  if (state !== 'play' || daily || tutorialPending || bagUsed[k]) return;
+  const l = startPws(), i = l.indexOf(k); if (i < 0) return;
+  if (pw[k] > 0) { const b = $('bag').querySelector(`[data-k=${k}]`); if (b) bump(b, 'shake'); return; } // aynısı zaten açık: boşa gitmesin
+  l.splice(i, 1); store.set(KEY_STARTPW, l); bagUsed[k] = true;
+  pw[k] = dur(k); sfx.power(); vibrate(20); renderPowers(); renderBag();
+}
 function tickPowers() {
   for (const el of ui.powers.children) {
     const k = el.dataset.k, f = pw[k] / dur(k);
@@ -4224,6 +4248,7 @@ addEventListener('keydown', e => {
   if (dressing) { if (e.code === 'Escape') closeWardrobe(); return; }
   if (mapping) { if (e.code === 'Escape') closeMap(); else if (e.code === 'Equal' || e.code === 'NumpadAdd') mapZoom(0.8); else if (e.code === 'Minus' || e.code === 'NumpadSubtract') mapZoom(1.25); return; }
   if (recS.on) { if (!e.repeat) recShowDone(); return; } // rekor ekranı: tuş da geçer
+  if (state === 'play' && !e.repeat) { if (e.code === 'Digit1') useBag('magnet'); else if (e.code === 'Digit2') useBag('double'); }
   if (e.code === 'KeyM') { settings.sfx = settings.music = !(settings.sfx || settings.music); saveSettings(); }
   if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) { if (state === 'play' || state === 'countdown') pause(); else if (state === 'paused') resume(); }
   if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) {

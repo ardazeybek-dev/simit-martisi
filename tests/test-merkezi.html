@@ -53,6 +53,11 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'Çark · 3 Aralık', id: 'guc-cantasi', t: '🎒 Güç çantası + çarkta yeni laflar', look: [
+      'Çarkta balıkla çevir: günün ilkinde “Simit yerine balık mı? Hadi ama!” (simit 280’den azsa “Simit bitti, balığa mı geçtin?”) çıkmalı.',
+      'Çarktan mıknatıs ya da 2x kazan, uçuşa gir: sağ kenarda sayılı düğme olmalı, basınca güç başlamalı, kalanlar sonraki uçuşa kalmalı.',
+      'Günün uçuşunda düğme çıkmamalı. Otomatik test: PORT=8777 node tests/wheel.cjs'],
+    links: [['Oyun', '/']] },
   { g: 'Görünüm · 3 Aralık', id: 'ses-satiri-tasma', t: '🔊 Ayarlar ve Duraklat: ses satırları karttan taşmıyor', look: [
       'Telefonda Ayarlar’ı aç: Müzik ve Ses efektleri satırı Titreşim satırıyla aynı genişlikte bitmeli.',
       'Uçuşta Duraklat’a bas: aynı iki satır kartın içinde kalmalı.',

@@ -14,7 +14,8 @@ const ev = f => WHEEL.reduce((s, [k, v, w]) => s + w / sum * (k === 's' ? v : k 
 console.log(`simit spin returns ${(100 * ev(281) / SIMIT).toFixed(1)}% at most, fish spin ${(100 * ev(SELL) / SELL).toFixed(1)}%, at least the cost back: ${WHEEL.filter(([k, v]) => k === 'f' || (k === 's' && v >= SIMIT)).reduce((s, w) => s + w[2], 0).toFixed(1)}%`);
 ok(Math.abs(sum - 100) < 1e-9, 'weights add up to 100'); ok(COL.length === WHEEL.length, 'one colour per slice');
 ok(ev(281) < SIMIT * 0.92 && ev(SELL) < SELL * 0.92, 'the wheel does not pay');
-const texts = ['Üç parçayı birlikte giy, bonusu kazan!', 'Setler', 'Sıradaki uçuşta', ...[...main.slice(main.indexOf('const SETS = ['), main.indexOf('const SET_PERK')).matchAll(/(?:name|perk): '([^']+)'/g)].map(m => m[1])];
+const texts = ['Üç parçayı birlikte giy, bonusu kazan!', 'Setler', 'Çantana girdi', 'Uçuşta düğmesine bas, istediğin an kullan', ...[...main.slice(main.indexOf('const SETS = ['), main.indexOf('const SET_PERK')).matchAll(/(?:name|perk): '([^']+)'/g)].map(m => m[1]),
+  ...eval(main.match(/const SPIN_WARN = (\[.*?\]);/)[1]).slice(1, -1), ...eval(main.match(/SPIN_WARN_FISH = (\[.*?\]);/)[1])];
 for (const f of ['i18n.js', ...fs.readdirSync(path.join(JS, 'lang')).map(x => 'lang/' + x)]) { const t = fs.readFileSync(path.join(JS, f), 'utf8'); for (const s of texts) if (t.split(`"${s}":`).length - 1 + t.split(`'${s}':`).length - 1 < (f === 'i18n.js' ? 3 : 1)) ok(false, `${f}: missing "${s}"`); }
 
 const up = () => new Promise(res => { const r = http.get(`http://localhost:${PORT}/`, x => { x.resume(); res(true); }); r.on('error', () => res(false)); });
@@ -30,7 +31,7 @@ const up = () => new Promise(res => { const r = http.get(`http://localhost:${POR
     await page.goto(`http://localhost:${PORT}/?q=1`); await page.waitForFunction(() => window.__game && __game.state === 'title', null, { timeout: 60000 }); await page.waitForTimeout(1500);
     await click('dailyBtn'); await click('tabWheel'); await page.waitForTimeout(400);
     const at = i => (WHEEL.slice(0, i).reduce((s, w) => s + w[2], 0) + WHEEL[i][2] / 2) / sum;
-    const spin = async (id, i) => { await g(x => { const r = Math.random; Math.random = () => { Math.random = r; return x; }; }, at(i)); await click(id); };
+    const spin = async (id, i) => { await g(([x, id]) => { const r = Math.random; Math.random = () => { Math.random = r; return x; }; document.getElementById(id).click(); Math.random = r; }, [at(i), id]); }; // one step: a frame in between would use up the number
     const shown = id => g(i => !document.getElementById(i).classList.contains('hidden'), id), idx = k => WHEEL.findIndex(w => w[0] === k);
     await spin('spinFree', idx('r')); ok(await ls('extraspin') === 1, 'extra spin is saved as soon as the wheel turns'); await page.waitForTimeout(4800);
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'wheel.png') });
@@ -38,6 +39,10 @@ const up = () => new Promise(res => { const r = http.get(`http://localhost:${POR
     await spin('spinFree', idx('p')); ok(await ls('extraspin') === 0 && (await ls('startpw'))[0] === 'magnet', 'a free spin can win a power-up, kept for the next flight'); await page.waitForTimeout(4800);
     ok(!(await shown('spinFree')), 'no free spin left'); console.log('      note: ' + await g(() => document.getElementById('wheelNote').textContent));
     await click('spinSimit'); await spin('spinSimit', WHEEL.findIndex(w => w[1] === 500)); ok(await g(() => __game.wallet) === 1000 - SIMIT + 500, 'paid spin: cost taken, 500 paid'); await page.waitForTimeout(4800);
+    const note = () => g(() => document.getElementById('wheelNote').textContent);
+    await g(() => { __game.setFish(3); }); await click('spinFish'); ok((await note()).startsWith('Simit yerine balık mı? Hadi ama!'), 'first fish spin of the day has its own line: ' + await note());
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'fishwarn.png') });
+    await spin('spinFish', 0); await page.waitForTimeout(4800); await click('spinFish'); ok((await note()).startsWith('Yapma!!?'), 'then the general lines go on where they were: ' + await note());
     await click('closeWheel');
     await g(() => __game.openWardrobe()); await page.waitForTimeout(700);
     ok(await g(() => document.querySelector('[data-tab=setler] .badge').textContent) === '!', 'the Sets tab is marked until it is opened'); await g(() => document.querySelector('[data-tab=sapka]').click()); await g(() => document.querySelector('.cos[data-id=chef]').click()); await page.waitForTimeout(500);
@@ -47,8 +52,12 @@ const up = () => new Promise(res => { const r = http.get(`http://localhost:${POR
     await g(() => document.querySelector('[data-set=chef]').click()); await page.waitForTimeout(500);
     ok((await g(() => __game.look.on)).sort().join() === 'chef,durum,mustache', 'complete set: worn with one tap'); ok(/30/.test(await g(() => document.getElementById('wardSet').textContent)), 'the strip shows the bonus of this set');
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'sets.png') });
-    await click('closeWardrobe'); await page.waitForTimeout(500); await g(() => __game.startGame()); await page.waitForTimeout(300);
-    ok(await g(() => __game.powers.magnet) > 0 && (await ls('startpw')).length === 0, 'the flight starts with the magnet, used once');
+    await click('closeWardrobe'); await g(() => localStorage.setItem('simit-martisi-startpw', '["magnet","double","magnet"]')); await page.waitForTimeout(500); await g(() => __game.startGame()); await page.waitForTimeout(300);
+    const bag = () => g(() => [...document.querySelectorAll('#bag button')].map(b => b.dataset.k + b.querySelector('b').textContent).join()), press = k => page.locator(`#bag [data-k=${k}]`).dispatchEvent('pointerdown');
+    ok(await g(() => !(__game.powers.magnet > 0)) && await bag() === 'magnet2,double1', 'nothing is spent at take-off, the bag shows every won power: ' + await bag());
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'bag.png') });
+    await press('magnet'); ok(await g(() => __game.powers.magnet) > 0 && (await ls('startpw')).join() === 'double,magnet' && await bag() === 'double1', 'the magnet starts on tap, one per flight, the rest is kept');
+    await g(() => __game.power('double')); await press('double'); ok((await ls('startpw')).length === 2, 'a power that is already on is not wasted');
     ok(!errs.length, 'no page errors ' + errs.join(' | '));
   } finally { await browser.close(); if (srv) srv.kill(); }
   console.log(fail.length ? `WHEEL FAIL (${fail.length})` : 'WHEEL OK'); process.exit(fail.length ? 1 : 0);
