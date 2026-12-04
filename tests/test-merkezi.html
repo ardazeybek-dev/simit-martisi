@@ -53,6 +53,11 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'Donma · 4 Aralık', id: 'harita-acilis', t: '🗺️ Harita ilk açılışta ve Muğla seçilince takılmıyor', look: [
+      'Oyunu aç, menüde 10 sn bekle, sonra şehir okuna (harita) bas: takılmadan açılmalı, menüde beklerken hiçbir an harita görünmemeli.',
+      'Haritada Muğla’ya dokun, sonra Seç: Muğla ufku (yamaç evleri, kale, palmiyeler) eskisi gibi tam kurulmalı, müzik kesilmemeli.',
+      'Ölçüm (orta telefon, 6 kat yavaş): harita ilk açılış 400-560 → 190-270 ms; Muğla seçimi (10 kat yavaş) 970 → 250-385 ms.'],
+    links: [['Oyun', '/']] },
   { g: 'Yarım uçuş ve düzeltmeler · 3 Aralık', id: 'yarim-ucus', t: '⏸️ Yarım uçuş, kostüm ekranı, profil düğmeleri', look: [
       'Uçuşta durdur → Ana menü → Oyna: “Yarım uçuşun var” çıkmalı, Devam et aynı yerden sürdürmeli. Uygulamayı kapatıp açınca da aynı. 4.000 m’den sonra Ana menü “Emin misin?” sormalı.',
       'Kostümler → Kıyafet: Göz, Surat, Boyun başlıkları; takılı papyon varken nazar boncuğuna dokununca “Yerine geçer: Papyon” yazmalı.',

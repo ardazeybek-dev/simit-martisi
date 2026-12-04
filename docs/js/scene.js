@@ -544,7 +544,7 @@ function* buildMugla() {
   hl.lineTo(620, -5); yield;
   add(new THREE.ShapeGeometry(hl), mP, 0, 0, -404, far, (x, y) => (y < 9 ? 0x8f9058 : y < 18 ? 0xa9a066 : 0xc4a877)); yield;
   // yamaca tırmanan evler: alt sıralar önde, yukarı çıktıkça geride ve seyrek; tepeye yakın ev yok
-  const town = new Kit(); yield;
+  const town = new Kit(); let nh = 0; yield;
   for (let r = 0; r < 7; r++) for (let x = -560; x < 560;) {
     const w = rand(4, 8), h = rand(3, 5), y = r * 3.2, top = hillY(x + w / 2) * 0.82;
     if (y + h < top && Math.random() < 0.85 - r * 0.08) {
@@ -555,8 +555,9 @@ function* buildMugla() {
       if (Math.random() < 0.18) town.add(new THREE.SphereGeometry(rand(1.1, 1.8), 6, 4), pick([0xd6337f, 0xe0559a, 0xc72a6e]), x + rand(0, w), y + rand(0.5, h), zz + 1.2, 0, 0, 0, 1, 0.75, 0.5); // begonvil
     }
     x += w + (Math.random() < 0.2 ? rand(2, 8) : rand(0, 1.2));
+    if (++nh % 24 === 0) yield; // yüzlerce ev tek adımda telefonda ~60 ms tutuyordu
   } yield;
-  add(town.build(), mP, 0, 0, -398); yield;
+  { const g = new THREE.BufferGeometry(); yield* town.steps(g); add(g, mP, 0, 0, -398); } yield;
   // kıyı sırası: deniz kenarında alçak beyaz evler
   farTown(mP, -391, 3, 7, 0, -600, 600, far, 0.12, { facades: MU_FAC, roofs: MU_ROOF, roofP: 0 }); yield;
   // Bodrum Kalesi: alçak kayalık burunda bal rengi surlar, mazgallı kare kuleler; Fransız Kulesi'nde Türk bayrağı
@@ -601,8 +602,8 @@ function* buildMugla() {
   add(marina.build(), mP, 0, 0, -381); yield;
   // kıyıda palmiyeler ve serviler
   const palms = new Kit(); yield;
-  for (let x = -420; x < 460; x += rand(14, 32)) if (Math.abs(x - kx) > 50) palmRow(palms, x, 0, rand(6, 8.5), rand(-0.12, 0.12)); yield;
-  add(palms.build(), mP, 0, 0, -389); yield;
+  for (let x = -420; x < 460; x += rand(14, 32)) { if (Math.abs(x - kx) > 50) palmRow(palms, x, 0, rand(6, 8.5), rand(-0.12, 0.12)); yield; }
+  { const g = new THREE.BufferGeometry(); yield* palms.steps(g); add(g, mP, 0, 0, -389); } yield;
   for (let x = -500; x < 500; x += rand(20, 45)) add(new THREE.ConeGeometry(1.1, rand(7, 11), 6), mP, x, hillY(x) * rand(0.3, 0.7) + 4, -402.5, far, 0x2f4a2a); yield;
   const glowTex = glow(); yield;
   farLights(170, -560, 560, 1, 20, -392, glowTex); yield;
@@ -1006,7 +1007,8 @@ export function tickFar(dt) {
 
 // Uzak dekor yüzlerce küçük parçadan kurulur (her biri ayrı çizim çağrısı: telefonu en çok yoran şey).
 // Kurulduktan sonra aynı malzemeyi paylaşan opak, sabit parçalar tek gövdede birleşir; kayan gemiler (farShips) ayrı kalır.
-function mergeFar() {
+// Malzeme grubu başına bir adım (Muğla'da tek seferde ~30 ms sürüyordu); araya başka şehir girerse yarım bırakılır.
+function* mergeFar(id) {
   far.updateMatrixWorld(true);
   const inv = far.matrixWorld.clone().invert(), groups = new Map(), moving = new Set();
   for (const s of farShips) s.traverse(o => moving.add(o));
@@ -1018,6 +1020,7 @@ function mergeFar() {
   const m4 = new THREE.Matrix4();
   for (const [mat, list] of groups) {
     if (list.length < 2) continue;
+    yield; if (farCity !== id) return;
     const names = mat.map ? ['position', 'uv'] : ['position'];
     if (mat.vertexColors) names.push('color');
     const parts = [];
@@ -1107,7 +1110,8 @@ export function setCityLook(id, lazy = false) {
   const it = (FAR[id] || FAR.istanbul)();
   const job = (function* () {
     for (;;) { if (farCity !== id) return; if (it.next().done) break; yield; }
-    mergeFar(); far.visible = true;
+    yield* mergeFar(id); if (farCity !== id) return;
+    far.visible = true;
   })();
   far.visible = false;
   if (!lazy) { while (!job.next().done); return null; }

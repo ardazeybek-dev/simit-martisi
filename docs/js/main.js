@@ -4334,7 +4334,32 @@ buildFar(Object.entries(FAR_NAMES).map(([id, n]) => ({ id, name: tr(n), sub: tr(
 function warmMap() {
   if (mapping || !renderer.compileAsync) return;
   if (state !== 'title' || !kitIdle() || document.hidden) { setTimeout(warmMap, 3000); return; }
-  try { mapHome(); renderer.compileAsync(map.scene, map.cam).catch(() => {}); } catch (e) {}
+  try { mapHome(); renderer.compileAsync(map.scene, map.cam).then(warmMapList, () => {}); } catch (e) {}
+}
+// derlemek yetmiyor: ilk gerçek çizim (GPU'ya ilk yükleme, programın ilk kullanımı, gölge haritası) ve harita DOM'unun ilk yerleşimi
+// açılışta telefonda ~0,4 sn tutuyordu. Menüde her karede birkaç nesne görünmeden çizilir (aynı karede menü sahnesi üstüne çizer), sonra DOM bir kez yerleşir.
+let mapWarm = null;
+function warmMapList() {
+  if (mapping) return;
+  const all = [], list = [];
+  map.scene.traverse(o => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) all.push(o); });
+  map.scene.traverseVisible(o => { if (o.isMesh || o.isPoints || o.isLine || o.isSprite) list.push(o); });
+  mapWarm = { all, list };
+}
+function warmMapStep(t) {
+  if (state !== 'title' || dressing || menuModal() || document.hidden) return;
+  const part = mapWarm.list.splice(0, 6), keep = new Set();
+  for (const o of part) for (let p = o; p; p = p.parent) keep.add(p); // çizilecek nesnenin ataları da açık kalmalı
+  const was = mapWarm.all.map(o => o.visible);
+  for (const o of mapWarm.all) if (!keep.has(o)) o.visible = false;
+  try { mapDraw(renderer, 0, t); } catch (e) {}
+  mapWarm.all.forEach((o, i) => { o.visible = was[i]; });
+  if (!mapWarm.list.length) { mapWarm = null; setTimeout(warmMapDom, 400); }
+}
+function warmMapDom() {
+  if (mapping) return;
+  if (state !== 'title' || dressing || menuModal() || document.hidden) { setTimeout(warmMapDom, 1000); return; }
+  const e = $('worldMap'); e.style.visibility = 'hidden'; e.classList.remove('hidden'); void e.offsetHeight; e.classList.add('hidden'); e.style.visibility = '';
 }
 // gardırop/ayarlar haritadan önce ısınır: menüye gelen oyuncu çoğu zaman önce onları açar (zayıf telefonda harita sırası geç geliyordu)
 setTimeout(warmPanels, 1200); setTimeout(warmMap, 5000);
@@ -5235,7 +5260,7 @@ function frame() {
   if (dressing) podDraw(realDt); // kostüm podyumu: dünya yerine
   else if (mapping) mapDraw(renderer, realDt, t); // dünya haritası
   else if (recS.on) recDraw(realDt); // maç sonu rekor ekranı
-  else { tickLamps(realDt, camera, weather, gull.position); parkFar(); syncBatches(scene, camera); renderer.render(scene, camera); } // simitler: tek InstancedMesh (models.js)
+  else { if (mapWarm) warmMapStep(t); tickLamps(realDt, camera, weather, gull.position); parkFar(); syncBatches(scene, camera); renderer.render(scene, camera); } // simitler: tek InstancedMesh (models.js)
   if (firstFrame) { firstFrame = false; const l = $('loader'); l.classList.add('done'); setTimeout(() => l.remove(), 700); warmPeople(); }
 }
 
