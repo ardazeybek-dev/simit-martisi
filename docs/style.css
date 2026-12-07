@@ -805,6 +805,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 .ward-tabs { display: flex; gap: 4px; margin: -4px 0 10px; padding: 3px; border-radius: 12px; background: rgba(0, 0, 0, .18); }
 .ward-tabs button { position: relative; flex: 1; padding: 7px 4px; border: 0; border-radius: 9px; background: none; color: inherit; font: inherit; font-weight: 800; font-size: 14px; opacity: .65; cursor: pointer; }
 @media (max-width: 340px) { .ward-tabs button { padding: 7px 2px; font-size: 12.5px; } }
+.ward-tabs .badge { top: -14px; right: -3px; min-width: 18px; height: 18px; padding: 0 4px; font-size: 11px; line-height: 14px; } /* sekme yazısının üstüne binmesin */
 .ward-tabs button.on { background: rgba(255, 255, 255, .16); opacity: 1; box-shadow: 0 1px 0 rgba(255, 255, 255, .15) inset; }
 .play-time { margin: -6px 0 12px; text-align: center; font-weight: 700; opacity: .85; } .play-time b { font-variant-numeric: tabular-nums; font-weight: 900; }
 #settings .play-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 12px; padding: 0 2px; width: auto; max-width: 100%; box-sizing: border-box; font-weight: 700; }
