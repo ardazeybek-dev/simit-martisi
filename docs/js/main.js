@@ -120,17 +120,17 @@ const TIER_M = [5000, 10000, 15000], TIER_SPD = 0.045;
 const tierAt = m => TIER_M.reduce((s, t) => s + clamp((m - t) / 300, 0, 1), 0), tierG = () => tierAt(-genZ / 2);
 // o metrede beklenen uçuş hızı (birim/sn, tempo hariç): hız formülü 100 m'lik tabloya bir kez işlenir. Engel aralığını saniyeyle kurmak için
 const SPD_TAB = (() => { const a = []; let t = 0, d = 0; while (d < 30000) { const v = Math.min(spdCap(d), 15 + 14 * (1 - Math.exp(-t / 75)) + t * 0.032); if (d >= a.length * 100) a.push(v); d += v / 2 / 30; t += 1 / 30; } return a; })();
-// şehir hızı: her yeni açılan şehir öncekinden zor (Arda). Sıra başına +%8 hız; 0,5 km'den sonra girer, 1,5–8 km tam, 14 km'de söner: geç oyun aynı kalır.
+// şehir hızı: her yeni açılan şehir öncekinden zor (Arda). Sıra başına +%6 hız (7 Aralık: +%8'den indi, Arda Mersin'i imkânsız buldu; her şehir bir tık iner, sıra korunur); 0,5 km'den sonra girer, 1,5–8 km tam, 14 km'de söner: geç oyun aynı kalır.
 // Engel aralıkları (spdAt) TABAN hızla kurulur: martı daha hızlı geldiği için tepki süresi gerçekten kısalır (aralık da büyüseydi fark sıfırlanıyordu).
 // Geçilebilirlik tests/passable.cjs ile ölçülür (orada martı şehir hızında). Günlük yarışta yok (herkese aynı). passable.cjs CITY_SPD ile aynı kalmalı
-const CITY_SPD = 0.08;
-// hız basamağı Çanakkale'ye kadar tam (+%32), sonra yarım: Trabzon +%36, Samsun +%40; Samsun'dan sonra yine tam: Rize +%48 (açık su artık her yerde dolu:
+const CITY_SPD = 0.06;
+// hız basamağı Çanakkale'ye kadar tam (+%24), sonra yarım: Trabzon +%27, Samsun +%30; Samsun'dan sonra yine tam: Rize +%36, Mersin +%42 (açık su artık her yerde dolu:
 // kalabalık tavanda, yeni şehri zorlaştıran asıl kaldıraç hız); kalabalık (cityG) sırayla tam büyümeye devam eder
 const cityRank = () => Math.max(0, CITIES.indexOf(city)), cityIdx = () => Math.min(4, cityRank()) + 0.5 * Math.max(0, Math.min(6, cityRank()) - 4) + Math.max(0, cityRank() - 6),
   cityBand = m => clamp((m - 500) / 1000, 0, 1) * clamp((14000 - m) / 6000, 0, 1);
 const cityKAt = m => 1 + CITY_SPD * cityIdx() * clamp((m - 500) / 3500, 0, 1) * clamp((14000 - m) / 6000, 0, 1); // şehir hızı 4 km'ye yayılır (2. km'de Samsun İstanbul'un 8. km'si gibiydi); kalabalık (cityBand) 1,5 km'de tam
 // şehir baskısı: aynı bantta heat'e sıra başına ek (özel bölgeler seyrek kaldığı için İzmir zamanla bakınca İstanbul'dan kolaydı: daha çok rakip, kısa açık su, sık yelkenli)
-const CITY_HEAT = 0.8, cityG = () => CITY_HEAT * cityRank() * cityBand(-genZ / 2);
+const CITY_HEAT = 0.6, cityG = () => CITY_HEAT * cityRank() * cityBand(-genZ / 2);
 const spdAt = m => SPD_TAB[clamp(Math.round(m / 100), 0, SPD_TAB.length - 1)];
 // ---------------- hat: şehrin iskeleleri (m = uçuşun başından metre). Varmak uçuşu bitirmez, sıradaki durağa devam edilir ----------------
 // Şehirler cities.js'te; sıradaki şehir öncekinin son iskelesine varınca açılır
