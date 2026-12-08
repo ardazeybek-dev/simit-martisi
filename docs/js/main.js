@@ -5,7 +5,7 @@ import { CITIES, cityOf } from './cities.js';
 import { pickWeather, weatherOk, setWeatherFx, updateWeatherFx } from './weather.js';
 import { initShipLights, addShipLights, tickShipLights, tickLamps } from './shiplights.js';
 import { commonGeoJobs, regattaGeo, setHeldSimit, syncBatches, goldMat, makeGull, RIVAL_POP, setKiteGlow, flapGull, makeSimit, makePerson, ferryGeo, FERRY_TYPES, pickFerryType, MAST, FLAG, flagMat, makeKite, BUOY, makeChevron, makeSimitBoat, makeSimitPiece, makeFishingBoat, makeSailboat, makeYacht, makeCruise, cargoGeo, tankerGeo, animCrowd, makeMaiden, BENCH, DOLPHIN, BRIDGE, BRIDGE_Y, bridgeMat, ROD_TIP, FISHERS, FLINE, flineMat, BOBBER, FISH, BIN, BIN_LID, CRATES, ROPE, CAT, SALON_LEN, SALON_GAP, SALON_TOP, salonGeo, glassMat, makePowerUp, makeShieldOrb, POWER, ICON_SVG, DECK, GEO, COSTUMES, COSTUME_SVG, dressGull, paintGull, PIER, LIGHTHOUSE, makeStopGate, warmPeople, setBait, TITLE_SETS, SIMITCI_LOOK, makeSimitCart, makeSimitStand, makePirateShip, PIRATE_GATE, PIRATE_GAP, makeFalls, makeDiveSite, makeWindmill, CUP_JIB, fallsMat, BEACH_COLS, umbrellaGeo, SUNBED, makeBeach, makeRegattaBoat, REGATTA_COLS, REGATTA_BOX, MARK, BALLOONS, BALLOON_COLS, KORDON, MARINA, FLAMINGO, FLAMINGO_FLY, flamingoWing, shoalGeo, SPEEDBOAT, chuteGeo, ROPE_UNIT, ropeMat, PENNANT, makeCarFerry, FERRY_GATE, FERRY_GAP, bridge15Geo, cradleGeo, rope15Geo, BR15_RZ, CRADLE_HW, ROPE15_HW, truvaGeo, TRUVA_LEGS, TRUVA_LEG_R, TRUVA_TOP, WAVE_GATE, WAVE_GAP, makeWave, telLineGeo, cabinGeo, basketGeo, TEL_Y, TEL_SLOPE, TEL_HANG, TEL_PX, BASKET_Y, HORON_LEN, HORON_DECK, horonBoatGeo, horonDancerGeo, MENDIL_ARM, makeHoronThrower, makeKemenceci, KEMENCE, girgirGeo, GIRGIR_RING, hamsiGeo, BANDIRMA_GATE, BANDIRMA_GAP, BANDIRMA_DECK, makeBandirma, deltaBird, reedbedGeo, IRMAK_LEN, riverBankGeo, driftGeo, VINC_PX, VINC_Y, VINC_JIB, CONT_Y, CONT_HOOK, vincGeo, trolleyGeo, containerGeo, CONT_COLS, makeDocker, turtleGeo, TURTLE_FLIP, hivesGeo, HONEY, BEE, gliderGeo, MAVNA_DECK, MAVNA_GATE, MAVNA_GAP, makeMavna, makeKule, KULE_H, KULE_QR, KULE_RING_TEX, KULE_CHASE_TEX, kuleRingMat, kuleLedMat, runwayGeo, RUNWAY_LEN, RUNWAY_X, planeGeo, PLANE_LEN, PLANE_EXH, planeGlowMat, PLANE_GLOW, kaleGeo, kaleFadeMats, KALE_HZ, KALE_FLOOR, KALE_TOP, KALE_MERLON, KALE_GATE, KALE_T, colGeo, colonnadeGeo, COL_FALL, COL_SLOT, COL_SLOTS, COL_X, COL_R, COL_PIV, COL_FL, NAR_COLS, narBoatGeo, crateStackGeo, citrusRingGeo, NAR_LOOKS } from './models.js';
-import { neonMat, neonSignGeo, japanJobs, taxiGeo, busGeo, neonBlockGeo, crowdGeo, shinkansenGeo, railBedGeo, catenaryGeo, tunnelGeo, portalGeo, seaWallGeo } from './japan.js';
+import { neonMat, neonSignGeo, japanJobs, japanWarm, streetGeo, zebraGeo, hangSignGeo, STREET_LANES, BLOCK_X, HANG, TAXI, BUS, TAXI_COLS, neonBlockH, taxiGeo, busGeo, neonBlockGeo, crowdGeo, shinkansenGeo, railBedGeo, catenaryGeo, tunnelGeo, portalGeo, seaWallGeo } from './japan.js';
 import { chunks, flats, sparkle, sparkPts, puff, updateSpeedLines, updateFx, clearFx, popText } from './fx.js';
 import { audio, sfx } from './audio.js';
 import { map, bindMapInput, mapDraw, mapHome, mapZoom, buildCities, mapSelect, mapState, mapReveal, buildFar } from './worldmap.js';
@@ -2302,6 +2302,7 @@ const ZONE_Q = QS.get('zone'), ZONE_EASE = 0.85, ZONE_LEAD = 150; // ZONE_LEAD: 
 const zoneEase = () => (zoneAt(genZ) ? ZONE_EASE : 1); // bölge içi aynı şehrin denizinden biraz kolay (yoğunluk çarpanı)
 const ZONE_BOX = new THREE.BoxGeometry(1, 1, 1).translate(0, -0.5, -0.5); // üst yüzü y=0, ön kenarı z=0: ölçekle her uzunlukta zemin
 const zoneTestMat = new THREE.MeshLambertMaterial({ color: 0x8a8f96 }), zoneWallMat = new THREE.MeshLambertMaterial({ color: 0x5d6470 });
+const NEON_Y = 2.55, neonGroundMat = new THREE.MeshLambertMaterial({ color: 0x24262e }); // neon cadde zemini: taksi çatısı martının ~1 altında
 const ZONE_KINDS = {
   test: { // yer tutucu: gri düz zemin, iki yanda duvar; parçaları açık su kalıbı
     groundY: 0.6, light: () => 1,
@@ -2312,6 +2313,83 @@ const ZONE_KINDS = {
       return g;
     },
     seg: (u, left) => spawnGap(false, left < 60 ? left : 0),
+  },
+  // Tokyo neon caddesi: denizden yükselen rıhtım şehri, iki yanda neon tabelalı bloklar. Martı caddenin üstünde uçar: taksilerin çatısı martının
+  // hemen altında (simit taşırlar, çarpmaz), otobüsler ve kenardan sarkan tabelalar martı boyunu aşar (engel). Parçalar: trafik, Shibuya geçidi, tabelalar
+  neon: {
+    groundY: NEON_Y, light: () => 0.85, title: 'Neon cadde',
+    ground(u) {
+      const g = new THREE.Group(), L = u.z0 - u.z1;
+      const fl = new THREE.Mesh(ZONE_BOX, neonGroundMat); fl.scale.set(240, NEON_Y + 3, L); fl.position.set(0, NEON_Y, u.z0); fl.receiveShadow = true; g.add(fl);
+      const add = (geo, x, z, ry = 0, mat = vcMat, y = NEON_Y) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; g.add(m); return m; };
+      for (let z = u.z0; z > u.z1 + 1; z -= 160) add(streetGeo(160), 0, z).receiveShadow = true; // döşeme parçaları (sondaki fazlalık çıkış kapısının altında kalır)
+      for (const sd of [-1, 1]) for (let i = 0, z = u.z0 - 10; z > u.z1 + 9; i++, z -= 20) {
+        const seed = (i * 5 + (sd > 0 ? 3 : 0)) % 6;
+        add(neonBlockGeo(seed), sd * (BLOCK_X + 8), z, sd > 0 ? 0 : Math.PI, vcMat, NEON_Y - 0.2);
+        add(neonSignGeo(seed), sd * (BLOCK_X + 8), z, sd > 0 ? 0 : Math.PI, neonMat, NEON_Y - 0.2);
+      }
+      add(portalGeo('neon'), 0, u.z0 - 3); add(portalGeo('neon'), 0, u.z1 + 3);
+      return g;
+    },
+    intro() { const z0 = genZ; for (let z = z0 - 10; z > z0 - 36; z -= 3.4) addSimit(0, FLY_Y, z, false); genZ = z0 - 40; },
+    seg(u, left) {
+      const z0 = genZ, d = Math.min(difficulty(), 3) * ZONE_EASE, room = left - 20;
+      const kinds = ['traffic', 'crossing', 'signs'].filter(k => k !== u.last), kind = pick(kinds), need = { traffic: 70, crossing: 56, signs: 60 }[kind];
+      if (room < need) { for (let z = z0 - 6; z > z0 - room + 4; z -= 3.4) addSimit(Math.sin(z * 0.05) * 2, FLY_Y, z, false); genZ = z0 - room; return; }
+      u.last = kind;
+      const len = kind === 'crossing' ? 56 : Math.min(room, kind === 'traffic' ? rand(70, 95) : rand(60, 80));
+      neonSegs[kind](u, z0, len, d); genZ = z0 - len;
+    },
+  },
+};
+// neon cadde parçaları. Araçlar martıya göre yürür (konumu martının uzaklığından hesaplanır, saat yok): martı buluşma noktasına (zm) vardığında araç
+// oradadır. Engel kutusu (otobüs) uzaktayken buluşma noktasında durur (geçilebilirlik testi o anı görür), yaklaşınca araçla kayar.
+let zoneCars = [], zoneCrowds = [];
+function addCar(u, bus, x, zm, r) {
+  const m = new THREE.Mesh(bus ? busGeo() : taxiGeo((Math.random() * TAXI_COLS.length) | 0), vcMat); m.castShadow = true;
+  if (r < 0) m.rotation.y = Math.PI;
+  m.position.set(x, NEON_Y, zm); u.obj.add(m);
+  const c = { mesh: m, zm, r, o: null, s: null };
+  if (bus) { c.o = { x, z: zm, hw: BUS.w / 2, hd: BUS.len / 2, top: FLY_Y + 1.5, kind: 'otobüse', passed: false }; obstacles.push(c.o); }
+  else c.s = addSimit(x, FLY_Y, zm, goldRoll(0.035)); // simit taksinin çatısında taşınır
+  zoneCars.push(c);
+}
+const neonSegs = {
+  traffic(u, z0, len, d) { // aynı yönde yavaş taksiler (simitli) ve otobüsler; bazen karşı şeritten (x = -3) tek otobüs gelir
+    const onc = Math.random() < 0.3 + 0.1 * d, lanes = onc ? [0, 3] : STREET_LANES;
+    let z = z0 - 14;
+    while (z > z0 - len + 8) {
+      const two = Math.random() < 0.35 + 0.12 * d, ls = [...lanes].sort(() => Math.random() - 0.5).slice(0, two ? 2 : 1);
+      let buses = 0;
+      for (const lx of ls) { const bus = buses < (d > 1.5 ? 2 : 1) && Math.random() < clamp(0.3 + 0.1 * d, 0, 0.6); if (bus) buses++; addCar(u, bus, lx, z + rand(-2, 2), rand(0.25, 0.45)); }
+      const free = STREET_LANES.filter(l => !ls.includes(l) && !(onc && l === -3));
+      if (free.length) addSimit(pick(free), FLY_Y, z - 7, false);
+      z -= rand(14, 20) - Math.min(d, 2) * 1.5;
+    }
+    if (onc) addCar(u, true, -3, z0 - rand(len * 0.35, len * 0.7), -0.6);
+  },
+  crossing(u, z0, len, d) { // Shibuya: kalabalık geçidin iki yanından karşıya yürür (martının altında kalır), önünde ışıkta bekleyen taksiler
+    const zc = z0 - 28, zb = new THREE.Mesh(zebraGeo(), vcMat); zb.position.set(0, NEON_Y, zc + 4); u.obj.add(zb);
+    const ls = [...STREET_LANES].sort(() => Math.random() - 0.5);
+    addCar(u, false, ls[0], zc + 13, 0); addCar(u, false, ls[1], zc + 14, 0);
+    if (d > 0.8 && Math.random() < 0.5) addCar(u, true, ls[2], zc + 15, 0); // bekleyen otobüs
+    for (const [dir, dz] of [[1, 1.8], [-1, -1.8]]) {
+      const m = new THREE.Mesh(crowdGeo(16), vcMat); m.castShadow = true; u.obj.add(m);
+      zoneCrowds.push({ mesh: m, zc: zc + dz, x0: dir > 0 ? -18 : 3, dir }); m.position.set(dir > 0 ? -18 : 3, NEON_Y, zc + dz);
+    }
+    for (let i = 0; i < 7; i++) addSimit(Math.sin(i * 0.9) * 2.4, FLY_Y, zc + 8 - i * 4, false);
+  },
+  signs(u, z0, len, d) { // kenarlardan şeride sarkan tabelalar: biri sağda biri solda, simitler boş yarıda yılan gibi
+    let z = z0 - 10, side = pick([-1, 1]);
+    while (z > z0 - len + 8) {
+      const m = new THREE.Mesh(hangSignGeo((Math.random() * 4) | 0), neonMat);
+      m.position.set(side * HANG.x, FLY_Y + 0.6, z); if (side < 0) m.rotation.y = Math.PI; u.obj.add(m);
+      obstacles.push({ x: side * HANG.x, z, hw: HANG.hw, hd: 0.3, top: FLY_Y + 0.6 + HANG.hh, kind: 'tabelaya', passed: false });
+      addSimit(-side * 2.3, FLY_Y, z, !!goldRoll(0.035));
+      const gap = rand(12, 16) - Math.min(d, 2) * 0.8;
+      addSimit(-side * 0.8, FLY_Y, z - gap / 2, false);
+      side = Math.random() < 0.7 ? -side : side; z -= gap;
+    }
   },
 };
 // ?japanshow (yalnız yerelde): Japonya maketleri uçuşun ilk 300 birimine dizilir, gözle bakmak için (oyun kuralı yok, çarpmaz)
@@ -2329,7 +2407,7 @@ const zoneList = () => (ZONE_Q && ZONE_KINDS[ZONE_Q] ? [{ kind: ZONE_Q, m: 150, 
 const mkZone = (kind, m, len) => ({ kind, z0: -2 * m, z1: -2 * (m + len), built: false, done: false, obj: null });
 function planZones() { // resetWorld: rota baştan planlanır (seedAt('w') altında: günün uçuşunda aynı)
   for (const u of zones) if (u.obj) scene.remove(u.obj);
-  const list = zoneList(); zones = list.map(d => mkZone(d.kind, d.m, d.len)); zoneN = 0; zoneHere = null;
+  const list = zoneList(); zones = list.map(d => mkZone(d.kind, d.m, d.len)); zoneN = 0; zoneHere = null; zoneCars = []; zoneCrowds = [];
   zoneRepZ = list.length ? -2 * (STOPS[STOPS.length - 1].m + rand(1200, 1600)) : -Infinity;
 }
 function extendZones(limit) { // son iskeleden sonraki tekrarlar, üretimin önünde (virajlar onları görsün)
@@ -2343,7 +2421,7 @@ const zoneAt = z => zones.find(u => z <= u.z0 && z >= u.z1) || null;
 const zoneNear = (z, pad) => zones.some(u => z < u.z0 + pad && z > u.z1 - pad);
 function buildZone(u) {
   u.built = true; u.obj = ZONE_KINDS[u.kind].ground(u); scene.add(u.obj);
-  spawnGap(false, 40, true); // giriş: kapının altı yalnız simit
+  const K = ZONE_KINDS[u.kind]; if (K.intro) K.intro(u); else spawnGap(false, 40, true); // giriş: kapının altı yalnız simit
 }
 // üretim: sıradaki bölgeye 130 birimden az kalınca önü düz suyla tam kapıya denk doldurulur, sonra bölge biter bitmez 30 birim sakin su
 function zoneStep() {
@@ -2359,9 +2437,27 @@ function zoneStep() {
   u.done = true; genZ = u.z1; spawnGap(false, 30, true); return true;
 }
 function zoneTick(dt) { // her kare: martının bölgesi ve sahne ışığı (tünel karanlığı; şimşek bununla çarpılır)
-  zoneHere = zoneAt(gull.position.z);
-  zoneLight = damp(zoneLight, zoneHere ? ZONE_KINDS[zoneHere.kind].light(zoneHere, gull.position.z) : 1, 4, dt);
+  const gz = gull.position.z, was = zoneHere;
+  zoneHere = zoneAt(gz);
+  zoneLight = damp(zoneLight, zoneHere ? ZONE_KINDS[zoneHere.kind].light(zoneHere, gz) : 1, 4, dt);
   if (Math.abs(zoneLight - 1) < 0.002 && !zoneHere) zoneLight = 1;
+  if (zoneHere && zoneHere !== was && state === 'play') { // giriş: adı kısa bir an (ilk kez görenin ipucu kartı bunun yerine)
+    const K = ZONE_KINDS[zoneHere.kind];
+    if (K.title && hintSeen.includes(zoneHere.kind)) popText(tr(K.title), tmp2.set(0, FLY_Y + 2, gz - 14), 'shout cheer');
+  }
+  if (zoneCars.length) {
+    for (const c of zoneCars) {
+      const z = c.zm + (c.r ? clamp(gz - c.zm, -60, 60) * c.r : 0);
+      c.mesh.position.z = z;
+      if (c.o && Math.abs(gz - c.zm) < 70) c.o.z = z;
+      if (c.s && !c.s.taken && !c.s.pulled) { c.s.z = z; c.s.mesh.position.z = z; }
+    }
+    zoneCars = zoneCars.filter(c => c.zm < gz + 120);
+  }
+  if (zoneCrowds.length) {
+    for (const w of zoneCrowds) w.mesh.position.x = w.x0 + w.dir * (60 - clamp(gz - w.zc, 0, 60)) * 0.17;
+    zoneCrowds = zoneCrowds.filter(w => w.zc < gz + 120);
+  }
 }
 function generate(limit) {
   try { generateIn(limit); } finally { Math.random = R0; }
@@ -2965,7 +3061,7 @@ function showOver() {
   const final = total();
   const isBest = final > best, prevBest = best, askName = isBest && final > 0 && netOn() && !myName();
   if (isBest) { best = final; store.set(KEY_BEST, best); }
-  const msg = { quit: 'Uçuş bitti', 'rakip martıya': 'Martı kavgası!', 'uçurtmaya': 'Uçurtmaya dolandın!', 'bacaya': 'Bacaya çarptın!', 'direğe': 'Direğe çarptın!', 'yelkene': 'Yelkene takıldın!', 'oltaya': 'Oltaya takıldın!', 'cama': 'Cama çarptın!', 'korsana': 'Korsan teknesine çarptın!', 'gulete': 'Gulete çarptın!', 'feribota': 'Feribota çarptın!', 'mavnaya': 'Çay mavnasına çarptın!', 'dalgaya': 'Dalgaya kapıldın!', 'teleferiğe': 'Teleferik halatına takıldın!', 'vapura': 'Bandırma Vapuruna çarptın!', 'vince': 'Vinç halatına takıldın!', 'truvaya': 'Truva Atına çarptın!', 'kaleye': 'Kızkalesi surlarına çarptın!', 'sütuna': 'Devrilen sütuna çarptın!', 'halata': 'Halata takıldın!', 'boyacıya': 'Boyacı iskelesine çarptın!', 'paraşüt ipine': 'Paraşüt ipine takıldın!', 'paraşütçüye': 'Paraşütçüye çarptın!', 'açlıktan': 'Açlıktan düştün!', 'soğuktan': 'Donup düştün!' };
+  const msg = { quit: 'Uçuş bitti', 'rakip martıya': 'Martı kavgası!', 'uçurtmaya': 'Uçurtmaya dolandın!', 'bacaya': 'Bacaya çarptın!', 'otobüse': 'Otobüse çarptın!', 'tabelaya': 'Tabelaya çarptın!', 'direğe': 'Direğe çarptın!', 'yelkene': 'Yelkene takıldın!', 'oltaya': 'Oltaya takıldın!', 'cama': 'Cama çarptın!', 'korsana': 'Korsan teknesine çarptın!', 'gulete': 'Gulete çarptın!', 'feribota': 'Feribota çarptın!', 'mavnaya': 'Çay mavnasına çarptın!', 'dalgaya': 'Dalgaya kapıldın!', 'teleferiğe': 'Teleferik halatına takıldın!', 'vapura': 'Bandırma Vapuruna çarptın!', 'vince': 'Vinç halatına takıldın!', 'truvaya': 'Truva Atına çarptın!', 'kaleye': 'Kızkalesi surlarına çarptın!', 'sütuna': 'Devrilen sütuna çarptın!', 'halata': 'Halata takıldın!', 'boyacıya': 'Boyacı iskelesine çarptın!', 'paraşüt ipine': 'Paraşüt ipine takıldın!', 'paraşütçüye': 'Paraşütçüye çarptın!', 'açlıktan': 'Açlıktan düştün!', 'soğuktan': 'Donup düştün!' };
   $('overTitle').textContent = tr(msg[cause] || 'Pat!');
   $('stSimit').textContent = fmt(Math.floor(simitCount));
   $('stDist').textContent = `${fmt(Math.round(dist))} m`;
@@ -4302,6 +4398,7 @@ const HINTS = [
   ['salon', g => ferries.some(f => f.salon && g.z - f.salon.z > 8 && g.z - f.salon.z < 46), () => 'Camlı salon', 'Geçitten geç'],
   ['wind', g => imbats.some(b => g.z - b.z0 > -2 && g.z - b.z0 < 30), g => (imbats.find(b => g.z - b.z0 > -2 && g.z - b.z0 < 30) || {}).bank ? 'Akıntı seni yana iter' : 'Rüzgâr seni yana iter', 'Karşı koy'],
   ['col', g => obstacles.some(o => o.kind === 'sütuna' && g.z - o.z > 0 && g.z - o.z < 42), () => 'Sütunlar devriliyor', 'Simitleri izle'],
+  ['neon', g => (zoneAt(g.z - 30) || {}).kind === 'neon', () => 'Neon cadde', 'Otobüs ve tabelalara dikkat'],
 ];
 function hintTick() {
   if (state !== 'play' || shownSign || lessonDir || performance.now() - arriveAt < 2900) return;
@@ -5650,7 +5747,7 @@ setTimeout(() => sync(), 1500); // açılışta bekleyen skor (yarıda kalan gö
   const warm = new THREE.Group();
   warm.add(makeKite(), makeSimit(true), makeSimit(), makeSimitPiece(), makeSimitPiece(true), ...['magnet', 'shield', 'double', 'tea'].map(makePowerUp), makeGull(true), makeGull('red'), makeGull('blue'), new THREE.Mesh(salonGeo(0).glass, glassMat), new THREE.Mesh(BRIDGE, bridgeMat), new THREE.Mesh(FLINE, flineMat), new THREE.Mesh(DOLPHIN, vcMat), new THREE.Mesh(FISH, vcMat), makeSimitCart(), makeSimitStand(), makeMaiden(), makePirateShip().g, makePirateShip(true).g, makeCarFerry().g, makeMavna().g, makeKule(), new THREE.Mesh(runwayGeo(), vcMat), new THREE.Mesh(planeGeo(), vcMat), new THREE.Mesh(PLANE_GLOW, planeGlowMat), new THREE.Mesh(bridge15Geo(), vcMat), new THREE.Mesh(cradleGeo(), vcMat), new THREE.Mesh(rope15Geo(), vcMat), new THREE.Mesh(truvaGeo(), vcMat), new THREE.Mesh(narBoatGeo(), vcMat), ...[0, 1, 2].flatMap(i => [new THREE.Mesh(crateStackGeo(i), vcMat), new THREE.Mesh(citrusRingGeo(i), vcMat), makePerson(true, NAR_LOOKS[i]).mesh]), new THREE.Mesh(colGeo(), vcMat), new THREE.Mesh(colonnadeGeo(0), vcMat), ...Object.values(kaleGeo(KALE_OFF[0])).map(q => new THREE.Mesh(q, vcMat)), ...kaleFadeMats.map(m => new THREE.Mesh(kaleGeo(KALE_OFF[0]).front, m)), new THREE.Mesh(SWIRL, swirlMat), makeWave().g, new THREE.Mesh(telLineGeo(), vcMat), new THREE.Mesh(cabinGeo(), vcMat), new THREE.Mesh(basketGeo(), vcMat), new THREE.Mesh(horonBoatGeo(), vcMat), ...[0, 1, 2].flatMap(i => [new THREE.Mesh(horonDancerGeo(i), vcMat), makeHoronThrower(i).mesh]), makeKemenceci().mesh, new THREE.Mesh(KEMENCE, vcMat), new THREE.Mesh(girgirGeo(), vcMat), new THREE.Mesh(hamsiGeo(), vcMat), makeBandirma().g, ...[0, 1].flatMap(i => { const d = deltaBird(i); return [d.stand, d.fly, ...d.wing].map(q => new THREE.Mesh(q, vcMat)); }), new THREE.Mesh(reedbedGeo(0), vcMat), new THREE.Mesh(reedbedGeo(1), vcMat), new THREE.Mesh(riverBankGeo(), vcMat), new THREE.Mesh(driftGeo(), vcMat), new THREE.Mesh(PLUME, plumeMat), new THREE.Mesh(vincGeo(), vcMat), new THREE.Mesh(trolleyGeo(), vcMat), ...CONT_COLS.map((_, i) => new THREE.Mesh(containerGeo(i), vcMat)), makeDocker().mesh, makeFalls(), makeDiveSite(10), makeWindmill(), makeRegattaBoat(0, 1), makeRegattaBoat(0, 1, true), new THREE.Mesh(MARK, vcMat), ...BALLOONS.map(b => new THREE.Mesh(b, vcMat)), new THREE.Mesh(KORDON, vcMat), new THREE.Mesh(MARINA, vcMat), new THREE.Mesh(turtleGeo(), vcMat), new THREE.Mesh(TURTLE_FLIP, vcMat), new THREE.Mesh(hivesGeo(), vcMat), new THREE.Mesh(HONEY, vcMat), new THREE.Mesh(BEE, vcMat), ...[0, 1, 2, 3].map(i => new THREE.Mesh(gliderGeo(i), vcMat)), new THREE.Mesh(FLAMINGO, vcMat), new THREE.Mesh(FLAMINGO_FLY, vcMat), new THREE.Mesh(flamingoWing(0), vcMat), new THREE.Mesh(flamingoWing(1), vcMat), new THREE.Mesh(shoalGeo(), vcMat), new THREE.Mesh(SPEEDBOAT, vcMat), new THREE.Mesh(chuteGeo(), vcMat), new THREE.Mesh(ROPE_UNIT, ropeMat), new THREE.Mesh(PENNANT, vcMat), makeBeach(BEACH_LEN), ...BEACH_COLS.map(c => new THREE.Mesh(umbrellaGeo(c), vcMat)), new THREE.Mesh(umbrellaGeo('straw'), vcMat), new THREE.Mesh(SUNBED, vcMat), ...[0, 1, 2].flatMap(i => [new THREE.Mesh(tankerGeo(i), vcMat), new THREE.Mesh(cargoGeo(i), vcMat)]), ...FERRY_TYPES.flatMap(t => [new THREE.Mesh(t.chim, vcMat), ...t.lengths.map(L => new THREE.Mesh(ferryGeo(L, t.id), vcMat))]));
   warm.add(new THREE.Mesh(neonSignGeo(0), neonMat)); // neon tabela malzemesi (tek malzeme: Japonya şehri seçilmese de derlensin)
-  if (city.zones) for (const f of japanJobs()) warm.add(new THREE.Mesh(f(), vcMat)); // Tokyo'dan açılışta maketler de bir kez çizilsin
+  if (city.zones) warm.add(...japanWarm(vcMat)); // Tokyo'dan açılışta maketler de bir kez çizilsin
   if (QS.has('japanshow')) japanShow();
   warm.position.set(0, FLY_Y, -20); scene.add(warm);
   puff(0, FLY_Y, -20, true); sparkle(warm.position, 1);

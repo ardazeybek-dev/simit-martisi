@@ -267,6 +267,8 @@ export function makeSimit(gold = false) {
 const BATCH_LAYER = 1, BATCH_MASK = 1 << BATCH_LAYER, batches = new Map(), instMats = new Map(), _frus = new THREE.Frustum(), _pv = new THREE.Matrix4(), _sph = new THREE.Sphere();
 const BATCH_MATS = new Set([vcMat, goldMat]);
 function batched(m) { return m; } // (eski kayıt; artık sahnede kendiliğinden bulunur)
+const MAT_KEY = new Map([[vcMat, 0], [goldMat, 1]]);
+export function batchMat(m) { if (!MAT_KEY.has(m)) { MAT_KEY.set(m, MAT_KEY.size); BATCH_MATS.add(m); } } // başka ortak malzeme de toplu çizilsin (Japonya neon tabelaları)
 // aynı malzeme Mesh ve InstancedMesh'te ortak kullanılmasın (her geçişte shader yeniden seçilir): çoklanan için kopya
 const instMat = mat => instMats.get(mat) || (instMats.set(mat, Object.assign(mat.clone(), { onBeforeCompile: mat.onBeforeCompile, customProgramCacheKey: mat.customProgramCacheKey })), instMats.get(mat));
 export function syncBatches(scene, camera) {
@@ -284,7 +286,7 @@ export function syncBatches(scene, camera) {
       _sph.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); _sph.radius *= 1.3;
       if (!_frus.intersectsSphere(_sph)) return;
     }
-    const key = o.geometry.id * 2 + (o.material === goldMat ? 1 : 0); // sayı anahtar: kare başına yüzlerce yazı üretip çöp toplamayı tetiklemesin
+    const key = o.geometry.id * 8 + MAT_KEY.get(o.material); // sayı anahtar: kare başına yüzlerce yazı üretip çöp toplamayı tetiklemesin
     let b = batches.get(key);
     if (!b || b.n >= b.cap) b = growBatch(scene, key, o, b);
     o.matrixWorld.toArray(b.im.instanceMatrix.array, b.n * 16); b.n++;

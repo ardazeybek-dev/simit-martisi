@@ -21,7 +21,7 @@ const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2
   const geo = await g(async () => {
     const J = await import('/js/japan.js'), calls = {
       taxiGeo: [0, 1, 2, 3], busGeo: [undefined], neonBlockGeo: [0, 1, 2, 3, 4, 5], neonSignGeo: [0, 1, 2, 3, 4, 5], crowdGeo: [12, 20],
-      shinkansenGeo: [1, 4, 8], railBedGeo: [160], catenaryGeo: [undefined], tunnelGeo: [120], portalGeo: ['tunnel', 'neon'], seaWallGeo: [160],
+      shinkansenGeo: [1, 4, 8], railBedGeo: [160], catenaryGeo: [undefined], tunnelGeo: [120], portalGeo: ['tunnel', 'neon'], seaWallGeo: [160], streetGeo: [160], zebraGeo: [undefined], hangSignGeo: [0, 1, 2, 3],
     }, out = {};
     for (const [fn, vars] of Object.entries(calls)) {
       if (typeof J[fn] !== 'function') { out[fn] = 'missing'; continue; }
@@ -72,6 +72,28 @@ const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2
   const out = await g(() => ({ now: __game.zoneNow, exp: __game.exposure }));
   ok(out.now === null, `after the zone: back on the sea (${out.now})`);
   ok(Math.abs(out.exp - 1) < 0.02, `exposure back to 1 after the zone (${out.exp})`);
+
+  // 5) each journey flown through on autopilot (invincible): its own obstacles are there, simits get eaten, its light inside, sea again after
+  const JOURNEYS = { neon: { kinds: ['otobüse', 'tabelaya'], dark: 0.95 } };
+  for (const [kind, want] of Object.entries(JOURNEYS)) {
+    if (process.env.KIND && process.env.KIND !== kind) continue;
+    errs.length = 0;
+    await page.goto(`http://localhost:${PORT}/?q=0&city=istanbul&zone=${kind}`); await ready();
+    await g(() => { __game.startGame(); __game.setGod(true); window.__ap = setInterval(() => __game.state === 'play' && __game.autopilot(), 40); });
+    const seen = new Set(); let s0 = null, s1 = null, minExp = 9, inside = false;
+    for (let i = 0; i < 400; i++) {
+      await page.waitForTimeout(250);
+      const r = await g(() => ({ d: __game.dist, now: __game.zoneNow, kinds: [...new Set(__game.obsAll.map(o => o.kind))], s: __game.simits, exp: __game.exposure }));
+      r.kinds.forEach(k => seen.add(k));
+      if (r.now === kind) { inside = true; if (s0 === null) s0 = r.s; s1 = r.s; minExp = Math.min(minExp, r.exp); }
+      if (r.d > 830) break;
+    }
+    ok(inside, `${kind}: flown inside the journey`);
+    for (const k of want.kinds) ok(seen.has(k), `${kind}: has "${k}" obstacles (${[...seen].join(', ')})`);
+    ok(s1 - s0 >= 25, `${kind}: simits eaten inside the journey: ${s1 - s0}`);
+    ok(minExp < want.dark, `${kind}: own light inside (exposure ${minExp.toFixed(2)})`);
+    ok(!errs.length, `${kind}: no page errors ` + errs.join(' | '));
+  }
 
   ok(!errs.length, 'no page errors ' + errs.join(' | '));
   await b.close(); console.log(fails.length ? `ZONES FAIL (${fails.length})` : 'ZONES OK'); process.exit(fails.length ? 1 : 0);

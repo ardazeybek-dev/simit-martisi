@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { Kit } from './util.js';
-import { stick, mixHex } from './models.js';
+import { stick, mixHex, batchMat } from './models.js';
 
 // ---------------- Japonya modelleri (uzun yolculuklar) ----------------
 // Hepsi önbellekli: aynı çeşit ikinci kez istenince aynı geometri döner (uzun uçuşta bellek büyümez). Rastgelelik çeşidin kendi tohumundan
@@ -13,6 +13,7 @@ const cache = new Map();
 const once = (key, build) => { if (!cache.has(key)) cache.set(key, build()); return cache.get(key); };
 
 export const neonMat = new THREE.MeshBasicMaterial({ vertexColors: true }); // fog: true (varsayılan) → dünya bükülmesi tabelalarda da işler
+batchMat(neonMat); // tabelalar da geometri başına tek çizim
 export const NEON_COLS = [0xff3d9a, 0x2ef2ff, 0xffe14a, 0xb04dff];
 
 // ---------------- cadde araçları ----------------
@@ -93,6 +94,51 @@ export function neonSignGeo(seed = 0) {
     }
     const c = NEON_COLS[(seed + 2) % 4], py = 3.9 + r() * 0.8; // giriş üstü yatay pano
     k.add(new THREE.BoxGeometry(0.2, 1.3, 9), c, X + 0.05, py, (r() - 0.5) * 6).add(new THREE.BoxGeometry(0.22, 0.12, 9.3), 0xf6f2ff, X + 0.04, py + 0.7, 0);
+    return k.build();
+  });
+}
+
+// cadde zemini (bir döşeme parçası): asfalt x ±STREET_HW, şerit çizgileri, bordür, kaldırım STREET_HW..BLOCK_X. Üstü y=0, z 0..-len
+export const STREET_HW = 5.2, BLOCK_X = 10, STREET_LANES = [-3, 0, 3];
+export function streetGeo(len = 160) {
+  len = Math.round(len);
+  return once('street' + len, () => {
+    const k = new Kit(), zc = -len / 2;
+    k.add(new THREE.BoxGeometry(STREET_HW * 2, 0.1, len), 0x2b2d35, 0, 0.05, zc);
+    for (const x of [-1.5, 1.5]) for (let z = -2; z > -len + 2; z -= 6) k.add(new THREE.BoxGeometry(0.14, 0.03, 3), 0xe8e4d8, x, 0.11, z); // kesik şerit çizgileri
+    for (const s of [-1, 1]) {
+      k.add(new THREE.BoxGeometry(0.16, 0.03, len), 0xf2c94c, s * (STREET_HW - 0.35), 0.11, zc)                                      // kenar çizgisi
+        .add(new THREE.BoxGeometry(0.3, 0.32, len), 0x9a9890, s * (STREET_HW + 0.15), 0.16, zc)                                       // bordür
+        .add(new THREE.BoxGeometry(BLOCK_X - STREET_HW, 0.3, len, 1, 1, Math.round(len / 2)), (f) => ((f >> 1) % 2 ? 0x6e6a66 : 0x7a7570), s * (STREET_HW + BLOCK_X) / 2 + s * 0.15, 0.15, zc); // kaldırım taşları
+      for (let z = -6; z > -len; z -= 14) k.add(new THREE.CylinderGeometry(0.1, 0.12, 6, 6), 0x3a3d44, s * (STREET_HW + 0.8), 3, z)   // sokak lambası
+        .add(new THREE.BoxGeometry(1.2, 0.14, 0.4), 0x3a3d44, s * (STREET_HW + 0.3), 6, z).add(new THREE.BoxGeometry(0.6, 0.1, 0.3), 0xfff0c0, s * (STREET_HW + 0.0), 5.9, z);
+    }
+    return k.build();
+  });
+}
+// yaya geçidi: z boyunca uzanan beyaz bantlar, yolun bir kenarından öbürüne; z 0..-8
+export function zebraGeo() {
+  return once('zebra', () => {
+    const k = new Kit();
+    for (let x = -STREET_HW + 0.6; x < STREET_HW - 0.3; x += 1.1) k.add(new THREE.BoxGeometry(0.6, 0.03, 7), 0xf3efe6, x, 0.12, -4);
+    for (const z of [-0.2, -7.8]) k.add(new THREE.BoxGeometry(STREET_HW * 2, 0.03, 0.3), 0xf3efe6, 0, 0.12, z);
+    return k.build();
+  });
+}
+// sarkan tabela: orijin panonun ortası; pano x ±HANG.hw, y ±HANG.hh, ince (z ±0.2). Kol +x yönünde binaya (yerel x = BLOCK_X - HANG.x) uzanır.
+// Sol kenarda y ekseninde 180° döndürülür. neonMat ile çizilir (kol da: ışıksız gri)
+export const HANG = { hw: 1.9, hh: 1.3, x: 2.45 };
+export function hangSignGeo(ci = 0) {
+  return once('hang' + ci, () => {
+    const k = new Kit(), c = NEON_COLS[ci % 4], r = rng(ci + 41), arm = BLOCK_X - HANG.x;
+    k.add(new THREE.BoxGeometry(HANG.hw * 2 + 0.2, HANG.hh * 2 + 0.2, 0.36), 0xf6f2ff, 0, 0, 0)
+      .add(new THREE.BoxGeometry(HANG.hw * 2, HANG.hh * 2, 0.4), c, 0, 0, 0);
+    for (let x = -HANG.hw + 0.5; x < HANG.hw - 0.3; x += 0.8) { // harf benzeri işaretler (iki yüzde)
+      const h = 0.4 + r() * 1.2, y = (r() - 0.5) * (HANG.hh * 2 - h - 0.4);
+      for (const z of [-0.22, 0.22]) k.add(new THREE.BoxGeometry(0.16 + r() * 0.3, h, 0.04), 0x15131c, x, y, z);
+    }
+    k.add(new THREE.BoxGeometry(arm, 0.16, 0.16), 0x5c606a, arm / 2, HANG.hh + 0.4, 0);
+    for (const x of [-HANG.hw + 0.3, HANG.hw - 0.3]) k.add(new THREE.BoxGeometry(0.06, 0.4, 0.06), 0x5c606a, x, HANG.hh + 0.2, 0);
     return k.build();
   });
 }
@@ -239,5 +285,10 @@ export const japanJobs = () => [
   ...TAXI_COLS.map((_, i) => () => taxiGeo(i)), () => busGeo(),
   ...[0, 1, 2, 3, 4, 5].flatMap(s => [() => neonBlockGeo(s), () => neonSignGeo(s)]), () => crowdGeo(16),
   ...[4, 6, 8].map(n => () => shinkansenGeo(n)), () => railBedGeo(160), () => catenaryGeo(), () => tunnelGeo(120),
-  () => portalGeo('tunnel'), () => portalGeo('neon'), () => seaWallGeo(160),
+  () => portalGeo('tunnel'), () => portalGeo('neon'), () => seaWallGeo(160), () => streetGeo(160), () => zebraGeo(), ...[0, 1, 2, 3].map(c => () => hangSignGeo(c)),
 ];
+// ısınma bloğu için: her maketten bir tane, kendi malzemesiyle
+export const japanWarm = (vcMat) => [
+  ...TAXI_COLS.map((_, i) => taxiGeo(i)), busGeo(), ...[0, 1, 2, 3, 4, 5].map(neonBlockGeo), crowdGeo(16), ...[4, 6, 8].map(shinkansenGeo), railBedGeo(160), catenaryGeo(), tunnelGeo(120),
+  portalGeo('tunnel'), portalGeo('neon'), seaWallGeo(160), streetGeo(160), zebraGeo(),
+].map(g => new THREE.Mesh(g, vcMat)).concat([0, 1, 2, 3, 4, 5].map(s => new THREE.Mesh(neonSignGeo(s), neonMat)), [0, 1, 2, 3].map(c => new THREE.Mesh(hangSignGeo(c), neonMat)));
