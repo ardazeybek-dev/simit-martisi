@@ -274,10 +274,14 @@ function planTurns(limit) {
     const last = turns[turns.length - 1], ess = !!last && !last.ess && Math.random() < S_CHANCE;
     let z0 = turnZ - (ess ? rand(14, 22) : last ? rand(...TURN_GAP) : rand(150, 190));
     const len = rand(...TURN_LEN), ang = rand(...TURN_ANG);
-    for (const s of STOPS) { const sz = -2 * s.m; if (s.m && z0 + PIER_HALF + 20 > sz && z0 - len - PIER_HALF - 150 < sz) z0 = sz - PIER_HALF - 25; } // virajı iskelenin ötesine at: iskele önündeki 130 m düz dolgu da virajsız (dolgu virajı görmez, üretim geri sarıp vapuru dolgunun yelkenlisine basıyordu)
+    for (let k = 0; k < 3; k++) {
+      for (const u of zones) if (z0 - len < u.z0 + ZONE_LEAD && z0 > u.z1 - ZONE_LEAD) z0 = u.z1 - ZONE_LEAD; // uzun yolculuğun içi ve önündeki dolgu virajsız
+      for (const s of STOPS) { const sz = -2 * s.m; if (s.m && z0 + PIER_HALF + 20 > sz && z0 - len - PIER_HALF - 150 < sz) z0 = sz - PIER_HALF - 25; } // virajı iskelenin ötesine at: iskele önündeki 130 m düz dolgu da virajsız (dolgu virajı görmez, üretim geri sarıp vapuru dolgunun yelkenlisine basıyordu)
+    }
     const dir = ess ? -last.dir : Math.abs(planYaw) > 0.5 ? -Math.sign(planYaw) : pick([-1, 1]);
     planYaw += dir * ang;
     turns.push({ z0, z1: z0 - len, dir, k: (dir * ang) / len, ess, total: 0, got: 0, built: false, entered: false, done: false });
+    if (turnLog.length < 400) turnLog.push([z0, z0 - len]); // deneme (__game.turnsPlanned)
     turnZ = z0 - len;
   }
 }
@@ -2163,6 +2167,7 @@ const nearStop = (z, r) => piers.some(p => Math.abs(p.z - z) < r) || STOPS.slice
 function spawnScenery(limit) {
   while (sceneryZ > limit) {
     sceneryZ -= rand(22, 52);
+    if (zoneNear(sceneryZ, 80)) continue; // uzun yolculukta kıyı teknesi ve gemi yok (kenar duvarları örter)
     if (Math.random() < 0.85 && !(shedT > 0) && !nearStop(sceneryZ, 44)) { // yük anında yeni yan tekne çıkmaz
       const side = pick([-1, 1]), r = Math.random();
       if (pieceAt(sceneryZ, side)) continue;
@@ -2280,9 +2285,71 @@ function clearWorld() {
   sutuns = []; regattas = []; balloonSets = []; flamFlocks = []; chutes = []; turtleSets = []; gliders = []; hiveSets = [];
   if (swarm) { scene.remove(swarm.g); swarm = null; }
   for (const p of piers) scene.remove(p.g);
+  for (const u of zones) if (u.obj) { scene.remove(u.obj); u.obj = null; }
   ferries = []; obstacles = []; simits = []; rivals = []; kites = []; powerups = []; people = []; decor = []; smokes = []; boats = []; crossers = []; dolphins = []; fishes = []; bridges = []; bins = []; cats = []; piers = [];
   lessonOn = false; lessonK = 1; lessonHand(0);
   clearFx();
+}
+// ---------------- uzun yolculuklar (bölgeler) ----------------
+// Japonya: denizin yerine 500-1000 m başka bir zemin (neon cadde, Shinkansen rayı...). city.zones: [{ kind, m, len }] rotada sabit yerler;
+// son iskeleden sonra uçuş sürerse aynı sırayla tekrar gelir (ilki son iskele + 1,2-1,6 km, sonra her 1,8-2,6 km). Bölge kendi zeminini suyun
+// üstüne serer (kenar duvarları kıyıyı örter) ve parçalarını (seg) diğer parçalar gibi genZ'den kurar. İçinde viraj, iskele ve kıyı teknesi olmaz.
+// ZONE_KINDS[tür]: { groundY, light (0-1, sahne pozlaması: tünel karanlığı), ground(u) → Object3D, seg(u, kalan) → genZ'yi ilerletir, floorAt?(x, z, u) }
+// ?zone=<tür> (yalnız yerelde) → o türden tek bölge 150-750 m'de (deneme)
+const ZONE_Q = QS.get('zone'), ZONE_EASE = 0.85, ZONE_LEAD = 150; // ZONE_LEAD: bölgeden önce ve sonra virajsız su (birim)
+const zoneEase = () => (zoneAt(genZ) ? ZONE_EASE : 1); // bölge içi aynı şehrin denizinden biraz kolay (yoğunluk çarpanı)
+const ZONE_BOX = new THREE.BoxGeometry(1, 1, 1).translate(0, -0.5, -0.5); // üst yüzü y=0, ön kenarı z=0: ölçekle her uzunlukta zemin
+const zoneTestMat = new THREE.MeshLambertMaterial({ color: 0x8a8f96 }), zoneWallMat = new THREE.MeshLambertMaterial({ color: 0x5d6470 });
+const ZONE_KINDS = {
+  test: { // yer tutucu: gri düz zemin, iki yanda duvar; parçaları açık su kalıbı
+    groundY: 0.6, light: () => 1,
+    ground(u) {
+      const g = new THREE.Group(), L = u.z0 - u.z1;
+      const fl = new THREE.Mesh(ZONE_BOX, zoneTestMat); fl.scale.set(120, 3, L); fl.position.set(0, this.groundY, u.z0); fl.receiveShadow = true; g.add(fl);
+      for (const s of [-1, 1]) { const w = new THREE.Mesh(ZONE_BOX, zoneWallMat); w.scale.set(4, 12, L); w.position.set(s * 16, this.groundY + 12, u.z0); g.add(w); }
+      return g;
+    },
+    seg: (u, left) => spawnGap(false, left < 60 ? left : 0),
+  },
+};
+let zones = [], zoneN = 0, zoneRepZ = -Infinity, zoneHere = null, zoneLight = 1, turnLog = [];
+const zoneList = () => (ZONE_Q && ZONE_KINDS[ZONE_Q] ? [{ kind: ZONE_Q, m: 150, len: 600 }] : (city.zones || []).filter(d => ZONE_KINDS[d.kind]));
+const mkZone = (kind, m, len) => ({ kind, z0: -2 * m, z1: -2 * (m + len), built: false, done: false, obj: null });
+function planZones() { // resetWorld: rota baştan planlanır (seedAt('w') altında: günün uçuşunda aynı)
+  for (const u of zones) if (u.obj) scene.remove(u.obj);
+  const list = zoneList(); zones = list.map(d => mkZone(d.kind, d.m, d.len)); zoneN = 0; zoneHere = null;
+  zoneRepZ = list.length ? -2 * (STOPS[STOPS.length - 1].m + rand(1200, 1600)) : -Infinity;
+}
+function extendZones(limit) { // son iskeleden sonraki tekrarlar, üretimin önünde (virajlar onları görsün)
+  const list = zoneList();
+  while (list.length && zoneRepZ > limit) {
+    seedAt('z', zoneN); const d = list[zoneN++ % list.length], m = -zoneRepZ / 2;
+    zones.push(mkZone(d.kind, m, d.len)); zoneRepZ = -2 * (m + d.len + rand(1800, 2600));
+  }
+}
+const zoneAt = z => zones.find(u => z <= u.z0 && z >= u.z1) || null;
+const zoneNear = (z, pad) => zones.some(u => z < u.z0 + pad && z > u.z1 - pad);
+function buildZone(u) {
+  u.built = true; u.obj = ZONE_KINDS[u.kind].ground(u); scene.add(u.obj);
+  spawnGap(false, 40, true); // giriş: kapının altı yalnız simit
+}
+// üretim: sıradaki bölgeye 130 birimden az kalınca önü düz suyla tam kapıya denk doldurulur, sonra bölge biter bitmez 30 birim sakin su
+function zoneStep() {
+  const u = zones.find(v => !v.done && v.z1 < genZ); if (!u) return false;
+  if (!u.built) {
+    const pz = pierI < STOPS.length ? -2 * STOPS[pierI].m + PIER_HALF : -Infinity;
+    if (pz > u.z0 || genZ - u.z0 >= 130) return false; // önce iskele, ya da bölge daha uzakta
+    if (genZ - u.z0 > 30) { spawnGap(segCount === 0, genZ - u.z0); return true; }
+    buildZone(u); return true;
+  }
+  const left = genZ - u.z1;
+  if (left > 20) { ZONE_KINDS[u.kind].seg(u, left); return true; }
+  u.done = true; genZ = u.z1; spawnGap(false, 30, true); return true;
+}
+function zoneTick(dt) { // her kare: martının bölgesi ve sahne ışığı (tünel karanlığı; şimşek bununla çarpılır)
+  zoneHere = zoneAt(gull.position.z);
+  zoneLight = damp(zoneLight, zoneHere ? ZONE_KINDS[zoneHere.kind].light(zoneHere, gull.position.z) : 1, 4, dt);
+  if (Math.abs(zoneLight - 1) < 0.002 && !zoneHere) zoneLight = 1;
 }
 function generate(limit) {
   try { generateIn(limit); } finally { Math.random = R0; }
@@ -2294,12 +2361,13 @@ function spRiv(fn) {
   if (len > 40 && difficulty() > 0.6) for (let k = 0; k < 2; k++) if (Math.random() < cityG() * (k ? 0.35 : 0.7)) addRival(z0 - rand(14, len - 10), rand(-3, 3), rand(0.6, 1.4), undefined, z0 - 4);
 }
 function generateIn(limit) {
-  planTurns(limit - 200); planTempo(limit - 200); Math.random = R0; spawnScenery(limit);
+  extendZones(limit - 2000); planTurns(limit - 200); planTempo(limit - 200); Math.random = R0; spawnScenery(limit);
   let purgeFrom = obstacles.length;
   const purge = () => { if (obstacles.length > purgeFrom) purgeSimits(obstacles.slice(purgeFrom)); purgeFrom = obstacles.length; };
   while (genZ > limit) {
     purge(); // önceki parçanın engelleri ('continue' ile çıkılan iskele/viraj dalları dahil)
     seedAt('g', genN++);
+    if (zoneStep()) continue; // uzun yolculuk: yaklaşırken dolgu, içindeyken kendi parçaları
     if (pierI < STOPS.length) { // sıradaki iskele yaklaştıysa önünü düz suyla tam kapıya denk gelecek şekilde doldur
       const pz = -2 * STOPS[pierI].m + PIER_HALF;
       if (genZ - pz < 130) { if (genZ - pz > 30) spawnGap(segCount === 0, genZ - pz); else spawnPier(); continue; }
@@ -2369,11 +2437,13 @@ function cleanup(z, force = false) {
   land = land.filter(l => (l.z > behind + 30 ? (scene.remove(l.mesh), false) : true));
   people = people.filter(p => p.wz < behind);
   turns = turns.filter(u => u.z1 < behind);
+  for (const u of zones) if (u.obj && u.z1 > behind + 60) { scene.remove(u.obj); u.obj = null; }
 }
 // dev gemideki kalabalık (frame içinde 'land' başka anlamda kullanılıyor, o yüzden ayrı)
 function animLand(gz) { for (const l of land) if (l.crowd && l.z > gz - 320 && l.z < gz + 60) animCrowd(l.mesh, t); }
 // düşen martının zemini: vapur güvertesi, korsan/yelkenli teknesi ya da deniz (gövdenin içinden suya geçmesin)
 function floorAt(x, z) {
+  const zn = zoneAt(z); if (zn) { const k = ZONE_KINDS[zn.kind]; return (k.floorAt ? k.floorAt(x, z, zn) : k.groundY) + 0.12; } // uzun yolculuğun zemini
   if (deckUnder(x, z)) return DECK + 0.12;
   for (const h of horses) if (h.kale && Math.abs(z - h.z) < KALE_HZ + 1.6 && Math.abs(x - h.x) < 11) return KALE_FLOOR + 0.12; // Kızkalesi avlusu ve kaya kaidesi
   for (const h of horses) if (h.vapur && Math.abs(x - h.x) < 8 && Math.abs(z - h.z - (x - h.x) * h.c / h.sn) < 1.6) return BANDIRMA_DECK + 0.12; // vapurun güvertesi
@@ -2594,7 +2664,8 @@ function resetWorld(newWeather = true, at = AT_M) {
   turtleZ = !city.caretta ? -Infinity : TURTLE_SOON ? -90 : -rand(1100, 1250); // Muğla: ilk kaplumbağalar ~0,55-0,6 km
   gliderZ = !city.yamac ? -Infinity : GLIDER_SOON ? -90 : -rand(1550, 1700); // ilk yamaç paraşütü ~0,8 km
   beeZ = !city.ari ? -Infinity : BEE_SOON ? -90 : -rand(2050, 2250); // ilk kovanlar ~1,05 km
-  turns = []; turnZ = 0; planYaw = 0; heading = 0; lean = 0; push = 0; sling = 0; slingV = 0;
+  turns = []; turnZ = 0; planYaw = 0; heading = 0; lean = 0; push = 0; sling = 0; slingV = 0; turnLog = [];
+  planZones(); // uzun yolculuklar virajlardan önce bilinmeli
   gull.position.set(0, FLY_Y, 0); gull.rotation.set(0, 0, 0); tx = 0; vx = 0; windW0 = 0;
   runReal = 0; lastEatD = 0; noEat = 0; egg1818 = false; speed = 18; playT = 0; points = 0; simitCount = 0; goldCount = 0; banked = 0; recPaid = 0; recBase = 0; carry0 = Math.max(0, +store.get(KEY_CARRY, 0) || 0); combo = 0; bestCombo = 0; comboT = 0; dist = 0;
   crashObs = null; crashT = 0; vy = 0; trauma = 0; hitStop = 0; timeScale = 1; invuln = 0; smokeT = 0; splashed = false; revives = 0; fishRev = 0; adRevived = false; fishRun = 0; fishTry = 0; fishEarly = false; xpGot = 0;
@@ -4795,7 +4866,9 @@ function frame() {
   dt *= state === 'dead' ? timeScale : 1;
   if (slowT > 0) { slowT -= realDt; dt *= 0.4; }
   // şimşek sahnenin pozlamasıyla çakar (tek uniform): tam ekran beyaz DOM katmanı telefonda her şimşekte takılma yapıyordu
-  if (boltFx > 0) { boltFx = Math.max(0, boltFx - realDt * 2.4); renderer.toneMappingExposure = 1 + 1.5 * boltFx * boltFx; }
+  if (boltFx > 0) boltFx = Math.max(0, boltFx - realDt * 2.4);
+  zoneTick(realDt); // tünel karanlığı ve şimşek aynı uniformda çarpılır
+  { const ex = zoneLight * (1 + 1.5 * boltFx * boltFx); if (ex !== renderer.toneMappingExposure) renderer.toneMappingExposure = ex; }
   lessonK = damp(lessonK, lessonDir && lessonWait < 3.5 && state === 'play' ? 0.35 : 1, 5, realDt); if (lessonDir && state === 'play') lessonWait += realDt; else if (lessonDir && state !== 'paused' && state !== 'countdown') lessonHand(0); dt *= lessonK; // ilk uçuş dersi: el yönü gösterirken ağır çekim
   teaK = damp(teaK, pw.tea > 0 && state === 'play' ? 0.6 : 1, 3, realDt); dt *= teaK; // Çay Molası: her şey yavaşlar, engeller ve simitler kolay tutturulur
   if (state === 'countdown') {
@@ -4890,7 +4963,10 @@ function frame() {
     } else {
       g.y = floor;
       gull.rotation.x = damp(gull.rotation.x, Math.PI * 0.9, 3, dt); gull.rotation.z = damp(gull.rotation.z, 0.3, 3, dt);
-      if (!splashed) {
+      if (!splashed && zoneAt(g.z)) { // uzun yolculukta yere düşer: su yerine toz
+        splashed = true; sfx.splash();
+        chunks.emit(tmp.set(g.x, floor + 0.2, g.z), 22, { speed: 5, up: 0.8, life: 0.9, size: 0.16, color: [0x9a9a9a, 0x7d7d7d, 0xb8b0a0], gravity: 14, spin: 0.3 });
+      } else if (!splashed) {
         splashed = true; sfx.splash(); // bitiş ekranı açılırken ekran yeniden sallanmasın
         chunks.emit(tmp.set(g.x, 0.3, g.z), 26, { speed: 6, up: 1, life: 1, size: 0.16, color: [0xffffff, 0xcfe9f2, 0x8cc7da], gravity: 14, spin: 0.3 });
         sparkle(tmp, 14, 0xdff6ff, 5, 0.5, 0.4);
@@ -5603,6 +5679,10 @@ window.__game = {
   bolt() { boltFx = 1; },
   openMap, closeMap, get calls() { return renderer.info.render.calls; }, get mapView() { return { on: map.on, tx: +map.tx.toFixed(2), tz: +map.tz.toFixed(2), d: +map.d.toFixed(2) }; },
   setCity(id) { useCity(cityOf(id)); cityWeather(); applyWeather(weather); resetWorld(false); if (state === 'title') renderRouteMap(); },
+  setZones(list) { city.zones = list; resetWorld(false); }, get zones() { return zones.map(u => ({ kind: u.kind, m0: -u.z0 / 2, m1: -u.z1 / 2 })); },
+  get zoneNow() { return zoneHere ? zoneHere.kind : null; }, get zoneGround() { return zoneHere ? ZONE_KINDS[zoneHere.kind].groundY : null; },
+  floorAt: (x, z) => floorAt(x, z), get gullZ() { return gull.position.z; }, get exposure() { return renderer.toneMappingExposure; },
+  get turnsPlanned() { return turnLog.map(([a, b]) => [-a / 2, -b / 2]); }, get stops() { return STOPS.map(s => s.m); },
   get marks() { return marks.map(k => ({ kind: k.kind, m: -k.z / 2, passed: k.passed })); }, get vs() { return vs && { ...vs }; },
   get route() { return { next: STOPS[stopI] ? STOPS[stopI].name : null, at: stopM[stopI] ?? null, dist, z: gull.position.z, piers: piers.map(p => ({ i: p.i, ahead: +(gull.position.z - p.z).toFixed(1) })) }; },
   warp: m => { dist = m; gull.position.z = -2 * m; }, // deneme: uçuşu ileri sar
