@@ -217,25 +217,92 @@ export const DIORAMA = {
     };
     return { g, h: 2.3 };
   },
+  tokyo() { // ortada kırmızı-beyaz Tokyo Kulesi, arkasında gökdelenler; çevresinde yükseltilmiş halka rayda dönen Shinkansen
+    const k = new Kit();
+    k.add(cyl(13, 13.4, 1, 32), 0x8f969e, 0, 0.5, 0).add(cyl(9.2, 9.2, 0.06, 32), 0x6fb85a, 0, 1.03, 0); // yol ve park
+    for (const [x, z] of [[-2.6, -2.6], [2.6, -2.6], [-2.6, 2.6], [2.6, 2.6]]) k.add(box(1.1, 12, 1.1), 0xe2482f, x * 0.92, 6.6, z * 0.92, z > 0 ? -0.2 : 0.2, 0, x > 0 ? 0.2 : -0.2); // açık bacaklar (tepede birleşir)
+    k.add(box(4.6, 0.9, 4.6), 0xf6f4ee, 0, 12.2, 0);
+    for (let i = 0; i < 5; i++) { const y0 = 12.6 + i * 1.8, r0 = 2.4 - i * 0.26; k.add(new THREE.CylinderGeometry(r0 - 0.26, r0, 1.8, 4), i % 2 ? 0xf6f4ee : 0xe2482f, 0, y0 + 0.9, 0, 0, Math.PI / 4); } // turuncu-beyaz kuşaklar
+    k.add(box(2.6, 1.2, 2.6), 0xf6f4ee, 0, 22.1, 0);
+    for (let i = 0; i < 4; i++) { const y0 = 22.7 + i * 1.75, r0 = 1.0 - i * 0.15; k.add(new THREE.CylinderGeometry(r0 - 0.15, r0, 1.75, 4), i % 2 ? 0xf6f4ee : 0xe2482f, 0, y0 + 0.875, 0, 0, Math.PI / 4); }
+    k.add(cyl(0.12, 0.16, 3.5, 6), 0xf6f4ee, 0, 31.4, 0);
+    const towers = [[-6.5, -4, 3.2, 17, 0x9fb4c8], [-3.4, -7.2, 2.8, 22, 0x7f95ac], [3.8, -7, 3.4, 19, 0xb5c3d1], [6.8, -3.6, 2.6, 14, 0x8aa0b6], [-7.2, 1.6, 2.4, 10, 0xc9d3dc], [7, 2.2, 2.2, 9, 0xa9b9c9]];
+    for (const [x, z, w, h, c] of towers) {
+      k.add(box(w, h, w), c, x, 1 + h / 2, z);
+      for (let y = 2.4; y < h; y += 1.6) k.add(box(w + 0.06, 0.5, w + 0.06), 0x2f3e52, x, 1 + y, z); // kat kat cam bantlar
+      k.add(box(w * 0.6, 0.6, w * 0.6), 0xe6ebf0, x, 1.3 + h, z);
+    }
+    // yükseltilmiş halka ray: ayaklar + beton kiriş
+    const R = 11;
+    k.add(new THREE.TorusGeometry(R, 0.45, 4, 48), 0xd9dde2, 0, 3.1, 0, Math.PI / 2);
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; k.add(box(0.5, 2.6, 0.5), 0xbfc5cc, Math.sin(a) * R, 1.8, Math.cos(a) * R); }
+    // Shinkansen: üç vagon halkanın üstünde (önceden kavise dizilmiş), grup döner
+    const tk = new Kit(), cars = 3, step = 0.36;
+    for (let i = 0; i < cars; i++) {
+      const a = i * step, x = Math.sin(a) * R, z = Math.cos(a) * R;
+      tk.add(box(1.6, 1.4, 3.6), 0xfafafa, x, 4.1, z, 0, a + Math.PI / 2).add(box(1.64, 0.22, 3.64), 0x1d5fb4, x, 3.85, z, 0, a + Math.PI / 2); // mavi şerit
+      for (const s of [-1, 1]) tk.add(box(0.05, 0.35, 2.8), 0x2a3646, x + Math.sin(a) * 0.81 * s, 4.45, z + Math.cos(a) * 0.81 * s, 0, a + Math.PI / 2); // pencere şeridi
+    }
+    { const a = -0.24, x = Math.sin(a) * R, z = Math.cos(a) * R; tk.add(new THREE.SphereGeometry(1, 10, 8), 0xfafafa, x, 4.0, z, 0, a + Math.PI / 2, 0, 0.8, 0.68, 1.5); } // uzun yuvarlak burun
+    const train = mesh(tk.build());
+    const g = plain([mesh(k.build()), train]);
+    g.userData.tick = (dt, t) => { train.rotation.y = -t * 0.45; };
+    return { g, h: 2.3 };
+  },
+  kyoto() { // beş katlı pagoda, kırmızı torii, akçaağaçlar
+    const k = new Kit();
+    k.add(cyl(13, 13.4, 1, 28), 0xcdbf9f, 0, 0.5, 0);
+    k.add(box(7, 1.2, 7), 0x8f8a80, 0, 1.6, -1);
+    for (let i = 0; i < 5; i++) {
+      const w = 5.6 - i * 0.7, y = 2.2 + i * 4;
+      k.add(box(w * 0.62, 3, w * 0.62), 0xa3382c, 0, y + 1.5, -1).add(new THREE.ConeGeometry(w * 0.78, 1.5, 4), 0x3b3f46, 0, y + 3.5, -1, 0, Math.PI / 4);
+    }
+    k.add(cyl(0.12, 0.2, 4.5, 6), 0xc9a14a, 0, 24.3, -1);
+    k.add(cyl(0.4, 0.45, 7, 8), 0xe0412c, -3.6, 4.5, 8).add(cyl(0.4, 0.45, 7, 8), 0xe0412c, 3.6, 4.5, 8).add(box(10, 0.8, 0.9), 0x2b2b2b, 0, 8.4, 8).add(box(8.6, 0.5, 0.6), 0xe0412c, 0, 7.1, 8); // torii
+    for (const [x, z] of [[-8, -4], [8, -5], [-8.5, 4], [8.5, 4.5]]) k.add(cyl(0.3, 0.4, 2.4, 5), 0x6a4a30, x, 2.2, z).add(new THREE.IcosahedronGeometry(2.4, 0), 0xd8452e, x, 4.6, z);
+    return { g: plain([mesh(k.build())]), h: 2.2 };
+  },
+  osaka() { // taş kaide üstünde beyaz duvarlı, yeşil çatılı Osaka Kalesi
+    const k = new Kit();
+    k.add(cyl(13, 13.4, 1, 28), 0x4f9fd0, 0, 0.5, 0).add(cyl(10, 10, 0.2, 28), 0x7cbf62, 0, 1.1, 0); // hendek ve bahçe
+    k.add(new THREE.CylinderGeometry(6, 7.6, 4.5, 4), 0x9b968c, 0, 3.4, 0, 0, Math.PI / 4);
+    for (let i = 0; i < 4; i++) {
+      const w = 7.4 - i * 1.4, y = 5.6 + i * 3.6;
+      k.add(box(w, 2.6, w * 0.8), 0xf5f2ea, 0, y + 1.3, 0).add(new THREE.CylinderGeometry(w * 0.36, w * 0.82, 1.2, 4), 0x3f8f78, 0, y + 3.1, 0, 0, Math.PI / 4);
+    }
+    k.add(box(1.4, 0.6, 0.4), 0xd9b03a, -0.9, 20.3, 0).add(box(1.4, 0.6, 0.4), 0xd9b03a, 0.9, 20.3, 0); // altın balıklar
+    for (const [x, z] of [[-8, 5], [8, 5.5], [-8.5, -5], [8, -6]]) k.add(new THREE.IcosahedronGeometry(1.8, 0), 0xf4b8c8, x, 3.2, z).add(cyl(0.25, 0.3, 1.6, 5), 0x6a4a30, x, 1.8, z); // kiraz ağaçları
+    return { g: plain([mesh(k.build())]), h: 2.2 };
+  },
+  sapporo() { // karlı meydanda saat kulesi, kardan adam, karlı çamlar
+    const k = new Kit();
+    k.add(cyl(13, 13.4, 1.2, 28), 0xf4f8fc, 0, 0.6, 0);
+    k.add(box(9, 6, 6), 0xf2efe6, 0, 4.2, -2).add(new THREE.ConeGeometry(6.6, 3, 4), 0xb7463a, 0, 8.7, -2, 0, Math.PI / 4, 0, 1, 1, 0.7);
+    k.add(box(3, 7, 3), 0xf2efe6, 0, 11.5, -2).add(cyl(1.1, 1.1, 0.2, 16), 0xfdfdf8, 0, 12.5, -0.45, Math.PI / 2).add(new THREE.ConeGeometry(2.3, 3, 4), 0xb7463a, 0, 16.5, -2, 0, Math.PI / 4);
+    k.add(new THREE.SphereGeometry(1.6, 10, 8), 0xffffff, 6, 2.6, 6).add(new THREE.SphereGeometry(1.1, 10, 8), 0xffffff, 6, 4.9, 6).add(new THREE.ConeGeometry(0.2, 0.9, 6), 0xf08a2a, 6, 4.9, 7.3, Math.PI / 2);
+    for (const [x, z, h] of [[-8, 5, 7], [-9, -4, 8], [8.5, -5, 7.5]]) k.add(new THREE.ConeGeometry(h * 0.3, h, 7), 0x2f6b4a, x, 1.2 + h / 2, z).add(new THREE.ConeGeometry(h * 0.18, h * 0.4, 7), 0xffffff, x, 1.2 + h * 0.85, z);
+    return { g: plain([mesh(k.build())]), h: 2.1 };
+  },
 };
 
 // ada süsü: ağaçlar, karlı tepeler (hepsi tek gövde). avoid: [x, z, r] şehir yerleri
 export const HILLS = [[0.4, 2.2, 1.0], [0.1, -1.9, 1.15], [-2.7, -3.6, 0.75], [2.9, 1.6, 0.7], [-0.2, -6.4, 0.8], [2.9, -8.2, 0.55]]; // adadaki tepeler [x, z, yarıçap]: yol taşları bunların üstünden geçmez
 // rx/rz: süs alanının yarı boyları, zc: alanın ortası (ada kuzeye uzadıkça kayar)
-export function islandDecor(rx, rz, avoid, seed = 1, zc = 0) {
+export function islandDecor(rx, rz, avoid, seed = 1, zc = 0, o = {}) { // o: { xc: alanın x ortası, hills, fuji: tepeler Fuji gibi, inside(x, z): ada şekli, n: ağaç denemesi, cols: ağaç renkleri }
   let s = seed; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
   const k = new Kit(), GY = 0.95, ok = (x, z, r) => !avoid.some(([ax, az, ar]) => Math.hypot(ax - x, az - z) < ar + r);
-  const hills = HILLS;
+  const hills = o.hills || HILLS, xc = o.xc || 0, cols = o.cols || [0x2f8a3e, 0x3c9b48];
   for (const [x, z, r] of hills) if (ok(x, z, r * 0.6)) {
+    if (o.fuji) { k.add(new THREE.ConeGeometry(r, r * 1.3, 9), 0x7189ab, x, GY + r * 0.65, z).add(new THREE.ConeGeometry(r * 0.5, r * 0.66, 9), 0xffffff, x, GY + r * 0.98, z); continue; } // Fuji: mavi-gri, geniş kar başlığı
     k.add(new THREE.ConeGeometry(r, r * 1.05, 7), 0x5aa84a, x, GY + r * 0.52, z);
     k.add(new THREE.ConeGeometry(r * 0.36, r * 0.38, 7), 0xffffff, x, GY + r * 0.88, z);
   }
-  for (let i = 0; i < 90; i++) {
-    const x = (rnd() - 0.5) * rx * 2, z = zc + (rnd() - 0.5) * rz * 2;
-    if (Math.abs(x) / rx + Math.abs(z - zc) / rz > 1.45 || Math.hypot(x / rx, (z - zc) / rz) > 0.92 || !ok(x, z, 0.35) || hills.some(([hx, hz, hr]) => Math.hypot(hx - x, hz - z) < hr)) continue;
+  for (let i = 0; i < (o.n || 90); i++) {
+    const x = xc + (rnd() - 0.5) * rx * 2, z = zc + (rnd() - 0.5) * rz * 2;
+    if ((o.inside ? !o.inside(x, z) : Math.abs(x - xc) / rx + Math.abs(z - zc) / rz > 1.45 || Math.hypot((x - xc) / rx, (z - zc) / rz) > 0.92) || !ok(x, z, 0.35) || hills.some(([hx, hz, hr]) => Math.hypot(hx - x, hz - z) < hr)) continue;
     const h = 0.45 + rnd() * 0.3;
     k.add(cyl(0.04, 0.05, 0.16, 5), 0x7a5634, x, GY + 0.08, z);
-    k.add(new THREE.ConeGeometry(h * 0.38, h, 6), rnd() < 0.5 ? 0x2f8a3e : 0x3c9b48, x, GY + 0.14 + h / 2, z);
+    k.add(new THREE.ConeGeometry(h * 0.38, h, 6), cols[Math.floor(rnd() * cols.length)], x, GY + 0.14 + h / 2, z);
   }
   const m = mesh(k.build()); return m;
 }

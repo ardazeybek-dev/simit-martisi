@@ -46,9 +46,10 @@ function placeCam(w, h) {
 }
 const worldPerPx = h => (2 * map.d * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2))) / h; // ekranın ortasında bir pikselin dünyadaki boyu
 
-export function mapHome() { // yatay kısa ekranda kart sol altta: ada sağdaki boş alanın ortasına gelsin (kartın yarı genişliği kadar sola bakılır)
-  const land = innerWidth > innerHeight && innerHeight <= 560;
-  map.d = D_HOME; placeCam(innerWidth, innerHeight); map.tx = land ? -(290 + 14) / 2 * worldPerPx(innerHeight) : 0; map.tz = land ? 0.4 + ISL_ZC * 0.4 : 2.2 + ISL_ZC * 0.8; map.vx = map.vz = 0; // ada kuzeye uzadı: bakış da kayar
+export function mapHome(id) { // yatay kısa ekranda kart sol altta: ada sağdaki boş alanın ortasına gelsin (kartın yarı genişliği kadar sola bakılır). id: seçili şehir, adası ortalanır
+  const land = innerWidth > innerHeight && innerHeight <= 560, jp = JP.has(id), x0 = jp ? JP_AT[0] : 0, zc = jp ? JP_ZC : ISL_ZC;
+  map.d = D_HOME; placeCam(innerWidth, innerHeight); map.tx = x0 + (land ? -(290 + 14) / 2 * worldPerPx(innerHeight) : 0); map.tz = zc + (land ? 0.4 - ISL_ZC * 0.6 : 2.2 - ISL_ZC * 0.2); map.vx = map.vz = 0; // kamera eğik: ada kartın üstünde ortada görünsün diye bakış adanın biraz güneyine
+  clampView();
 }
 export function mapFocus(x, z, d) { map.tx = x; map.tz = z; if (d) map.d = d; map.vx = map.vz = 0; clampView(); }
 
@@ -156,10 +157,27 @@ export const GROUND_Y = 0.95; // çimenin üstü (çim: 0,15 + kalınlık 0,55 +
 export const ISL_ZC = -1.65, ISL_RZ = 7.1;
 export const TR_SHAPE = [[-1.2, -6.0], [1.6, -5.8], [3.4, -4.6], [3.9, -2.4], [3.6, 0.0], [3.9, 2.2], [3.4, 4.5], [3.8, 6.6], [3.1, 8.4], [1.2, 9.3], [-1.4, 9.3], [-3.2, 8.2], [-3.8, 6.3], [-3.4, 4.4], [-3.6, 2.4], [-3.9, 0.2], [-3.5, -2.2], [-3.6, -4.4]];
 const trIsland = addIsland(TR_SHAPE, 0, 0);
+// Japonya adası: Türkiye'nin kuzeydoğusunda (uzak dünyadaki eski yeri). Şehirler açılış sırasıyla Tokyo, Kyoto, Osaka, Sapporo; Tokyo Mersin'den sonra açılır
+export const JP_AT = [10.3, -15.6], JP_ZC = -15.7; // adanın yeri ve z ortası
+const JP_SHAPE = new THREE.CatmullRomCurve3([[-2.9, -4.2], [-1.0, -4.4], [0.4, -3.0], [1.6, -1.8], [2.7, -0.8], [2.8, 0.9], [2.4, 2.2], [2.6, 3.8], [1.6, 4.6], [0.0, 4.3], [-0.6, 2.9], [-0.6, 2.2], [-2.0, 1.6], [-2.4, 0.1], [-2.9, -1.6], [-3.2, -3.0]].map(([x, y]) => new THREE.Vector3(x, y, 0)), true).getPoints(72).slice(0, -1).map(v => [v.x, v.y]); // yumuşak kıyı
+const JP = new Set(['tokyo', 'kyoto', 'osaka', 'sapporo']);
+const jpIsland = addIsland(JP_SHAPE, JP_AT[0], JP_AT[1], 0x8fd07a);
+const JP_HILLS = [[JP_AT[0] - 1.25, JP_AT[1] - 1.0, 0.6]]; // Fuji: Kyoto'nun kuzeyinde karlı tepe (Tokyo kulesinin arkasında kalmasın)
+function onJapan(x, z, m = 0) { // çimenin içinde mi (kıyıdan m kadar içeride)
+  const px = x - JP_AT[0], py = -(z - JP_AT[1]); let inside = false;
+  for (let i = 0, j = JP_SHAPE.length - 1; i < JP_SHAPE.length; j = i++) {
+    const [xi, yi] = JP_SHAPE[i], [xj, yj] = JP_SHAPE[j], ax = xi * 0.9, ay = yi * 0.92, bx = xj * 0.9, by = yj * 0.92;
+    if ((ay > py) !== (by > py) && px < (bx - ax) * (py - ay) / (by - ay) + ax) inside = !inside;
+  }
+  if (!inside || !m) return inside;
+  for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; if (!onJapan(x + Math.cos(a) * m, z + Math.sin(a) * m)) return false; }
+  return true;
+}
 
 // ---- şehirler ----
 // Türkiye adasında şehirlerin yeri (açılış sırasıyla aşağıdan yukarı kıvrılan yol): [x, z]
-export const CITY_POS = { istanbul: [-2.0, 4.2], izmir: [1.9, 3.2], antalya: [-1.9, 1.5], mugla: [2.2, 0.3], canakkale: [-1.7, -1.1], trabzon: [1.9, -2.5], samsun: [-0.4, -4.1], rize: [1.8, -5.8], mersin: [-1.6, -7.5] };
+export const CITY_POS = { istanbul: [-2.0, 4.2], izmir: [1.9, 3.2], antalya: [-1.9, 1.5], mugla: [2.2, 0.3], canakkale: [-1.7, -1.1], trabzon: [1.9, -2.5], samsun: [-0.4, -4.1], rize: [1.8, -5.8], mersin: [-1.6, -7.5],
+  tokyo: [11.6, -15.4], kyoto: [9.4, -14.6], osaka: [8.8, -12.6], sapporo: [11.4, -18.6] }; // Japonya adası
 const PAD_R = 0.82;
 const padGeo = (() => { const k = new Kit(); k.add(new THREE.CylinderGeometry(PAD_R, PAD_R * 1.06, 0.14, 28), 0xfff1c9, 0, 0.07, 0); k.add(new THREE.CylinderGeometry(PAD_R * 1.07, PAD_R * 1.1, 0.06, 28), 0xd9b98a, 0, 0.0, 0); return k.build(); })();
 const hitMat = new THREE.MeshBasicMaterial({ visible: false });
@@ -180,7 +198,9 @@ export function buildCities(list, el) {
   }
   const avoid = Object.values(CITY_POS).map(([x, z]) => [x, z, PAD_R + 0.15]);
   buildPath(avoid);
-  scene.add(islandDecor(3.4, ISL_RZ, avoid.concat(stones.map(s => [s.x, s.z, 0.1])), 1, ISL_ZC));
+  const av = avoid.concat(stones.map(s => [s.x, s.z, 0.1]));
+  scene.add(islandDecor(3.4, ISL_RZ, av, 1, ISL_ZC));
+  scene.add(islandDecor(3.0, 4.6, av, 7, JP_ZC, { xc: JP_AT[0], hills: JP_HILLS, fuji: true, inside: (x, z) => onJapan(x, z, 0.3), n: 220, cols: [0xf4b8c8, 0xf7c9d6, 0x2f8a3e, 0x3c9b48] })); // kiraz ağaçları
 }
 // seçili şehrin kaidesinde nabız gibi atan altın halka (uzun maketler ekranda komşusunun üstüne biner: işaret kaidede durur, karışmaz)
 const ring = new THREE.Mesh(new THREE.TorusGeometry(PAD_R * 1.12, 0.07, 8, 40), new THREE.MeshBasicMaterial({ color: 0xffc93a }));
@@ -227,6 +247,10 @@ function buildPath(avoid) {
   const hills = HILLS.filter(([x, z, r]) => avoid.every(([ax, az, ar]) => Math.hypot(ax - x, az - z) >= ar + r * 0.6)); // islandDecor'un çizdiği tepeler
   for (let i = 0; i + 1 < cities.length; i++) {
     const a = cities[i].g.position, b = cities[i + 1].g.position, dx = b.x - a.x, dz = b.z - a.z, L = Math.hypot(dx, dz), n = Math.round(L / 0.3);
+    const jp = JP.has(cities[i].id);
+    if (jp !== JP.has(cities[i + 1].id)) { seaRoute(a, b, i); continue; } // başka adaya: denizde kesik çizgi
+    const hl = jp ? JP_HILLS.concat(cities.filter((c, j) => JP.has(c.id) && j !== i && j !== i + 1).map(c => [c.g.position.x, c.g.position.z, PAD_R + 0.2])) : hills; // Japonya'da yol öteki kaidelerin de çevresinden dolanır
+    const off = (x, z) => (jp ? !onJapan(x, z, 0.12) : Math.abs(x) / 3.4 + Math.abs(z - ISL_ZC) / ISL_RZ > 1.4);
     // kavis: tepeye en az takılan seçilir (yol tepenin çevresinden dolanır); eşitlikte daha düz olan
     let best = null;
     for (const bend of [0.35, -0.35, 0.8, -0.8, 1.3, -1.3, 1.9, -1.9]) {
@@ -234,7 +258,7 @@ function buildPath(avoid) {
       for (let j = 0; j <= n; j++) {
         const u = j / n, x = (1 - u) * (1 - u) * a.x + 2 * u * (1 - u) * cx + u * u * b.x, z = (1 - u) * (1 - u) * a.z + 2 * u * (1 - u) * cz + u * u * b.z;
         if (Math.hypot(x - a.x, z - a.z) < PAD_R + 0.22 || Math.hypot(x - b.x, z - b.z) < PAD_R + 0.22) continue;
-        if (hills.some(([hx, hz, hr]) => Math.hypot(hx - x, hz - z) < hr * 1.05) || Math.abs(x) / 3.4 + Math.abs(z - ISL_ZC) / ISL_RZ > 1.4) { hit++; continue; }
+        if (hl.some(([hx, hz, hr]) => Math.hypot(hx - x, hz - z) < hr * 1.05) || off(x, z)) { hit++; continue; }
         pts.push({ x, z, seg: i });
       }
       if (!best || hit < best.hit) best = { hit, pts };
@@ -243,10 +267,19 @@ function buildPath(avoid) {
   }
   stoneMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1, 0.12, 0.05, 8), new THREE.MeshLambertMaterial({ color: 0xffffff }), stones.length);
   const m = new THREE.Matrix4(), c0 = new THREE.Color(0xfff4d6);
-  const ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0); trIsland.updateMatrixWorld(true);
-  const groundAt = (x, z) => { ray.set(new THREE.Vector3(x, 5, z), down); const h = ray.intersectObject(trIsland, true)[0]; return h ? h.point.y : GROUND_Y; }; // çimenin kavisli üstü
+  const ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0); trIsland.updateMatrixWorld(true); jpIsland.updateMatrixWorld(true);
+  const groundAt = (x, z) => { ray.set(new THREE.Vector3(x, 5, z), down); const h = ray.intersectObjects([trIsland, jpIsland], true)[0]; return h ? h.point.y : 0.06; }; // çimenin kavisli üstü; denizde su yüzü
   stones.forEach((s, i) => { m.makeRotationY(i * 1.7); m.setPosition(s.x, groundAt(s.x, s.z) + 0.01, s.z); stoneMesh.setMatrixAt(i, m); stoneMesh.setColorAt(i, c0); });
   stoneMesh.receiveShadow = true; scene.add(stoneMesh);
+}
+// adalar arası deniz yolu (Mersin → Tokyo): güneydoğudan dolanan kavis (Azerbaycan ve Çin adalarına değmez), noktalar seyrek: kesik çizgi
+function seaRoute(a, b, seg) {
+  const cx = 13, cz = -9, n = 46;
+  for (let j = 0; j <= n; j++) {
+    const u = j / n, x = (1 - u) * (1 - u) * a.x + 2 * u * (1 - u) * cx + u * u * b.x, z = (1 - u) * (1 - u) * a.z + 2 * u * (1 - u) * cz + u * u * b.z;
+    if (cities.some(c => Math.hypot(x - c.g.position.x, z - c.g.position.z) < PAD_R + 0.22) || HILLS.concat(JP_HILLS).some(([hx, hz, hr]) => Math.hypot(hx - x, hz - z) < hr * 1.05)) continue; // kaideye, tepeye girmez
+    stones.push({ x, z, seg });
+  }
 }
 // bayrak: direk + kırmızı bez, üstünde simit; tek mesh, direğin çevresinde salınır
 const flagGeo = (() => {
@@ -346,7 +379,6 @@ export const FAR = [
   { id: 'azerbaijan', at: [7.2, -8, 1.3, 1.1, 0xa8c46a] },
   { id: 'china', at: [16.5, -8, 4.2, 3.6, 0x86c95e] },
   { id: 'korea', at: [14.8, -16, 1.0, 1.8, 0x7fbf6a] },
-  { id: 'japan', at: [10, -16, 1.9, 4.0, 0x8fd07a] },
   { id: 'india', at: [12.5, 3, 2.8, 3.0, 0xa8c46a] },
   { id: 'saudi', at: [7.4, 8.6, 1.8, 1.4, 0xd8c88a] },
   { id: 'egypt', at: [-2.6, 10.2, 1.7, 1.3, 0xd2c27a] },
@@ -378,7 +410,7 @@ function mergeGeos(parts) {
 }
 export function buildFar(items) { // items: [{ id, name, sub }]: adlar main.js'ten çevrilmiş gelir
   let s = 12345; const rnd = () => ((s = (s * 16807 + 11) % 2147483647) / 2147483647);
-  const foam = [], sand = [], top = [], ck = new Kit(), tk = new Kit(), blobs = [];
+  const foam = [], sand = [], top = [], ck = new Kit(), tk = new Kit(), blobs = [[JP_AT[0], JP_ZC, 4.4]]; // Japonya artık şehirli ada: adacıklar ve gemiler ona değmez
   const island = (x, z, rx, rz, grass) => {
     const pts = blobShape(rx, rz, x * 0.7 + z);
     foam.push({ g: islandGeo(pts.map(([a, b]) => [a * 1.08 + (a > 0 ? 0.12 : -0.12), b * 1.06 + (b > 0 ? 0.12 : -0.12)]), 0.05), x, y: 0.02, z });

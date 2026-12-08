@@ -113,6 +113,26 @@ const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2
     ok(!errs.length, `${kind}: no page errors ` + errs.join(' | '));
   }
 
+  // map japan: Japan is a real island now (Tokyo open after Mersin, Kyoto/Osaka/Sapporo under cloud), no "coming soon" tag on it
+  {
+    errs.length = 0;
+    const mapOpen = async () => { await click('cityPick'); await page.waitForFunction(() => __game.mapView.on, null, { timeout: 5000 }); await page.waitForTimeout(300); };
+    const pickCard = async id => { await page.click(`.map-lbl[data-pick="${id}"]`, { force: true }); await page.waitForTimeout(150); return g(() => document.getElementById('mapGoal').textContent); };
+    await page.goto(`http://localhost:${PORT}/?q=0&city=tokyo`); await ready(); await mapOpen();
+    const m = await g(() => ({ picks: __game.mapPicks, far: [...document.querySelectorAll('.map-lbl.far')].map(e => e.textContent), tx: __game.mapView.tx, tz: __game.mapView.tz }));
+    for (const id of ['tokyo', 'kyoto', 'osaka', 'sapporo']) ok(m.picks.includes(id), `map: ${id} is on the map`);
+    ok(!m.far.some(t => t.includes('Japonya')), `map: Japan has no "coming soon" tag (${m.far.length} far tags)`);
+    ok(m.tx > 6 && m.tz < -10, `map: opens on Japan when Tokyo is the city (${m.tx.toFixed(1)}, ${m.tz.toFixed(1)})`);
+    ok(!(await pickCard('tokyo')).includes('🔒'), 'map: Tokyo is open after Mersin');
+    ok((await pickCard('kyoto')).includes("Tokyo'yu bitirince açılır"), 'map: Kyoto says it opens after Tokyo');
+    await g(() => { localStorage.removeItem('simit-martisi-route-mersin'); localStorage.removeItem('simit-martisi-city'); });
+    await page.goto(`http://localhost:${PORT}/?q=0`); await ready(); await mapOpen();
+    ok(await g(() => __game.mapView.tx < 3), 'map: opens on Turkey while Tokyo is locked');
+    await g(() => __game.mapTap('tokyo')); await page.waitForTimeout(150); // Tokyo is off screen here: tap it as if panned there
+    ok((await g(() => document.getElementById('mapGoal').textContent)).includes("Mersin'i bitirince açılır"), 'map: locked Tokyo says it opens after Mersin');
+    ok(!errs.length, 'map: no page errors ' + errs.join(' | '));
+  }
+
   ok(!errs.length, 'no page errors ' + errs.join(' | '));
   await b.close(); console.log(fails.length ? `ZONES FAIL (${fails.length})` : 'ZONES OK'); process.exit(fails.length ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

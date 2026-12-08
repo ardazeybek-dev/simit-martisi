@@ -3478,7 +3478,7 @@ let mapping = false;
 function openMap() {
   if (state !== 'title' || mapping) return;
   for (const id of ['missionsPanel', 'achPanel', 'dailyPanel', 'upPanel', 'boardPanel', 'profilePanel', 'settings', 'dayRunPanel', 'roadPanel', 'shopPanel', 'giftPanel', 'flightPanel']) show(id, false);
-  mapping = true; map.on = true; mapHome(); mapPick(city.id, true);
+  mapping = true; map.on = true; mapHome(city.id); mapPick(city.id, true);
   mapLayer();
   show('title', false); show('worldMap');
   if (renderer.getPixelRatio() !== POD_PR) renderer.setPixelRatio(POD_PR); // haritada uçuş yok: ekranın tam çözünürlüğü
@@ -4588,7 +4588,7 @@ $('cityPick').addEventListener('click', e => { e.stopPropagation(); sfx.click();
 onBtn('mapGo', mapGo); map.onTap = id => mapPick(id); onBtn('mapIn', () => mapZoom(0.75)); onBtn('mapOut', () => mapZoom(1.33));
 bindMapInput($('worldMap'), isUi);
 buildCities(CITIES.map(c => ({ id: c.id, name: c.name })), $('mapLabels'));
-const FAR_NAMES = { canada: 'Kanada', america: 'Amerika', mexico: 'Meksika', brazil: 'Brezilya', argentina: 'Arjantin', uk: 'İngiltere', spain: 'İspanya', france: 'Fransa', germany: 'Almanya', italy: 'İtalya', greece: 'Yunanistan', russia: 'Rusya', azerbaijan: 'Azerbaycan', china: 'Çin', korea: 'Kore', japan: 'Japonya', india: 'Hindistan', saudi: 'Arabistan', egypt: 'Mısır', africa: 'Afrika', indonesia: 'Endonezya', australia: 'Avustralya', nz: 'Yeni Zelanda' }; // haritadaki gelecek ülkeler (worldmap.js FAR)
+const FAR_NAMES = { canada: 'Kanada', america: 'Amerika', mexico: 'Meksika', brazil: 'Brezilya', argentina: 'Arjantin', uk: 'İngiltere', spain: 'İspanya', france: 'Fransa', germany: 'Almanya', italy: 'İtalya', greece: 'Yunanistan', russia: 'Rusya', azerbaijan: 'Azerbaycan', china: 'Çin', korea: 'Kore', india: 'Hindistan', saudi: 'Arabistan', egypt: 'Mısır', africa: 'Afrika', indonesia: 'Endonezya', australia: 'Avustralya', nz: 'Yeni Zelanda' }; // haritadaki gelecek ülkeler (worldmap.js FAR)
 buildFar(Object.entries(FAR_NAMES).map(([id, n]) => ({ id, name: tr(n), sub: tr('Yakında') }))); // uzaklaşınca görünen, henüz açılmayan ülkeler
 // haritanın gölgelendiricileri menüde boşken arka planda derlenir (compileAsync): ilk açılış telefonda yarım saniye donmasın
 function warmMap() {
@@ -5869,7 +5869,7 @@ window.__game = {
   get layout() { return simits.filter(s => !s.person).slice(0, 400).map(s => `${(s.th ? s.th.cx : s.x).toFixed(2)},${(s.th ? s.th.cz : s.z).toFixed(1)}`).join(' ') + '|' + obstacles.map(o => `${o.kind}${o.z.toFixed(1)}`).join(' '); },
   get imbats() { return { w: +imbatW.toFixed(2), gx: +gull.position.x.toFixed(2), list: imbats.map(b => ({ z0: b.z0, z1: b.z1, dir: b.dir, irmak: !!b.bank, ahead: +(gull.position.z - b.z0).toFixed(1), mills: b.mills.length, gust: b.gust ? +b.gust.k.toFixed(2) : null, zm: b.zm, flipped: b.flipped, xs: b.sims.map(s => +s.x.toFixed(1)), got: b.sims.filter(s => s.taken).length })) }; },
   bolt() { boltFx = 1; },
-  openMap, closeMap, get calls() { return renderer.info.render.calls; }, get mapView() { return { on: map.on, tx: +map.tx.toFixed(2), tz: +map.tz.toFixed(2), d: +map.d.toFixed(2) }; },
+  openMap, closeMap, get calls() { return renderer.info.render.calls; }, get mapPicks() { return map.pickables.map(p => p.userData.pick); }, mapTap: id => map.onTap(id), get mapView() { return { on: map.on, tx: +map.tx.toFixed(2), tz: +map.tz.toFixed(2), d: +map.d.toFixed(2) }; },
   setCity(id) { useCity(cityOf(id)); cityWeather(); applyWeather(weather); resetWorld(false); if (state === 'title') renderRouteMap(); },
   setZones(list) { city.zones = list; resetWorld(false); }, get zones() { return zones.map(u => ({ kind: u.kind, m0: -u.z0 / 2, m1: -u.z1 / 2 })); },
   get zoneNow() { return zoneHere ? zoneHere.kind : null; }, get zoneGround() { return zoneHere ? ZONE_KINDS[zoneHere.kind].groundY : null; },
