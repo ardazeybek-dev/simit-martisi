@@ -53,6 +53,14 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'Japonya · 8 Aralık', id: 'kyoto', t: '⛩️ Kyoto açıldı (Tokyo’yu bitirince)', look: [
+      'Haritada Kyoto: Tokyo bitmediyse kart “Tokyo’yu bitirince açılır” demeli. Bittiyse Seç ile Kyoto seçilmeli. Osaka ve Sapporo kilitli kalmalı.',
+      'Ufuk: yeşil ormanlı dağlar, solda beş katlı pagoda, önde çamlı ince kum dili (Amanohashidate), kıyıda pembe kiraz öbekleri.',
+      'Kiraz rüzgârı (~0,6 km): pembe çizgiler, rüzgârüstünde çiçekli kiraz ağaçları, uçuşan yapraklar; martıyı yana iter.',
+      'Torii yolu (~1,4 km): kırmızı kapı tünelleri, açıklığı sağa-sola kayan dar kapılar (yanları çit), yolda taş fenerler. Yaprak uçuşmalı.',
+      'Geyikler (~1,1 km): martı yaklaşınca geyik başını eğip selam vermeli; selam verenin yanından geçince bonus.',
+      'Bambu ormanı (~3,2 km): yolda bambu öbekleri, martı boyunda devrilmiş bambular (açıklık öbür yanda), üstünde simit taşıyan çekçekler.'],
+    links: [['Harita (hepsi açık)', '/?hepsi&city=kyoto'], ['Torii yolu', '/?hepsi&city=kyoto&zone=torii'], ['Bambu ormanı', '/?hepsi&city=kyoto&zone=bambu'], ['Kiraz rüzgârı', '/?hepsi&city=kyoto&sakura'], ['Geyikler', '/?hepsi&city=kyoto&geyik'], ['Kyoto maketleri', '/?hepsi&city=kyoto&japanshow=kyoto'], ['Kilitli Kyoto', '/?city=tokyo']] },
   { g: 'Japonya · 8 Aralık', id: 'tokyo', t: '🗾 Japonya açıldı: Tokyo (Mersin’i bitirince)', look: [
       'Haritayı aç: Türkiye’nin sağ üstünde Japonya adası olmalı. Tokyo kulesi ve dönen Shinkansen görünmeli, Kyoto / Osaka / Sapporo bulut altında kilitli. Mersin’den Tokyo’ya denizde noktalı yol.',
       'Tokyo’ya dokun: Mersin bitmediyse kart “Mersin’i bitirince açılır” demeli. Bittiyse Seç ile Tokyo seçilmeli, harita bir dahaki açılışta Japonya’da açılmalı.',
