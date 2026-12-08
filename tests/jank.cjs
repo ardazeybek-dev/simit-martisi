@@ -18,11 +18,11 @@ for (const p of [path.join(NPM, '@playwright/cli/node_modules/playwright'), path
 if (!playwright) { console.error('Playwright not found: npm i -g playwright && npx playwright install chromium'); process.exit(1); }
 
 const PORT = +process.env.PORT || 8765; // 8765 busy? PORT=8777 node tests/smoke.cjs
-const URL = `http://localhost:${PORT}/?q=0&net=1`; // net=1: online parts on (requests to the server are blocked below)
+const URL = `http://localhost:${PORT}/?q=0&net=1${process.env.QS || ''}`; // net=1: online parts on (requests to the server are blocked below); QS='&at=1300' starts each flight at that metre
 const ROOT = path.join(__dirname, '..');
 const MENU = ['settingsBtn', 'shopBtn', 'wardrobeBtn', 'missionsBtn', 'dailyBtn', 'achBtn', 'boardBtn', 'upsBtn', 'modeBtn'];
 const CLOSE = { shopPanel: 'closeShop', roadPanel: 'closeRoad', missionsPanel: 'closeMissions', achPanel: 'closeAch', upPanel: 'closeUps', boardPanel: 'closeBoard', profilePanel: 'skipName', dailyPanel: 'closeWheel', dayRunPanel: 'closeDayRun', settings: 'closeSettings' };
-const CITIES = ['istanbul', 'izmir', 'antalya', 'mugla', 'canakkale', 'trabzon', 'samsun', 'rize', 'mersin'];
+const CITIES = process.env.CITIES ? process.env.CITIES.split(',') : ['istanbul', 'izmir', 'antalya', 'mugla', 'canakkale', 'trabzon', 'samsun', 'rize', 'mersin', 'tokyo']; // CITIES=tokyo: only these
 const FLY_MS = 20000;
 
 // a returning player: tutorial done, every city unlocked, no name yet
@@ -38,6 +38,7 @@ const SEED = {
   'simit-martisi-route-trabzon': '99',
   'simit-martisi-route-samsun': '99',
   'simit-martisi-route-rize': '99',
+  'simit-martisi-route-mersin': '99',
 };
 
 const up = () => new Promise(res => {

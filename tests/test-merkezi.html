@@ -53,6 +53,13 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'Japonya · 8 Aralık', id: 'tokyo', t: '🗾 Japonya açıldı: Tokyo (Mersin’i bitirince)', look: [
+      'Haritayı aç: Türkiye’nin sağ üstünde Japonya adası olmalı. Tokyo kulesi ve dönen Shinkansen görünmeli, Kyoto / Osaka / Sapporo bulut altında kilitli. Mersin’den Tokyo’ya denizde noktalı yol.',
+      'Tokyo’ya dokun: Mersin bitmediyse kart “Mersin’i bitirince açılır” demeli. Bittiyse Seç ile Tokyo seçilmeli, harita bir dahaki açılışta Japonya’da açılmalı.',
+      'Neon cadde (~1,4 km): taksi çatıları simit, otobüs ve asılı tabelalar engel; yolculuk bitince körfez geri gelmeli.',
+      'Shinkansen (~3,2 km): aynı yöne giden tek katlı trenin çatısında simit, karşıdan gelen iki katlı tren engel; tüneller ve kirişler.',
+      'Gökkuşağı Köprüsü ve Tokyo Kulesi (renkli ışık kıvılcımları) gelmeli; yolculukta ölüp devam edince içinden devam etmeli.'],
+    links: [['Harita (hepsi açık)', '/?hepsi&city=tokyo'], ['Neon cadde', '/?hepsi&city=tokyo&zone=neon'], ['Shinkansen', '/?hepsi&city=tokyo&zone=shinkansen'], ['Gökkuşağı Köprüsü', '/?hepsi&city=tokyo&gokkusagi'], ['Tokyo Kulesi', '/?hepsi&city=tokyo&tokyokule'], ['Kilitli Tokyo', '/?city=mersin']] },
   { g: 'Zorluk · 7 Aralık', id: 'sehir-hiz', t: '🐢 Yeni şehirler bir tık daha kolay (Mersin artık imkânsız değil)', look: [
       'Mersin’de uç: 4-8 km arası eskisinden belirgin yavaş olmalı ama Rize’den hâlâ biraz zor hissettirmeli.',
       'İstanbul hiç değişmemeli; İzmir’den Mersin’e her şehir bir öncekinden biraz zor kalmalı.',
