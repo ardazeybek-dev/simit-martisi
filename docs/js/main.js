@@ -1002,7 +1002,7 @@ const kuleUp = (s, len) => KULE_LIFT * Math.min(1, s / (len * 0.4)) ** 0.7; // f
 function spawnKule() {
   const z0 = genZ, m = -z0 / 2, v = spdAt(m) * cityKAt(m); // martının o metredeki beklenen hızı (birim/sn)
   if (turnAhead(18 + v * (KULE_CUE + 2 * KULE_BURST + KULE_GAP) + 30)) { spawnGap(false); return; } // buhar kavisleri virajın içine taşmasın: kule virajdan sonra
-  if (zoneNear(z0, 260)) { spawnGap(false); return; } // uzun yolculuğa denk geldi: yolculuktan sonraya kayar
+  if (zoneNear(z0, Math.max(260, 90 + v * 5))) { spawnGap(false); return; } // uzun yolculuğa denk geldi: yolculuktan sonraya kayar (hızlıyken kule de uzar)
   let dir = pick([-1, 1]);
   const zc1 = z0 - 8, zA1 = zc1 - v * KULE_CUE, zB1 = zA1 - v * KULE_BURST, zA2 = zB1 - v * KULE_GAP, zB2 = zA2 - v * KULE_BURST, zEnd = zB2 - 10;
   const kz = (zA1 + zB2) / 2;
@@ -2434,14 +2434,15 @@ const shinkSegs = {
 const neonSegs = {
   traffic(u, z0, len, d) { // aynı yönde yavaş taksiler (simitli) ve otobüsler; bazen karşı şeritten (x = -3) tek otobüs gelir
     const onc = Math.random() < 0.3 + 0.1 * d, lanes = onc ? [0, 3] : STREET_LANES;
+    const r = rand(0.25, 0.45), maxBus = onc ? 1 : d > 1.5 ? 2 : 1; // tek hız: martının gözünde dizilim yalnız uzar, sıralar kayıp üç şeridi birden kapatmaz. Karşıdan otobüs gelecekse sırada tek otobüs
     let z = z0 - 14;
     while (z > z0 - len + 8) {
       const two = Math.random() < 0.35 + 0.12 * d, ls = [...lanes].sort(() => Math.random() - 0.5).slice(0, two ? 2 : 1);
       let buses = 0;
-      for (const lx of ls) { const bus = buses < (d > 1.5 ? 2 : 1) && Math.random() < clamp(0.3 + 0.1 * d, 0, 0.6); if (bus) buses++; addCar(u, bus, lx, z + rand(-2, 2), rand(0.25, 0.45)); }
+      for (const lx of ls) { const bus = buses < maxBus && Math.random() < clamp(0.3 + 0.1 * d, 0, 0.6); if (bus) buses++; addCar(u, bus, lx, z + rand(-2, 2), r); }
       const free = STREET_LANES.filter(l => !ls.includes(l) && !(onc && l === -3));
       if (free.length) addSimit(pick(free), FLY_Y, z - 7, false);
-      z -= rand(14, 20) - Math.min(d, 2) * 1.5;
+      z -= Math.max(rand(14, 20) - Math.min(d, 2) * 1.5, buses ? BUS.len + 9 : 0); // otobüslü sıradan sonra: iki otobüs boyu kayma payı (±2) ile de arka sıraya değmez
     }
     if (onc) addCar(u, true, -3, z0 - rand(len * 0.35, len * 0.7), -0.6);
   },
