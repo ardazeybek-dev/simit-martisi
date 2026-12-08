@@ -887,7 +887,7 @@ function makeBeach_(len) {
 
 // iki nokta arası ince çubuk (ip, halat, askı): Kit'e dönüşümsüz eklenir
 const _ya = new THREE.Vector3(0, 1, 0), _sq = new THREE.Quaternion();
-function stick(a, b, r = 0.03, seg = 4) {
+export function stick(a, b, r = 0.03, seg = 4) {
   const d = new THREE.Vector3().subVectors(b, a), g = new THREE.CylinderGeometry(r, r, d.length(), seg, 1);
   g.translate(0, d.length() / 2, 0); g.applyQuaternion(_sq.setFromUnitVectors(_ya, d.clone().normalize())); g.translate(a.x, a.y, a.z);
   return g;
@@ -2691,7 +2691,7 @@ const vnoise = (x, z) => {
 };
 const fbm = (x, z) => vnoise(x, z) * 0.6 + vnoise(x * 2.3 + 5, z * 2.3) * 0.3 + vnoise(x * 5.1, z * 5.1 + 9) * 0.1;
 const _ca = new THREE.Color(), _cb = new THREE.Color();
-const mixHex = (a, b, t) => { // Color.setHex(a).lerp(setHex(b), t).getHex() ile birebir aynı; sRGB → lineer çevrimi tablodan (menü manzarası kurulumu hızlansın)
+export const mixHex = (a, b, t) => { // Color.setHex(a).lerp(setHex(b), t).getHex() ile birebir aynı; sRGB → lineer çevrimi tablodan (menü manzarası kurulumu hızlansın)
   t = Math.min(1, Math.max(0, t));
   const ar = LIN[(a >> 16) & 255], ag = LIN[(a >> 8) & 255], ab = LIN[a & 255];
   _ca.r = ar + (LIN[(b >> 16) & 255] - ar) * t; _ca.g = ag + (LIN[(b >> 8) & 255] - ag) * t; _ca.b = ab + (LIN[b & 255] - ab) * t;

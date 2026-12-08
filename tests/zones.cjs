@@ -16,6 +16,24 @@ const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2
 
   // 1) plan: fixed spots, first km empty, no pier or turn inside, repeats after the last pier (3 seeds, 25 km)
   await page.goto(`http://localhost:${PORT}/?q=0`); await ready();
+
+  // 0) Japan models are cached: 50 calls per variant give back the same geometry, never a new one (no memory growth on long flights)
+  const geo = await g(async () => {
+    const J = await import('/js/japan.js'), calls = {
+      taxiGeo: [0, 1, 2, 3], busGeo: [undefined], neonBlockGeo: [0, 1, 2, 3, 4, 5], neonSignGeo: [0, 1, 2, 3, 4, 5], crowdGeo: [12, 20],
+      shinkansenGeo: [1, 4, 8], railBedGeo: [160], catenaryGeo: [undefined], tunnelGeo: [120], portalGeo: ['tunnel', 'neon'], seaWallGeo: [160],
+    }, out = {};
+    for (const [fn, vars] of Object.entries(calls)) {
+      if (typeof J[fn] !== 'function') { out[fn] = 'missing'; continue; }
+      const seen = new Set(); let bad = 0;
+      for (let i = 0; i < 50; i++) for (const v of vars) { const r = J[fn](v); if (!r || !r.attributes || !r.attributes.position.count || !r.attributes.color) bad++; seen.add(r); }
+      out[fn] = bad ? 'broken' : seen.size === vars.length ? 'ok' : `${seen.size} geometries for ${vars.length} variants`;
+    }
+    out.neonMat = J.neonMat && J.neonMat.fog === true && J.neonMat.vertexColors ? 'ok' : 'neonMat must be vertex coloured with fog on (bend)';
+    return out;
+  });
+  for (const [fn, r] of Object.entries(geo)) ok(r === 'ok', `geometry stable: ${fn} ${r}`);
+
   for (let s = 0; s < 3; s++) {
     const r = await g(k => {
       __game.setCity('istanbul'); __game.setZones([{ kind: k, m: 1530, len: 600 }, { kind: k, m: 3730, len: 680 }]); // İstanbul: Ortaköy 1500 ile Arnavutköy 2200, Rumeli Hisarı 3700 ile Emirgan 4450 arası

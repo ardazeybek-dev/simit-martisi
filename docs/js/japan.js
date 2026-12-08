@@ -1,0 +1,243 @@
+import * as THREE from 'three';
+import { Kit } from './util.js';
+import { stick, mixHex } from './models.js';
+
+// ---------------- Japonya modelleri (uzun yolculuklar) ----------------
+// Hepsi önbellekli: aynı çeşit ikinci kez istenince aynı geometri döner (uzun uçuşta bellek büyümez). Rastgelelik çeşidin kendi tohumundan
+// (Math.random'a dokunulmaz: günün uçuşu tohumlu). Malzeme vcMat; neon tabela yüzleri neonMat (ışıksız, sisli: bükülme project_vertex'te kalır).
+// Yönler: araçların burnu -z'de (martıyla aynı yöne gider), yerel y=0 zemin. Uzun parçalar (ray, tünel, set) z=0'dan -len'e uzanır.
+const V = (x, y, z) => new THREE.Vector3(x, y, z);
+const hash = (n) => { n = (n ^ 61) ^ (n >>> 16); n = Math.imul(n, 0x27d4eb2d); n ^= n >>> 15; return (n >>> 0) / 4294967296; };
+const rng = (seed) => { let s = (seed * 2654435761 + 1013904223) >>> 0; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); };
+const cache = new Map();
+const once = (key, build) => { if (!cache.has(key)) cache.set(key, build()); return cache.get(key); };
+
+export const neonMat = new THREE.MeshBasicMaterial({ vertexColors: true }); // fog: true (varsayılan) → dünya bükülmesi tabelalarda da işler
+export const NEON_COLS = [0xff3d9a, 0x2ef2ff, 0xffe14a, 0xb04dff];
+
+// ---------------- cadde araçları ----------------
+export const TAXI = { len: 4.2, w: 1.9, top: 1.6 }, BUS = { len: 9, w: 2.5, top: 3.2 };
+export const TAXI_COLS = [0xf5c518, 0x25262d, 0x2e8b57, 0xc8352e]; // sarı, siyah, yeşil, kırmızı
+const wheels = (k, hw, zs, r = 0.32) => { for (const z of zs) for (const s of [-1, 1]) k.add(new THREE.CylinderGeometry(r, r, 0.26, 10), 0x1a1b20, s * hw, r, z, 0, 0, Math.PI / 2); };
+export function taxiGeo(ci = 0) {
+  return once('taxi' + ci, () => {
+    const c = TAXI_COLS[ci % 4], { len: L, w: W } = TAXI, dk = mixHex(c, 0x000000, 0.3), trim = ci === 1 ? 0xd9b24a : 0xf3efe6;
+    const k = new Kit()
+      .add(new THREE.BoxGeometry(W, 0.72, L), c, 0, 0.66, 0)                                     // gövde
+      .add(new THREE.BoxGeometry(W + 0.02, 0.1, L - 0.1), trim, 0, 0.82, 0)                      // yan şerit
+      .add(new THREE.BoxGeometry(W - 0.2, 0.5, 2.2), c, 0, 1.26, 0.25)                           // kabin
+      .add(new THREE.BoxGeometry(W - 0.16, 0.36, 2.0), 0x1d2a3a, 0, 1.24, 0.25)                  // camlar
+      .add(new THREE.BoxGeometry(W - 0.3, 0.06, 2.1), dk, 0, 1.53, 0.25)                         // tavan
+      .add(new THREE.BoxGeometry(0.5, 0.16, 0.28), 0xfff2c0, 0, 1.6, 0.1)                       // tepe lambası
+      .add(new THREE.BoxGeometry(W - 0.1, 0.16, 0.1), 0x2b2c33, 0, 0.42, -L / 2)                 // tamponlar
+      .add(new THREE.BoxGeometry(W - 0.1, 0.16, 0.1), 0x2b2c33, 0, 0.42, L / 2);
+    for (const s of [-1, 1]) {
+      k.add(new THREE.BoxGeometry(0.36, 0.16, 0.06), 0xfff6d8, s * 0.66, 0.72, -L / 2 - 0.02)   // farlar
+        .add(new THREE.BoxGeometry(0.4, 0.18, 0.06), 0xff2a2a, s * 0.64, 0.74, L / 2 + 0.02);   // stop lambaları (martı arkadan görür)
+    }
+    wheels(k, W / 2 - 0.05, [-1.35, 1.35]);
+    return k.build();
+  });
+}
+export function busGeo() {
+  return once('bus', () => {
+    const { len: L, w: W, top: T } = BUS, low = 0x2e8b57, up = 0xf3efe6;
+    const k = new Kit()
+      .add(new THREE.BoxGeometry(W, 1.1, L), low, 0, 1.0, 0)
+      .add(new THREE.BoxGeometry(W, 1.4, L), up, 0, 2.25, 0)
+      .add(new THREE.BoxGeometry(W + 0.02, 0.75, L - 1.6), 0x1d2a3a, 0, 2.2, 0.3)                // yan camlar
+      .add(new THREE.BoxGeometry(W - 0.2, 0.9, 0.04), 0x1d2a3a, 0, 2.1, -L / 2 - 0.01)           // ön cam
+      .add(new THREE.BoxGeometry(W - 0.4, 0.5, 0.04), 0x1d2a3a, 0, 2.3, L / 2 + 0.01)            // arka cam
+      .add(new THREE.BoxGeometry(W - 0.3, 0.25, L - 1), 0xd9d6cc, 0, T - 0.12, 0)                // tavan klima kutusu
+      .add(new THREE.BoxGeometry(1.4, 0.24, 0.06), 0xffa53a, 0, 2.86, -L / 2 - 0.02);           // hat tabelası (yazısız)
+    for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(0.4, 0.2, 0.06), 0xff2a2a, s * 0.95, 0.9, L / 2 + 0.02).add(new THREE.BoxGeometry(0.4, 0.2, 0.06), 0xfff6d8, s * 0.95, 0.8, -L / 2 - 0.02);
+    wheels(k, W / 2 - 0.05, [-L / 2 + 1.6, L / 2 - 1.8], 0.45);
+    return k.build();
+  });
+}
+
+// ---------------- neon cadde binaları ----------------
+// Kenar bloğu: x -8..8, z -10..10, yükseklik 18-34. Pencereler gece: çoğu karanlık, bir kısmı sıcak sarı. Tabela yüzleri ayrı (neonSignGeo, neonMat):
+// aynı yere konur, iç yüz -x (sağ kenardaki blok). Sol kenarda blok y ekseninde 180° döndürülür.
+export const NEON_BLOCK = { w: 16, len: 20 };
+export const neonBlockH = (seed) => 18 + Math.round(hash(seed + 7) * 16);
+export function neonBlockGeo(seed = 0) {
+  return once('nblk' + seed, () => {
+    const H = neonBlockH(seed), r = rng(seed + 11), wall = [0x2a2b3a, 0x33293a, 0x262f3a][seed % 3], lit = [0xffd98a, 0xfff0c8, 0x9fe6ff];
+    const win = (f, y) => (y < 4.2 ? 0x1b1c24 : (hash((f >> 1) * 7 + seed * 131) < 0.3 ? lit[(f >> 1) % 3] : mixHex(wall, 0x000000, 0.25)));
+    const k = new Kit()
+      .add(new THREE.BoxGeometry(16, H, 20, 1, Math.round(H / 2.2), 8), win, 0, H / 2, 0)
+      .add(new THREE.BoxGeometry(16.2, 0.5, 20.2), wall, 0, H + 0.25, 0)
+      .add(new THREE.BoxGeometry(0.4, 3.6, 18), 0x14151b, -8.1, 1.8, 0);                         // zemin kat camekânı (iç yüz)
+    for (let i = 0; i < 3; i++) k.add(new THREE.BoxGeometry(1.4 + r() * 2, 1 + r() * 1.6, 1.4 + r() * 2), 0x6d717c, -4 + r() * 8, H + 1, -7 + r() * 14); // çatı klimaları, su depoları
+    k.add(new THREE.BoxGeometry(0.2, 3, 0.2), 0x6d717c, 4, H + 1.5, 6).add(new THREE.SphereGeometry(0.25, 6, 4), 0xff3a2a, 4, H + 3.1, 6); // anten, kırmızı ikaz
+    return k.build();
+  });
+}
+// tabelalar: dikey bayraklar ve yatay pano; zemin renk neon, üstünde harf benzeri koyu ya da beyaz çizgiler (gerçek yazı/marka yok)
+export function neonSignGeo(seed = 0) {
+  return once('nsign' + seed, () => {
+    const H = neonBlockH(seed), r = rng(seed + 29), k = new Kit(), X = -8.25;
+    const glyphs = (x, y0, z, w, h, col) => { // dikey pano üstünde harf benzeri kısa çubuklar
+      for (let y = y0 + h - 0.6; y > y0 + 0.3; y -= 0.85) {
+        const n = 1 + Math.floor(r() * 3);
+        for (let i = 0; i < n; i++) k.add(new THREE.BoxGeometry(0.06, 0.12 + r() * 0.4, 0.15 + r() * (w - 0.5)), col, x - 0.06, y - r() * 0.3, z - w / 2 + 0.25 + r() * (w - 0.5));
+      }
+    };
+    const n = 2 + (seed % 2);
+    for (let i = 0; i < n; i++) {
+      const c = NEON_COLS[(seed + i) % 4], w = 1.2 + r() * 0.6, h = 5 + r() * 5, y = 4.6 + r() * Math.max(1, H - h - 7), z = -8 + (16 / n) * (i + 0.5) + (r() - 0.5) * 2;
+      k.add(new THREE.BoxGeometry(0.9, h + 0.3, w + 0.3), 0xf6f2ff, X - 0.45, y + h / 2, z)          // beyaz çerçeve tüpü
+        .add(new THREE.BoxGeometry(0.92, h, w), c, X - 0.46, y + h / 2, z);
+      glyphs(X - 0.92, y, z, w, h, r() < 0.5 ? 0x15131c : 0xffffff);
+    }
+    const c = NEON_COLS[(seed + 2) % 4], py = 3.9 + r() * 0.8; // giriş üstü yatay pano
+    k.add(new THREE.BoxGeometry(0.2, 1.3, 9), c, X + 0.05, py, (r() - 0.5) * 6).add(new THREE.BoxGeometry(0.22, 0.12, 9.3), 0xf6f2ff, X + 0.04, py + 0.7, 0);
+    return k.build();
+  });
+}
+
+// ---------------- Shibuya geçidi kalabalığı ----------------
+// n kişi, x boyunca (yolun karşısına) dağılmış şerit: x 0..n*0.9, z ±1.6. Birleşik tek geometri; animasyonu şeridin kendisi kayarak yapılır
+const SHIRTS = [0x2f6fb4, 0xc8352e, 0xf3efe6, 0x25262d, 0xe08a1a, 0x8e44ad, 0x2e8b57, 0x9aa0aa], SKINS = [0xf1c9a5, 0xe0ac7e, 0xc58c64], HAIRS = [0x1b1612, 0x3a2a1e, 0x6b4a2e];
+export function crowdGeo(n = 16) {
+  return once('crowd' + n, () => {
+    const k = new Kit(), r = rng(n * 7 + 3);
+    for (let i = 0; i < n; i++) {
+      const x = i * 0.9 + r() * 0.5, z = (r() - 0.5) * 3.2, s = 0.9 + r() * 0.2, sh = SHIRTS[Math.floor(r() * SHIRTS.length)];
+      k.add(new THREE.BoxGeometry(0.34, 0.8, 0.22), 0x2a2f3a, x, 0.4 * s, z, 0, 0, 0, s)                        // bacaklar
+        .add(new THREE.CylinderGeometry(0.22, 0.2, 0.7, 6), sh, x, 1.15 * s, z, 0, 0, 0, s)                      // gövde
+        .add(new THREE.SphereGeometry(0.16, 6, 5), SKINS[Math.floor(r() * 3)], x, 1.66 * s, z, 0, 0, 0, s)       // baş
+        .add(new THREE.SphereGeometry(0.165, 6, 3, 0, Math.PI * 2, 0, Math.PI / 2), HAIRS[Math.floor(r() * 3)], x, 1.69 * s, z, 0, 0, 0, s);
+      if (r() < 0.3) k.add(new THREE.ConeGeometry(0.6, 0.25, 8), [0xff3d9a, 0x2ef2ff, 0xf3efe6][Math.floor(r() * 3)], x, 2.05 * s, z).add(new THREE.CylinderGeometry(0.02, 0.02, 0.45, 4), 0x2a2f3a, x, 1.82 * s, z); // şemsiye
+    }
+    return k.build();
+  });
+}
+
+// ---------------- Shinkansen ----------------
+// Vagon SHINK_CAR boyunda, gövde ray üstünden (y=0) çatıya SHINK_TOP. Baş ve son vagonun ucu uzun sivri burun. Orijin trenin ortası, baş -z'de.
+export const SHINK_CAR = 12, SHINK_TOP = 3.4, SHINK_W = 2.6, SHINK_NOSE = 6;
+const WHITE = 0xf6f6f2, BLUE = 0x1f4fa8, SKIRT = 0x8c939e;
+function shinkCar(k, z, end) { // end: -1 baş (burun -z), 1 son (burun +z), 0 ara vagon
+  const L = SHINK_CAR, body = end ? L - SHINK_NOSE : L - 0.4, bz = z + (end ? -end * SHINK_NOSE / 2 : 0);
+  k.add(new THREE.BoxGeometry(SHINK_W, 2.5, body), WHITE, 0, 1.55, bz)
+    .add(new THREE.BoxGeometry(SHINK_W - 0.5, 0.6, body), WHITE, 0, 3.05, bz)                     // yuvarlak çatı yerine daralan üst
+    .add(new THREE.BoxGeometry(SHINK_W - 0.1, 0.5, body), SKIRT, 0, 0.45, bz)                     // etek
+    .add(new THREE.BoxGeometry(SHINK_W + 0.02, 0.22, body), BLUE, 0, 1.25, bz)                    // mavi şerit
+    .add(new THREE.BoxGeometry(SHINK_W + 0.02, 0.06, body), BLUE, 0, 1.45, bz)
+    .add(new THREE.BoxGeometry(SHINK_W + 0.02, 0.42, body - 1.2), 0x1d2a3a, 0, 2.1, bz);          // pencere bandı
+  if (end) { // sivri burun: basık yarım küre uzunca çekilmiş; kokpit camı üstte
+    const nz = z + end * (L / 2 - SHINK_NOSE / 2);
+    k.add(new THREE.SphereGeometry(1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), WHITE, 0, 1.55, nz - end * SHINK_NOSE / 2 + end * 0.01, end * Math.PI / 2, 0, 0, SHINK_W / 2, SHINK_NOSE, 1.5)
+      .add(new THREE.BoxGeometry(SHINK_W - 0.1, 0.5, SHINK_NOSE * 0.5), SKIRT, 0, 0.45, nz - end * SHINK_NOSE * 0.25)
+      .add(new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0x1d2a3a, 0, 2.35, nz - end * (SHINK_NOSE / 2 - 0.3), end * Math.PI / 2, 0, 0, 0.8, 2.4, 0.6)
+      .add(new THREE.BoxGeometry(0.8, 0.16, 0.1), end < 0 ? 0xfff6d8 : 0xff2a2a, 0, 0.75, nz + end * (SHINK_NOSE / 2 + 0.05));
+  } else k.add(new THREE.BoxGeometry(SHINK_W - 0.4, 2.6, 0.5), 0x2a2d33, 0, 1.6, z + L / 2 - 0.15); // körük
+}
+export function shinkansenGeo(cars = 4) {
+  cars = Math.max(1, Math.min(8, cars | 0));
+  return once('shink' + cars, () => {
+    const k = new Kit(), L0 = -cars * SHINK_CAR / 2 + SHINK_CAR / 2;
+    for (let i = 0; i < cars; i++) {
+      const z = L0 + i * SHINK_CAR;
+      if (cars === 1) { shinkCar(k, z, -1); continue; }
+      shinkCar(k, z, i === 0 ? -1 : i === cars - 1 ? 1 : 0);
+      if (i === 1 || (i === 5 && cars > 6)) { // pantograf: çatıda katlanır kol
+        k.add(new THREE.BoxGeometry(1.2, 0.18, 0.8), 0x5c636e, 0, SHINK_TOP + 0.05, z)
+          .add(stick(V(0, SHINK_TOP + 0.1, z + 0.3), V(0, SHINK_TOP + 0.75, z - 0.4), 0.04, 4), 0x2a2d33)
+          .add(new THREE.BoxGeometry(1.4, 0.06, 0.12), 0x2a2d33, 0, SHINK_TOP + 0.8, z - 0.4);
+      }
+    }
+    return k.build();
+  });
+}
+
+// ---------------- ray hattı, katener, tünel, kapılar, set ----------------
+// İki hat x = ±SHINK_X; yatak x ±5, üstü y=0 (çağıran groundY'ye koyar). z 0..-len.
+export const SHINK_X = 2, RAIL_HW = 5;
+export function railBedGeo(len = 160) {
+  len = Math.round(len);
+  return once('rail' + len, () => {
+    const k = new Kit().add(new THREE.BoxGeometry(RAIL_HW * 2, 0.5, len), 0x8a8478, 0, -0.25, -len / 2) // balast
+      .add(new THREE.BoxGeometry(RAIL_HW * 2 + 0.6, 0.3, len), 0xb9b4a8, 0, -0.62, -len / 2);       // beton kenar
+    for (const x of [-SHINK_X, SHINK_X]) {
+      k.add(new THREE.BoxGeometry(2.4, 0.08, len), 0x6e685e, x, 0.02, -len / 2);                     // traversların altı (tek parça, ucuz)
+      for (let z = -0.8; z > -len; z -= 2.4) k.add(new THREE.BoxGeometry(2.4, 0.1, 0.5), 0x9a8f80, x, 0.07, z); // traverslar
+      for (const s of [-0.72, 0.72]) k.add(new THREE.BoxGeometry(0.12, 0.16, len), 0xcfd3d8, x + s, 0.16, -len / 2);
+    }
+    return k.build();
+  });
+}
+export const CAT_MAST_X = 4.6, CAT_TOP = 8.2, CAT_WIRE = 4.6; // katener: direkler yatağın kenarında, tepe kirişi martının çok üstünde; teller iki hattın üstünde
+export function catenaryGeo() {
+  return once('cat', () => {
+    const k = new Kit(), G = 0x7d848e;
+    for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(0.3, CAT_TOP, 0.3), G, s * CAT_MAST_X, CAT_TOP / 2, 0);
+    k.add(new THREE.BoxGeometry(CAT_MAST_X * 2 + 0.4, 0.3, 0.3), G, 0, CAT_TOP - 0.2, 0);
+    for (const x of [-SHINK_X, SHINK_X]) k.add(stick(V(x, CAT_TOP - 0.3, 0), V(x, CAT_WIRE + 0.15, 0), 0.03, 3), 0x2a2d33).add(new THREE.BoxGeometry(0.3, 0.14, 0.14), 0x3a3f48, x, CAT_WIRE + 0.1, 0);
+    return k.build();
+  });
+}
+// tünel: iç yarı genişlik 6.5, duvar 9, kemer tepesi 12 (kamera martının 5.4 üstünde ve içeride kalmalı). İçi koyu beton, tavanda iki lamba şeridi.
+export const TUNNEL_HW = 6.5, TUNNEL_H = 12;
+export function tunnelGeo(len = 120) {
+  len = Math.round(len);
+  return once('tun' + len, () => {
+    const k = new Kit(), C = 0x3a3d44, zc = -len / 2;
+    for (const s of [-1, 1]) {
+      k.add(new THREE.BoxGeometry(1.2, 9, len), C, s * (TUNNEL_HW + 0.6), 4.5, zc)
+        .add(new THREE.BoxGeometry(0.8, 6, len), C, s * (TUNNEL_HW - 1.8), 11.4, zc, 0, 0, s * 0.9);  // kemer omuzları
+      k.add(new THREE.BoxGeometry(0.4, 0.6, len), 0x2a2c31, s * (TUNNEL_HW - 0.2), 0.3, zc);           // yürüme bandı
+      for (let z = -3; z > -len; z -= 6) k.add(new THREE.BoxGeometry(0.25, 0.18, 3), 0xffe7a8, s * 3.4, TUNNEL_H - 0.6, z); // lambalar
+    }
+    k.add(new THREE.BoxGeometry(7.4, 1, len), C, 0, TUNNEL_H + 0.3, zc)
+      .add(new THREE.BoxGeometry(TUNNEL_HW * 2 + 12, 4, len), 0x4f7a3a, 0, TUNNEL_H + 2.6, zc);     // üstü toprak ve çimen (dışarıdan görünürse)
+    return k.build();
+  });
+}
+// kapılar z=0'da, yüzü +z (gelen martıya). tunnel: dağ yüzünde beton ağız; neon: caddeye giriş kemeri (fenerler, boş pano)
+export function portalGeo(kind = 'tunnel') {
+  return once('portal' + kind, () => {
+    const k = new Kit();
+    if (kind === 'neon') {
+      for (const s of [-1, 1]) {
+        k.add(new THREE.BoxGeometry(1.2, 11, 1.2), 0xb8282e, s * 9, 5.5, 0).add(new THREE.BoxGeometry(1.6, 0.6, 1.6), 0x25262d, s * 9, 0.3, 0);
+        for (let y = 3; y < 10; y += 1.6) k.add(new THREE.SphereGeometry(0.42, 8, 6), 0xff6a3a, s * 9.9, y, 0.2, 0, 0, 0, 1, 1.35, 1); // kırmızı fenerler
+      }
+      k.add(new THREE.BoxGeometry(21, 1, 1.4), 0xb8282e, 0, 11.3, 0).add(new THREE.BoxGeometry(23, 0.5, 1.8), 0x25262d, 0, 12.05, 0)
+        .add(new THREE.BoxGeometry(9, 2.2, 0.3), 0xffe14a, 0, 9.6, 0.4).add(new THREE.BoxGeometry(9.4, 2.6, 0.2), 0xff3d9a, 0, 9.6, 0.3);
+      for (let i = 0; i < 4; i++) k.add(new THREE.BoxGeometry(0.9, 0.5 + (i % 2) * 0.5, 0.1), 0x15131c, -3 + i * 2, 9.6, 0.6); // harf benzeri işaretler
+    } else {
+      const W = TUNNEL_HW + 1.2, C = 0x9a9890;
+      for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(14, 16, 3), C, s * (W + 7), 8, -1.5);
+      k.add(new THREE.BoxGeometry(W * 2, 16 - TUNNEL_H, 3), C, 0, TUNNEL_H + (16 - TUNNEL_H) / 2, -1.5)
+        .add(new THREE.BoxGeometry(W * 2 + 28, 0.6, 3.4), 0x7d7b74, 0, 16.3, -1.5);
+      for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(1.4, 4, 3.1), C, s * (TUNNEL_HW - 0.4), TUNNEL_H - 0.6, -1.5, 0, 0, s * 0.9);
+      k.add(new THREE.ConeGeometry(26, 18, 7), 0x4f7a3a, 0, 22, -14, 0, 0.3, 0, 1, 1, 0.7);          // dağ
+    }
+    return k.build();
+  });
+}
+// kıyı seti: rayların altında beton set, sağda (+x) taş tahkimat denize iner, solda (−x) yeşil şev ve çit. Üstü y=0, z 0..-len
+export function seaWallGeo(len = 160) {
+  len = Math.round(len);
+  return once('sea' + len, () => {
+    const k = new Kit(), zc = -len / 2, r = rng(len);
+    k.add(new THREE.BoxGeometry(RAIL_HW * 2 + 1, 4, len), 0xb9b4a8, 0, -2.8, zc)
+      .add(new THREE.BoxGeometry(8, 1, len), 0x8e8a80, RAIL_HW + 3.2, -3.4, zc, 0, 0, -0.45)          // sağ: taş şev denize
+      .add(new THREE.BoxGeometry(10, 1, len), 0x5e8a44, -RAIL_HW - 4, -3, zc, 0, 0, 0.4);             // sol: çimenli şev
+    for (let z = -2; z > -len; z -= 3.2) k.add(new THREE.TetrahedronGeometry(1.1, 0), 0xa9a69c, RAIL_HW + 5 + r() * 2.5, -5 + r() * 0.8, z + r(), r() * 3, r() * 3, 0); // dalgakıran blokları
+    for (let z = -1; z > -len; z -= 4) k.add(new THREE.BoxGeometry(0.1, 1.2, 0.1), 0x6e737c, -RAIL_HW - 0.2, 0.6, z);
+    k.add(new THREE.BoxGeometry(0.08, 0.08, len), 0x6e737c, -RAIL_HW - 0.2, 1.1, zc).add(new THREE.BoxGeometry(0.08, 0.08, len), 0x6e737c, -RAIL_HW - 0.2, 0.6, zc);
+    return k.build();
+  });
+}
+
+// önceden kurulacak çeşitler (main.js preBuild): Tokyo seçilince boşta birer birer
+export const japanJobs = () => [
+  ...TAXI_COLS.map((_, i) => () => taxiGeo(i)), () => busGeo(),
+  ...[0, 1, 2, 3, 4, 5].flatMap(s => [() => neonBlockGeo(s), () => neonSignGeo(s)]), () => crowdGeo(16),
+  ...[4, 6, 8].map(n => () => shinkansenGeo(n)), () => railBedGeo(160), () => catenaryGeo(), () => tunnelGeo(120),
+  () => portalGeo('tunnel'), () => portalGeo('neon'), () => seaWallGeo(160),
+];
