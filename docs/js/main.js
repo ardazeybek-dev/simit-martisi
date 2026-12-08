@@ -5,7 +5,7 @@ import { CITIES, cityOf } from './cities.js';
 import { pickWeather, weatherOk, setWeatherFx, updateWeatherFx } from './weather.js';
 import { initShipLights, addShipLights, tickShipLights, tickLamps } from './shiplights.js';
 import { commonGeoJobs, regattaGeo, setHeldSimit, syncBatches, goldMat, makeGull, RIVAL_POP, setKiteGlow, flapGull, makeSimit, makePerson, ferryGeo, FERRY_TYPES, pickFerryType, MAST, FLAG, flagMat, makeKite, BUOY, makeChevron, makeSimitBoat, makeSimitPiece, makeFishingBoat, makeSailboat, makeYacht, makeCruise, cargoGeo, tankerGeo, animCrowd, makeMaiden, BENCH, DOLPHIN, BRIDGE, BRIDGE_Y, bridgeMat, ROD_TIP, FISHERS, FLINE, flineMat, BOBBER, FISH, BIN, BIN_LID, CRATES, ROPE, CAT, SALON_LEN, SALON_GAP, SALON_TOP, salonGeo, glassMat, makePowerUp, makeShieldOrb, POWER, ICON_SVG, DECK, GEO, COSTUMES, COSTUME_SVG, dressGull, paintGull, PIER, LIGHTHOUSE, makeStopGate, warmPeople, setBait, TITLE_SETS, SIMITCI_LOOK, makeSimitCart, makeSimitStand, makePirateShip, PIRATE_GATE, PIRATE_GAP, makeFalls, makeDiveSite, makeWindmill, CUP_JIB, fallsMat, BEACH_COLS, umbrellaGeo, SUNBED, makeBeach, makeRegattaBoat, REGATTA_COLS, REGATTA_BOX, MARK, BALLOONS, BALLOON_COLS, KORDON, MARINA, FLAMINGO, FLAMINGO_FLY, flamingoWing, shoalGeo, SPEEDBOAT, chuteGeo, ROPE_UNIT, ropeMat, PENNANT, makeCarFerry, FERRY_GATE, FERRY_GAP, bridge15Geo, cradleGeo, rope15Geo, BR15_RZ, CRADLE_HW, ROPE15_HW, truvaGeo, TRUVA_LEGS, TRUVA_LEG_R, TRUVA_TOP, WAVE_GATE, WAVE_GAP, makeWave, telLineGeo, cabinGeo, basketGeo, TEL_Y, TEL_SLOPE, TEL_HANG, TEL_PX, BASKET_Y, HORON_LEN, HORON_DECK, horonBoatGeo, horonDancerGeo, MENDIL_ARM, makeHoronThrower, makeKemenceci, KEMENCE, girgirGeo, GIRGIR_RING, hamsiGeo, BANDIRMA_GATE, BANDIRMA_GAP, BANDIRMA_DECK, makeBandirma, deltaBird, reedbedGeo, IRMAK_LEN, riverBankGeo, driftGeo, VINC_PX, VINC_Y, VINC_JIB, CONT_Y, CONT_HOOK, vincGeo, trolleyGeo, containerGeo, CONT_COLS, makeDocker, turtleGeo, TURTLE_FLIP, hivesGeo, HONEY, BEE, gliderGeo, MAVNA_DECK, MAVNA_GATE, MAVNA_GAP, makeMavna, makeKule, KULE_H, KULE_QR, KULE_RING_TEX, KULE_CHASE_TEX, kuleRingMat, kuleLedMat, runwayGeo, RUNWAY_LEN, RUNWAY_X, planeGeo, PLANE_LEN, PLANE_EXH, planeGlowMat, PLANE_GLOW, kaleGeo, kaleFadeMats, KALE_HZ, KALE_FLOOR, KALE_TOP, KALE_MERLON, KALE_GATE, KALE_T, colGeo, colonnadeGeo, COL_FALL, COL_SLOT, COL_SLOTS, COL_X, COL_R, COL_PIV, COL_FL, NAR_COLS, narBoatGeo, crateStackGeo, citrusRingGeo, NAR_LOOKS } from './models.js';
-import { maxTrainGeo, gantryGeo, GANTRY, SHINK_X, SHINK_W, SHINK_CAR, SHINK_TOP, SHINK_TALL, CAT_MAST_X, neonMat, neonSignGeo, japanJobs, japanWarm, streetGeo, zebraGeo, hangSignGeo, STREET_LANES, BLOCK_X, HANG, TAXI, BUS, TAXI_COLS, neonBlockH, taxiGeo, busGeo, neonBlockGeo, crowdGeo, shinkansenGeo, railBedGeo, catenaryGeo, tunnelGeo, portalGeo, seaWallGeo } from './japan.js';
+import { rainbowGeo, makeTokyoTower, maxTrainGeo, gantryGeo, GANTRY, SHINK_X, SHINK_W, SHINK_CAR, SHINK_TOP, SHINK_TALL, CAT_MAST_X, neonMat, neonSignGeo, japanJobs, japanWarm, streetGeo, zebraGeo, hangSignGeo, STREET_LANES, BLOCK_X, HANG, TAXI, BUS, TAXI_COLS, neonBlockH, taxiGeo, busGeo, neonBlockGeo, crowdGeo, shinkansenGeo, railBedGeo, catenaryGeo, tunnelGeo, portalGeo, seaWallGeo } from './japan.js';
 import { chunks, flats, sparkle, sparkPts, puff, updateSpeedLines, updateFx, clearFx, popText } from './fx.js';
 import { audio, sfx } from './audio.js';
 import { map, bindMapInput, mapDraw, mapHome, mapZoom, buildCities, mapSelect, mapState, mapReveal, buildFar } from './worldmap.js';
@@ -396,6 +396,8 @@ const BRIDGE_SOON = QS.has('bridge'), SALON_ALL = QS.has('salon'); // ?bridge �
 // Çanakkale (city.kopru): 1915 Çanakkale Köprüsü, Galata kalıbı; balıkçı yerine tabliyeden bakım halatları (ucunda boya kovası) ve boyacı iskeleleri sarkar.
 // İskele geniştir (CRADLE_HW): boşluklar halatların kenarından ölçülür. Tek köprü: bir rotada bir iki kez geçilir. ?kopru1915 → hemen gelir
 const KOPRU_SOON = QS.has('kopru1915');
+// Tokyo (city.gokkusagi): Gökkuşağı Köprüsü, aynı kalıp (halat + boyacı iskelesi), beyaz iki katlı gövde (japan.js rainbowGeo). İlki ~0,9 km, ikincisi ~6 km. ?gokkusagi → hemen gelir
+const GOKKUSAGI_SOON = QS.has('gokkusagi');
 const THROW_T = [1.05, 1.35], THROW_H = [2.4, 3.6], THROW_X = EDGE - 1; // THROW_X: atılan parça şeridin ortasına yakın iner, ekran kenarına kaçmaz (her şehir, her atıcı)
 const RING = new THREE.RingGeometry(0.5, 0.72, 20);
 const thrownStat = { caught: 0, missed: 0 };
@@ -949,7 +951,7 @@ const FALLS_SOON = QS.has('duden'), DIVER_SOON = QS.has('dalgic');
 const FALLS_LIFT = 3, FALLS_PUSH = 1.3, FALLS_LEN = 26;
 let falls = [], fallsZ = 0, fallsLift = 0, fallsW = 0;
 function spawnFalls() {
-  if (city.kule) { spawnKule(); return; }
+  if (city.kule || city.tokyokule) { spawnKule(); return; }
   const z0 = genZ, fz = z0 - 34, zA = fz + FALLS_LEN / 2, zB = fz - FALLS_LEN / 2, dir = pick([-1, 1]);
   if (THROW_ON) throwVolleys(z0, 16, false);
   decor = decor.filter(d => (Math.abs(d.z - fz) < 18 && Math.sign(d.mesh.position.x) === dir && Math.abs(d.mesh.position.x) > 7 ? (scene.remove(d.mesh), false) : true)); // falezin içinde tekne kalmasın
@@ -993,18 +995,21 @@ function updateFalls(dt, gz) {
 // simit kavislerine taşır (ikincinin tepesinde altın). Zamanlamayı ışıklar söyler: her fışkırmadan önce parlak bir halka bardağın dibinden ağzına tırmanır (KULE_CUE sn);
 // halka ağza varınca buhar gelir, fışkırma boyunca halkalar art arda koşar. Fışkırmalar martının konumuna (z) bağlı: hız değişse de kavisler martının kalkacağı yerde durur.
 // Buharın dışında kalan düz uçar: öbür yarıda alçak simit çizgisi, arada rakip. Ayar: KULE_LIFT, KULE_CUE / KULE_BURST / KULE_GAP (sn), kuleZ aralığı. ?kule → hemen gelir
+// Tokyo (city.tokyokule): aynı kalıpta Tokyo Kulesi (japan.js makeTokyoTower); buhar yerine ışık sütunu: renkli kıvılcımlar kalkar. ?tokyokule → hemen gelir
+const TOKYOKULE_SOON = QS.has('tokyokule');
 const KULE_SOON = QS.has('kule'), KULE_LIFT = 3.6, KULE_CUE = 1.25, KULE_BURST = 0.95, KULE_GAP = 1.35;
 const kuleUp = (s, len) => KULE_LIFT * Math.min(1, s / (len * 0.4)) ** 0.7; // fışkırmanın s. biriminde martının hedef yüksekliği
 function spawnKule() {
   const z0 = genZ, m = -z0 / 2, v = spdAt(m) * cityKAt(m); // martının o metredeki beklenen hızı (birim/sn)
   if (turnAhead(18 + v * (KULE_CUE + 2 * KULE_BURST + KULE_GAP) + 30)) { spawnGap(false); return; } // buhar kavisleri virajın içine taşmasın: kule virajdan sonra
+  if (zoneNear(z0, 260)) { spawnGap(false); return; } // uzun yolculuğa denk geldi: yolculuktan sonraya kayar
   let dir = pick([-1, 1]);
   const zc1 = z0 - 8, zA1 = zc1 - v * KULE_CUE, zB1 = zA1 - v * KULE_BURST, zA2 = zB1 - v * KULE_GAP, zB2 = zA2 - v * KULE_BURST, zEnd = zB2 - 10;
   const kz = (zA1 + zB2) / 2;
   if ([z0, kz, zEnd].some(z => padSide(z) === dir)) dir = -dir; // kule havalimanı dolgusunun karşı yakasında
   if (THROW_ON) throwVolleys(z0, 16, false);
   decor = decor.filter(d => (d.z < z0 + 10 && d.z > zEnd - 10 && Math.sign(d.mesh.position.x) === dir && Math.abs(d.mesh.position.x) > 6 ? (scene.remove(d.mesh), false) : true)); // rıhtımın çevresi boş
-  const g = makeKule(); g.position.set(dir * (LANE + KULE_QR + 1.6), 0, kz); g.rotation.y = rand(0, 6); scene.add(g);
+  const tk = !!city.tokyokule, g = tk ? makeTokyoTower() : makeKule(); g.position.set(dir * (LANE + KULE_QR + 1.6), 0, kz); g.rotation.y = rand(0, 6); scene.add(g);
   // kavisler: martı buhar yarısındaysa izleyeceği yükseklik (damp 7 ile hedefe tırmanır, fışkırma bitince 2,6 ile iner): aynı adımlarla önceden yürütülür
   const zs = [[zA1, zB1], [zA2, zB2]], target = z => { for (const [a, b] of zs) if (z <= a && z >= b) return kuleUp(a - z, a - b); return 0; };
   let y = 0, nextZ = zA1 - rand(1, 2), arcs = [];
@@ -1022,14 +1027,15 @@ function spawnKule() {
   if (top) { scene.remove(top.s.mesh); simits.splice(simits.indexOf(top.s), 1); addSimit(top.s.x, top.s.y, top.s.z, true); } // ikinci kavsin tepesinde altın
   for (let z = zc1 - 4; z > zEnd + 4; z -= rand(5.5, 7.5)) addSimit(-dir * rand(1.4, 2.6), FLY_Y, z, false); // buharsız yarıda alçak çizgi
   if (difficulty() > 0.8) for (const zz of [zA1 + rand(-4, 6), zB1 - rand(4, 14), zB2 + rand(-6, 6)]) addRival(zz, -dir * rand(1.8, 3.2), rand(0.3, 0.7), undefined, z0 - 4); // buharsız yarıda bekleyen rakipler: buhara binen onları aşar
-  falls.push({ g, z: kz, zA: zA1, zB: zB2, dir, acc: 0, felt: false, kule: { zc: [zc1, zA2 + v * KULE_CUE], zs, ring: g.userData.ring, burst: -1, cue: -1, idle: rand(0, 1), puffT: 0 }, ph: Math.random() * 6 });
+  falls.push({ g, z: kz, zA: zA1, zB: zB2, dir, acc: 0, felt: false, kule: { zc: [zc1, zA2 + v * KULE_CUE], zs, ring: g.userData.ring, mat: g.userData.mat || kuleLedMat, top: g.userData.top || KULE_H, tk, burst: -1, cue: -1, idle: rand(0, 1), puffT: 0 }, ph: Math.random() * 6 });
   fallsZ = zEnd - rand(2300, 2900) * (city.oldK || 1); // ~1,2-1,45 km'de bir
   genZ = zEnd;
   spawnGap(false, Math.max(36, Math.round(speed * 1.3 + 8))); // kalkmış martı inerken vapur gelmesin
 }
 // kule: ışık halkası ve buhar martının z'sine göre; döner: kaldırma hedefi (buhar yarısındaysa), yoksa 0. Uzaktayken -1
+const SPARKS = [0xffd6f0, 0xfff1b8, 0xc8f4ff, 0xffb3c8]; // Tokyo Kulesi ışık sütununun kıvılcımları
 function kuleTick(f, dt, gz) {
-  const k = f.kule, tex = k.ring.material.map, top = KULE_H + 0.3, kx = f.g.position.x, kz = f.z;
+  const k = f.kule, tex = k.ring.material.map, top = k.top + 0.3, kx = f.g.position.x, kz = f.z;
   let lift = 0, cue = -1, burst = -1;
   const ri = k.zc.findIndex((c, i) => gz <= c && gz > k.zs[i][0]); // işaret: halkası tırmanan fışkırma (yoksa -1)
   if (ri >= 0) cue = (k.zc[ri] - gz) / (k.zc[ri] - k.zs[ri][0]);
@@ -1038,15 +1044,16 @@ function kuleTick(f, dt, gz) {
   if (burst >= 0) { if (k.ring.material.map !== KULE_CHASE_TEX) { k.ring.material.map = KULE_CHASE_TEX; } KULE_CHASE_TEX.repeat.y = 3; KULE_CHASE_TEX.offset.y -= dt * 2.6; }
   else { if (k.ring.material.map !== KULE_RING_TEX) k.ring.material.map = KULE_RING_TEX; const u = cue >= 0 ? cue : (k.idle = (k.idle + dt * 0.35) % 1.4); KULE_RING_TEX.offset.y = 0.5 - u * 1.04 + 0.02; }
   kuleRingMat.opacity = burst >= 0 ? 1 : cue >= 0 ? 0.85 + 0.15 * cue : 0.3;
-  kuleLedMat.color.setScalar(burst >= 0 ? 1 : cue >= 0 ? 0.72 + 0.28 * cue : 0.78); // bardak halka tırmanırken gittikçe parlar, fışkırınca tam parlak
-  if (burst !== k.burst) { if (burst >= 0 && state === 'play') { sfx.steam(); vibrate(20); } k.burst = burst; }
+  k.mat.color.setScalar(burst >= 0 ? 1 : cue >= 0 ? 0.72 + 0.28 * cue : 0.78); // bardak halka tırmanırken gittikçe parlar, fışkırınca tam parlak
+  if (burst !== k.burst) { if (burst >= 0 && state === 'play') { if (k.tk) sfx.sling(); else sfx.steam(); vibrate(20); } k.burst = burst; }
   if (cue >= 0 && cue < 0.05 && k.cue !== ri && state === 'play') { k.cue = ri; sfx.chime(); }
   // buhar: fışkırırken bardağın ağzından kalkan kalın sütun ve şeridin kule yarısında sudan yükselen buhar
   if (burst >= 0) for (k.puffT += dt * 34; k.puffT > 1; k.puffT--) { // kare hızından bağımsız: saniyede ~34 kez
+    if (k.tk) { for (let i = 0; i < 3; i++) steam(f.dir * rand(0.4, 4.4), rand(0.3, 3.5), gz - rand(-6, 34), rand(-0.2, 0.2), rand(5, 8), 0, rand(0.35, 0.7), rand(0.8, 1.2), pick(SPARKS)); continue; } // Tokyo Kulesi: şeridin kule yarısında renkli ışık kıvılcımları yükselir
     for (let i = 0; i < 2; i++) steam(kx + rand(-2, 2), top + rand(0, 1), kz + rand(-2, 2), -f.dir * rand(0.5, 2.5), rand(4, 7), rand(-1, 1), rand(1.6, 2.6), rand(1.2, 1.8));
     for (let i = 0; i < 2; i++) steam(f.dir * rand(0.4, 4.4), rand(0.3, 2.8), gz - rand(-6, 34), rand(-0.3, 0.3), rand(3.5, 5.5), 0, rand(1.1, 1.9), rand(0.9, 1.3), 0xfff6ec); // şeridin kule yarısında sudan kalkan buhar
   }
-  if (burst < 0 && Math.abs(kz - gz) < 160 && (k.idleT = (k.idleT || 0) - dt) <= 0) { k.idleT = rand(0.25, 0.5); steam(kx + rand(-1.5, 1.5), top, kz + rand(-1.5, 1.5), 0, rand(1, 2), 0, rand(0.6, 1), rand(1.2, 2)); } // boşta ince tütsü
+  if (burst < 0 && !k.tk && Math.abs(kz - gz) < 160 && (k.idleT = (k.idleT || 0) - dt) <= 0) { k.idleT = rand(0.25, 0.5); steam(kx + rand(-1.5, 1.5), top, kz + rand(-1.5, 1.5), 0, rand(1, 2), 0, rand(0.6, 1), rand(1.2, 2)); } // boşta ince tütsü
   return lift;
 }
 // ---------------- plaj şemsiyeleri (Antalya) ----------------
@@ -1856,9 +1863,10 @@ function updateChutes(gz) {
   }
 }
 function spawnBridge() {
-  const kp = !!city.kopru, z0 = genZ, bz = z0 - 22, tipY = BRIDGE_Y + 1 + ROD_TIP.y, rz = kp ? BR15_RZ : 2.55 + ROD_TIP.z;
+  if (zoneNear(genZ, 260)) { spawnGap(false); return; } // uzun yolculuğa denk geldi: yolculuktan sonraya kayar
+  const gk = !!city.gokkusagi, kp = !!city.kopru || gk, z0 = genZ, bz = z0 - 22, tipY = BRIDGE_Y + 1 + ROD_TIP.y, rz = kp ? BR15_RZ : 2.55 + ROD_TIP.z;
   const g = new THREE.Group(); g.position.z = bz; scene.add(g);
-  const deck = new THREE.Mesh(kp ? bridge15Geo() : BRIDGE, bridgeMat); deck.castShadow = deck.receiveShadow = true; g.add(deck); addShipLights(g, kp ? 'bridge15' : 'bridge');
+  const deck = new THREE.Mesh(gk ? rainbowGeo() : kp ? bridge15Geo() : BRIDGE, bridgeMat); deck.castShadow = deck.receiveShadow = true; g.add(deck); addShipLights(g, gk ? 'rainbow' : kp ? 'bridge15' : 'bridge');
   // köprünün içine düşen kıyı dekorunu kaldır (tekneler, yolcu gemisi, Kız Kulesi)
   decor = decor.filter(d => (Math.abs(d.z - bz) < (d.vz ? 80 : 12) && Math.abs(d.mesh.position.x) > 7 ? (scene.remove(d.mesh), false) : true));
   land = land.filter(l => (Math.abs(l.z - bz) < 60 ? (scene.remove(l.mesh), false) : true));
@@ -1895,7 +1903,7 @@ function spawnBridge() {
   for (const [dz, x] of [[3.4, gB], [6.6, gB + (eB - gB) * 0.6]]) addSimit(x, FLY_Y, zB - dz, false);
   br.path = { gF: +gF.toFixed(2), gB: +gB.toFixed(2), zF, zB, xs: br.lines.map(l => +l.x.toFixed(2) + (l.o.z > bz ? 'F' : 'B')).join(' ') };
   bridges.push(br);
-  bridgeZ = bz - (kp ? rand(16000, 20000) : rand(1100, 1600)); // 1915 Köprüsü tek: rotada bir kez daha, 8-10 km sonra
+  bridgeZ = bz - (gk ? rand(10000, 10800) : kp ? rand(16000, 20000) : rand(1100, 1600)); // 1915 Köprüsü tek: rotada bir kez daha, 8-10 km sonra; Gökkuşağı ~5 km sonra
   genZ = z0 - 44;
 }
 
@@ -2829,12 +2837,12 @@ const run = { near: 0, power: 0, steal: 0, turn: 0, dolphin: 0, bridge: 0, feed:
 function resetWorld(newWeather = true, at = AT_M) {
   seedAt('w'); genN = 0; turnN = 0;
   clearWorld(); genZ = -8; segCount = 0; convoy = longSea = false; lastGap = ''; lastPw = ''; sceneryZ = 10; maidenZ = city.maiden ? rand(-500, -300) : -Infinity; cruiseZ = rand(-120, -40); anchorZ = rand(-60, -10);
-  bridgeZ = !(city.bridges || city.kopru) ? -Infinity : BRIDGE_SOON || KOPRU_SOON ? -90 : city.kopru ? -rand(2650, 2850) : -rand(1150, 1450); // ilk köprü Karaköy'den sonra, 1915 Köprüsü Köprübaşı'ndan önce (~1,35 km)
+  bridgeZ = !(city.bridges || city.kopru || city.gokkusagi) ? -Infinity : BRIDGE_SOON || KOPRU_SOON || GOKKUSAGI_SOON ? -90 : city.gokkusagi ? -rand(1700, 1900) : city.kopru ? -rand(2650, 2850) : -rand(1150, 1450); // ilk köprü Karaköy'den sonra, 1915 Köprüsü Köprübaşı'ndan önce (~1,35 km)
   imbatZ = !(city.imbat || city.mill || city.akinti || city.irmak || city.ucak) ? -Infinity : IMBAT_SOON || MILL_SOON || AKINTI_SOON || IRMAK_SOON || UCAK_SOON ? -90 : city.ucak ? -rand(1050, 1250) : city.mill ? -rand(3000, 3200) : city.akinti ? -rand(1350, 1550) : city.irmak ? -rand(1400, 1600) : -rand(800, 1000); // ilk imbat Göztepe'den sonra, ilk değirmenler ~0,65-0,75 km, ilk akıntı ~0,7 km, Kızılırmak ağzı ~0,7-0,8 km (Samsun'un ilk özelliği), kalkan uçak ~0,55-0,6 km (Rize'nin ilk özelliği)
   pirateZ = !(city.pirate || city.gulet || city.feribot || city.dalga || city.mavna) ? -Infinity : PIRATE_SOON || GULET_SOON || FERRY_SOON || DALGA_SOON || MAVNA_SOON ? -90 : city.dalga ? -rand(2400, 2600) : city.mavna ? -rand(1650, 1850) : city.gulet ? -rand(2600, 2800) : city.feribot ? -rand(950, 1150) : -rand(1050, 1300); // ilk korsan teknesi Kaleiçi'nden sonra, ilk gulet / feribot ~0,5 km (şehrin ilk özelliği), ilk dalga ~1,25 km, ilk çay mavnası ~0,85-0,9 km
   hamsiZ = !city.hamsi ? -Infinity : HAMSI_SOON ? -90 : -rand(1420, 1600); // ilk hamsi sürüsü ~0,71-0,8 km (Trabzon'un ilk özelliği; balık şansı 700 m'den sonra)
   horseZ = !(city.truva || city.bandirma || city.kale) ? -Infinity : TRUVA_SOON || BANDIRMA_SOON || KALE_SOON ? -90 : city.kale ? -rand(2250, 2450) : -rand(1950, 2200); // ilk Truva Atı / Bandırma Vapuru ~1-1,1 km
-  fallsZ = !(city.falls || city.diver || city.kule) ? -Infinity : FALLS_SOON || DIVER_SOON || KULE_SOON ? -90 : city.kule ? -rand(2050, 2250) : city.diver ? -rand(3500, 3700) : -rand(1600, 1900); // ilk şelale Mermerli'den önce, ilk dalgıç ~0,9-1 km, ilk çay bardağı kule ~1,05-1,15 km (uçak dolgusu bitene kadar bekler)
+  fallsZ = !(city.falls || city.diver || city.kule || city.tokyokule) ? -Infinity : FALLS_SOON || DIVER_SOON || KULE_SOON || TOKYOKULE_SOON ? -90 : city.tokyokule ? -rand(5100, 5300) : city.kule ? -rand(2050, 2250) : city.diver ? -rand(3500, 3700) : -rand(1600, 1900); // ilk şelale Mermerli'den önce, ilk dalgıç ~0,9-1 km, ilk çay bardağı kule ~1,05-1,15 km (uçak dolgusu bitene kadar bekler)
   beachZ = !(city.beach || city.horon || city.narenciye) ? -Infinity : BEACH_SOON || HORON_SOON || NAR_SOON ? -90 : city.narenciye ? -rand(1550, 1750) : city.horon ? -rand(1950, 2150) : -rand(550, 750); // ilk plaj Konyaaltı açıklarında, ilk horon teknesi ~1-1,1 km
   balloonZ = !city.balloons ? -Infinity : BALLOON_SOON ? -90 : city.marina ? -rand(700, 900) : -rand(1000, 1300); // ilk balonlar ~0,5-0,65 km (Kordon), Muğla'da ~0,35-0,45 km (ilk özellik)
   regattaZ = !(city.regatta || city.cup) ? -Infinity : REGATTA_SOON || CUP_SOON ? -90 : city.cup ? -rand(4000, 4300) : -rand(2500, 2800); // ilk yarış ~1,25-1,4 km (Bodrum Cup ~1,15-1,3 km)

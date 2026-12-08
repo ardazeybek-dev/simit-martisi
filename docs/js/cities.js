@@ -17,6 +17,8 @@
 // rainK: yağmur yoğunluğu (damla sayısı ve sudaki halkalar; 1 = olağan, en çok 1,5)
 // mult: puan çarpanı (zor şehir biraz daha çok puan; sunucu submit_score aynı çarpanla denetler)
 // hard: zorluk basamağı (engeller daha erken sıklaşır, geç oyun tavanı yükselir), hunger: simit yemeden kaç saniyede acıkırsın (simit %25, altın %60 doldurur)
+// zones (Japonya): denizin yerini 500-1000 m alan uzun yolculuklar [{ kind, m, len }] (main.js ZONE_KINDS); gokkusagi/tokyokule: Tokyo'nun Gökkuşağı Köprüsü
+// (1915 Köprüsü kalıbı: tabliyeden halat ve boyacı iskelesi sarkar) ve Tokyo Kulesi (çay bardağı kule kalıbı: ışık halkası tepeye varınca ışık sütunu martıyı kaldırır)
 // opened: bu şehir açılınca çıkan tebrik, end: son iskeleye varınca yazan cümle, after: kilitliyken menüde yazan cümle, soon: henüz hazır değil (seçicide görünür, açılmaz)
 export const CITIES = [
   {
@@ -76,5 +78,15 @@ export const CITIES = [
       ['Mezitli', 3000, "Mezitli'ye", 150], ['Soli', 4100, "Soli'ye", 185], ['Tece', 5250, "Tece'ye", 230], ['Davultepe', 6500, "Davultepe'ye", 280],
       ['Tömük', 7900, "Tömük'e", 340], ['Erdemli', 9450, "Erdemli'ye", 415], ['Ayaş', 11800, "Ayaş'a", 520], ['Kızkalesi', 15750, "Kızkalesi'ne", 2100]],
   },
+  {
+    id: 'tokyo', name: 'Tokyo', mult: 1.9, hard: 4.8, hunger: 4.2, rivK: 0.4, wx: [1, 1, 0.6, 0.3], opened: 'Tebrikler! Tokyo açıldı!', routeKey: 'simit-martisi-route-tokyo', bait: 'simit', gokkusagi: true, tokyokule: true, end: "Tokyo Körfezi'ni baştan sona uçtun!", after: "Mersin'i bitirince açılır",
+    zones: [{ kind: 'neon', m: 1420, len: 580 }, { kind: 'shinkansen', m: 3150, len: 800 }],
+    stops: [['Hinode', 0, "Hinode'ye", 0], ['Takeshiba', 600, "Takeshiba'ya", 70], ['Odaiba', 1300, "Odaiba'ya", 95], ['Shinagawa', 2100, "Shinagawa'ya", 120],
+      ['Tennozu', 3000, "Tennozu'ya", 150], ['Haneda', 4100, "Haneda'ya", 185], ['Kawasaki', 5300, "Kawasaki'ye", 230], ['Toyosu', 6600, "Toyosu'ya", 280],
+      ['Harumi', 8000, "Harumi'ye", 340], ['Tsukiji', 9500, "Tsukiji'ye", 415], ['Kasai', 11900, "Kasai'ye", 520], ['Maihama', 16000, "Maihama'ya", 2200]],
+  },
+  { id: 'kyoto', name: 'Kyoto', soon: true, routeKey: 'simit-martisi-route-kyoto', bait: 'simit', after: "Tokyo'yu bitirince açılır", stops: [['Kyoto', 0, "Kyoto'ya", 0]] },
+  { id: 'osaka', name: 'Osaka', soon: true, routeKey: 'simit-martisi-route-osaka', bait: 'simit', after: "Kyoto'yu bitirince açılır", stops: [['Osaka', 0, "Osaka'ya", 0]] },
+  { id: 'sapporo', name: 'Sapporo', soon: true, routeKey: 'simit-martisi-route-sapporo', bait: 'simit', after: "Osaka'yı bitirince açılır", stops: [['Sapporo', 0, "Sapporo'ya", 0]] },
 ];
 export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];

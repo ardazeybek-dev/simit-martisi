@@ -826,6 +826,43 @@ function* buildTrabzon() {
   farShipsBuild(mP); yield;
 }
 
+// Tokyo: körfezde akşamüstü, mor-pembe gök. Solda uzakta tepesi karlı Fuji, ortada sık gökdelen ormanı (cam mavisi, gri, beyaz), solda kırmızı-beyaz kafes
+// Tokyo Kulesi, sağda ince uzun Skytree; kıyıda alçak liman sırası, bol pencere ışığı
+const TK_FAC = [0x8a9ab4, 0x6f86a8, 0xb8c0cc, 0xd4d8de, 0x9aa6b8, 0xe2e0dc, 0x7a8296], TK_ROOF = [0x5a6270];
+function* buildTokyo() {
+  const mP = paint(), OR = 0xff5a1f, WH = 0xf2f0ea; yield;
+  farClouds(); yield;
+  farRidges(mP, mP, mP, [22, 7, 6, 3], { far: 0x8a86a8, near: 0x6a7a80 }, { facades: TK_FAC, roofs: TK_ROOF, roofP: 0 }); yield;
+  // Fuji: geniş, iç bükey etekli koni; tepesi düz ve karlı
+  const fj = new THREE.Shape(); fj.moveTo(-430, -5); fj.quadraticCurveTo(-300, 20, -242, 110); fj.lineTo(-218, 110); fj.quadraticCurveTo(-160, 20, -30, -5); yield;
+  add(new THREE.ShapeGeometry(fj), mP, 0, 0, -500, far, 0x7c7fa8); yield;
+  const sn = new THREE.Shape(); sn.moveTo(-264, 80); sn.lineTo(-242, 110); sn.lineTo(-218, 110); sn.lineTo(-196, 80);
+  for (const [x, y] of [[-204, 73], [-213, 83], [-222, 71], [-231, 85], [-240, 72], [-249, 82], [-257, 74]]) sn.lineTo(x, y); yield;
+  add(new THREE.ShapeGeometry(sn), mP, 0, 0, -499, far, 0xf6f4fa); yield;
+  farHaze(-480, 40, 0.7); farHaze(-450, 18); yield;
+  // gökdelenler: ortada yüksek küme, yanlarda orta boy, önde alçak liman sırası
+  farTown(mP, -404, 22, 62, 0, -260, 300, far, 0.12, { facades: TK_FAC, roofs: TK_ROOF, roofP: 0 }); yield;
+  farTown(mP, -398, 10, 30, 0, -600, 600, far, 0.06, { facades: TK_FAC, roofs: TK_ROOF, roofP: 0 }); yield;
+  farHaze(-394, 12, 0.6); yield;
+  farTown(mP, -388, 3, 10, 0, -600, 600, far, 0.15, { facades: TK_FAC, roofs: TK_ROOF, roofP: 0 }); yield;
+  add(new THREE.BoxGeometry(1300, 2, 3), mP, 0, 0.4, -383, far, 0x8a8a90); yield;
+  // Tokyo Kulesi: dört yüzlü kafes piramit, üstte turuncu-beyaz bantlar, iki seyir katı ve anten
+  const tx = -120, tz = -396; yield;
+  add(new THREE.CylinderGeometry(1.4, 11, 62, 4), mP, tx, 31, tz, far, (x, y) => (y > 0 && Math.floor((y + 31) / 6.5) % 2 ? WH : OR)).rotation.y = Math.PI / 4; yield;
+  add(new THREE.CylinderGeometry(5.2, 5.2, 3.4, 8), mP, tx, 30, tz, far, WH); yield;
+  add(new THREE.CylinderGeometry(2.6, 2.6, 2.2, 8), mP, tx, 50, tz, far, WH); yield;
+  add(new THREE.CylinderGeometry(0.5, 0.7, 20, 6), mP, tx, 72, tz, far, (x, y) => (Math.floor((y + 10) / 2.5) % 2 ? WH : OR)); yield;
+  // Skytree: ince uzun beyaz-mavi gövde, iki seyir halkası, uzun anten
+  const sx = 210, sz = -402; yield;
+  add(new THREE.CylinderGeometry(2.4, 7, 130, 8), mP, sx, 65, sz, far, 0xdfe6f0); yield;
+  add(new THREE.CylinderGeometry(6, 5, 5, 12), mP, sx, 92, sz, far, 0xb9c6d8); yield;
+  add(new THREE.CylinderGeometry(4.2, 3.6, 3, 12), mP, sx, 116, sz, far, 0xb9c6d8); yield;
+  add(new THREE.CylinderGeometry(0.6, 1.4, 34, 6), mP, sx, 147, sz, far, 0xe8ecf2); yield;
+  const glowTex = glow(); yield;
+  farLights(260, -600, 600, 2, 52, -392, glowTex); yield;
+  farShipsBuild(mP); yield;
+}
+
 // ---------------- Rize (Doğu Karadeniz; Trabzon'dan yağmurlu ve daha yeşil): kıyıdan dimdik kalkan, baştan aşağı çay teraslı yamaçlar (sık yatay çay sıraları),
 // arkada sise gömülü sivri Kaçkar dorukları (kayalık, karlı tepeler), ön tepede Rize Kalesi (dişli surlar, kare burç, bayrak), yamaca tırmanan beyaz kent;
 // sağda kıyının önüne denize doldurulmuş Rize-Artvin Havalimanı: düz gri set, pist, apron ve LED'li çay bardağı kulesi (ayrı malzeme: yağmurda da parlar).
@@ -1089,6 +1126,12 @@ const CITY_PAL = {
     hillFar: 0xa6b0bc, hillNear: 0x9aa47e, city: 0xb4ada0, cityFar: 0xccc6ba, bridge: 0x9fb6c6, tower: 0xc8b48c,
     cloud: 0xffffff, cloud2: 0xeef4f8, hemiSky: 0xf4f8ff, hemiGround: 0x4a9ab0, sunLight: 0xfff0d2,
   },
+  tokyo: { // Tokyo Körfezi akşamüstü: çivit tepeden lavanta ve pembeye inen gök, şeftali ufuk, mor-lacivert deniz, gri-mavi kent
+    skyTop: 0x3a3f8a, skyMid: 0x9a7cc0, skyLow: 0xf0a8b8, horizon: 0xffc9a0, fog: 0xd9bccb, sun: 0xffe6c8,
+    seaDeep: 0x1a3566, seaShallow: 0x3a76a0, seaSky: 0xe2c4d4, seaFar: 0x9c92ba,
+    hillFar: 0x8a86a8, hillNear: 0x6a7a80, city: 0x8c8ca2, cityFar: 0xaaa4ba, bridge: 0xf2f2ee, tower: 0xff5a1f,
+    cloud: 0xffdce8, cloud2: 0xf2cadc, hemiSky: 0xf2e2f0, hemiGround: 0x5a5a9a, sunLight: 0xffdcc4,
+  },
   samsun: { // Orta Karadeniz yaz günü: Trabzon'dan berrak açık mavi gök, beyaz bulutlar, mavi-yeşil deniz, alçak yeşil tepeler, beyaz kent
     skyTop: 0x3f7fc8, skyMid: 0x8ebde6, skyLow: 0xd6eaf4, horizon: 0xeef2ea, fog: 0xd4e6ee, sun: 0xfffbea,
     seaDeep: 0x0d5a6e, seaShallow: 0x2a9a8e, seaSky: 0xcfe6ee, seaFar: 0x8fc0c8,
@@ -1096,7 +1139,7 @@ const CITY_PAL = {
     cloud: 0xffffff, cloud2: 0xe8f0f6, hemiSky: 0xeef6ff, hemiGround: 0x3f8a80, sunLight: 0xfff2d8,
   },
 };
-const FAR = { istanbul: buildIstanbul, izmir: buildIzmir, antalya: buildAntalya, mugla: buildMugla, canakkale: buildCanakkale, trabzon: buildTrabzon, samsun: buildSamsun, rize: buildRize, mersin: buildMersin };
+const FAR = { istanbul: buildIstanbul, izmir: buildIzmir, antalya: buildAntalya, mugla: buildMugla, canakkale: buildCanakkale, trabzon: buildTrabzon, samsun: buildSamsun, rize: buildRize, mersin: buildMersin, tokyo: buildTokyo };
 let farCity = null;
 // lazy: ufuk silüeti adım adım kurulur (dönen işi main.js kuyruğa koyar), bitene dek gizli; araya başka şehir girerse yarım iş bırakılır.
 // Haritada şehre dokununca tek seferde kurmak telefonda yarım saniyeyi geçiyor, müzik kesiliyordu.

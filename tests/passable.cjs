@@ -7,7 +7,7 @@ const NPM = path.join(process.env.APPDATA || '', 'npm/node_modules');
 let playwright;
 for (const p of [path.join(NPM, '@playwright/cli/node_modules/playwright'), path.join(NPM, 'playwright'), 'playwright']) { try { playwright = require(p); break; } catch (e) {} }
 const { chromium } = playwright;
-const RUNS = +process.argv[2] || 3, KM = +process.argv[3] || 25, CITIES = (process.argv[4] || 'istanbul,izmir,antalya,mugla,canakkale,trabzon,samsun,rize,mersin').split(',');
+const RUNS = +process.argv[2] || 3, KM = +process.argv[3] || 25, CITIES = (process.argv[4] || 'istanbul,izmir,antalya,mugla,canakkale,trabzon,samsun,rize,mersin,tokyo').split(',');
 const VLAT = process.env.VLAT !== undefined ? +process.env.VLAT : 17, EDGE = 3.85, FLY_Y = 5.15, OBSK = 0.08, DX = 0.05, DZ = 0.4;
 const SPEED_MAX = 43, clamp = (v, a, b) => Math.max(a, Math.min(b, v)); // hız formülü main.js spdCap ile aynı kalmalı
 const overAt = m => clamp((m - 6500) / 7000, 0, 2), spdCap = m => SPEED_MAX * (1 + 0.16 * Math.min(1.3, overAt(m)));
@@ -65,8 +65,9 @@ function solve(w) {
     const w = await p.evaluate(([city, km]) => {
       __game.setCity(city); __game.startGame(); __game.setGod(true);
       for (let z = -400; z > -2 * km * 1000 - 400; z -= 400) __game.genTo(z);
-      return { ci: __game.cityIdx, obs: __game.obsAll, mov: __game.movAll, tempo: __game.tempo.list.map(s => { const m = s.match(/^([a-z]+)(\d+)-(\d+)$/); return { kind: m[1], m0: +m[2], m1: +m[3] }; }) };
+      return { id: __game.city, ci: __game.cityIdx, obs: __game.obsAll, mov: __game.movAll, tempo: __game.tempo.list.map(s => { const m = s.match(/^([a-z]+)(\d+)-(\d+)$/); return { kind: m[1], m0: +m[2], m1: +m[3] }; }) };
     }, [city, KM]);
+    if (w.id !== city) throw new Error(city + ': city did not open (game is in ' + w.id + ')');
     cityI = w.ci || 0; const res = solve(w); total += res.fails.length;
     console.log(`${city}#${r}: obstacles ${w.obs.length} sails ${w.mov.sails.length} pirates ${w.mov.pirates.length} | IMPOSSIBLE ${res.fails.length}`);
     for (const f of res.fails.slice(0, 6)) console.log('   ✗', f.m, 'm', f.boxes);

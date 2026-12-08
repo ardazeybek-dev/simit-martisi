@@ -150,7 +150,7 @@ drop function if exists submit_score(uuid, uuid, int, int, text);
 create or replace function submit_score(p_id uuid, p_secret uuid, p_run uuid, p_score int, p_dist int default 0, p_city text default null) returns int
 language plpgsql security definer set search_path = public as $$
 declare w date := sm_week(); best int; t float8; r runs; d int := greatest(0, coalesce(p_dist, 0));
-  cm float8 := case p_city when 'izmir' then 1.1 when 'antalya' then 1.2 when 'mugla' then 1.3 when 'canakkale' then 1.4 when 'trabzon' then 1.5 when 'samsun' then 1.6 when 'rize' then 1.7 when 'mersin' then 1.8 else 1 end; pts float8; bad text;
+  cm float8 := case p_city when 'izmir' then 1.1 when 'antalya' then 1.2 when 'mugla' then 1.3 when 'canakkale' then 1.4 when 'trabzon' then 1.5 when 'samsun' then 1.6 when 'rize' then 1.7 when 'mersin' then 1.8 when 'tokyo' then 1.9 when 'kyoto' then 2.0 when 'osaka' then 2.1 when 'sapporo' then 2.2 else 1 end; pts float8; bad text;
 begin
   if not exists (select 1 from players where id = p_id and secret = p_secret) then raise exception 'unknown player'; end if;
   select * into r from runs where id = p_run and player_id = p_id and started_at > now() - interval '1 day';
@@ -560,7 +560,7 @@ alter table wscores add column if not exists offline boolean not null default fa
 create or replace function submit_score2(p_id uuid, p_secret uuid, p_run uuid, p_score int, p_dist int, p_city text, p_secs int, p_ago int) returns int
 language plpgsql security definer set search_path = public as $$
 declare w date := sm_week(); best int; r runs; pl players; off boolean := false; bad text; d int := greatest(0, coalesce(p_dist, 0)); t float8; gap float8; since timestamptz;
-  cm float8 := case p_city when 'izmir' then 1.1 when 'antalya' then 1.2 when 'mugla' then 1.3 when 'canakkale' then 1.4 when 'trabzon' then 1.5 when 'samsun' then 1.6 when 'rize' then 1.7 when 'mersin' then 1.8 else 1 end; pts float8;
+  cm float8 := case p_city when 'izmir' then 1.1 when 'antalya' then 1.2 when 'mugla' then 1.3 when 'canakkale' then 1.4 when 'trabzon' then 1.5 when 'samsun' then 1.6 when 'rize' then 1.7 when 'mersin' then 1.8 when 'tokyo' then 1.9 when 'kyoto' then 2.0 when 'osaka' then 2.1 when 'sapporo' then 2.2 else 1 end; pts float8;
 begin
   select * into pl from players where id = p_id and secret = p_secret;
   if not found then raise exception 'unknown player'; end if;

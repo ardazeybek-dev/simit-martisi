@@ -4,7 +4,7 @@
 const path = require('path'), NPM = path.join(process.env.APPDATA || '', 'npm/node_modules');
 let pw; for (const p of [path.join(NPM, '@playwright/cli/node_modules/playwright'), path.join(NPM, 'playwright'), 'playwright']) { try { pw = require(p); break; } catch (e) {} }
 const PORT = +process.env.PORT || 8778, fails = [], ok = (c, m) => { console.log((c ? '  ok  ' : 'FAIL  ') + m); if (!c) fails.push(m); };
-const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2026-11-09': '1', 'simit-martisi-tut': 'true', 'simit-martisi-daily-auto': '"x"' };
+const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2026-11-09': '1', 'simit-martisi-tut': 'true', 'simit-martisi-daily-auto': '"x"', 'simit-martisi-route-mersin': '99' };
 (async () => {
   const b = await pw.chromium.launch({ args: ['--mute-audio', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
   const ctx = await b.newContext({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, locale: 'tr-TR' }); await ctx.route(/supabase/, r => r.abort());
@@ -50,6 +50,24 @@ const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2
     const hit = zs.find(z => r.turnsAll.some(([a, c]) => c > z.m0 - 40 && a < z.m1 + 40));
     ok(!hit, `seed ${s}: no turn inside a zone ${hit ? JSON.stringify(hit) : ''}`);
     ok(zs.every((z, i) => !i || z.m0 > zs[i - 1].m1 + 300), `seed ${s}: zones never touch each other`);
+  }
+
+  // 1b) Tokyo's own plan: neon street at 1420 m, bullet train at 3150 m; the Rainbow Bridge and the Tokyo tower never fall inside a journey
+  for (let s = 0; s < 3; s++) {
+    const r = await g(() => {
+      __game.setCity('tokyo'); __game.startGame(); __game.setGod(true);
+      const br = new Set(), tw = new Set();
+      for (let z = -400; z > -2 * 14000; z -= 200) { __game.genTo(z); for (const x of __game.bridges) br.add(Math.round(x.ahead / 2)); for (const f of __game.falls.list) tw.add([Math.round(-f.zA / 2), Math.round(-f.zB / 2)].join()); }
+      return { city: __game.city, zones: __game.zones, stops: __game.stops, turnsAll: __game.turnsPlanned, br: [...br], tw: [...tw].map(t => t.split(',').map(Number)) };
+    });
+    const zs = r.zones, inZone = (a, b) => zs.some(z => b > z.m0 - 20 && a < z.m1 + 20);
+    ok(r.city === 'tokyo', `tokyo seed ${s}: city opened (${r.city})`);
+    ok(zs[0] && zs[0].kind === 'neon' && Math.abs(zs[0].m0 - 1420) < 1 && zs[1].kind === 'shinkansen' && Math.abs(zs[1].m0 - 3150) < 1, `tokyo seed ${s}: fixed spots ${zs.slice(0, 2).map(z => z.kind + '@' + z.m0).join(', ')}`);
+    ok(zs.every(z => r.stops.every(m => m + 18 < z.m0 || m - 18 > z.m1)), `tokyo seed ${s}: no pier inside a zone`);
+    const hit = zs.find(z => r.turnsAll.some(([a, c]) => c > z.m0 - 40 && a < z.m1 + 40));
+    ok(!hit, `tokyo seed ${s}: no turn inside a zone ${hit ? JSON.stringify(hit) : ''}`);
+    ok(r.br.length >= 2 && r.br[0] > 800 && r.br[0] < 1250 && r.br.every(m => !inZone(m - 15, m + 15)), `tokyo seed ${s}: Rainbow Bridge at ${r.br.join(', ')} m, outside the journeys`);
+    ok(r.tw.length >= 3 && r.tw[0][0] > 2400 && r.tw.every(([a, b]) => !inZone(a, b)), `tokyo seed ${s}: Tokyo tower at ${r.tw.map(t => t[0]).join(', ')} m, outside the journeys`);
   }
 
   // 2) warp into a zone: ?zone=<kind> puts one at 150-750 m, ?at=400 starts inside it

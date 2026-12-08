@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { Kit } from './util.js';
-import { stick, mixHex, batchMat } from './models.js';
+import { Kit, vcMat, canvasTex } from './util.js';
+import { stick, mixHex, batchMat, BRIDGE_Y, BR15_TX, kuleRingMat, KULE_QR } from './models.js';
 
 // ---------------- Japonya modelleri (uzun yolculuklar) ----------------
 // Hepsi önbellekli: aynı çeşit ikinci kez istenince aynı geometri döner (uzun uçuşta bellek büyümez). Rastgelelik çeşidin kendi tohumundan
@@ -310,15 +310,108 @@ export function seaWallGeo(len = 160) {
   });
 }
 
+// ---------------- Gökkuşağı Köprüsü (Tokyo kısa parçası) ----------------
+// 1915 Köprüsü kalıbı (main.js spawnBridge, city.gokkusagi): aynı halat ve boyacı iskelesi sırası (BR15_RZ), başka gövde. Beyaz asma köprü, iki katlı:
+// altta Yurikamome rayı ve yol, yanlarda beyaz kafes kiriş, üstte otoyol. Alt yüzü BRIDGE_Y'de (kamera altından geçer). Kuleler beyaz, ±BR15_TX'te,
+// tepeleri RAINBOW_TOP. Ana kablolar boyunca gökkuşağı renginde lambalar (akşamüstü adını verir).
+export const RAINBOW_TOP = 62;
+const RAINBOW = [0xff4a4a, 0xff9a2e, 0xffe14a, 0x4fd36a, 0x3fa8ff, 0x8a5cff];
+export function rainbowGeo() {
+  return once('rainbow', () => {
+    const k = new Kit(), Y = BRIDGE_Y, W = 300, HZ = 4.6, WH = 0xf2f2ee, WH2 = 0xd9dbd8, CAB = 0xf4f4f0;
+    k.add(new THREE.BoxGeometry(W, 0.9, HZ * 2), (f, y) => (y < Y + 0.2 ? 0x8a9098 : WH2), 0, Y + 0.45, 0)          // alt kat (ray + yol)
+      .add(new THREE.BoxGeometry(W, 0.8, HZ * 2 + 0.6), WH, 0, Y + 4.6, 0)                                        // üst kat otoyol
+      .add(new THREE.BoxGeometry(W, 0.12, 0.3), 0x3a3f48, 0, Y + 0.95, 1.2).add(new THREE.BoxGeometry(W, 0.12, 0.3), 0x3a3f48, 0, Y + 0.95, -1.2); // Yurikamome rayı
+    for (const s of [-1, 1]) {
+      k.add(new THREE.BoxGeometry(W, 0.3, 0.3), WH, 0, Y + 0.95, s * (HZ - 0.1)).add(new THREE.BoxGeometry(W, 0.3, 0.3), WH, 0, Y + 4.15, s * (HZ - 0.1)); // kafes kirişin alt ve üst başlığı
+      for (let x = -W / 2 + 2; x < W / 2; x += 4) {
+        k.add(new THREE.BoxGeometry(0.22, 3.2, 0.22), WH, x, Y + 2.55, s * (HZ - 0.1));                              // dikme
+        k.add(new THREE.BoxGeometry(0.16, 4.6, 0.16), WH2, x + 2, Y + 2.55, s * (HZ - 0.1), 0, 0, (x / 4) % 2 ? 0.9 : -0.9); // çapraz
+      }
+      k.add(new THREE.BoxGeometry(W, 0.5, 0.22), 0xf6f6f2, 0, Y + 5.3, s * (HZ + 0.1));                              // üst korkuluk
+      for (let x = -W / 2 + 6; x < W / 2; x += 12) k.add(new THREE.CylinderGeometry(0.08, 0.1, 2.6, 5), 0x9aa3ad, x, Y + 6.3, s * (HZ - 0.4)); // fener direkleri
+      k.add(new THREE.BoxGeometry(12, 9, 14), 0xc9c7c0, s * (W / 2 - 4), 2.5, 0);                                     // kablo ankrajı
+    }
+    for (const tx of [-BR15_TX, BR15_TX]) {
+      k.add(new THREE.CylinderGeometry(5, 5.8, 4, 12), 0x9b998f, tx, 0.4, 0);                                         // keson temel
+      for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(3, RAINBOW_TOP - 2, 2.4), WH, tx, RAINBOW_TOP / 2 + 1, s * 5.9);   // dimdik iki bacak
+      for (const [y, h] of [[Y - 1.1, 1.8], [30, 2.2], [44, 2.2], [RAINBOW_TOP - 3, 4]]) k.add(new THREE.BoxGeometry(3.2, h, 11.4), WH2, tx, y, 0); // kirişler
+      for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(3.4, 1.4, 3), 0xe6e6e2, tx, RAINBOW_TOP + 0.7, s * 5.9);           // bacak başlıkları
+    }
+    let li = 0;
+    const cab = (x0, y0, x2, y2, low) => { // kuadratik kablo: askılar üst kata iner, kablo boyunca gökkuşağı lambaları
+      const yc = 2 * low - (y0 + y2) / 2, yAt = x => { const u = (x - x0) / (x2 - x0); return (1 - u) * (1 - u) * y0 + 2 * u * (1 - u) * yc + u * u * y2; };
+      const c = new THREE.QuadraticBezierCurve3(V(x0, y0, 0), V((x0 + x2) / 2, yc, 0), V(x2, y2, 0));
+      for (const s of [-1, 1]) {
+        k.add(new THREE.TubeGeometry(c, 48, 0.4, 5), CAB, 0, 0, s * 5.9);
+        for (let x = x0 + 2.4; x < x2 - 1; x += 2.6) { const len = yAt(x) - (Y + 5); if (len > 0.6) k.add(new THREE.BoxGeometry(0.12, len, 0.12), CAB, x, Y + 5 + len / 2, s * 5.9); }
+        for (let x = x0 + 3; x < x2 - 2; x += 6) k.add(new THREE.BoxGeometry(0.7, 0.7, 0.7), RAINBOW[(li++ >> 1) % 6], x, yAt(x) + 0.5, s * 5.9);
+      }
+    };
+    cab(-BR15_TX, RAINBOW_TOP - 1, BR15_TX, RAINBOW_TOP - 1, Y + 6.4);
+    cab(BR15_TX, RAINBOW_TOP - 1, W / 2 - 4, Y + 7.5, 32);
+    cab(-W / 2 + 4, Y + 7.5, -BR15_TX, RAINBOW_TOP - 1, 32);
+    return k.build();
+  });
+}
+
+// ---------------- Tokyo Kulesi (Tokyo kısa parçası) ----------------
+// Çay bardağı kule kalıbı (main.js spawnKule, city.tokyokule): şeridin yanında denize doldurulmuş yuvarlak rıhtımda (yarıçap KULE_QR) kırmızı-beyaz kafes kule.
+// Gövde dört yüzlü tornadan (LatheGeometry, 4 dilim = kare kesit) ve tek kafes dokusundan: boşluklar saydam (alphaTest), dipte bacak kemerleri.
+// Gövdeyi saran ikinci kılıfta çay kulesinin ışık halkası (kuleRingMat) tırmanır; halka tepeye varınca kulenin ışık sütunu martıyı kaldırır (main.js).
+// Yerel: eksen x=0, y=0 deniz. TOWER_TOP: anten ucu
+export const TOWER_TOP = 29.5;
+const TOWER_Y0 = 0.7, TOWER_H = 23;
+const towerProfile = (s = 1) => Array.from({ length: 24 }, (_, i) => { const y = (i / 23) * TOWER_H; return new THREE.Vector2((0.34 + 3.3 * Math.exp(-y / 6.2)) * s, y + TOWER_Y0); });
+// kafes dokusu: bir yüzün deseni (dört yüze sarılır). Üstte turuncu-beyaz bantlar, altta turuncu; kenar dikmeleri, yatay kuşaklar, çaprazlar; dipte kemer boşluğu
+export const towerMat = (() => {
+  const t = canvasTex(128, 512, (g, w, h) => {
+    g.clearRect(0, 0, w, h);
+    const band = y => { const v = 1 - y / h; if (v < 0.42) return '#ff5a1f'; return Math.floor((v - 0.42) / (0.58 / 7)) % 2 ? '#f4f2ee' : '#ff5a1f'; };
+    const line = (x0, y0, x1, y1, lw) => { g.lineWidth = lw; const n = Math.ceil(Math.abs(y1 - y0) / 6) + 1; for (let i = 0; i < n; i++) { const a = i / n, b = (i + 1) / n, ya = y0 + (y1 - y0) * a; g.strokeStyle = band(ya); g.beginPath(); g.moveTo(x0 + (x1 - x0) * a, ya); g.lineTo(x0 + (x1 - x0) * b, y0 + (y1 - y0) * b); g.stroke(); } };
+    const archY = h * 0.84;
+    for (const x of [5, w - 5]) line(x, 0, x, h, 10);                                          // köşe dikmeleri
+    for (let y = 8; y < archY; y += 30) { line(0, y, w, y, 4); line(4, y, w - 4, y + 30, 2.5); line(w - 4, y, 4, y + 30, 2.5); } // kuşak ve çaprazlar
+    g.lineWidth = 8; g.strokeStyle = '#ff5a1f'; g.beginPath(); g.moveTo(8, h); g.quadraticCurveTo(w / 2, archY - 60, w - 8, h); g.stroke(); // bacak kemeri
+    g.beginPath(); g.moveTo(0, archY); g.lineTo(w, archY); g.stroke();
+  });
+  t.wrapS = THREE.RepeatWrapping; t.repeat.set(4, 1);
+  return new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide });
+})();
+export function towerGeo() { // { body: kafes gövde, ring: halka kılıfı, base: rıhtım + seyir katları + anten (vcMat) }
+  return once('tower', () => {
+    const k = new Kit(), r = rng(77), stone = 0x9a958a;
+    k.add(new THREE.CylinderGeometry(KULE_QR, KULE_QR + 0.6, 1.4, 28), stone, 0, 0, 0)                             // dolgu rıhtım
+      .add(new THREE.CylinderGeometry(KULE_QR - 0.3, KULE_QR - 0.3, 0.1, 28), 0x6f9a4e, 0, 0.72, 0);                 // çimen
+    for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2; k.add(new THREE.IcosahedronGeometry(0.6 + r() * 0.3, 0), 0x7a766c, Math.cos(a) * (KULE_QR + 0.45), -0.1 + r() * 0.3, Math.sin(a) * (KULE_QR + 0.45), r() * 3, r() * 3, 0); }
+    k.add(new THREE.BoxGeometry(3.2, 1.6, 3.2), 0xe8e4dc, 0, 1.5, 0)                                                // ayaktaki bina
+      .add(new THREE.CylinderGeometry(2.3, 2.3, 1.5, 8), 0xf2f0ea, 0, TOWER_Y0 + 9.6, 0, 0, Math.PI / 8, 0)          // ana seyir katı
+      .add(new THREE.CylinderGeometry(2.35, 2.35, 0.6, 8), 0x5f86a8, 0, TOWER_Y0 + 9.75, 0, 0, Math.PI / 8, 0)       // camlar
+      .add(new THREE.CylinderGeometry(1.1, 1.1, 0.9, 8), 0xf2f0ea, 0, TOWER_Y0 + 17.6, 0, 0, Math.PI / 8, 0)         // üst seyir katı
+      .add(new THREE.CylinderGeometry(1.14, 1.14, 0.36, 8), 0x5f86a8, 0, TOWER_Y0 + 17.65, 0, 0, Math.PI / 8, 0);
+    for (let y = TOWER_Y0 + TOWER_H - 0.4, i = 0; y < TOWER_TOP; y += 1.1, i++) k.add(new THREE.CylinderGeometry(0.16, 0.2, 1.1, 6), i % 2 ? 0xf4f2ee : 0xff5a1f, 0, y + 0.55, 0); // anten
+    for (const [x, z] of [[3.6, 2.8], [-3.4, -3], [2.6, -3.8], [-3.8, 2.2]]) k.add(new THREE.ConeGeometry(0.7, 1.8, 6), 0x3f7a3a, x, 1.6, z).add(new THREE.CylinderGeometry(0.1, 0.12, 0.6, 4), 0x6a4a30, x, 0.95, z); // ağaçlar
+    return { body: new THREE.LatheGeometry(towerProfile(1), 4), ring: new THREE.LatheGeometry(towerProfile(1.05), 4), base: k.build() };
+  });
+}
+export function makeTokyoTower() {
+  const g = new THREE.Group(), q = towerGeo();
+  const base = new THREE.Mesh(q.base, vcMat); base.castShadow = true; base.receiveShadow = true; g.add(base);
+  const body = new THREE.Mesh(q.body, towerMat); body.castShadow = true; g.add(body);
+  const ring = new THREE.Mesh(q.ring, kuleRingMat); ring.renderOrder = 2; g.add(ring);
+  g.userData.ring = ring; g.userData.mat = towerMat; g.userData.top = TOWER_TOP;
+  return g;
+}
+
 // önceden kurulacak çeşitler (main.js preBuild): Tokyo seçilince boşta birer birer
 export const japanJobs = () => [
   ...TAXI_COLS.map((_, i) => () => taxiGeo(i)), () => busGeo(),
   ...[0, 1, 2, 3, 4, 5].flatMap(s => [() => neonBlockGeo(s), () => neonSignGeo(s)]), () => crowdGeo(16),
   ...[4, 6, 8].map(n => () => shinkansenGeo(n)), ...[4, 6].map(n => () => maxTrainGeo(n)), ...[0, 1, 2].map(i => () => gantryGeo(i)), () => railBedGeo(160), () => catenaryGeo(), () => tunnelGeo(120),
-  () => portalGeo('tunnel'), () => portalGeo('neon'), () => seaWallGeo(160), () => streetGeo(160), () => zebraGeo(), ...[0, 1, 2, 3].map(c => () => hangSignGeo(c)),
+  () => portalGeo('tunnel'), () => portalGeo('neon'), () => seaWallGeo(160), () => streetGeo(160), () => zebraGeo(), ...[0, 1, 2, 3].map(c => () => hangSignGeo(c)), () => rainbowGeo(), () => towerGeo(),
 ];
 // ısınma bloğu için: her maketten bir tane, kendi malzemesiyle
 export const japanWarm = (vcMat) => [
   ...TAXI_COLS.map((_, i) => taxiGeo(i)), busGeo(), ...[0, 1, 2, 3, 4, 5].map(neonBlockGeo), crowdGeo(16), ...[4, 6, 8].map(shinkansenGeo), ...[4, 6].map(maxTrainGeo), ...[0, 1, 2].map(gantryGeo), railBedGeo(160), catenaryGeo(), tunnelGeo(120),
   portalGeo('tunnel'), portalGeo('neon'), seaWallGeo(160), streetGeo(160), zebraGeo(),
-].map(g => new THREE.Mesh(g, vcMat)).concat([0, 1, 2, 3, 4, 5].map(s => new THREE.Mesh(neonSignGeo(s), neonMat)), [0, 1, 2, 3].map(c => new THREE.Mesh(hangSignGeo(c), neonMat)));
+].map(g => new THREE.Mesh(g, vcMat)).concat([0, 1, 2, 3, 4, 5].map(s => new THREE.Mesh(neonSignGeo(s), neonMat)), [0, 1, 2, 3].map(c => new THREE.Mesh(hangSignGeo(c), neonMat)), new THREE.Mesh(rainbowGeo(), vcMat), makeTokyoTower());
