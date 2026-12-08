@@ -17,7 +17,7 @@
 // rainK: yağmur yoğunluğu (damla sayısı ve sudaki halkalar; 1 = olağan, en çok 1,5)
 // mult: puan çarpanı (zor şehir biraz daha çok puan; sunucu submit_score aynı çarpanla denetler)
 // hard: zorluk basamağı (engeller daha erken sıklaşır, geç oyun tavanı yükselir), hunger: simit yemeden kaç saniyede acıkırsın (simit %25, altın %60 doldurur)
-// zones (Japonya): denizin yerini 500-1000 m alan uzun yolculuklar [{ kind, m, len }] (main.js ZONE_KINDS); gokkusagi/tokyokule: Tokyo'nun Gökkuşağı Köprüsü
+// zones (Japonya): denizin yerini 500-1000 m alan uzun yolculuklar [{ kind, m, len }] (main.js ZONE_KINDS); geyik/sakura: Kyoto'nun Nara geyikleri ve kiraz rüzgârı; gokkusagi/tokyokule: Tokyo'nun Gökkuşağı Köprüsü
 // (1915 Köprüsü kalıbı: tabliyeden halat ve boyacı iskelesi sarkar) ve Tokyo Kulesi (çay bardağı kule kalıbı: ışık halkası tepeye varınca ışık sütunu martıyı kaldırır)
 // opened: bu şehir açılınca çıkan tebrik, end: son iskeleye varınca yazan cümle, after: kilitliyken menüde yazan cümle, soon: henüz hazır değil (seçicide görünür, açılmaz)
 export const CITIES = [
@@ -85,7 +85,13 @@ export const CITIES = [
       ['Tennozu', 3000, "Tennozu'ya", 150], ['Haneda', 4100, "Haneda'ya", 185], ['Kawasaki', 5300, "Kawasaki'ye", 230], ['Toyosu', 6600, "Toyosu'ya", 280],
       ['Harumi', 8000, "Harumi'ye", 340], ['Tsukiji', 9500, "Tsukiji'ye", 415], ['Kasai', 11900, "Kasai'ye", 520], ['Maihama', 16000, "Maihama'ya", 2200]],
   },
-  { id: 'kyoto', name: 'Kyoto', soon: true, routeKey: 'simit-martisi-route-kyoto', bait: 'simit', after: "Tokyo'yu bitirince açılır", stops: [['Kyoto', 0, "Kyoto'ya", 0]] },
+  {
+    id: 'kyoto', name: 'Kyoto', mult: 2.0, hard: 5.2, hunger: 4.0, rivK: 0.4, wx: [1, 1.2, 0.8, 0.2], opened: 'Tebrikler! Kyoto açıldı!', routeKey: 'simit-martisi-route-kyoto', bait: 'simit', geyik: true, sakura: true, end: "Kyoto kıyısını baştan sona uçtun!", after: "Tokyo'yu bitirince açılır",
+    zones: [{ kind: 'torii', m: 1420, len: 560 }, { kind: 'bambu', m: 3160, len: 760 }],
+    stops: [['Higashi-Maizuru', 0, "Higashi-Maizuru'ya", 0], ['Nishi-Maizuru', 600, "Nishi-Maizuru'ya", 75], ['Yura', 1300, "Yura'ya", 100], ['Kurita', 2100, "Kurita'ya", 125],
+      ['Miyazu', 3000, "Miyazu'ya", 155], ['Amanohashidate', 4100, "Amanohashidate'ye", 190], ['Ine', 5300, "Ine'ye", 240], ['Kamanyu', 6600, "Kamanyu'ya", 290],
+      ['Taiza', 8000, "Taiza'ya", 350], ['Amino', 9500, "Amino'ya", 430], ['Hamazume', 11900, "Hamazume'ye", 540], ['Kumihama', 16300, "Kumihama'ya", 2300]],
+  },
   { id: 'osaka', name: 'Osaka', soon: true, routeKey: 'simit-martisi-route-osaka', bait: 'simit', after: "Kyoto'yu bitirince açılır", stops: [['Osaka', 0, "Osaka'ya", 0]] },
   { id: 'sapporo', name: 'Sapporo', soon: true, routeKey: 'simit-martisi-route-sapporo', bait: 'simit', after: "Osaka'yı bitirince açılır", stops: [['Sapporo', 0, "Sapporo'ya", 0]] },
 ];

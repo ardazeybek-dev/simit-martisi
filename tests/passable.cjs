@@ -7,7 +7,7 @@ const NPM = path.join(process.env.APPDATA || '', 'npm/node_modules');
 let playwright;
 for (const p of [path.join(NPM, '@playwright/cli/node_modules/playwright'), path.join(NPM, 'playwright'), 'playwright']) { try { playwright = require(p); break; } catch (e) {} }
 const { chromium } = playwright;
-const RUNS = +process.argv[2] || 3, KM = +process.argv[3] || 25, CITIES = (process.argv[4] || 'istanbul,izmir,antalya,mugla,canakkale,trabzon,samsun,rize,mersin,tokyo').split(',');
+const RUNS = +process.argv[2] || 3, KM = +process.argv[3] || 25, CITIES = (process.argv[4] || 'istanbul,izmir,antalya,mugla,canakkale,trabzon,samsun,rize,mersin,tokyo,kyoto').split(',');
 const VLAT = process.env.VLAT !== undefined ? +process.env.VLAT : 17, EDGE = 3.85, FLY_Y = 5.15, OBSK = 0.08, DX = 0.05, DZ = 0.4;
 const SPEED_MAX = 43, clamp = (v, a, b) => Math.max(a, Math.min(b, v)); // hız formülü main.js spdCap ile aynı kalmalı
 const overAt = m => clamp((m - 6500) / 7000, 0, 2), spdCap = m => SPEED_MAX * (1 + 0.16 * Math.min(1.3, overAt(m)));
@@ -56,7 +56,7 @@ function solve(w) {
   const b = await chromium.launch({ args: ['--mute-audio'] });
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   await p.route('**/rest/v1/**', r => r.abort());
-  await p.addInitScript(() => { for (const [k, v] of Object.entries({ 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2026-11-09': '1', 'simit-martisi-tut': 'true', 'simit-martisi-route': '99', 'simit-martisi-route-izmir': '99', ...Object.fromEntries(['antalya', 'mugla', 'canakkale', 'trabzon', 'samsun', 'rize', 'mersin'].map(c => ['simit-martisi-route-' + c, '99'])) })) localStorage.setItem(k, v); });
+  await p.addInitScript(() => { for (const [k, v] of Object.entries({ 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2026-11-09': '1', 'simit-martisi-tut': 'true', 'simit-martisi-route': '99', 'simit-martisi-route-izmir': '99', ...Object.fromEntries(['antalya', 'mugla', 'canakkale', 'trabzon', 'samsun', 'rize', 'mersin', 'tokyo'].map(c => ['simit-martisi-route-' + c, '99'])) })) localStorage.setItem(k, v); });
   p.on('pageerror', e => console.log('PAGEERR', e.message));
   await p.goto(`http://localhost:${process.env.PORT || 8765}/?q=0` + (process.env.QS || ''));
   await p.waitForFunction(() => window.__game && __game.state === 'title', null, { timeout: 30000 });

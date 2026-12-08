@@ -4,7 +4,7 @@
 const path = require('path'), NPM = path.join(process.env.APPDATA || '', 'npm/node_modules');
 let pw; for (const p of [path.join(NPM, '@playwright/cli/node_modules/playwright'), path.join(NPM, 'playwright'), 'playwright']) { try { pw = require(p); break; } catch (e) {} }
 const PORT = +process.env.PORT || 8778, fails = [], ok = (c, m) => { console.log((c ? '  ok  ' : 'FAIL  ') + m); if (!c) fails.push(m); };
-const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2026-11-09': '1', 'simit-martisi-tut': 'true', 'simit-martisi-daily-auto': '"x"', 'simit-martisi-route-mersin': '99' };
+const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2026-11-09': '1', 'simit-martisi-tut': 'true', 'simit-martisi-daily-auto': '"x"', 'simit-martisi-route-mersin': '99', 'simit-martisi-route-tokyo': '99' };
 (async () => {
   const b = await pw.chromium.launch({ args: ['--mute-audio', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
   const ctx = await b.newContext({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, locale: 'tr-TR' }); await ctx.route(/supabase/, r => r.abort());
@@ -70,6 +70,24 @@ const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2
     ok(r.tw.length >= 3 && r.tw[0][0] > 2400 && r.tw.every(([a, b]) => !inZone(a, b)), `tokyo seed ${s}: Tokyo tower at ${r.tw.map(t => t[0]).join(', ')} m, outside the journeys`);
   }
 
+  // 1c) Kyoto's own plan: torii path at 1420 m, bamboo forest at 3160 m; the cherry wind and the deer never fall inside a journey
+  for (let s = 0; s < 3; s++) {
+    const r = await g(() => {
+      __game.setCity('kyoto'); __game.startGame(); __game.setGod(true);
+      const wd = new Set(), dr = new Set();
+      for (let z = -400; z > -2 * 14000; z -= 200) { __game.genTo(z); for (const b of __game.imbats.list) wd.add([Math.round(-b.z0 / 2), Math.round(-b.z1 / 2)].join()); for (const f of __game.flamingos) dr.add(Math.round(-f.z0 / 2)); }
+      return { city: __game.city, zones: __game.zones, stops: __game.stops, turnsAll: __game.turnsPlanned, wd: [...wd].map(t => t.split(',').map(Number)), dr: [...dr] };
+    });
+    const zs = r.zones, inZone = (a, b) => zs.some(z => b > z.m0 - 20 && a < z.m1 + 20);
+    ok(r.city === 'kyoto', `kyoto seed ${s}: city opened (${r.city})`);
+    ok(zs[0] && zs[0].kind === 'torii' && Math.abs(zs[0].m0 - 1420) < 1 && zs[1].kind === 'bambu' && Math.abs(zs[1].m0 - 3160) < 1, `kyoto seed ${s}: fixed spots ${zs.slice(0, 2).map(z => z.kind + '@' + z.m0).join(', ')}`);
+    ok(zs.every(z => r.stops.every(m => m + 18 < z.m0 || m - 18 > z.m1)), `kyoto seed ${s}: no pier inside a zone`);
+    const hit = zs.find(z => r.turnsAll.some(([a, c]) => c > z.m0 - 40 && a < z.m1 + 40));
+    ok(!hit, `kyoto seed ${s}: no turn inside a zone ${hit ? JSON.stringify(hit) : ''}`);
+    ok(r.wd.length >= 3 && r.wd[0][0] > 450 && r.wd[0][0] < 800 && r.wd.every(([a, b]) => !inZone(a, b)), `kyoto seed ${s}: cherry wind at ${r.wd.map(w => w[0]).join(', ')} m, outside the journeys`);
+    ok(r.dr.length >= 3 && r.dr[0] > 950 && r.dr[0] < 1400 && r.dr.every(m => !inZone(m, m + 32)), `kyoto seed ${s}: deer at ${r.dr.join(', ')} m, outside the journeys`);
+  }
+
   // 2) warp into a zone: ?zone=<kind> puts one at 150-750 m, ?at=400 starts inside it
   await page.goto(`http://localhost:${PORT}/?q=0&city=istanbul&zone=${KIND}&at=400`); await ready();
   await g(() => { __game.startGame(); __game.setGod(true); }); await page.waitForTimeout(1500);
@@ -92,7 +110,7 @@ const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2
   ok(Math.abs(out.exp - 1) < 0.02, `exposure back to 1 after the zone (${out.exp})`);
 
   // 5) each journey flown through on autopilot (invincible): its own obstacles are there, simits get eaten, its light inside, sea again after
-  const JOURNEYS = { neon: { kinds: ['otobüse', 'tabelaya'], dark: 0.95 }, shinkansen: { kinds: ['trene', 'kirişe'], dark: 0.8 } };
+  const JOURNEYS = { neon: { kinds: ['otobüse', 'tabelaya'], dark: 0.95 }, shinkansen: { kinds: ['trene', 'kirişe'], dark: 0.8 }, torii: { kinds: ['çite', 'fenere'], dark: 0.95 }, bambu: { kinds: ['bambuya'], dark: 0.85 } };
   for (const [kind, want] of Object.entries(JOURNEYS)) {
     if (process.env.KIND && process.env.KIND !== kind) continue;
     errs.length = 0;
@@ -124,8 +142,9 @@ const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2
     ok(!m.far.some(t => t.includes('Japonya')), `map: Japan has no "coming soon" tag (${m.far.length} far tags)`);
     ok(m.tx > 6 && m.tz < -10, `map: opens on Japan when Tokyo is the city (${m.tx.toFixed(1)}, ${m.tz.toFixed(1)})`);
     ok(!(await pickCard('tokyo')).includes('🔒'), 'map: Tokyo is open after Mersin');
-    ok((await pickCard('kyoto')).includes("Tokyo'yu bitirince açılır"), 'map: Kyoto says it opens after Tokyo');
-    await g(() => { localStorage.removeItem('simit-martisi-route-mersin'); localStorage.removeItem('simit-martisi-city'); });
+    ok(!(await pickCard('kyoto')).includes('🔒'), 'map: Kyoto is open after Tokyo');
+    ok((await pickCard('osaka')).includes("Kyoto'yu bitirince açılır"), 'map: Osaka says it opens after Kyoto');
+    await g(() => { localStorage.removeItem('simit-martisi-route-mersin'); localStorage.removeItem('simit-martisi-route-tokyo'); localStorage.removeItem('simit-martisi-city'); });
     await page.goto(`http://localhost:${PORT}/?q=0`); await ready(); await mapOpen();
     ok(await g(() => __game.mapView.tx < 3), 'map: opens on Turkey while Tokyo is locked');
     await g(() => __game.mapTap('tokyo')); await page.waitForTimeout(150); // Tokyo is off screen here: tap it as if panned there

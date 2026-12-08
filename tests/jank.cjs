@@ -22,7 +22,7 @@ const URL = `http://localhost:${PORT}/?q=0&net=1${process.env.QS || ''}`; // net
 const ROOT = path.join(__dirname, '..');
 const MENU = ['settingsBtn', 'shopBtn', 'wardrobeBtn', 'missionsBtn', 'dailyBtn', 'achBtn', 'boardBtn', 'upsBtn', 'modeBtn'];
 const CLOSE = { shopPanel: 'closeShop', roadPanel: 'closeRoad', missionsPanel: 'closeMissions', achPanel: 'closeAch', upPanel: 'closeUps', boardPanel: 'closeBoard', profilePanel: 'skipName', dailyPanel: 'closeWheel', dayRunPanel: 'closeDayRun', settings: 'closeSettings' };
-const CITIES = process.env.CITIES ? process.env.CITIES.split(',') : ['istanbul', 'izmir', 'antalya', 'mugla', 'canakkale', 'trabzon', 'samsun', 'rize', 'mersin', 'tokyo']; // CITIES=tokyo: only these
+const CITIES = process.env.CITIES ? process.env.CITIES.split(',') : ['istanbul', 'izmir', 'antalya', 'mugla', 'canakkale', 'trabzon', 'samsun', 'rize', 'mersin', 'tokyo', 'kyoto']; // CITIES=tokyo: only these
 const FLY_MS = 20000;
 
 // a returning player: tutorial done, every city unlocked, no name yet

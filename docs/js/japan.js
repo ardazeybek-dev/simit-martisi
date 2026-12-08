@@ -589,6 +589,19 @@ export function deerHeadGeo() {
   });
 }
 
+// ---------------- Kyoto: kiraz ağacı (kiraz rüzgârı) ----------------
+// Kayalık adacıkta çiçek açmış kiraz: eğri gövde, pembe çiçek kümeleri. Orijin adanın ortası, su yüzü y=0
+const BLOSSOM = [0xffc4d6, 0xffb0c8, 0xffd8e4, 0xf7a0bc];
+export function cherryTreeGeo(v = 0) {
+  return once('cherry' + v, () => {
+    const k = new Kit(), r = rng(v * 17 + 5);
+    k.add(new THREE.CylinderGeometry(3.2, 4, 1.2, 8), 0x8a8478, 0, 0.2, 0).add(new THREE.DodecahedronGeometry(1.4, 0), 0x77726a, 2, 0.8, 1.2);
+    k.add(new THREE.CylinderGeometry(0.35, 0.55, 4, 6), 0x4a3428, 0, 2.6, 0, 0, 0, 0.25).add(new THREE.CylinderGeometry(0.25, 0.35, 3, 6), 0x4a3428, -0.9, 5.2, 0, 0, 0, 0.6);
+    for (let i = 0; i < 9; i++) k.add(new THREE.IcosahedronGeometry(1.3 + r() * 1.1, 0), BLOSSOM[Math.floor(r() * 4)], -1.2 + (r() - 0.4) * 4.6, 5.6 + r() * 2.4, (r() - 0.5) * 3.6, r(), r(), 0, 1, 0.8, 1);
+    return k.build();
+  });
+}
+
 // önceden kurulacak çeşitler (main.js preBuild): Tokyo seçilince boşta birer birer
 const tokyoJobs = () => [
   ...TAXI_COLS.map((_, i) => () => taxiGeo(i)), () => busGeo(),
@@ -603,11 +616,11 @@ const tokyoWarm = (vcMat) => [
 ].map(g => new THREE.Mesh(g, vcMat)).concat([0, 1, 2, 3, 4, 5].map(s => new THREE.Mesh(neonSignGeo(s), neonMat)), [0, 1, 2, 3].map(c => new THREE.Mesh(hangSignGeo(c), neonMat)), new THREE.Mesh(rainbowGeo(), vcMat), makeTokyoTower());
 // Kyoto: torii yolu, bambu ormanı, geyikler
 const kyotoJobs = () => [
-  () => toriiGeo('path'), () => toriiGeo('grand'), ...[2, 3, 4, 5, 6].map(w => () => fenceGeo(w)), () => stoneLanternGeo(0), () => stoneLanternGeo(1), () => hillPathGeo(160), () => forestPathGeo(160),
-  ...[0, 1, 2, 3, 4, 5].map(s => () => bambooWallGeo(s)), ...[0, 1, 2].map(s => () => bambooClumpGeo(s)), ...[6, 7, 8].map(n => () => bambooPoleGeo(n)), () => rickshawGeo(), () => deerGeo(), () => deerHeadGeo(),
+  () => toriiGeo('path'), () => toriiGeo('grand'), ...[2, 2.5, 4.5, 6.5].map(w => () => fenceGeo(w)), () => stoneLanternGeo(0), () => stoneLanternGeo(1), () => hillPathGeo(160), () => forestPathGeo(160),
+  ...[0, 1, 2, 3, 4, 5].map(s => () => bambooWallGeo(s)), ...[0, 1, 2].map(s => () => bambooClumpGeo(s)), ...[5, 6, 7].map(n => () => bambooPoleGeo(n)), () => rickshawGeo(), () => deerGeo(), () => deerHeadGeo(), () => cherryTreeGeo(0), () => cherryTreeGeo(1),
 ];
 const kyotoWarm = (vcMat) => [
-  toriiGeo('path'), toriiGeo('grand'), fenceGeo(4), stoneLanternGeo(0), stoneLanternGeo(1), hillPathGeo(160), forestPathGeo(160), ...[0, 1, 2, 3, 4, 5].map(bambooWallGeo), ...[0, 1, 2].map(bambooClumpGeo), bambooPoleGeo(7), rickshawGeo(), deerGeo(), deerHeadGeo(),
+  toriiGeo('path'), toriiGeo('grand'), fenceGeo(2), fenceGeo(4.5), fenceGeo(6.5), stoneLanternGeo(0), stoneLanternGeo(1), hillPathGeo(160), forestPathGeo(160), ...[0, 1, 2, 3, 4, 5].map(bambooWallGeo), ...[0, 1, 2].map(bambooClumpGeo), bambooPoleGeo(7), rickshawGeo(), deerGeo(), deerHeadGeo(), cherryTreeGeo(0), cherryTreeGeo(1),
 ].map(g => new THREE.Mesh(g, vcMat));
 // şehre göre: yalnız o şehrin maketleri kurulur ve ısıtılır
 export const japanJobs = (id) => (id === 'kyoto' ? kyotoJobs() : tokyoJobs());

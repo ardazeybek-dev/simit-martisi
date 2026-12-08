@@ -5,7 +5,7 @@ import { CITIES, cityOf } from './cities.js';
 import { pickWeather, weatherOk, setWeatherFx, updateWeatherFx } from './weather.js';
 import { initShipLights, addShipLights, tickShipLights, tickLamps } from './shiplights.js';
 import { commonGeoJobs, regattaGeo, setHeldSimit, syncBatches, goldMat, makeGull, RIVAL_POP, setKiteGlow, flapGull, makeSimit, makePerson, ferryGeo, FERRY_TYPES, pickFerryType, MAST, FLAG, flagMat, makeKite, BUOY, makeChevron, makeSimitBoat, makeSimitPiece, makeFishingBoat, makeSailboat, makeYacht, makeCruise, cargoGeo, tankerGeo, animCrowd, makeMaiden, BENCH, DOLPHIN, BRIDGE, BRIDGE_Y, bridgeMat, ROD_TIP, FISHERS, FLINE, flineMat, BOBBER, FISH, BIN, BIN_LID, CRATES, ROPE, CAT, SALON_LEN, SALON_GAP, SALON_TOP, salonGeo, glassMat, makePowerUp, makeShieldOrb, POWER, ICON_SVG, DECK, GEO, COSTUMES, COSTUME_SVG, dressGull, paintGull, PIER, LIGHTHOUSE, makeStopGate, warmPeople, setBait, TITLE_SETS, SIMITCI_LOOK, makeSimitCart, makeSimitStand, makePirateShip, PIRATE_GATE, PIRATE_GAP, makeFalls, makeDiveSite, makeWindmill, CUP_JIB, fallsMat, BEACH_COLS, umbrellaGeo, SUNBED, makeBeach, makeRegattaBoat, REGATTA_COLS, REGATTA_BOX, MARK, BALLOONS, BALLOON_COLS, KORDON, MARINA, FLAMINGO, FLAMINGO_FLY, flamingoWing, shoalGeo, SPEEDBOAT, chuteGeo, ROPE_UNIT, ropeMat, PENNANT, makeCarFerry, FERRY_GATE, FERRY_GAP, bridge15Geo, cradleGeo, rope15Geo, BR15_RZ, CRADLE_HW, ROPE15_HW, truvaGeo, TRUVA_LEGS, TRUVA_LEG_R, TRUVA_TOP, WAVE_GATE, WAVE_GAP, makeWave, telLineGeo, cabinGeo, basketGeo, TEL_Y, TEL_SLOPE, TEL_HANG, TEL_PX, BASKET_Y, HORON_LEN, HORON_DECK, horonBoatGeo, horonDancerGeo, MENDIL_ARM, makeHoronThrower, makeKemenceci, KEMENCE, girgirGeo, GIRGIR_RING, hamsiGeo, BANDIRMA_GATE, BANDIRMA_GAP, BANDIRMA_DECK, makeBandirma, deltaBird, reedbedGeo, IRMAK_LEN, riverBankGeo, driftGeo, VINC_PX, VINC_Y, VINC_JIB, CONT_Y, CONT_HOOK, vincGeo, trolleyGeo, containerGeo, CONT_COLS, makeDocker, turtleGeo, TURTLE_FLIP, hivesGeo, HONEY, BEE, gliderGeo, MAVNA_DECK, MAVNA_GATE, MAVNA_GAP, makeMavna, makeKule, KULE_H, KULE_QR, KULE_RING_TEX, KULE_CHASE_TEX, kuleRingMat, kuleLedMat, runwayGeo, RUNWAY_LEN, RUNWAY_X, planeGeo, PLANE_LEN, PLANE_EXH, planeGlowMat, PLANE_GLOW, kaleGeo, kaleFadeMats, KALE_HZ, KALE_FLOOR, KALE_TOP, KALE_MERLON, KALE_GATE, KALE_T, colGeo, colonnadeGeo, COL_FALL, COL_SLOT, COL_SLOTS, COL_X, COL_R, COL_PIV, COL_FL, NAR_COLS, narBoatGeo, crateStackGeo, citrusRingGeo, NAR_LOOKS } from './models.js';
-import { toriiGeo, fenceGeo, stoneLanternGeo, hillPathGeo, forestPathGeo, bambooWallGeo, bambooClumpGeo, bambooPoleGeo, rickshawGeo, deerGeo, deerHeadGeo, DEER_NECK, PATH_HW, TORII_X, TORII_H, FENCE_H, LANTERN, CLUMP_R, POLE_Y, RICK, rainbowGeo, makeTokyoTower, maxTrainGeo, gantryGeo, GANTRY, SHINK_X, SHINK_W, SHINK_CAR, SHINK_TOP, SHINK_TALL, CAT_MAST_X, neonMat, neonSignGeo, japanJobs, japanWarm, streetGeo, zebraGeo, hangSignGeo, STREET_LANES, BLOCK_X, HANG, TAXI, BUS, TAXI_COLS, neonBlockH, taxiGeo, busGeo, neonBlockGeo, crowdGeo, shinkansenGeo, railBedGeo, catenaryGeo, tunnelGeo, portalGeo, seaWallGeo } from './japan.js';
+import { cherryTreeGeo, toriiGeo, fenceGeo, stoneLanternGeo, hillPathGeo, forestPathGeo, bambooWallGeo, bambooClumpGeo, bambooPoleGeo, rickshawGeo, deerGeo, deerHeadGeo, DEER_NECK, PATH_HW, TORII_X, TORII_H, FENCE_H, LANTERN, CLUMP_R, POLE_Y, RICK, rainbowGeo, makeTokyoTower, maxTrainGeo, gantryGeo, GANTRY, SHINK_X, SHINK_W, SHINK_CAR, SHINK_TOP, SHINK_TALL, CAT_MAST_X, neonMat, neonSignGeo, japanJobs, japanWarm, streetGeo, zebraGeo, hangSignGeo, STREET_LANES, BLOCK_X, HANG, TAXI, BUS, TAXI_COLS, neonBlockH, taxiGeo, busGeo, neonBlockGeo, crowdGeo, shinkansenGeo, railBedGeo, catenaryGeo, tunnelGeo, portalGeo, seaWallGeo } from './japan.js';
 import { chunks, flats, sparkle, sparkPts, puff, updateSpeedLines, updateFx, clearFx, popText } from './fx.js';
 import { audio, sfx } from './audio.js';
 import { map, bindMapInput, mapDraw, mapHome, mapZoom, buildCities, mapSelect, mapState, mapReveal, buildFar } from './worldmap.js';
@@ -654,8 +654,11 @@ function spawnTurn(tn) {
 // itilir, ortadan ve uzaktan geçen hafif. Akıntı düzensiz kabarır (değirmen nefesi gibi rastgele güç ve süre): köpük ve saz hızlanınca itiş geliyor. ?irmak → hemen gelir
 const IMBAT_SOON = QS.has('imbat'), MILL_SOON = QS.has('degirmen'), AKINTI_SOON = QS.has('akinti'), IRMAK_SOON = QS.has('irmak');
 const IMBAT_PUSH = 2.4, IMBAT_LEN = 70, AKINTI_LEN = 112;
+// Kyoto (city.sakura): kiraz rüzgârı, aynı şerit. Rüzgârüstü kıyıda kayalık adacıklarda çiçekli kiraz ağaçları; çizgiler pembe, rüzgârla kiraz yaprakları uçuşur. ?sakura → hemen gelir
+const SAKURA_SOON = QS.has('sakura');
 const STREAK = new THREE.PlaneGeometry(5, 0.42).rotateX(-Math.PI / 2);
 const streakMat = new THREE.MeshBasicMaterial({ map: canvasTex(64, 4, g => { const r = g.createLinearGradient(0, 0, 64, 0); r.addColorStop(0, 'rgba(255,255,255,0)'); r.addColorStop(0.65, 'rgba(255,255,255,1)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 4); }), transparent: true, opacity: 0.8, depthWrite: false });
+const sakuraStreakMat = streakMat.clone(); sakuraStreakMat.color.set(0xffa8c4); // kiraz rüzgârı: aynı doku, pembe
 // girdap: köpük kolları sarmal çizen saydam disk (bir kez kurulur, her akıntıda aynı malzeme)
 const SWIRL = new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2);
 const swirlMat = new THREE.MeshBasicMaterial({ map: canvasTex(128, 128, g => {
@@ -687,6 +690,7 @@ const irProf = (b, x) => 0.3 + 1.05 * smooth01(-EDGE - 2, EDGE + 1, -b.dir * x);
 let imbats = [], imbatZ = 0, imbatW = 0;
 function spawnImbat() {
   if (city.ucak) { spawnUcak(); return; }
+  if (city.zones && zoneNear(genZ, 200)) { spawnGap(false); return; } // uzun yolculuğa denk geldi: yolculuktan sonraya kayar
   const ak = !!city.akinti, ir = !!city.irmak, len = ak ? AKINTI_LEN : ir ? IRMAK_LEN : IMBAT_LEN, z0 = genZ, z1 = z0 - len, zm = (z0 + z1) / 2, dir = pick([-1, 1]);
   const flow = z => (ak && z < zm ? -dir : dir); // akıntıda girdabın ötesinde yön tersine döner
   const g = new THREE.Group(); scene.add(g);
@@ -697,6 +701,11 @@ function spawnImbat() {
     for (let z = z0 - rand(6, 14), n = 0; z > z1 + 4 && n < 3; z -= rand(20, 30), n++) {
       const m = makeWindmill(); m.position.set(sd * (LANE + rand(5.8, 7.2)), 0, z); m.rotation.y = (sd < 0 ? Math.PI : 0) + sd * rand(0.55, 0.85); g.add(m); mills.push(m.userData.sails); // kanatlar şeride ve gelen martıya dönük (yandan bıçak gibi görünmesin)
     }
+  }
+  if (city.sakura) { // rüzgârüstü kıyıda kiraz ağaçları (kayalık adacıklarda), aralıkları düzensiz
+    const sd = -dir;
+    decor = decor.filter(d => (d.z < z0 + 12 && d.z > z1 - 12 && d.mesh.position.x * sd > 5.5 ? (scene.remove(d.mesh), false) : true));
+    for (let z = z0 - rand(6, 14), n = 0; z > z1 + 4 && n < 3; z -= rand(20, 30), n++) { const m = new THREE.Mesh(cherryTreeGeo(n % 2), vcMat); m.position.set(sd * (LANE + rand(5.5, 7)), 0, z); m.rotation.y = rand(0, 6); m.castShadow = true; g.add(m); }
   }
   let bank = null, plume = null;
   const drifts = [];
@@ -710,7 +719,7 @@ function spawnImbat() {
   }
   const streaks = [];
   for (let i = 0; i < (ir ? 30 : 70); i++) {
-    const m = new THREE.Mesh(STREAK, streakMat); m.position.set(rand(-16, 16), 0.5, rand(z1 - 4, z0 + 4)); m.scale.set(rand(0.6, 1.6) * (ir ? 0.7 : 1), 1, rand(0.7, 1.3));
+    const m = new THREE.Mesh(STREAK, city.sakura ? sakuraStreakMat : streakMat); m.position.set(rand(-16, 16), 0.5, rand(z1 - 4, z0 + 4)); m.scale.set(rand(0.6, 1.6) * (ir ? 0.7 : 1), 1, rand(0.7, 1.3));
     const sd = flow(m.position.z);
     if (sd < 0) m.rotation.y = Math.PI;
     g.add(m); streaks.push({ m, v: rand(7, 12), sd });
@@ -726,8 +735,8 @@ function spawnImbat() {
     s.vx = sd * rand(2.6, 4); s.spin = sd * rand(3, 6); sims.push(s);
   }
   if (difficulty() > 0.8) addRival(z0 - (ak ? rand(20, len / 2 - 12) : rand(26, IMBAT_LEN - 18)), dir * rand(2.2, 3.2), rand(0.4, 0.9), undefined, z0 - 4); // rüzgâraltında bekleyen martı
-  imbats.push({ g, z0, z1, dir, streaks, sims, felt: false, mills, gust: city.mill || ir ? { k: 0.4, to: 0.4, hold: 0, hit: false } : null, zm: ak ? zm : null, swirl, flipped: false, bank, plume, drifts });
-  imbatZ = z1 - (ak || ir ? rand(900, 1300) : rand(700, 1100)) * (city.oldK || 1);
+  imbats.push({ g, z0, z1, dir, streaks, sims, felt: false, sakura: !!city.sakura, mills, gust: city.mill || ir ? { k: 0.4, to: 0.4, hold: 0, hit: false } : null, zm: ak ? zm : null, swirl, flipped: false, bank, plume, drifts });
+  imbatZ = z1 - (city.sakura ? rand(1500, 2000) : ak || ir ? rand(900, 1300) : rand(700, 1100)) * (city.oldK || 1); // kiraz rüzgârı ~0,75-1 km'de bir
   genZ = z1;
 }
 function updateImbat(dt, gz) {
@@ -752,6 +761,7 @@ function updateImbat(dt, gz) {
     const pf = b.bank ? x => irProf(b, x) : () => 1; // ırmakta köpük, saz ve simit kıyıya yakınken hızlı, karşıda yavaş akar
     for (const s of b.streaks) { const p = s.m.position; p.x += s.sd * s.v * k * pf(p.x) * dt; if (p.x * s.sd > 17) p.x -= s.sd * 34; p.y = waveAt(p.x, p.z, t) + 0.18; } // dalgaya oturur
     if (b.bank) plumeTick(b, k, gz, dt);
+    if (b.sakura && gz < b.z0 + 90 && gz > b.z1 - 10 && Math.random() < dt * 22) steam(-b.dir * rand(4, 12), rand(5, 9), gz - rand(4, 40), b.dir * rand(5, 8) * k, -rand(0.4, 0.9), 0, rand(0.1, 0.17), rand(1.6, 2.4), pick(PETALS)); // kiraz yaprakları rüzgârla şeridi geçer
     if (b.swirl) { const w = b.swirl; w.rotation.y += b.dir * dt * 2.2; w.position.y = waveAt(w.position.x, w.position.z, t) + 0.24; } // girdap döner, dalgayla kalkıp iner
     for (const s of b.sims) if (!s.taken && !s.pulled && gz - s.z < 30) { s.x = clamp(s.x + s.vx * k * pf(s.x) * dt, -EDGE + 0.4, EDGE - 0.4); s.mesh.position.x = s.x; // rüzgâraltı kenarda durur: şeridin dışına savrulup yakalanamaz olmasın
       s.mesh.rotation.z += s.spin * dt; }
@@ -1418,8 +1428,13 @@ function updateBalloons(dt, gz) {
 // Samsun (city.delta): aynı kalıp, Kızılırmak deltası. Sığlık yerine sazlık öbekleri; sürü leylek (beyaz, kara uçuş tüyü, uzun kırmızı gaga) ve gri balıkçıl.
 // Leylek kalkınca birkaç kez çırpar, sonra kanatlarını açıp süzülür (çırpma ve süzülme süreleri rastgele); balıkçıl ağır ve derin çırpar. Bonus flamingodaki gibi. ?delta → hemen gelir
 const FLAMINGO_SOON = QS.has('flamingo'), DELTA_SOON = QS.has('delta');
+// Kyoto (city.geyik): aynı kalıp, Nara geyikleri. Kumsal adacıklarda geyik sürüsü otlar; martı yaklaşınca geyik başını eğip selam verir.
+// Selam verirken yanından geçen bonus alır (flamingodaki gibi), kombo süresi tazelenir; çarpmak yok. ?geyik → hemen gelir
+const GEYIK_SOON = QS.has('geyik');
 let flamFlocks = [], flamingoZ = 0;
 function spawnFlamingos() {
+  if (city.zones && zoneNear(genZ, 200)) { spawnGap(false); return; } // uzun yolculuğa denk geldi: yolculuktan sonraya kayar
+  if (city.geyik) { spawnDeer(); return; }
   const dl = !!city.delta, z0 = genZ, len = 64, fz = z0 - len / 2;
   decor = decor.filter(d => (Math.abs(d.z - fz) < len / 2 + 6 && Math.abs(d.mesh.position.x) > 5.5 ? (scene.remove(d.mesh), false) : true));
   const g = new THREE.Group(); scene.add(g);
@@ -1451,6 +1466,7 @@ function updateFlamingos(dt, gz) {
   const gp = gull.position;
   for (const fl of flamFlocks) {
     if (fl.z1 > gz + 30 || fl.z0 < gz - 300) continue;
+    if (fl.deer) { deerTick(fl, dt, gz); continue; }
     for (const b of fl.birds) {
       const p = b.g.position;
       if (b.u < 0) { // ayakta: düzensiz baş sallama, ara sıra yana dönme
@@ -1484,6 +1500,55 @@ function updateFlamingos(dt, gz) {
         vibrate(10); flashScore('dolph');
         flats.emit(tmp2.set(p.x, wy, p.z), 8, { speed: 3, life: 1.1, size: 0.3, color: fl.delta ? (b.sp ? [0xb8bec4, 0x8f969e, 0xffffff] : [0xffffff, 0xf2f0ea, 0x2a2a2e]) : [0xf7a1b5, 0xec7c9b, 0xffffff], gravity: 1.5, drag: 2.4, flutter: 5 });
       }
+    }
+  }
+}
+// Nara geyikleri (Kyoto): flamingo sürüsünün yerinde, kumsal adacıklarda. Şeridin içindekiler gelen martıya dönük durur
+function spawnDeer() {
+  const z0 = genZ, len = 64, fz = z0 - len / 2;
+  decor = decor.filter(d => (Math.abs(d.z - fz) < len / 2 + 6 && Math.abs(d.mesh.position.x) > 5.5 ? (scene.remove(d.mesh), false) : true));
+  const g = new THREE.Group(); scene.add(g);
+  for (const [sx, dz, w, l] of [[-1, rand(-8, 8), rand(6, 8), rand(14, 20)], [1, rand(-8, 8), rand(6, 8), rand(14, 20)]]) {
+    const m = new THREE.Mesh(shoalGeo(), vcMat); m.position.set(sx * rand(8, 10), 0, fz + dz); m.scale.set(w, 1, l); m.receiveShadow = true; g.add(m);
+  }
+  const pts = []; let x = rand(-1.5, 1.5);
+  for (let z = z0 - 6; z > z0 - len + 4; z -= 3.4) { addSimit(x, FLY_Y, z, false, THROW_ON); pts.push([x, z]); x = clamp(x + rand(-1.4, 1.4), -THROW_X, THROW_X); }
+  const deer = [], nd = 10 + ((Math.random() * 4) | 0);
+  for (let i = 0; i < nd; i++) {
+    const z = z0 - rand(8, len - 6), near = i < nd * 0.6, bx = near ? rand(-LANE + 0.6, LANE - 0.6) : pick([-1, 1]) * rand(LANE + 1.5, 11);
+    const dg = new THREE.Group(); dg.position.set(bx, 0.1, z); dg.rotation.y = near ? Math.PI + rand(-0.6, 0.6) : rand(0, 6);
+    if (near) { const s = new THREE.Mesh(shoalGeo(), vcMat); s.scale.set(rand(2.2, 2.8), 1, rand(2.8, 3.4)); s.position.set(bx, 0, z); s.receiveShadow = true; g.add(s); } // geyiğin kumsalı
+    const body = new THREE.Mesh(deerGeo(), vcMat); body.castShadow = true; dg.add(body);
+    const head = new THREE.Mesh(deerHeadGeo(), vcMat); head.position.set(0, DEER_NECK.y, DEER_NECK.z); head.castShadow = true; dg.add(head);
+    dg.scale.setScalar(rand(1.15, 1.35)); g.add(dg);
+    deer.push({ g: dg, head, z, u: -1, lead: rand(0.4, 0.7), ph: Math.random() * 6, got: false, rz: 0 });
+  }
+  flamFlocks.push({ g, z0, z1: z0 - len, birds: deer, n: 0, deer: true });
+  flamingoZ = z0 - len - rand(2300, 2900); // 1,15-1,45 km
+  genZ = z0 - len;
+}
+const DEER_BOW = 1.3; // selamın süresi (sn): eğilir, bekler, kalkar
+function deerTick(fl, dt, gz) {
+  const gp = gull.position;
+  for (const b of fl.birds) {
+    const p = b.g.position;
+    if (b.u < 0) { // otlar: baş ara sıra yere iner
+      b.head.rotation.x = -Math.max(0, Math.sin(t * 0.6 + b.ph) + Math.sin(t * 1.7 + b.ph * 3) * 0.5 - 0.6) * 0.9;
+      if (gz - b.z < speed * b.lead && (state === 'play' || state === 'title')) b.u = 0;
+      continue;
+    }
+    if (b.u > DEER_BOW + 0.5) continue;
+    b.u += dt;
+    const k = Math.sin(Math.PI * clamp(b.u / DEER_BOW, 0, 1)); // selam: baş öne eğilir, gövde hafif öne yatar
+    b.head.rotation.x = -1.05 * k; b.g.rotation.x = 0.12 * k;
+    const wy = p.y + 2.2, rz = gz - p.z, crossed = b.rz > 0 && rz <= 0; b.rz = rz;
+    if (!b.got && b.u < DEER_BOW && state === 'play' && Math.abs(gp.x - p.x) < 3.2 && (crossed || Math.abs(rz) < 1.2)) {
+      b.got = true; fl.n++;
+      points += 5 * mult();
+      if (combo > 0) comboT = comboT0();
+      if (fl.n === 1) sfx.near();
+      vibrate(10); flashScore('dolph');
+      flats.emit(tmp2.set(p.x, wy, p.z), 8, { speed: 3, life: 1.1, size: 0.3, color: [0xffc4d6, 0xffd8e4, 0xffffff], gravity: 1.5, drag: 2.4, flutter: 5 });
     }
   }
 }
@@ -2547,14 +2612,14 @@ const bambuSegs = {
   poles(u, z0, len, d) { // devrilmiş bambular: bir yandan uzanır, açıklık öbür yanda; yan çoğu kez değişir
     let z = z0 - 12, side = pick([-1, 1]);
     while (z > z0 - len + 6) {
-      const pl = pick([6, 7, 8]), m = new THREE.Mesh(bambooPoleGeo(pl), vcMat);
+      const pl = pick([5, 6, 7]), m = new THREE.Mesh(bambooPoleGeo(pl), vcMat);
       m.position.set(side * (PATH_HW + 0.2), BAMBU_Y, z); if (side > 0) m.rotation.y = Math.PI; m.castShadow = true; u.obj.add(m);
       const inner = side * (PATH_HW + 0.2 - pl);
       obstacles.push({ x: (side * (PATH_HW + 0.2) + inner) / 2, z, hw: pl / 2, hd: 0.4, top: BAMBU_Y + POLE_Y + 0.45, kind: 'bambuya', passed: false });
       addSimit(-side * 2.6, FLY_Y, z, !!goldRoll(0.035));
-      const gap = rand(15, 20) - Math.min(d, 2) * 1.2;
+      const flip = Math.random() < 0.7, gap = (flip ? rand(19, 24) : rand(14, 18)) - Math.min(d, 2) * 1.2; // yan değişirse martı şeridi boydan geçer: daha çok yer
       addSimit(0, FLY_Y, z - gap / 2, false);
-      side = Math.random() < 0.7 ? -side : side; z -= gap;
+      if (flip) side = -side; z -= gap;
     }
   },
   rickshaw(u, z0, len, d) { // aynı yöne yavaş giden çekçekler: üstlerinde simit; zorlukta boş şeritte bambu öbeği
@@ -2993,7 +3058,7 @@ function resetWorld(newWeather = true, at = AT_M) {
   seedAt('w'); genN = 0; turnN = 0;
   clearWorld(); genZ = -8; segCount = 0; convoy = longSea = false; lastGap = ''; lastPw = ''; sceneryZ = 10; maidenZ = city.maiden ? rand(-500, -300) : -Infinity; cruiseZ = rand(-120, -40); anchorZ = rand(-60, -10);
   bridgeZ = !(city.bridges || city.kopru || city.gokkusagi) ? -Infinity : BRIDGE_SOON || KOPRU_SOON || GOKKUSAGI_SOON ? -90 : city.gokkusagi ? -rand(1700, 1900) : city.kopru ? -rand(2650, 2850) : -rand(1150, 1450); // ilk köprü Karaköy'den sonra, 1915 Köprüsü Köprübaşı'ndan önce (~1,35 km)
-  imbatZ = !(city.imbat || city.mill || city.akinti || city.irmak || city.ucak) ? -Infinity : IMBAT_SOON || MILL_SOON || AKINTI_SOON || IRMAK_SOON || UCAK_SOON ? -90 : city.ucak ? -rand(1050, 1250) : city.mill ? -rand(3000, 3200) : city.akinti ? -rand(1350, 1550) : city.irmak ? -rand(1400, 1600) : -rand(800, 1000); // ilk imbat Göztepe'den sonra, ilk değirmenler ~0,65-0,75 km, ilk akıntı ~0,7 km, Kızılırmak ağzı ~0,7-0,8 km (Samsun'un ilk özelliği), kalkan uçak ~0,55-0,6 km (Rize'nin ilk özelliği)
+  imbatZ = !(city.imbat || city.mill || city.akinti || city.irmak || city.ucak || city.sakura) ? -Infinity : IMBAT_SOON || MILL_SOON || AKINTI_SOON || IRMAK_SOON || UCAK_SOON || SAKURA_SOON ? -90 : city.sakura ? -rand(1150, 1350) : city.ucak ? -rand(1050, 1250) : city.mill ? -rand(3000, 3200) : city.akinti ? -rand(1350, 1550) : city.irmak ? -rand(1400, 1600) : -rand(800, 1000); // ilk imbat Göztepe'den sonra, ilk değirmenler ~0,65-0,75 km, ilk akıntı ~0,7 km, Kızılırmak ağzı ~0,7-0,8 km (Samsun'un ilk özelliği), kalkan uçak ~0,55-0,6 km (Rize'nin ilk özelliği)
   pirateZ = !(city.pirate || city.gulet || city.feribot || city.dalga || city.mavna) ? -Infinity : PIRATE_SOON || GULET_SOON || FERRY_SOON || DALGA_SOON || MAVNA_SOON ? -90 : city.dalga ? -rand(2400, 2600) : city.mavna ? -rand(1650, 1850) : city.gulet ? -rand(2600, 2800) : city.feribot ? -rand(950, 1150) : -rand(1050, 1300); // ilk korsan teknesi Kaleiçi'nden sonra, ilk gulet / feribot ~0,5 km (şehrin ilk özelliği), ilk dalga ~1,25 km, ilk çay mavnası ~0,85-0,9 km
   hamsiZ = !city.hamsi ? -Infinity : HAMSI_SOON ? -90 : -rand(1420, 1600); // ilk hamsi sürüsü ~0,71-0,8 km (Trabzon'un ilk özelliği; balık şansı 700 m'den sonra)
   horseZ = !(city.truva || city.bandirma || city.kale) ? -Infinity : TRUVA_SOON || BANDIRMA_SOON || KALE_SOON ? -90 : city.kale ? -rand(2250, 2450) : -rand(1950, 2200); // ilk Truva Atı / Bandırma Vapuru ~1-1,1 km
@@ -3001,7 +3066,7 @@ function resetWorld(newWeather = true, at = AT_M) {
   beachZ = !(city.beach || city.horon || city.narenciye) ? -Infinity : BEACH_SOON || HORON_SOON || NAR_SOON ? -90 : city.narenciye ? -rand(1550, 1750) : city.horon ? -rand(1950, 2150) : -rand(550, 750); // ilk plaj Konyaaltı açıklarında, ilk horon teknesi ~1-1,1 km
   balloonZ = !city.balloons ? -Infinity : BALLOON_SOON ? -90 : city.marina ? -rand(700, 900) : -rand(1000, 1300); // ilk balonlar ~0,5-0,65 km (Kordon), Muğla'da ~0,35-0,45 km (ilk özellik)
   regattaZ = !(city.regatta || city.cup) ? -Infinity : REGATTA_SOON || CUP_SOON ? -90 : city.cup ? -rand(4000, 4300) : -rand(2500, 2800); // ilk yarış ~1,25-1,4 km (Bodrum Cup ~1,15-1,3 km)
-  flamingoZ = !(city.flamingo || city.delta) ? -Infinity : FLAMINGO_SOON || DELTA_SOON ? -90 : city.delta ? -rand(2450, 2650) : -rand(1700, 2000); // ilk flamingolar ~0,85-1 km: İzmir'in dört özelliği de ilk 1,4 km'de görünsün; delta kuşları ~1,25 km
+  flamingoZ = !(city.flamingo || city.delta || city.geyik) ? -Infinity : FLAMINGO_SOON || DELTA_SOON || GEYIK_SOON ? -90 : city.geyik ? -rand(2150, 2350) : city.delta ? -rand(2450, 2650) : -rand(1700, 2000); // ilk flamingolar ~0,85-1 km: İzmir'in dört özelliği de ilk 1,4 km'de görünsün; delta kuşları ~1,25 km
   chuteZ = !(city.parasail || city.teleferik || city.vinc || city.sutun) ? -Infinity : PARA_SOON || TELE_SOON || VINC_SOON || SUTUN_SOON ? -90 : city.sutun ? -rand(1050, 1250) : city.teleferik || city.vinc ? -rand(2900, 3100) : -rand(1800, 2200); // ilk paraşüt ~0,9-1,1 km, ilk teleferik / liman vinci ~1,5 km
   turtleZ = !city.caretta ? -Infinity : TURTLE_SOON ? -90 : -rand(1100, 1250); // Muğla: ilk kaplumbağalar ~0,55-0,6 km
   gliderZ = !city.yamac ? -Infinity : GLIDER_SOON ? -90 : -rand(1550, 1700); // ilk yamaç paraşütü ~0,8 km
