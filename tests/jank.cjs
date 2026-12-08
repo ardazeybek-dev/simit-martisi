@@ -90,8 +90,9 @@ const LIMIT = +process.env.LIMIT || PH.limit;
     for (const c of CITIES) {
       await label('map → ' + c);
       await g(() => document.getElementById('cityPick').click()); await page.waitForTimeout(1200);
-      await page.click(`.map-lbl[data-pick="${c}"]`, { force: true }).catch(() => {}); await page.waitForTimeout(600);
+      await g(id => window.__game.mapTap(id), c); await page.waitForTimeout(600); // tap like a player; the label may sit off screen (the map opens on the selected city's island)
       await page.click('#mapGo', { force: true }).catch(() => {}); await page.waitForTimeout(+process.env.WAIT || 3500);
+      const got = await g(() => window.__game.city); if (got !== c) throw new Error(`map did not pick ${c} (flying ${got})`);
       await label('flight ' + c); await g(() => window.__game.startGame()); await page.waitForTimeout(12000);
       await label('over ' + c); await g(() => { document.getElementById('pauseBtn').click(); document.getElementById('quitBtn').click(); }); await page.waitForTimeout(1500);
       await g(() => document.getElementById('homeBtn').click()).catch(() => {}); await page.waitForTimeout(1500);
