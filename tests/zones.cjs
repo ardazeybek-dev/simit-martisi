@@ -21,7 +21,7 @@ const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2
   const geo = await g(async () => {
     const J = await import('/js/japan.js'), calls = {
       taxiGeo: [0, 1, 2, 3], busGeo: [undefined], neonBlockGeo: [0, 1, 2, 3, 4, 5], neonSignGeo: [0, 1, 2, 3, 4, 5], crowdGeo: [12, 20],
-      shinkansenGeo: [1, 4, 8], railBedGeo: [160], catenaryGeo: [undefined], tunnelGeo: [120], portalGeo: ['tunnel', 'neon'], seaWallGeo: [160], streetGeo: [160], zebraGeo: [undefined], hangSignGeo: [0, 1, 2, 3], maxTrainGeo: [4, 6], gantryGeo: [0, 1, 2],
+      shinkansenGeo: [1, 4, 8], railBedGeo: [160], catenaryGeo: [undefined], tunnelGeo: [120], portalGeo: ['tunnel', 'neon'], seaWallGeo: [160], streetGeo: [160], zebraGeo: [undefined], hangSignGeo: [0, 1, 2, 3], maxTrainGeo: [4, 6], gantryGeo: [0, 1, 2], toriiGeo: ['path', 'grand'], fenceGeo: [2, 4, 6], stoneLanternGeo: [0, 1], hillPathGeo: [160], forestPathGeo: [160], bambooWallGeo: [0, 3, 5], bambooClumpGeo: [0, 1, 2], bambooPoleGeo: [6, 8], rickshawGeo: [undefined], deerGeo: [undefined], deerHeadGeo: [undefined],
     }, out = {};
     for (const [fn, vars] of Object.entries(calls)) {
       if (typeof J[fn] !== 'function') { out[fn] = 'missing'; continue; }

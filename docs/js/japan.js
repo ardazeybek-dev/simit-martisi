@@ -403,15 +403,212 @@ export function makeTokyoTower() {
   return g;
 }
 
+// ---------------- Kyoto: Torii kapıları yolu ----------------
+// Yol: taş döşeme x ±PATH_HW, iki yanda yükselen yeşil yamaç ve akçaağaç kümeleri. Üstü y=0, z 0..-len.
+// Kapılar z=0'da, yüzü +z. Direkler şeridin dışında (x ±TORII_X); kirişler kameranın üstünde (martı tünelden geçer gibi).
+export const PATH_HW = 6.2, TORII_X = 5.5, TORII_H = 12.4;
+const VERM = 0xe0452a, VERM_D = 0xb53420, BLK = 0x242226, STONE = 0x9c978c;
+export function toriiGeo(kind = 'path') {
+  return once('torii' + kind, () => {
+    const k = new Kit(), gr = kind === 'grand', X = gr ? 9.4 : TORII_X, H = gr ? 17 : TORII_H, r = gr ? 0.85 : 0.42;
+    for (const s of [-1, 1]) {
+      k.add(new THREE.CylinderGeometry(r * 0.9, r, H, 10), VERM, s * X, H / 2, 0)
+        .add(new THREE.CylinderGeometry(r * 1.25, r * 1.35, 0.9, 10), BLK, s * X, 0.45, 0);                 // direk ayağı (siyah)
+    }
+    const W = X * 2 + (gr ? 5 : 2.4);
+    k.add(new THREE.BoxGeometry(X * 2 + r * 2.4, gr ? 0.9 : 0.5, gr ? 0.9 : 0.46), VERM, 0, H - (gr ? 2.6 : 1.6), 0)   // nuki: alt kiriş
+      .add(new THREE.BoxGeometry(W, gr ? 1.1 : 0.62, gr ? 1.3 : 0.7), VERM, 0, H - 0.2, 0)                        // kasagi altı
+      .add(new THREE.BoxGeometry(W + 0.6, gr ? 0.6 : 0.34, gr ? 1.5 : 0.8), BLK, 0, H + (gr ? 0.6 : 0.3), 0);   // kasagi: siyah tepe
+    for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(gr ? 2 : 1.1, gr ? 0.7 : 0.4, gr ? 1.52 : 0.82), BLK, s * (W / 2 + 0.1), H + (gr ? 0.85 : 0.44), 0, 0, 0, s * 0.16); // uçlar hafif kalkık
+    k.add(new THREE.BoxGeometry(gr ? 0.7 : 0.36, gr ? 1.6 : 0.9, gr ? 0.95 : 0.5), BLK, 0, H - (gr ? 1.4 : 0.9), 0); // gakuzuka (ortadaki dikme)
+    if (gr) k.add(new THREE.BoxGeometry(2.6, 3.4, 0.3), BLK, 0, H - 2.6, 0.6).add(new THREE.BoxGeometry(2.2, 3, 0.32), 0xd9b03a, 0, H - 2.6, 0.62); // yazısız levha
+    return k.build();
+  });
+}
+// dar kapının yanını kapatan ahşap çit (tamagaki): x 0..w (+x'e uzanır), yükseklik martının üstünde; taş kaideli
+export const FENCE_H = 6.4;
+export function fenceGeo(w = 4) {
+  w = Math.round(w * 2) / 2;
+  return once('fence' + w, () => {
+    const k = new Kit();
+    k.add(new THREE.BoxGeometry(w, 0.9, 0.9), STONE, w / 2, 0.45, 0)
+      .add(new THREE.BoxGeometry(w, FENCE_H - 1.6, 0.36), VERM_D, w / 2, 0.9 + (FENCE_H - 1.6) / 2, 0)
+      .add(new THREE.BoxGeometry(w + 0.3, 0.3, 0.6), BLK, w / 2, FENCE_H - 0.55, 0);
+    for (let x = 0.25; x < w; x += 0.7) k.add(new THREE.BoxGeometry(0.12, FENCE_H - 1.8, 0.42), 0x8a2a1a, x, 0.9 + (FENCE_H - 1.8) / 2, 0);
+    return k.build();
+  });
+}
+// taş fener (tōrō): yolda engel. Kaide, gövde, ışık kutusu, çatı, tepe. Yarıçap LANTERN.r, yükseklik LANTERN.h
+export const LANTERN = { r: 0.95, h: 6.6 };
+export function stoneLanternGeo(v = 0) {
+  return once('lantern' + v, () => {
+    const k = new Kit(), c = v ? 0x8f8a80 : STONE, dk = mixHex(c, 0x000000, 0.25);
+    k.add(new THREE.CylinderGeometry(0.95, 1.05, 0.7, 6), dk, 0, 0.35, 0)
+      .add(new THREE.CylinderGeometry(0.42, 0.5, 2.6, 8), c, 0, 2.0, 0)
+      .add(new THREE.CylinderGeometry(0.85, 0.7, 0.5, 6), c, 0, 3.5, 0)
+      .add(new THREE.BoxGeometry(1.1, 1.0, 1.1), c, 0, 4.25, 0)
+      .add(new THREE.BoxGeometry(0.7, 0.6, 1.14), 0xffd27a, 0, 4.25, 0).add(new THREE.BoxGeometry(1.14, 0.6, 0.7), 0xffd27a, 0, 4.25, 0) // ışık pencereleri
+      .add(new THREE.ConeGeometry(1.25, 0.9, 6), dk, 0, 5.2, 0)
+      .add(new THREE.SphereGeometry(0.3, 6, 5), c, 0, 5.85, 0).add(new THREE.ConeGeometry(0.18, 0.5, 6), c, 0, 6.3, 0);
+    if (v) k.add(new THREE.BoxGeometry(1.3, 0.5, 0.06), 0xf4f0e6, 0, 2.6, 0.5); // kâğıt dilek şeridi
+    return k.build();
+  });
+}
+// yol döşemesi + yamaç: taş yol, basamak çizgileri, yanlarda yükselen çimen yamaç, akçaağaçlar, küçük dilek kapıları
+const MAPLE = [0xd8452e, 0xe8782a, 0xc43a3a, 0x6a9a3a, 0xf0a030];
+export function hillPathGeo(len = 160) {
+  len = Math.round(len);
+  return once('hill' + len, () => {
+    const k = new Kit(), zc = -len / 2, r = rng(len + 5);
+    k.add(new THREE.BoxGeometry(PATH_HW * 2, 0.1, len, 1, 1, Math.round(len / 3)), (f) => ((f >> 1) % 2 ? 0xa7a196 : 0xb3ada2), 0, 0.05, zc);
+    for (let z = -1.5; z > -len; z -= 3) k.add(new THREE.BoxGeometry(PATH_HW * 2, 0.06, 0.16), 0x7d786e, 0, 0.12, z);  // basamak kenarları
+    for (const s of [-1, 1]) {
+      k.add(new THREE.BoxGeometry(0.5, 0.5, len), 0x6f6a60, s * (PATH_HW + 0.25), 0.25, zc)                           // kenar taşı
+        .add(new THREE.BoxGeometry(26, 1, len), 0x4f7f3a, s * (PATH_HW + 13), 3.2, zc, 0, 0, s * 0.26)                  // yamaç
+        .add(new THREE.BoxGeometry(30, 1, len), 0x3f6e32, s * (PATH_HW + 36), 9.6, zc, 0, 0, s * 0.12);
+      for (let z = -4; z > -len; z -= 7 + r() * 5) {
+        const x = s * (PATH_HW + 4 + r() * 16), y = 0.8 + (Math.abs(x) - PATH_HW) * 0.27, h = 3 + r() * 3, c = MAPLE[Math.floor(r() * MAPLE.length)];
+        k.add(new THREE.CylinderGeometry(0.22, 0.32, h, 5), 0x5a3e2a, x, y + h / 2, z)
+          .add(new THREE.IcosahedronGeometry(2 + r() * 1.6, 0), c, x, y + h + 1.2, z, r(), r(), 0, 1, 0.75, 1);
+      }
+      for (let z = -9; z > -len; z -= 22 + r() * 10) { // küçük dilek kapıları yamaç dibinde
+        const x = s * (PATH_HW + 1.6);
+        k.add(new THREE.BoxGeometry(0.16, 1.6, 0.16), VERM, x - 0.5, 1.0, z).add(new THREE.BoxGeometry(0.16, 1.6, 0.16), VERM, x + 0.5, 1.0, z)
+          .add(new THREE.BoxGeometry(1.5, 0.16, 0.24), BLK, x, 1.85, z).add(new THREE.BoxGeometry(1.2, 0.1, 0.14), VERM, x, 1.55, z);
+      }
+    }
+    return k.build();
+  });
+}
+
+// ---------------- Kyoto: Bambu ormanı ----------------
+// Orman yolu: toprak patika x ±PATH_HW, yanlarda alçak çit; duvar blokları (bambooWallGeo) iki yanda sık bambu, 20 birim boy.
+const BAMBOO = [0x6f9a3a, 0x7fae46, 0x5d8a34, 0x8cb854], LEAF = [0x5e9a3c, 0x78b04a, 0x4d8634];
+export function forestPathGeo(len = 160) {
+  len = Math.round(len);
+  return once('fpath' + len, () => {
+    const k = new Kit(), zc = -len / 2, r = rng(len + 9);
+    k.add(new THREE.BoxGeometry(PATH_HW * 2, 0.1, len), 0x9a8058, 0, 0.05, zc)
+      .add(new THREE.BoxGeometry(60, 0.08, len), 0x4f6a34, 0, 0.02, zc);                                              // orman tabanı
+    for (let z = -2; z > -len; z -= 2.6) k.add(new THREE.BoxGeometry(1.6 + r(), 0.06, 1 + r() * 0.6), 0x8a8478, (r() - 0.5) * 6, 0.12, z, 0, r(), 0); // basamak taşları
+    for (const s of [-1, 1]) { // alçak bambu çit (kenar)
+      k.add(new THREE.BoxGeometry(0.12, 0.12, len), 0xb89a5a, s * (PATH_HW + 0.3), 1.0, zc).add(new THREE.BoxGeometry(0.12, 0.12, len), 0xb89a5a, s * (PATH_HW + 0.3), 0.55, zc);
+      for (let z = -1; z > -len; z -= 2) k.add(new THREE.CylinderGeometry(0.07, 0.07, 1.3, 4), 0xa88a4a, s * (PATH_HW + 0.3), 0.65, z);
+    }
+    return k.build();
+  });
+}
+const stalk = (k, x, z, h, rad, c) => {
+  k.add(new THREE.CylinderGeometry(rad, rad * 1.1, h, 5), c, x, h / 2, z);
+  for (let y = 2.2; y < h - 1; y += 2.4) k.add(new THREE.CylinderGeometry(rad * 1.18, rad * 1.18, 0.12, 5), mixHex(c, 0xffffff, 0.2), x, y, z); // boğumlar
+};
+export function bambooWallGeo(seed = 0) {
+  return once('bwall' + seed, () => {
+    const k = new Kit(), r = rng(seed * 13 + 3);
+    for (let i = 0; i < 46; i++) {
+      const x = 1.2 + r() * 13, z = 10 - r() * 20, h = 17 + r() * 10, c = BAMBOO[Math.floor(r() * 4)];
+      stalk(k, x, z, h, 0.14 + r() * 0.12, c);
+      if (r() < 0.55) k.add(new THREE.IcosahedronGeometry(1.6 + r() * 1.4, 0), LEAF[Math.floor(r() * 3)], x - 0.6, h + 0.4, z, r(), r(), 0, 1, 0.55, 1);
+    }
+    k.add(new THREE.BoxGeometry(16, 10, 20), 0x2f4a24, 15.5, 5, 0); // arkası koyu yeşil (boşluktan deniz görünmesin)
+    return k.build();
+  });
+}
+// yolun içindeki bambu öbeği: orijin öbeğin ortası, yarıçap CLUMP_R
+export const CLUMP_R = 1.25;
+export function bambooClumpGeo(seed = 0) {
+  return once('bclump' + seed, () => {
+    const k = new Kit(), r = rng(seed * 7 + 21);
+    for (let i = 0; i < 7; i++) {
+      const a = r() * 6.28, d = r() * (CLUMP_R - 0.25), h = 15 + r() * 8;
+      stalk(k, Math.cos(a) * d, Math.sin(a) * d, h, 0.16 + r() * 0.08, BAMBOO[Math.floor(r() * 4)]);
+      k.add(new THREE.IcosahedronGeometry(1.4 + r(), 0), LEAF[Math.floor(r() * 3)], Math.cos(a) * d, h + 0.3, Math.sin(a) * d, r(), r(), 0, 1, 0.6, 1);
+    }
+    k.add(new THREE.CylinderGeometry(CLUMP_R + 0.2, CLUMP_R + 0.4, 0.5, 7), 0x5a4a30, 0, 0.25, 0);
+    return k.build();
+  });
+}
+// devrilmiş bambu: x 0..len (+x'e uzanır), martı boyunda; ucunda yaprak, kökünde toprak
+export const POLE_Y = 4.7;
+export function bambooPoleGeo(len = 8) {
+  len = Math.round(len);
+  return once('bpole' + len, () => {
+    const k = new Kit();
+    k.add(new THREE.CylinderGeometry(0.3, 0.36, len, 6), 0x86ad48, len / 2, POLE_Y, 0, 0, 0, Math.PI / 2);
+    for (let x = 1.6; x < len; x += 2.2) k.add(new THREE.CylinderGeometry(0.38, 0.38, 0.14, 6), 0xa6c86a, x, POLE_Y, 0, 0, 0, Math.PI / 2);
+    k.add(new THREE.IcosahedronGeometry(1.2, 0), 0x6aa040, len + 0.3, POLE_Y + 0.2, 0, 0, 0, 0, 1.4, 0.6, 1)
+      .add(new THREE.CylinderGeometry(0.2, 0.25, POLE_Y, 5), 0x7a5a3a, 0.4, POLE_Y / 2, 0);                              // kökteki dayanak
+    return k.build();
+  });
+}
+// çekçek: iki büyük tekerlek, kırmızı oturak, siyah körük, önde ok ve çeken kişi. Burun -z, boy RICK.len, tepe RICK.top
+export const RICK = { len: 4.4, w: 1.7, top: 2.6 };
+export function rickshawGeo() {
+  return once('rick', () => {
+    const k = new Kit(), W = RICK.w;
+    for (const s of [-1, 1]) {
+      k.add(new THREE.TorusGeometry(0.85, 0.08, 4, 14), 0x2a2622, s * (W / 2), 0.9, 0.6, 0, Math.PI / 2, 0)
+        .add(new THREE.BoxGeometry(0.08, 0.08, 3.2), 0x3a2a22, s * 0.55, 0.95, -1.3);                                 // oklar
+    }
+    k.add(new THREE.CylinderGeometry(0.06, 0.06, W, 5), 0x2a2622, 0, 0.9, 0.6, 0, 0, Math.PI / 2)
+      .add(new THREE.BoxGeometry(W - 0.2, 0.5, 1.1), 0xa8282a, 0, 1.4, 0.6).add(new THREE.BoxGeometry(W - 0.2, 0.9, 0.2), 0xa8282a, 0, 1.9, 1.1)
+      .add(new THREE.CylinderGeometry(0.95, 0.95, W - 0.1, 8, 1, false, 0, Math.PI), 0x1c1a1e, 0, 1.95, 0.9, 0, 0, Math.PI / 2) // körük
+      .add(new THREE.BoxGeometry(0.7, 0.8, 0.4), 0x2f3a5a, 0, 1.15, -2.2).add(new THREE.BoxGeometry(0.5, 0.9, 0.3), 0x1c1a1e, 0, 0.45, -2.2)  // çeken kişi
+      .add(new THREE.SphereGeometry(0.2, 6, 5), 0xe0ac7e, 0, 1.75, -2.2).add(new THREE.ConeGeometry(0.42, 0.24, 8), 0xd8c08a, 0, 1.98, -2.2); // hasır şapka
+    return k.build();
+  });
+}
+
+// ---------------- Kyoto: Nara geyiği (kısa parça) ----------------
+// Gövde orijini yerde, baş ayrı (deerHeadGeo, orijini boyun dibi: x ekseninde döndürülerek selam verir). Burun -z.
+const DEER = 0xa8743e, DEER_L = 0xe8d8bc;
+export const DEER_NECK = { y: 1.55, z: -0.75 };
+export function deerGeo() {
+  return once('deer', () => {
+    const k = new Kit();
+    k.add(new THREE.BoxGeometry(0.75, 0.7, 1.7), DEER, 0, 1.25, 0)
+      .add(new THREE.BoxGeometry(0.6, 0.2, 1.4), DEER_L, 0, 0.92, 0)                                                   // açık karın
+      .add(new THREE.SphereGeometry(0.18, 6, 5), 0xf6f0e6, 0, 1.5, 0.88);                                              // beyaz kuyruk
+    for (const [x, z] of [[-0.25, -0.6], [0.25, -0.6], [-0.25, 0.6], [0.25, 0.6]]) k.add(new THREE.CylinderGeometry(0.08, 0.06, 0.95, 5), DEER, x, 0.48, z);
+    for (let i = 0; i < 6; i++) k.add(new THREE.SphereGeometry(0.07, 4, 3), 0xf2e6cc, (i % 2 ? 0.3 : -0.3) + (i % 3 - 1) * 0.05, 1.45 + (i % 3) * 0.08, -0.4 + i * 0.16); // benekler
+    return k.build();
+  });
+}
+export function deerHeadGeo() {
+  return once('deerHead', () => {
+    const k = new Kit();
+    k.add(new THREE.CylinderGeometry(0.17, 0.24, 0.85, 6), DEER, 0, 0.32, -0.12, -0.45, 0, 0)                          // boyun
+      .add(new THREE.BoxGeometry(0.34, 0.34, 0.62), DEER, 0, 0.75, -0.45).add(new THREE.BoxGeometry(0.2, 0.2, 0.08), 0x2a1e16, 0, 0.7, -0.78) // baş, burun
+      .add(new THREE.ConeGeometry(0.1, 0.3, 4), DEER, -0.2, 0.98, -0.3, 0, 0, 0.7).add(new THREE.ConeGeometry(0.1, 0.3, 4), DEER, 0.2, 0.98, -0.3, 0, 0, -0.7); // kulaklar
+    for (const s of [-1, 1]) {
+      k.add(new THREE.CylinderGeometry(0.04, 0.05, 0.6, 4), 0xe8dcc0, s * 0.12, 1.22, -0.36, 0, 0, -s * 0.3)            // boynuzlar
+        .add(new THREE.CylinderGeometry(0.03, 0.04, 0.3, 4), 0xe8dcc0, s * 0.26, 1.38, -0.42, 0.6, 0, -s * 0.5);
+      k.add(new THREE.SphereGeometry(0.05, 4, 3), 0x101010, s * 0.15, 0.82, -0.7);                                     // gözler
+    }
+    return k.build();
+  });
+}
+
 // önceden kurulacak çeşitler (main.js preBuild): Tokyo seçilince boşta birer birer
-export const japanJobs = () => [
+const tokyoJobs = () => [
   ...TAXI_COLS.map((_, i) => () => taxiGeo(i)), () => busGeo(),
   ...[0, 1, 2, 3, 4, 5].flatMap(s => [() => neonBlockGeo(s), () => neonSignGeo(s)]), () => crowdGeo(16),
   ...[4, 6, 8].map(n => () => shinkansenGeo(n)), ...[4, 6].map(n => () => maxTrainGeo(n)), ...[0, 1, 2].map(i => () => gantryGeo(i)), () => railBedGeo(160), () => catenaryGeo(), () => tunnelGeo(120),
   () => portalGeo('tunnel'), () => portalGeo('neon'), () => seaWallGeo(160), () => streetGeo(160), () => zebraGeo(), ...[0, 1, 2, 3].map(c => () => hangSignGeo(c)), () => rainbowGeo(), () => towerGeo(),
 ];
 // ısınma bloğu için: her maketten bir tane, kendi malzemesiyle
-export const japanWarm = (vcMat) => [
+const tokyoWarm = (vcMat) => [
   ...TAXI_COLS.map((_, i) => taxiGeo(i)), busGeo(), ...[0, 1, 2, 3, 4, 5].map(neonBlockGeo), crowdGeo(16), ...[4, 6, 8].map(shinkansenGeo), ...[4, 6].map(maxTrainGeo), ...[0, 1, 2].map(gantryGeo), railBedGeo(160), catenaryGeo(), tunnelGeo(120),
   portalGeo('tunnel'), portalGeo('neon'), seaWallGeo(160), streetGeo(160), zebraGeo(),
 ].map(g => new THREE.Mesh(g, vcMat)).concat([0, 1, 2, 3, 4, 5].map(s => new THREE.Mesh(neonSignGeo(s), neonMat)), [0, 1, 2, 3].map(c => new THREE.Mesh(hangSignGeo(c), neonMat)), new THREE.Mesh(rainbowGeo(), vcMat), makeTokyoTower());
+// Kyoto: torii yolu, bambu ormanı, geyikler
+const kyotoJobs = () => [
+  () => toriiGeo('path'), () => toriiGeo('grand'), ...[2, 3, 4, 5, 6].map(w => () => fenceGeo(w)), () => stoneLanternGeo(0), () => stoneLanternGeo(1), () => hillPathGeo(160), () => forestPathGeo(160),
+  ...[0, 1, 2, 3, 4, 5].map(s => () => bambooWallGeo(s)), ...[0, 1, 2].map(s => () => bambooClumpGeo(s)), ...[6, 7, 8].map(n => () => bambooPoleGeo(n)), () => rickshawGeo(), () => deerGeo(), () => deerHeadGeo(),
+];
+const kyotoWarm = (vcMat) => [
+  toriiGeo('path'), toriiGeo('grand'), fenceGeo(4), stoneLanternGeo(0), stoneLanternGeo(1), hillPathGeo(160), forestPathGeo(160), ...[0, 1, 2, 3, 4, 5].map(bambooWallGeo), ...[0, 1, 2].map(bambooClumpGeo), bambooPoleGeo(7), rickshawGeo(), deerGeo(), deerHeadGeo(),
+].map(g => new THREE.Mesh(g, vcMat));
+// şehre göre: yalnız o şehrin maketleri kurulur ve ısıtılır
+export const japanJobs = (id) => (id === 'kyoto' ? kyotoJobs() : tokyoJobs());
+export const japanWarm = (vcMat, id) => (id === 'kyoto' ? kyotoWarm(vcMat) : tokyoWarm(vcMat));
