@@ -105,6 +105,7 @@ export const sfx = {
       o.connect(f); f.connect(g); g.connect(ambBus); o.start(t); o.stop(t + 0.24);
     }
   },
+  trainHorn() { tone('square', 660, 0.6, 0.035, { f1: 640 }); tone('square', 830, 0.6, 0.028, { f1: 805 }); sweep(1.1, 0.12, 300, 1400, 0, 1.2); }, // hızlı tren: iki perdeli kısa korna ve yaklaşan uğultu
   horn() { // vapur düdüğü
     if (!AC) return;
     const t = AC.currentTime, g = AC.createGain(), f = AC.createBiquadFilter();

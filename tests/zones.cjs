@@ -21,7 +21,7 @@ const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2
   const geo = await g(async () => {
     const J = await import('/js/japan.js'), calls = {
       taxiGeo: [0, 1, 2, 3], busGeo: [undefined], neonBlockGeo: [0, 1, 2, 3, 4, 5], neonSignGeo: [0, 1, 2, 3, 4, 5], crowdGeo: [12, 20],
-      shinkansenGeo: [1, 4, 8], railBedGeo: [160], catenaryGeo: [undefined], tunnelGeo: [120], portalGeo: ['tunnel', 'neon'], seaWallGeo: [160], streetGeo: [160], zebraGeo: [undefined], hangSignGeo: [0, 1, 2, 3],
+      shinkansenGeo: [1, 4, 8], railBedGeo: [160], catenaryGeo: [undefined], tunnelGeo: [120], portalGeo: ['tunnel', 'neon'], seaWallGeo: [160], streetGeo: [160], zebraGeo: [undefined], hangSignGeo: [0, 1, 2, 3], maxTrainGeo: [4, 6], gantryGeo: [0, 1, 2],
     }, out = {};
     for (const [fn, vars] of Object.entries(calls)) {
       if (typeof J[fn] !== 'function') { out[fn] = 'missing'; continue; }
@@ -74,7 +74,7 @@ const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2
   ok(Math.abs(out.exp - 1) < 0.02, `exposure back to 1 after the zone (${out.exp})`);
 
   // 5) each journey flown through on autopilot (invincible): its own obstacles are there, simits get eaten, its light inside, sea again after
-  const JOURNEYS = { neon: { kinds: ['otobüse', 'tabelaya'], dark: 0.95 } };
+  const JOURNEYS = { neon: { kinds: ['otobüse', 'tabelaya'], dark: 0.95 }, shinkansen: { kinds: ['trene', 'kirişe'], dark: 0.8 } };
   for (const [kind, want] of Object.entries(JOURNEYS)) {
     if (process.env.KIND && process.env.KIND !== kind) continue;
     errs.length = 0;

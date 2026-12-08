@@ -163,23 +163,26 @@ export function crowdGeo(n = 16) {
 
 // ---------------- Shinkansen ----------------
 // Vagon SHINK_CAR boyunda, gövde ray üstünden (y=0) çatıya SHINK_TOP. Baş ve son vagonun ucu uzun sivri burun. Orijin trenin ortası, baş -z'de.
-export const SHINK_CAR = 12, SHINK_TOP = 3.4, SHINK_W = 2.6, SHINK_NOSE = 6;
-const WHITE = 0xf6f6f2, BLUE = 0x1f4fa8, SKIRT = 0x8c939e;
-function shinkCar(k, z, end) { // end: -1 baş (burun -z), 1 son (burun +z), 0 ara vagon
-  const L = SHINK_CAR, body = end ? L - SHINK_NOSE : L - 0.4, bz = z + (end ? -end * SHINK_NOSE / 2 : 0);
-  k.add(new THREE.BoxGeometry(SHINK_W, 2.5, body), WHITE, 0, 1.55, bz)
-    .add(new THREE.BoxGeometry(SHINK_W - 0.5, 0.6, body), WHITE, 0, 3.05, bz)                     // yuvarlak çatı yerine daralan üst
+export const SHINK_CAR = 12, SHINK_TOP = 3.4, SHINK_TALL = 5.0, SHINK_W = 2.6, SHINK_NOSE = 6;
+const WHITE = 0xf6f6f2, BLUE = 0x1f4fa8, GREEN = 0x2e9a5a, SKIRT = 0x8c939e;
+function shinkCar(k, z, end, tall = false) { // end: -1 baş (burun -z), 1 son (burun +z), 0 ara vagon; tall: iki katlı (çatı SHINK_TALL)
+  const L = SHINK_CAR, body = end ? L - SHINK_NOSE : L - 0.4, bz = z + (end ? -end * SHINK_NOSE / 2 : 0), T = tall ? SHINK_TALL : SHINK_TOP, ST = tall ? GREEN : BLUE;
+  const bh = T - 0.9, my = 0.3 + bh / 2; // gövde 0.3'ten çatının 0.6 altına; üstte daralan çatı
+  k.add(new THREE.BoxGeometry(SHINK_W, bh, body), WHITE, 0, my, bz)
+    .add(new THREE.BoxGeometry(SHINK_W - 0.5, 0.6, body), WHITE, 0, T - 0.35, bz)                 // yuvarlak çatı yerine daralan üst
     .add(new THREE.BoxGeometry(SHINK_W - 0.1, 0.5, body), SKIRT, 0, 0.45, bz)                     // etek
-    .add(new THREE.BoxGeometry(SHINK_W + 0.02, 0.22, body), BLUE, 0, 1.25, bz)                    // mavi şerit
-    .add(new THREE.BoxGeometry(SHINK_W + 0.02, 0.06, body), BLUE, 0, 1.45, bz)
+    .add(new THREE.BoxGeometry(SHINK_W + 0.02, 0.22, body), ST, 0, 1.25, bz)                      // renk şeridi
+    .add(new THREE.BoxGeometry(SHINK_W + 0.02, 0.06, body), ST, 0, 1.45, bz)
     .add(new THREE.BoxGeometry(SHINK_W + 0.02, 0.42, body - 1.2), 0x1d2a3a, 0, 2.1, bz);          // pencere bandı
+  if (tall) k.add(new THREE.BoxGeometry(SHINK_W + 0.02, 0.42, body - 1.2), 0x1d2a3a, 0, 3.6, bz).add(new THREE.BoxGeometry(SHINK_W + 0.02, 0.12, body), ST, 0, 2.85, bz); // üst kat pencereleri
   if (end) { // sivri burun: basık yarım küre uzunca çekilmiş; kokpit camı üstte
-    const nz = z + end * (L / 2 - SHINK_NOSE / 2);
-    k.add(new THREE.SphereGeometry(1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), WHITE, 0, 1.55, nz - end * SHINK_NOSE / 2 + end * 0.01, end * Math.PI / 2, 0, 0, SHINK_W / 2, SHINK_NOSE, 1.5)
+    const nz = z + end * (L / 2 - SHINK_NOSE / 2), nh = Math.min((T - 0.3) / 2, 1.55);
+    k.add(new THREE.SphereGeometry(1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), WHITE, 0, 0.3 + nh, nz - end * SHINK_NOSE / 2 + end * 0.01, end * Math.PI / 2, 0, 0, SHINK_W / 2, SHINK_NOSE, nh)
       .add(new THREE.BoxGeometry(SHINK_W - 0.1, 0.5, SHINK_NOSE * 0.5), SKIRT, 0, 0.45, nz - end * SHINK_NOSE * 0.25)
-      .add(new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0x1d2a3a, 0, 2.35, nz - end * (SHINK_NOSE / 2 - 0.3), end * Math.PI / 2, 0, 0, 0.8, 2.4, 0.6)
+      .add(new THREE.SphereGeometry(1, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0x1d2a3a, 0, 0.3 + nh * 1.5, nz - end * (SHINK_NOSE / 2 - 0.3), end * Math.PI / 2, 0, 0, 0.8, 2.4, 0.6)
       .add(new THREE.BoxGeometry(0.8, 0.16, 0.1), end < 0 ? 0xfff6d8 : 0xff2a2a, 0, 0.75, nz + end * (SHINK_NOSE / 2 + 0.05));
-  } else k.add(new THREE.BoxGeometry(SHINK_W - 0.4, 2.6, 0.5), 0x2a2d33, 0, 1.6, z + L / 2 - 0.15); // körük
+    if (tall) k.add(new THREE.BoxGeometry(SHINK_W - 0.2, T - 0.3 - nh * 2 + 0.4, SHINK_NOSE * 0.45), WHITE, 0, (0.3 + nh * 2 - 0.4 + T) / 2, nz - end * SHINK_NOSE * 0.27, end * 0.35, 0, 0); // iki katlının yükseltilmiş kabini: burnun arkasında eğimli basamak
+  } else k.add(new THREE.BoxGeometry(SHINK_W - 0.4, T - 0.8, 0.5), 0x2a2d33, 0, 0.3 + (T - 0.8) / 2, z + L / 2 - 0.15); // körük
 }
 export function shinkansenGeo(cars = 4) {
   cars = Math.max(1, Math.min(8, cars | 0));
@@ -195,6 +198,16 @@ export function shinkansenGeo(cars = 4) {
           .add(new THREE.BoxGeometry(1.4, 0.06, 0.12), 0x2a2d33, 0, SHINK_TOP + 0.8, z - 0.4);
       }
     }
+    return k.build();
+  });
+}
+
+// iki katlı tren (karşı hattan gelen): çatısı martının üstünde, engel. Yeşil şerit, iki sıra pencere
+export function maxTrainGeo(cars = 4) {
+  cars = Math.max(2, Math.min(8, cars | 0));
+  return once('max' + cars, () => {
+    const k = new Kit(), L0 = -cars * SHINK_CAR / 2 + SHINK_CAR / 2;
+    for (let i = 0; i < cars; i++) shinkCar(k, L0 + i * SHINK_CAR, i === 0 ? -1 : i === cars - 1 ? 1 : 0, true);
     return k.build();
   });
 }
@@ -219,9 +232,26 @@ export const CAT_MAST_X = 4.6, CAT_TOP = 8.2, CAT_WIRE = 4.6; // katener: direkl
 export function catenaryGeo() {
   return once('cat', () => {
     const k = new Kit(), G = 0x7d848e;
-    for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(0.3, CAT_TOP, 0.3), G, s * CAT_MAST_X, CAT_TOP / 2, 0);
-    k.add(new THREE.BoxGeometry(CAT_MAST_X * 2 + 0.4, 0.3, 0.3), G, 0, CAT_TOP - 0.2, 0);
-    for (const x of [-SHINK_X, SHINK_X]) k.add(stick(V(x, CAT_TOP - 0.3, 0), V(x, CAT_WIRE + 0.15, 0), 0.03, 3), 0x2a2d33).add(new THREE.BoxGeometry(0.3, 0.14, 0.14), 0x3a3f48, x, CAT_WIRE + 0.1, 0);
+    for (const s of [-1, 1]) { // direk ve hattın üstüne uzanan kol (tepe kirişi yok: kamera boyunda ekranı kesiyordu)
+      k.add(new THREE.BoxGeometry(0.3, CAT_TOP, 0.3), G, s * CAT_MAST_X, CAT_TOP / 2, 0)
+        .add(stick(V(s * CAT_MAST_X, CAT_TOP - 1.2, 0), V(s * (SHINK_X - 0.3), CAT_WIRE + 0.9, 0), 0.07, 4), G)
+        .add(stick(V(s * (SHINK_X - 0.3), CAT_WIRE + 0.9, 0), V(s * SHINK_X, CAT_WIRE + 0.15, 0), 0.03, 3), 0x2a2d33)
+        .add(new THREE.BoxGeometry(0.3, 0.14, 0.14), 0x3a3f48, s * SHINK_X, CAT_WIRE + 0.1, 0);
+    }
+    return k.build();
+  });
+}
+// sinyal köprüsü: iki direk arasında martı boyunda iki kiriş, aralarında geçit (merkez GANTRY.gaps[gi], yarı en GANTRY.gw). Kiriş y0..y1 (ray üstünden)
+export const GANTRY = { gaps: [-1.6, 0, 1.6], gw: 1.3, y0: 3.5, y1: 4.6 };
+export function gantryGeo(gi = 1) {
+  return once('gantry' + gi, () => {
+    const k = new Kit(), gx = GANTRY.gaps[gi], { gw, y0, y1 } = GANTRY, G = 0x7d848e, hy = (y0 + y1) / 2, X = CAT_MAST_X;
+    for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(0.4, y1 + 1.6, 0.4), G, s * X, (y1 + 1.6) / 2, 0).add(new THREE.BoxGeometry(0.7, 0.9, 0.5), 0x2a2d33, s * X, y1 + 1.2, 0.1); // direkler ve sinyal kutuları
+    const stripes = (f) => ((f >> 2) % 2 ? 0xf3efe6 : 0xd8352a);
+    for (const [a, b, e] of [[-X, gx - gw, gx - gw - 0.25], [gx + gw, X, gx + gw + 0.25]]) {
+      k.add(new THREE.BoxGeometry(b - a, y1 - y0, 0.5, Math.max(1, Math.round((b - a) / 0.8)), 1, 1), stripes, (a + b) / 2, hy, 0);
+      k.add(new THREE.SphereGeometry(0.2, 8, 6), 0xff3a2a, e, y1 + 0.25, 0.1);       // geçidin iki yanında kırmızı ışık
+    }
     return k.build();
   });
 }
@@ -284,11 +314,11 @@ export function seaWallGeo(len = 160) {
 export const japanJobs = () => [
   ...TAXI_COLS.map((_, i) => () => taxiGeo(i)), () => busGeo(),
   ...[0, 1, 2, 3, 4, 5].flatMap(s => [() => neonBlockGeo(s), () => neonSignGeo(s)]), () => crowdGeo(16),
-  ...[4, 6, 8].map(n => () => shinkansenGeo(n)), () => railBedGeo(160), () => catenaryGeo(), () => tunnelGeo(120),
+  ...[4, 6, 8].map(n => () => shinkansenGeo(n)), ...[4, 6].map(n => () => maxTrainGeo(n)), ...[0, 1, 2].map(i => () => gantryGeo(i)), () => railBedGeo(160), () => catenaryGeo(), () => tunnelGeo(120),
   () => portalGeo('tunnel'), () => portalGeo('neon'), () => seaWallGeo(160), () => streetGeo(160), () => zebraGeo(), ...[0, 1, 2, 3].map(c => () => hangSignGeo(c)),
 ];
 // ısınma bloğu için: her maketten bir tane, kendi malzemesiyle
 export const japanWarm = (vcMat) => [
-  ...TAXI_COLS.map((_, i) => taxiGeo(i)), busGeo(), ...[0, 1, 2, 3, 4, 5].map(neonBlockGeo), crowdGeo(16), ...[4, 6, 8].map(shinkansenGeo), railBedGeo(160), catenaryGeo(), tunnelGeo(120),
+  ...TAXI_COLS.map((_, i) => taxiGeo(i)), busGeo(), ...[0, 1, 2, 3, 4, 5].map(neonBlockGeo), crowdGeo(16), ...[4, 6, 8].map(shinkansenGeo), ...[4, 6].map(maxTrainGeo), ...[0, 1, 2].map(gantryGeo), railBedGeo(160), catenaryGeo(), tunnelGeo(120),
   portalGeo('tunnel'), portalGeo('neon'), seaWallGeo(160), streetGeo(160), zebraGeo(),
 ].map(g => new THREE.Mesh(g, vcMat)).concat([0, 1, 2, 3, 4, 5].map(s => new THREE.Mesh(neonSignGeo(s), neonMat)), [0, 1, 2, 3].map(c => new THREE.Mesh(hangSignGeo(c), neonMat)));
