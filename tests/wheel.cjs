@@ -56,9 +56,10 @@ const up = () => new Promise(res => { const r = http.get(`http://localhost:${POR
     const bag = () => g(() => [...document.querySelectorAll('#bag button')].map(b => b.dataset.k + b.querySelector('b').textContent).join()), press = k => page.locator(`#bag [data-k=${k}]`).dispatchEvent('pointerdown');
     ok(await g(() => !(__game.powers.magnet > 0)) && await bag() === 'magnet2,double1', 'nothing is spent at take-off, the bag shows every won power: ' + await bag());
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'bag.png') });
-    await press('magnet'); ok(await g(() => __game.powers.magnet) > 0 && (await ls('startpw')).join() === 'double,magnet' && await bag() === 'magnet1,double1' && await g(() => document.querySelector('#bag [data-k=magnet]').classList.contains('used')), 'the magnet starts on tap, the rest is kept and stays visible');
-    await g(() => __game.power('magnet')); await press('magnet'); ok((await ls('startpw')).length === 2, 'one of each kind per flight');
-    await g(() => __game.power('double')); await press('double'); ok((await ls('startpw')).length === 2, 'a power that is already on is not wasted');
+    await press('magnet'); ok(await g(() => __game.powers.magnet) > 0 && (await ls('startpw')).join() === 'double,magnet' && await bag() === 'double1', 'the magnet starts on one tap, its button leaves the screen, the rest is kept: ' + await bag());
+    await g(() => __game.power('double')); const d0 = await g(() => __game.powers.double); await press('double');
+    ok((await ls('startpw')).join() === 'magnet' && await g(() => __game.powers.double) > d0 + 1 && await bag() === '', 'a power that is already on gets longer (one tap is never lost)');
+    await g(() => __game.startGame()); await page.waitForTimeout(300); ok(await bag() === 'magnet1', 'the kept magnet is back on the next flight: ' + await bag());
     ok(!errs.length, 'no page errors ' + errs.join(' | '));
   } finally { await browser.close(); if (srv) srv.kill(); }
   console.log(fail.length ? `WHEEL FAIL (${fail.length})` : 'WHEEL OK'); process.exit(fail.length ? 1 : 0);
