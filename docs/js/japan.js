@@ -602,6 +602,258 @@ export function cherryTreeGeo(v = 0) {
   });
 }
 
+// ---------------- Osaka: Dev sushi bandı ----------------
+// Martı dev bir sushi restoranında döner bandın üstünde uçar. Bant x ±BELT_HW, iki yanda ahşap tezgâh (üstünde dev çay bardakları, soya kâseleri),
+// tezgâhın ardında restoran duvarı (noren perdeler, kırmızı fenerler, yazısız menü tahtaları). Üstü y=0, z 0..-len.
+export const BELT_HW = 5.2, COUNTER_Y = 1.4;
+const HINOKI = 0xe2c48e, HINOKI_D = 0xc9a56a, STEEL = 0xc8ccd2;
+export function beltGeo(len = 160) {
+  len = Math.round(len);
+  return once('belt' + len, () => {
+    const k = new Kit(), zc = -len / 2, r = rng(len + 13);
+    k.add(new THREE.BoxGeometry(BELT_HW * 2, 0.2, len, 1, 1, Math.round(len / 2)), (f) => ((f >> 1) % 2 ? 0x3d4048 : 0x32353c), 0, 0.1, zc); // bant plakaları
+    for (const s of [-1, 1]) {
+      k.add(new THREE.BoxGeometry(0.5, 0.7, len), STEEL, s * (BELT_HW + 0.25), 0.35, zc)                                // paslanmaz kenar rayı
+        .add(new THREE.BoxGeometry(9, COUNTER_Y, len), HINOKI, s * (BELT_HW + 5), COUNTER_Y / 2, zc)                    // tezgâh
+        .add(new THREE.BoxGeometry(9.2, 0.12, len), HINOKI_D, s * (BELT_HW + 5), COUNTER_Y + 0.06, zc)
+        .add(new THREE.BoxGeometry(1, 22, len), 0x7a4a2a, s * (BELT_HW + 16), 11, zc)                                  // restoran duvarı
+        .add(new THREE.BoxGeometry(1.4, 0.8, len), 0x4a2a1a, s * (BELT_HW + 15.8), 21.6, zc);
+      for (let z = -6; z > -len; z -= 12 + r() * 6) { // tezgâhta dev çay bardağı (yunomi) ya da soya kâsesi
+        const x = s * (BELT_HW + 2.5 + r() * 4);
+        if (r() < 0.55) k.add(new THREE.CylinderGeometry(1.3, 1.1, 3.4, 12), 0x5f7a4a, x, COUNTER_Y + 1.7, z).add(new THREE.CylinderGeometry(1.15, 1.15, 0.1, 12), 0x9ab85a, x, COUNTER_Y + 3.35, z);
+        else k.add(new THREE.CylinderGeometry(1.4, 1.0, 0.5, 12), 0xf2efe8, x, COUNTER_Y + 0.25, z).add(new THREE.CylinderGeometry(1.25, 1.25, 0.06, 12), 0x3a1c10, x, COUNTER_Y + 0.5, z);
+      }
+      for (let z = -10; z > -len; z -= 20) { // duvarda noren perde, kırmızı fener, yazısız menü tahtası
+        const x = s * (BELT_HW + 15.4);
+        for (let i = 0; i < 3; i++) k.add(new THREE.BoxGeometry(0.1, 4, 1.6), 0x23406e, x, 15, z - 1.7 + i * 1.7);
+        k.add(new THREE.SphereGeometry(1.1, 10, 8), 0xd8352a, x - s * 1.2, 11, z - 10, 0, 0, 0, 1, 1.35, 1)
+          .add(new THREE.CylinderGeometry(0.75, 0.75, 0.3, 10), BLK, x - s * 1.2, 12.6, z - 10).add(new THREE.CylinderGeometry(0.75, 0.75, 0.3, 10), BLK, x - s * 1.2, 9.4, z - 10)
+          .add(new THREE.BoxGeometry(0.12, 2.8, 4.4), 0xf4ecd8, x, 17.5, z - 10);
+        for (let i = 0; i < 4; i++) k.add(new THREE.BoxGeometry(0.06, 2.0, 0.22), 0x2a1a12, x - s * 0.08, 17.5, z - 11.5 + i * 1.0); // harf benzeri çizgiler
+      }
+    }
+    return k.build();
+  });
+}
+// tabak ve iki nigiri: orijin tabağın altı, tepe PLATE.top. Çeşit: somon, ton balığı, tamago (nori kuşaklı), karides
+export const PLATE = { r: 1.55, top: 1.3 };
+const PLATE_COLS = [0xd8352a, 0x2a5fb0, 0xe8b830, 0x2a2a2e];
+export function plateGeo(v = 0) {
+  return once('plate' + v, () => {
+    const k = new Kit(), i = v % 4, fish = [0xf08a4a, 0xc8283a, 0xf2d040, 0xf6a08a][i];
+    k.add(new THREE.CylinderGeometry(PLATE.r, PLATE.r * 0.7, 0.3, 16), PLATE_COLS[i], 0, 0.15, 0)
+      .add(new THREE.CylinderGeometry(PLATE.r * 0.82, PLATE.r * 0.82, 0.04, 16), 0xf4f1ea, 0, 0.31, 0);
+    for (const z of [-0.5, 0.5]) {
+      k.add(new THREE.BoxGeometry(1.5, 0.55, 0.78), 0xf8f6f0, 0, 0.6, z)                                            // pirinç
+        .add(new THREE.BoxGeometry(1.7, 0.26, 0.88), fish, 0, 1.0, z, 0, 0, 0.06);                                   // balık dilimi
+      if (i === 0 || i === 3) for (const x of [-0.45, 0, 0.45]) k.add(new THREE.BoxGeometry(0.08, 0.28, 0.9), 0xfff0e0, x, 1.01, z, 0, 0, 0.06); // açık çizgiler
+      if (i === 2) k.add(new THREE.BoxGeometry(0.32, 0.92, 0.9), 0x1a2a1a, 0, 0.78, z);                            // nori kuşağı
+    }
+    return k.build();
+  });
+}
+// aşçı bıçağı: kesme tahtasına saplı, ağzı x 0..len (+x'e uzanır), sırtı KNIFE_H'de; sap dışa (−x) uzanır. Çağıran bandın kenarına koyar
+export const KNIFE_H = 4.6;
+export function knifeGeo(len = 6) {
+  len = Math.round(len);
+  return once('knife' + len, () => {
+    const k = new Kit();
+    k.add(new THREE.BoxGeometry(len + 2, 0.6, 2.6), 0xd9b98a, len / 2 - 0.4, 0.3, 0)                                    // kesme tahtası
+      .add(new THREE.BoxGeometry(len, KNIFE_H - 0.5, 0.14), 0xd6dbe2, len / 2, 0.5 + (KNIFE_H - 0.5) / 2, 0)          // ağız (tahtaya saplı)
+      .add(new THREE.BoxGeometry(len, 0.5, 0.22), 0xa4aab2, len / 2, KNIFE_H - 0.15, 0)                               // sırt
+      .add(new THREE.BoxGeometry(len * 0.9, 0.14, 0.17), 0xf4f7fa, len / 2 + 0.1, 1.0, 0)                            // ağız parlaklığı
+      .add(new THREE.BoxGeometry(1.0, KNIFE_H - 0.6, 0.15), 0xd6dbe2, len + 0.3, 0.6 + (KNIFE_H - 1.2) / 2, 0, 0, 0, 0.35) // sivri uç
+      .add(new THREE.BoxGeometry(0.5, 1.1, 0.5), 0x2a2a2e, -0.25, KNIFE_H - 0.45, 0)                                  // bilezik
+      .add(new THREE.CylinderGeometry(0.38, 0.44, 4, 8), 0x6a3e22, -2.5, KNIFE_H - 0.45, 0, 0, 0, Math.PI / 2);      // sap
+    return k.build();
+  });
+}
+// bantta wasabi yığını (v=0) ya da soya şişesi (v=1): yarıçap WASABI.r, tepe WASABI.h
+export const WASABI = { r: 1.2, h: 4.2 };
+export function wasabiGeo(v = 0) {
+  return once('wasabi' + v, () => {
+    const k = new Kit();
+    if (v === 1) k.add(new THREE.CylinderGeometry(1.0, 1.1, 2.6, 12), 0x2a1810, 0, 1.3, 0).add(new THREE.CylinderGeometry(0.45, 1.0, 0.8, 12), 0x2a1810, 0, 3.0, 0)
+      .add(new THREE.CylinderGeometry(0.5, 0.5, 0.6, 12), 0xd8282a, 0, 3.65, 0).add(new THREE.ConeGeometry(0.22, 0.4, 8), 0xd8282a, 0, 4.1, 0)
+      .add(new THREE.BoxGeometry(1.3, 1.0, 0.1), 0xf4ecd8, 0, 1.5, 1.06);                                              // yazısız etiket
+    else k.add(new THREE.CylinderGeometry(1.25, 1.35, 0.3, 12), 0xf4f1ea, 0, 0.15, 0)
+      .add(new THREE.SphereGeometry(1.15, 10, 8), 0x8cc04a, 0, 1.0, 0, 0, 0, 0, 1, 0.75, 1).add(new THREE.SphereGeometry(0.85, 10, 8), 0x9ccc52, 0.1, 1.9, 0, 0, 0, 0, 1, 0.8, 1)
+      .add(new THREE.SphereGeometry(0.55, 8, 6), 0x8cc04a, -0.05, 2.7, 0.05).add(new THREE.ConeGeometry(0.42, 1.2, 8), 0x9ccc52, 0.1, 3.5, 0, 0, 0, -0.3);
+    return k.build();
+  });
+}
+// noren kapısı (yolculuğun girişi ve çıkışı): iki ahşap direk, üstte kiriş, kirişten sarkan lacivert perdeler (alt ucu kameranın üstünde), yanlarda fener
+export function norenGeo() {
+  return once('noren', () => {
+    const k = new Kit(), X = 9.6, H = 15;
+    for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(0.9, H, 0.9), 0x6a4026, s * X, H / 2, 0)
+      .add(new THREE.SphereGeometry(1.2, 10, 8), 0xd8352a, s * (X + 1.6), 9, 0.6, 0, 0, 0, 1, 1.4, 1)
+      .add(new THREE.CylinderGeometry(0.8, 0.8, 0.3, 10), BLK, s * (X + 1.6), 10.75, 0.6).add(new THREE.CylinderGeometry(0.8, 0.8, 0.3, 10), BLK, s * (X + 1.6), 7.25, 0.6);
+    k.add(new THREE.BoxGeometry(X * 2 + 3, 1.0, 1.2), 0x5a3420, 0, H, 0).add(new THREE.BoxGeometry(X * 2 + 4, 0.5, 1.6), 0x3a2416, 0, H + 0.7, 0);
+    const n = 6, pw = (X * 2 - 0.6) / n;
+    for (let i = 0; i < n; i++) k.add(new THREE.BoxGeometry(pw - 0.15, 2.6, 0.12), 0x1f3a66, -X + 0.3 + pw * (i + 0.5), H - 1.8, 0.5);
+    k.add(new THREE.TorusGeometry(1.1, 0.22, 6, 18), 0xf4f1ea, 0, H - 1.7, 0.6);                                       // beyaz halka (yazısız işaret)
+    return k.build();
+  });
+}
+
+// ---------------- Osaka: Dotonbori kanalı ----------------
+// Gece kanalı: su x ±CANAL_HW, iki yanda taş rıhtım, üstünde yürüyüş yolu (WALK_Y) ve korkuluk; neon bloklar (Tokyo maketleri) yolun ardında. Üstü y=0
+export const CANAL_HW = 7, WALK_Y = 2.4;
+export function canalGeo(len = 160) {
+  len = Math.round(len);
+  return once('canal' + len, () => {
+    const k = new Kit(), zc = -len / 2, r = rng(len + 31);
+    k.add(new THREE.BoxGeometry(CANAL_HW * 2, 0.1, len), 0x1c3a44, 0, -0.05, zc);
+    for (let z = -3; z > -len; z -= 4 + r() * 3) k.add(new THREE.BoxGeometry(1.5 + r() * 3, 0.02, 0.12), 0x4a7a86, (r() - 0.5) * 10, 0.02, z); // dalgacıklar
+    for (let z = -5; z > -len; z -= 8 + r() * 5) k.add(new THREE.BoxGeometry(0.5, 0.02, 2 + r() * 3), NEON_COLS[Math.floor(r() * 4)], (r() < 0.5 ? -1 : 1) * (4.5 + r() * 2), 0.03, z); // neon yansımaları
+    for (const s of [-1, 1]) {
+      k.add(new THREE.BoxGeometry(0.8, WALK_Y + 1, len), 0x6e6a64, s * (CANAL_HW + 0.4), (WALK_Y - 1) / 2, zc)                   // taş rıhtım
+        .add(new THREE.BoxGeometry(BLOCK_X + 0.4 - CANAL_HW, 0.3, len, 1, 1, Math.round(len / 2)), (f) => ((f >> 1) % 2 ? 0x5e5a56 : 0x6a6560), s * (CANAL_HW + BLOCK_X + 0.4) / 2, WALK_Y - 0.15, zc) // yürüyüş yolu
+        .add(new THREE.BoxGeometry(0.1, 0.1, len), 0x9aa0a8, s * (CANAL_HW + 0.3), WALK_Y + 1.0, zc);                         // korkuluk
+      for (let z = -1; z > -len; z -= 2.5) k.add(new THREE.BoxGeometry(0.1, 1.0, 0.1), 0x9aa0a8, s * (CANAL_HW + 0.3), WALK_Y + 0.5, z);
+    }
+    return k.build();
+  });
+}
+// gezi teknesi: alçak, camlı kabin (simit taşır, çarpmaz); tall: iki katlı fenerli tente teknesi (karşıdan gelir, martı boyunu aşar). Burun -z
+export const CRUISE = { len: 9, w: 2.6, top: 2.1, tall: 6.0 };
+export function cruiseGeo(tall = false) {
+  return once('cruise' + tall, () => {
+    const k = new Kit(), { len: L, w: W } = CRUISE, hull = tall ? 0x2a2a2e : 0xf2f2ee, trim = tall ? 0xd8352a : 0x2a6fb4;
+    k.add(new THREE.BoxGeometry(W, 0.8, L), hull, 0, 0.2, 0)
+      .add(new THREE.ConeGeometry(W / 2, 2.2, 4).rotateX(-Math.PI / 2).rotateY(Math.PI / 4), hull, 0, 0.2, -L / 2 - 1.1, 0, 0, 0, 1, 0.5, 1) // pruva
+      .add(new THREE.BoxGeometry(W + 0.04, 0.16, L), trim, 0, 0.55, 0)
+      .add(new THREE.BoxGeometry(0.5, 0.16, 0.06), 0xff2a2a, -0.6, 0.5, L / 2 + 0.02).add(new THREE.BoxGeometry(0.5, 0.16, 0.06), 0xff2a2a, 0.6, 0.5, L / 2 + 0.02);
+    if (!tall) {
+      k.add(new THREE.BoxGeometry(W - 0.4, 1.1, L - 2.4), 0x9ec8e0, 0, 1.15, 0.4).add(new THREE.BoxGeometry(W - 0.2, 0.2, L - 2.2), 0xf2f2ee, 0, 1.8, 0.4)
+        .add(new THREE.BoxGeometry(1.4, 0.3, 0.5), trim, 0, 2.0, -L / 2 + 1.6);
+      for (let z = -2.2; z < 3.4; z += 1.4) for (const x of [-0.5, 0.5]) k.add(new THREE.SphereGeometry(0.2, 6, 5), SKINS[(z * 3 + x * 4) & 1 ? 1 : 0], x, 1.25, z); // yolcular
+    } else {
+      k.add(new THREE.BoxGeometry(W - 0.2, 2.2, L - 1.6), 0x6a4026, 0, 1.7, 0.3).add(new THREE.BoxGeometry(W - 0.1, 0.5, L - 1.6), 0xffd98a, 0, 1.9, 0.3)
+        .add(new THREE.BoxGeometry(W - 0.5, 2.0, L - 3), 0x6a4026, 0, 3.8, 0.3).add(new THREE.BoxGeometry(W - 0.4, 0.4, L - 3), 0xffd98a, 0, 3.9, 0.3)
+        .add(new THREE.BoxGeometry(W + 0.5, 0.4, L - 1), 0x2a2a2e, 0, 5.0, 0.3);
+      for (let z = -3; z <= 3.5; z += 1.6) k.add(new THREE.SphereGeometry(0.32, 8, 6), 0xff4a3a, 0, 5.55, z, 0, 0, 0, 1, 1.3, 1); // çatıda fenerler
+    }
+    return k.build();
+  });
+}
+// dev kağıt fener (chōchin): orijin fenerin ortası (martı boyu), yarıçap CHOCHIN.r; ipi yukarı tele uzanır (CHOCHIN.wire: orijinden telin boyu)
+export const CHOCHIN = { r: 1.15, hh: 1.55, wire: 7.2 };
+export function chochinGeo(v = 0) {
+  return once('chochin' + v, () => {
+    const k = new Kit(), c = [0xd8352a, 0xf4ecd8, 0xe8a030][v % 3], { r, hh } = CHOCHIN;
+    k.add(new THREE.SphereGeometry(r, 12, 9), (f, y) => (Math.abs(y * 4 % 1) < 0.12 ? mixHex(c, 0x000000, 0.25) : c), 0, 0, 0, 0, 0, 0, 1, hh / r, 1) // kâğıt, kaburgalar
+      .add(new THREE.CylinderGeometry(r * 0.6, r * 0.6, 0.3, 10), BLK, 0, hh - 0.05, 0).add(new THREE.CylinderGeometry(r * 0.6, r * 0.6, 0.3, 10), BLK, 0, -hh + 0.05, 0)
+      .add(new THREE.BoxGeometry(0.06, CHOCHIN.wire - hh, 0.06), 0x2a2a2e, 0, hh + (CHOCHIN.wire - hh) / 2, 0)
+      .add(new THREE.BoxGeometry(0.5, 0.9, 0.06), v % 3 === 1 ? 0x2a1a12 : 0xf4ecd8, 0, 0.1, r * 0.98);               // yazısız işaret
+    return k.build();
+  });
+}
+// kanalın üstünden geçen tel: x ±(CANAL_HW + 3), y = martı boyu + CHOCHIN.wire; telde küçük flamalar
+export function wireGeo() {
+  return once('wire', () => {
+    const k = new Kit(), y = CHOCHIN.wire;
+    k.add(new THREE.BoxGeometry((CANAL_HW + 3) * 2, 0.08, 0.08), 0x2a2a2e, 0, y, 0);
+    for (let x = -CANAL_HW - 2; x < CANAL_HW + 2.5; x += 1.4) k.add(new THREE.ConeGeometry(0.16, 0.36, 3), NEON_COLS[Math.round(x * 3) & 3], x, y - 0.22, 0, Math.PI, 0, 0);
+    return k.build();
+  });
+}
+// kanal köprüsü: tabliye kameranın üstünde (BRIDGE_DECK), ayaklar suda (BRIDGE_PIERS[v]: ayak x'leri, yarı en BPIER.hw, z ±BPIER.hd). Tabliyede korkuluk ve fenerler
+export const BRIDGE_DECK = 12.6, BPIER = { hw: 0.5, hd: 1.8 }, BRIDGE_PIERS = [[-1.9, 1.9], [-2.6, 1.2], [-1.2, 2.6]];
+export function canalBridgeGeo(v = 0) {
+  return once('cbridge' + v, () => {
+    const k = new Kit(), Y = BRIDGE_DECK, W = (CANAL_HW + 3.4) * 2, ST = 0xb9b0a0;
+    k.add(new THREE.BoxGeometry(W, 1.2, 5), ST, 0, Y + 0.6, 0).add(new THREE.BoxGeometry(W, 0.4, 5.4), 0x8e877a, 0, Y + 1.3, 0);
+    for (const s of [-1, 1]) {
+      k.add(new THREE.BoxGeometry(W, 1.0, 0.3), 0x8e877a, 0, Y + 2.0, s * 2.55);                                        // korkuluk
+      for (let x = -W / 2 + 2; x < W / 2; x += 6) k.add(new THREE.CylinderGeometry(0.1, 0.12, 2.4, 6), 0x3a3d44, x, Y + 2.7, s * 2.55).add(new THREE.SphereGeometry(0.35, 8, 6), 0xfff0c0, x, Y + 4.0, s * 2.55);
+      k.add(new THREE.BoxGeometry(3.4, Y + 1.2, 6), ST, s * (CANAL_HW + 1.7), (Y + 1.2) / 2 - 0.6, 0);                // kıyı ayakları
+    }
+    for (const x of BRIDGE_PIERS[v % 3]) k.add(new THREE.BoxGeometry(BPIER.hw * 2, Y, BPIER.hd * 2), 0xa39a8a, x, Y / 2 - 0.4, 0).add(new THREE.BoxGeometry(BPIER.hw * 2 + 0.3, 0.5, BPIER.hd * 2 + 0.3), 0x6e6a64, x, 0.1, 0);
+    return k.build();
+  });
+}
+
+// ---------------- Osaka: dev yengeç tabelası (kısa parça) ----------------
+// Truva kalıbı (main.js spawnHorse, city.yengec): salın üstünde markasız dev kırmızı yengeç. Gövde yerel x boyunca, yüzü +z (gelen martıya); bacak uçları
+// şeritte engel (CRAB_LEGS, yarıçap TRUVA_LEG_R kutusu), karın martının ve kameranın çok üstünde. Bacak boyunca sarı ampuller (tabela ışığı). Kıskaçlar ayrı (crabClawGeo, sallanır)
+export const CRAB_LEGS = [[3.0, 1.3], [3.0, -1.3], [-3.0, 1.3], [-3.0, -1.3], [4.4, 2.8], [4.4, -2.8], [-4.4, 2.8], [-4.4, -2.8]], CRAB_BY = 15.2, CRAB_CLAW = [2.6, CRAB_BY + 0.4, 2.0];
+const CRAB = 0xe0402a, CRAB_L = 0xf6a070, BULB = 0xfff0a0;
+export function crabGeo() {
+  return once('crab', () => {
+    const k = new Kit(), by = CRAB_BY, base = 0.9;
+    k.add(new THREE.SphereGeometry(1, 16, 10), (f, y) => (y < by - 0.45 ? CRAB_L : CRAB), 0, by, 0, 0, 0, 0, 3.4, 1.5, 2.6)  // kabuk, açık karın
+      .add(new THREE.SphereGeometry(0.5, 8, 6), CRAB, -1.4, by + 1.2, 0.4).add(new THREE.SphereGeometry(0.5, 8, 6), CRAB, 1.4, by + 1.2, 0.4); // kabukta kabartılar
+    for (const s of [-1, 1]) { // göz sapları ve gözler
+      k.add(new THREE.CylinderGeometry(0.16, 0.2, 1.4, 6), CRAB, s * 0.7, by + 1.6, 2.0).add(new THREE.SphereGeometry(0.36, 8, 6), 0xffffff, s * 0.7, by + 2.4, 2.05)
+        .add(new THREE.SphereGeometry(0.2, 6, 5), 0x111111, s * 0.7, by + 2.45, 2.35);
+    }
+    for (const [lx, lz] of CRAB_LEGS) { // bacak: kalçadan dışa-yukarı dize, dizden yere
+      const s = Math.sign(lx), hip = V(s * 2.6, by - 0.2, lz * 0.55), knee = V(lx + s * 1.6, by + 1.8, lz * 1.1), foot = V(lx, base, lz);
+      k.add(stick(hip, knee, 0.34, 6), CRAB).add(stick(knee, foot, 0.3, 6), CRAB).add(new THREE.SphereGeometry(0.42, 8, 6), CRAB_L, knee.x, knee.y, knee.z);
+      for (let u = 0.15; u < 0.95; u += 0.2) k.add(new THREE.SphereGeometry(0.17, 6, 4), BULB, knee.x + (foot.x - knee.x) * u + s * 0.3, knee.y + (foot.y - knee.y) * u, knee.z + (foot.z - knee.z) * u); // ampuller
+    }
+    k.add(new THREE.BoxGeometry(11.4, 0.5, 7.4), 0x3a3d44, 0, 0.65, 0);                                                // sal
+    for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(11.6, 0.9, 1.2), 0xd8d4cc, 0, 0.2, s * 3.3).add(new THREE.BoxGeometry(11.6, 0.12, 0.12), 0xff3d9a, 0, 0.95, s * 3.72); // dubalar, neon kenar
+    return k.build();
+  });
+}
+// kıskaç: orijin omuz, öne (+z) ve yukarı uzanan kol, ucunda iri kıskaç. Sağ kıskaç; sol için x ölçeği −1
+export function crabClawGeo() {
+  return once('crabClaw', () => {
+    const k = new Kit(), el = V(0.9, 1.4, 1.6), tip = V(1.4, 2.6, 3.4);
+    k.add(stick(V(0, 0, 0), el, 0.36, 6), CRAB).add(stick(el, tip, 0.42, 6), CRAB)
+      .add(new THREE.SphereGeometry(1, 10, 8), CRAB, tip.x, tip.y + 0.3, tip.z + 0.6, 0.5, 0, 0, 0.8, 1.1, 1.4)             // kıskaç gövdesi
+      .add(new THREE.ConeGeometry(0.34, 1.6, 6), CRAB_L, tip.x - 0.2, tip.y + 1.3, tip.z + 1.6, 0.9, 0, 0.2)                // üst parmak
+      .add(new THREE.ConeGeometry(0.3, 1.4, 6), CRAB_L, tip.x + 0.2, tip.y - 0.3, tip.z + 1.7, 1.9, 0, -0.2);              // alt parmak
+    return k.build();
+  });
+}
+
+// ---------------- Osaka: takoyaki teknesi (kısa parça) ----------------
+// Hamsi kalıbı (main.js spawnHamsi, city.takoyaki): şeridin yanında takoyaki tezgâhlı geniş mavna. Yerel −x şeride bakar: iç kenarda uzun döküm takoyaki
+// tavası (TAKO_PAN x, z ±12), martı yaklaşınca toplar tavadan şeridin üstüne kavis çizerek sıçrar. Dış yanda kırmızı çatılı tezgâh, fenerler, çatıda dev ahtapot
+export const TAKO_PAN = -7;
+export function takoBoatGeo() {
+  return once('takoBoat', () => {
+    const k = new Kit(), r = rng(91), RED = 0xc8352e;
+    k.add(new THREE.BoxGeometry(11.5, 1.2, 27), RED, -3.25, -0.1, 0).add(new THREE.BoxGeometry(11.6, 0.3, 27.1), 0xf4f1ea, -3.25, 0.55, 0)
+      .add(new THREE.BoxGeometry(11.3, 0.1, 26.8), 0xa8774a, -3.25, 0.72, 0);                                            // güverte
+    k.add(new THREE.BoxGeometry(3, 0.9, 25), 0x2a2a2e, TAKO_PAN, 1.2, 0);                                                // döküm tava
+    for (let z = -11.4; z <= 11.5; z += 1.2) for (const x of [-0.75, 0, 0.75]) k.add(new THREE.SphereGeometry(0.42, 7, 5), r() < 0.8 ? 0xc07a3a : 0xe0b070, TAKO_PAN + x, 1.62, z, 0, 0, 0, 1, 0.7, 1); // tavadaki toplar
+    k.add(new THREE.BoxGeometry(3.2, 1.0, 24), 0xe8e2d2, 0.8, 1.2, 0)                                                   // tezgâh
+      .add(new THREE.BoxGeometry(0.25, 3.2, 0.25), 0x6a4026, -0.6, 2.6, -11.8).add(new THREE.BoxGeometry(0.25, 3.2, 0.25), 0x6a4026, -0.6, 2.6, 11.8)
+      .add(new THREE.BoxGeometry(4.6, 0.3, 26), RED, 0.6, 4.4, 0, 0, 0, 0.25).add(new THREE.BoxGeometry(4.6, 0.3, 26), 0xf4f1ea, 0.6, 4.25, 0, 0, 0, 0.25); // eğik çatı
+    for (let z = -10; z <= 10.1; z += 4) {
+      k.add(new THREE.SphereGeometry(0.55, 8, 6), 0xff4a3a, -1.4, 3.0, z, 0, 0, 0, 1, 1.35, 1)                           // çatı saçağında fenerler
+        .add(new THREE.BoxGeometry(0.1, 1.4, 1.6), 0x23406e, -1.3, 3.5, z + 2);                                             // noren
+    }
+    for (const z of [-5, 3]) { // aşçılar: beyaz önlük, kafa bandı
+      k.add(new THREE.BoxGeometry(0.7, 1.4, 0.6), 0xf4f1ea, -4.6, 1.5, z).add(new THREE.SphereGeometry(0.32, 8, 6), 0xe0ac7e, -4.6, 2.5, z)
+        .add(new THREE.CylinderGeometry(0.34, 0.34, 0.14, 8), 0xffffff, -4.6, 2.65, z).add(stick(V(-4.8, 1.9, z), V(-6.2, 1.8, z + 0.3), 0.04, 4), 0xc8c8c8);
+    }
+    const oy = 5.6, oz = 0; // çatıda dev ahtapot (gülen, markasız)
+    k.add(new THREE.SphereGeometry(1.6, 12, 9), 0xe8503a, 0.8, oy + 1.4, oz, 0, 0, 0, 1, 1.2, 1)
+      .add(new THREE.SphereGeometry(0.28, 6, 5), 0xffffff, -0.6, oy + 1.6, oz - 0.6).add(new THREE.SphereGeometry(0.28, 6, 5), 0xffffff, -0.6, oy + 1.6, oz + 0.6)
+      .add(new THREE.SphereGeometry(0.14, 6, 4), 0x111111, -0.82, oy + 1.6, oz - 0.6).add(new THREE.SphereGeometry(0.14, 6, 4), 0x111111, -0.82, oy + 1.6, oz + 0.6)
+      .add(new THREE.CylinderGeometry(0.4, 0.3, 0.5, 8), 0xe8503a, -0.8, oy + 0.9, oz, 0, 0, Math.PI / 2)
+      .add(new THREE.TorusGeometry(1.6, 0.14, 4, 16), 0xf4f1ea, 0.8, oy + 2.0, oz, Math.PI / 2, 0, 0, 1, 1, 1);           // kafa bandı
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; k.add(stick(V(0.8, oy + 0.4, oz), V(0.8 + Math.cos(a) * 2.4, oy - 0.3, oz + Math.sin(a) * 2.4), 0.22, 5), 0xe8503a); } // kollar
+    return k.build();
+  });
+}
+// takoyaki topu: kahve top, üstünde sos, beyaz mayonez çizgileri, yeşil aonori
+export function takoyakiGeo() {
+  return once('tako', () => {
+    const k = new Kit(), r = rng(7);
+    k.add(new THREE.SphereGeometry(0.36, 10, 8), (f, y) => (y > 0.12 ? 0x5a2a14 : 0xc07a3a), 0, 0, 0);
+    for (const x of [-0.14, 0.06]) k.add(new THREE.BoxGeometry(0.06, 0.04, 0.5), 0xfaf6ea, x, 0.33, 0, 0, 0.5, 0);
+    for (let i = 0; i < 5; i++) k.add(new THREE.BoxGeometry(0.06, 0.04, 0.06), 0x4a8a2a, (r() - 0.5) * 0.4, 0.35, (r() - 0.5) * 0.4);
+    return k.build();
+  });
+}
+
 // önceden kurulacak çeşitler (main.js preBuild): Tokyo seçilince boşta birer birer
 const tokyoJobs = () => [
   ...TAXI_COLS.map((_, i) => () => taxiGeo(i)), () => busGeo(),
@@ -622,6 +874,16 @@ const kyotoJobs = () => [
 const kyotoWarm = (vcMat) => [
   toriiGeo('path'), toriiGeo('grand'), fenceGeo(2), fenceGeo(4.5), fenceGeo(6.5), stoneLanternGeo(0), stoneLanternGeo(1), hillPathGeo(160), forestPathGeo(160), ...[0, 1, 2, 3, 4, 5].map(bambooWallGeo), ...[0, 1, 2].map(bambooClumpGeo), bambooPoleGeo(7), rickshawGeo(), deerGeo(), deerHeadGeo(), cherryTreeGeo(0), cherryTreeGeo(1),
 ].map(g => new THREE.Mesh(g, vcMat));
+// Osaka: sushi bandı, Dotonbori kanalı (neon bloklar Tokyo'dan), yengeç, takoyaki
+const osakaJobs = () => [
+  () => beltGeo(160), ...[0, 1, 2, 3].map(v => () => plateGeo(v)), ...[5, 6, 7].map(n => () => knifeGeo(n)), () => wasabiGeo(0), () => wasabiGeo(1), () => norenGeo(),
+  () => canalGeo(160), () => cruiseGeo(false), () => cruiseGeo(true), ...[0, 1, 2].map(v => () => chochinGeo(v)), () => wireGeo(), ...[0, 1, 2].map(v => () => canalBridgeGeo(v)), () => crowdGeo(16),
+  ...[0, 1, 2, 3, 4, 5].flatMap(s => [() => neonBlockGeo(s), () => neonSignGeo(s)]), () => crabGeo(), () => crabClawGeo(), () => takoBoatGeo(), () => takoyakiGeo(),
+];
+const osakaWarm = (vcMat) => [
+  beltGeo(160), ...[0, 1, 2, 3].map(plateGeo), knifeGeo(6), wasabiGeo(0), wasabiGeo(1), norenGeo(), canalGeo(160), cruiseGeo(false), cruiseGeo(true), ...[0, 1, 2].map(chochinGeo), wireGeo(),
+  ...[0, 1, 2].map(canalBridgeGeo), crowdGeo(16), ...[0, 1, 2, 3, 4, 5].map(neonBlockGeo), crabGeo(), crabClawGeo(), takoBoatGeo(), takoyakiGeo(),
+].map(g => new THREE.Mesh(g, vcMat)).concat([0, 1, 2, 3, 4, 5].map(s => new THREE.Mesh(neonSignGeo(s), neonMat)));
 // şehre göre: yalnız o şehrin maketleri kurulur ve ısıtılır
-export const japanJobs = (id) => (id === 'kyoto' ? kyotoJobs() : tokyoJobs());
-export const japanWarm = (vcMat, id) => (id === 'kyoto' ? kyotoWarm(vcMat) : tokyoWarm(vcMat));
+export const japanJobs = (id) => (id === 'osaka' ? osakaJobs() : id === 'kyoto' ? kyotoJobs() : tokyoJobs());
+export const japanWarm = (vcMat, id) => (id === 'osaka' ? osakaWarm(vcMat) : id === 'kyoto' ? kyotoWarm(vcMat) : tokyoWarm(vcMat));
