@@ -50,7 +50,7 @@ async function main() {
       if (!net) return r.abort();
       const fn = r.request().url().split('/rpc/')[1];
       calls.push([fn, r.request().postDataJSON()]);
-      const body = { submit_score2: 3, start_run: '55555555-5555-5555-5555-555555555555', claim_gifts3: (fn === 'claim_gifts3' && gifts.shift()) || { simit: 0, fish: 0, notes: [] }, set_level: 1 }[fn];
+      const body = { submit_score2: 3, start_run: '55555555-5555-5555-5555-555555555555', claim_gifts4: (fn === 'claim_gifts4' && gifts.shift()) || { simit: 0, fish: 0, notes: [] }, set_level: 1 }[fn];
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body === undefined ? null : body) });
     });
     await ctx.addInitScript(seed => {
