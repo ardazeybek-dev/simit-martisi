@@ -2502,12 +2502,20 @@ const ZONE_KINDS = {
 // neon cadde parçaları. Araçlar martıya göre yürür (konumu martının uzaklığından hesaplanır, saat yok): martı buluşma noktasına (zm) vardığında araç
 // oradadır. Engel kutusu (otobüs) uzaktayken buluşma noktasında durur (geçilebilirlik testi o anı görür), yaklaşınca araçla kayar.
 let zoneCars = [], zoneCrowds = [];
+// otobüs duvarı olmasın: aynı yöne giden otobüs martının gözünde BUS.len / (1 - r) uzun görünür ve yan şeritteki otobüsle arada yalnız çatlak kalır.
+// Bir otobüsün çevresinde (önü ve arkası BUS_WIN) üç şeritten en az biri hep otobüssüz kalmalı; yoksa otobüs yerine taksi gelir
+const BUS_WIN = 22;
+function busOk(u, x, zm, r) {
+  const hd = BUS.len / 2 / (1 - r), lanes = new Set([x]);
+  for (const s of u.busSpans || []) if (s.a > zm - hd - BUS_WIN && s.b < zm + hd + BUS_WIN) lanes.add(s.x);
+  return lanes.size < 3;
+}
 function addCar(u, bus, x, zm, r) {
   const m = new THREE.Mesh(bus ? busGeo() : taxiGeo((Math.random() * TAXI_COLS.length) | 0), vcMat); m.castShadow = true;
   if (r < 0) m.rotation.y = Math.PI;
   m.position.set(x, NEON_Y, zm); u.obj.add(m);
   const c = { mesh: m, zm, r, o: null, s: null };
-  if (bus) { c.o = { x, z: zm, hw: BUS.w / 2, hd: BUS.len / 2, top: FLY_Y + 1.5, kind: 'otobüse', passed: false }; obstacles.push(c.o); }
+  if (bus) { c.o = { x, z: zm, hw: BUS.w / 2, hd: BUS.len / 2, top: FLY_Y + 1.5, kind: 'otobüse', passed: false, r }; obstacles.push(c.o); (u.busSpans ||= []).push({ x, a: zm + BUS.len / 2 / (1 - r), b: zm - BUS.len / 2 / (1 - r) }); } // r: martının gözünde boy hd / (1 - r) (aynı yöne giden otobüs daha uzun görünür)
   else c.s = addSimit(x, FLY_Y, zm, goldRoll(0.035)); // simit taksinin çatısında taşınır
   zoneCars.push(c);
 }
@@ -2516,7 +2524,7 @@ function addTrain(u, x, zm, r, tall, cars) { // tall: karşı hattan gelen iki k
   if (r < 0) m.rotation.y = Math.PI;
   m.position.set(x, SHINK_Y, zm); u.obj.add(m);
   const hd = cars * SHINK_CAR / 2, c = { mesh: m, zm, r, o: null, s: null, hd, top: tall ? SHINK_TALL : SHINK_TOP, horn: tall };
-  if (tall) { c.o = { x, z: zm, hw: SHINK_W / 2, hd, top: SHINK_Y + SHINK_TALL, kind: 'trene', passed: false }; obstacles.push(c.o); }
+  if (tall) { c.o = { x, z: zm, hw: SHINK_W / 2, hd, top: SHINK_Y + SHINK_TALL, kind: 'trene', passed: false, r }; obstacles.push(c.o); }
   else { c.sims = []; for (let off = -hd + 4; off < hd - 3; off += 5.2) c.sims.push({ s: addSimit(x, FLY_Y, zm + off, goldRoll(0.02)), off }); }
   zoneCars.push(c);
 }
@@ -2648,18 +2656,18 @@ const neonSegs = {
     while (z > z0 - len + 8) {
       const two = Math.random() < 0.35 + 0.12 * d, ls = [...lanes].sort(() => Math.random() - 0.5).slice(0, two ? 2 : 1);
       let buses = 0;
-      for (const lx of ls) { const bus = buses < maxBus && Math.random() < clamp(0.3 + 0.1 * d, 0, 0.6); if (bus) buses++; addCar(u, bus, lx, z + rand(-2, 2), r); }
+      for (const lx of ls) { const zz = z + rand(-2, 2), bus = buses < maxBus && Math.random() < clamp(0.3 + 0.1 * d, 0, 0.6) && busOk(u, lx, zz, r); if (bus) buses++; addCar(u, bus, lx, zz, r); }
       const free = STREET_LANES.filter(l => !ls.includes(l) && !(onc && l === -3));
       if (free.length) addSimit(pick(free), FLY_Y, z - 7, false);
-      z -= Math.max(rand(14, 20) - Math.min(d, 2) * 1.5, buses ? BUS.len + 9 : 0); // otobüslü sıradan sonra: iki otobüs boyu kayma payı (±2) ile de arka sıraya değmez
+      z -= Math.max(rand(14, 20) - Math.min(d, 2) * 1.5, buses ? BUS.len / (1 - r) + 9 : 0); // otobüslü sıradan sonra: martının gözündeki otobüs boyu + pay
     }
-    if (onc) addCar(u, true, -3, z0 - rand(len * 0.35, len * 0.7), -0.6);
+    if (onc) { const zo = z0 - rand(len * 0.35, len * 0.7); if (busOk(u, -3, zo, -0.6)) addCar(u, true, -3, zo, -0.6); }
   },
   crossing(u, z0, len, d) { // Shibuya: kalabalık geçidin iki yanından karşıya yürür (martının altında kalır), önünde ışıkta bekleyen taksiler
     const zc = z0 - 28, zb = new THREE.Mesh(zebraGeo(), vcMat); zb.position.set(0, NEON_Y, zc + 4); u.obj.add(zb);
     const ls = [...STREET_LANES].sort(() => Math.random() - 0.5);
     addCar(u, false, ls[0], zc + 13, 0); addCar(u, false, ls[1], zc + 14, 0);
-    if (d > 0.8 && Math.random() < 0.5) addCar(u, true, ls[2], zc + 15, 0); // bekleyen otobüs
+    if (d > 0.8 && Math.random() < 0.5 && busOk(u, ls[2], zc + 15, 0)) addCar(u, true, ls[2], zc + 15, 0); // bekleyen otobüs
     for (const [dir, dz] of [[1, 1.8], [-1, -1.8]]) {
       const m = new THREE.Mesh(crowdGeo(16), vcMat); m.castShadow = true; u.obj.add(m);
       zoneCrowds.push({ mesh: m, zc: zc + dz, x0: dir > 0 ? -18 : 3, dir }); m.position.set(dir > 0 ? -18 : 3, NEON_Y, zc + dz);
@@ -6085,7 +6093,7 @@ window.__game = {
   get rivals() { return rivals.map(r => r.kind); }, addRival: (kind, ahead = 30, x = 0, sw = 2) => addRival(gull.position.z - ahead, x, sw, kind), addKite: (ahead = 30, x = 0, sw = 1.5) => addKite(x, gull.position.z - ahead, sw), get weather() { return weather; }, get ferries() { return ferries.map(f => ({ zFront: f.zFront, zBack: f.zBack, x: f.x })); },
   get farStop() { return farStop; }, reloadKeep, get busy() { return dressing || mapping || ['missionsPanel', 'achPanel', 'dailyPanel', 'upPanel', 'boardPanel', 'profilePanel', 'settings', 'dayRunPanel', 'roadPanel', 'shopPanel', 'giftPanel', 'flightPanel'].some(id => !$(id).classList.contains('hidden')); }, get pws() { return powerups.map(p => p.kind); }, get thrown() { return { ...thrownStat }; },
   get tempo() { return { k: +tempoK.toFixed(3), speed: +speed.toFixed(2), list: tempos.map(u => `${u.kind}${(-u.z0 / 2) | 0}-${(-u.z1 / 2) | 0}`) }; },
-  get cam() { return camera.position.toArray().map(v => +v.toFixed(2)); }, get pirateZ() { return pirates.map(p => ({ z: p.z, x: +p.g.position.x.toFixed(2) })); }, get crashY() { return +gull.position.y.toFixed(2); }, get deadPose() { return { cam: [...camera.position.toArray(), camera.rotation.z].map(v => +v.toFixed(4)), wing: +gull.userData.wings[0].arm.rotation.z.toFixed(4), y: +gull.position.y.toFixed(3) }; }, get obsAll() { return obstacles.map(o => ({ kind: o.kind, x: +o.x.toFixed(2), z: +o.z.toFixed(2), hd: o.hd, hw: o.hw, top: o.top, fix: !!o.fix })); }, get simAll() { return simits.filter(s => !s.person).map(s => ({ x: +(s.th ? s.th.cx : s.x).toFixed(2), y: +s.y.toFixed(2), z: +(s.th ? s.th.cz : s.z).toFixed(2), th: !!s.th })); }, get rivAll() { return rivals.map(r => ({ x: +r.mesh.position.x.toFixed(2), z: +r.mesh.position.z.toFixed(2) })); }, get kiteAll() { return kites.map(k => ({ x: +k.g.position.x.toFixed(2), z: +k.z.toFixed(2) })); }, get ferryAll() { return ferries.map(f => ({ zFront: f.zFront, zBack: f.zBack })); }, get decorIn() { return decor.filter(d => Math.abs(d.mesh.position.x) < 7).length; },
+  get cam() { return camera.position.toArray().map(v => +v.toFixed(2)); }, get pirateZ() { return pirates.map(p => ({ z: p.z, x: +p.g.position.x.toFixed(2) })); }, get crashY() { return +gull.position.y.toFixed(2); }, get deadPose() { return { cam: [...camera.position.toArray(), camera.rotation.z].map(v => +v.toFixed(4)), wing: +gull.userData.wings[0].arm.rotation.z.toFixed(4), y: +gull.position.y.toFixed(3) }; }, get obsAll() { return obstacles.map(o => ({ kind: o.kind, x: +o.x.toFixed(2), z: +o.z.toFixed(2), hd: o.r ? o.hd / (1 - o.r) : o.hd, hw: o.hw, top: o.top, fix: !!o.fix })); }, get simAll() { return simits.filter(s => !s.person).map(s => ({ x: +(s.th ? s.th.cx : s.x).toFixed(2), y: +s.y.toFixed(2), z: +(s.th ? s.th.cz : s.z).toFixed(2), th: !!s.th })); }, get rivAll() { return rivals.map(r => ({ x: +r.mesh.position.x.toFixed(2), z: +r.mesh.position.z.toFixed(2) })); }, get kiteAll() { return kites.map(k => ({ x: +k.g.position.x.toFixed(2), z: +k.z.toFixed(2) })); }, get ferryAll() { return ferries.map(f => ({ zFront: f.zFront, zBack: f.zBack })); }, get decorIn() { return decor.filter(d => Math.abs(d.mesh.position.x) < 7).length; },
   get obs() { return obstacles.filter(o => o.top < 30 && o.z < gull.position.z && o.z > gull.position.z - 120).map(o => ({ kind: o.kind, x: +o.x.toFixed(2), z: +o.z.toFixed(2), hd: o.hd, hw: o.hw })); },
   get city() { return city.id; }, get full() { return +full.toFixed(3); }, get starve() { return starve; }, get warmth() { return +warmth.toFixed(3); }, setFull: v => (full = v), get arriveText() { return $('arriveSub').textContent; }, get lesson() { return { on: lessonOn, dir: lessonDir, k: +lessonK.toFixed(2), rivals: rivals.filter(r => r.lesson).map(r => ({ x: +r.mesh.position.x.toFixed(2), ahead: +(gull.position.z - r.mesh.position.z).toFixed(1), safe: r.lesson, done: !!r.lessonDone })) }; }, get hints() { return hintSeen.slice(); }, get daily() { return daily && { rule: dayRule.id, seed: daySeed }; }, startDaily, openDayRun,
   get layout() { return simits.filter(s => !s.person).slice(0, 400).map(s => `${(s.th ? s.th.cx : s.x).toFixed(2)},${(s.th ? s.th.cz : s.z).toFixed(1)}`).join(' ') + '|' + obstacles.map(o => `${o.kind}${o.z.toFixed(1)}`).join(' '); },

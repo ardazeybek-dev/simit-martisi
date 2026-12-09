@@ -8,6 +8,9 @@ let playwright;
 for (const p of [path.join(NPM, '@playwright/cli/node_modules/playwright'), path.join(NPM, 'playwright'), 'playwright']) { try { playwright = require(p); break; } catch (e) {} }
 const { chromium } = playwright;
 const RUNS = +process.argv[2] || 3, KM = +process.argv[3] || 25, CITIES = (process.argv[4] || 'istanbul,izmir,antalya,mugla,canakkale,trabzon,samsun,rize,mersin,tokyo,kyoto').split(',');
+// iri araçlar (Tokyo otobüsü, tren): yan yana iki aracın arasındaki 0,5 birimlik çatlak kodda geçilir ama ekranda duvardır (kanat açıklığı ~2). Bunlarda payı büyüt.
+// Araç kutularının z boyu main.js obsAll'dan martının gözündeki boyla gelir (aynı yöne giden araç hd / (1 - r) uzun görünür)
+const WIDE = { 'otobüse': 0.6, 'trene': 0.6 };
 const VLAT = process.env.VLAT !== undefined ? +process.env.VLAT : 17, EDGE = 3.85, FLY_Y = 5.15, OBSK = 0.08, DX = 0.05, DZ = 0.4;
 const SPEED_MAX = 43, clamp = (v, a, b) => Math.max(a, Math.min(b, v)); // hız formülü main.js spdCap ile aynı kalmalı
 const overAt = m => clamp((m - 6500) / 7000, 0, 2), spdCap = m => SPEED_MAX * (1 + 0.16 * Math.min(1.3, overAt(m)));
@@ -39,7 +42,7 @@ function solve(w) {
     while (si < stat.length && stat[si].z - stat[si].hd - OBSK - 1 < z + 40) active.push(stat[si++]);
     active = active.filter(o => o.z - o.hd - OBSK < z + 1);
     const boxes = [];
-    for (const o of active) if (Math.abs(z - o.z) < o.hd + OBSK) boxes.push([o.x - o.hw - OBSK, o.x + o.hw + OBSK, o.kind]);
+    for (const o of active) { const k = WIDE[o.kind] || OBSK; if (Math.abs(z - o.z) < o.hd + OBSK) boxes.push([o.x - o.hw - k, o.x + o.hw + k, o.kind]); }
     for (const c of w.mov.sails) if (Math.abs(z - c.z) < 0.45 + OBSK) { const cx = c.xa + c.side * clamp((z - c.z) * c.k, -6, 9) + c.side * 1.0; boxes.push([cx - 1.21 - OBSK, cx + 1.21 + OBSK, 'yelkene']); }
     for (const p of w.mov.pirates) { const x = p.xa + p.side * Math.max(-40, z - p.z) * p.k; for (const q of p.os) if (q.top > FLY_Y && Math.abs(z - q.z) < q.hd + OBSK) boxes.push([x + q.off - q.hw - OBSK, x + q.off + q.hw + OBSK, 'korsana']); }
     for (const c of w.mov.cols || []) if (Math.abs(z - c.z) < c.hd + OBSK) { const q = c.at[clamp(Math.round((z - c.z) / 0.1) + 10, 0, 20)]; if (q) boxes.push([q[0] - OBSK, q[1] + OBSK, 'sütuna']); } // devrilen sütun: x martının z'sine bağlı
