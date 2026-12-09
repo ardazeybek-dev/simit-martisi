@@ -206,6 +206,7 @@ export function buildCities(list, el) {
 const ring = new THREE.Mesh(new THREE.TorusGeometry(PAD_R * 1.12, 0.07, 8, 40), new THREE.MeshBasicMaterial({ color: 0xffc93a }));
 ring.rotation.x = -Math.PI / 2; ring.visible = false; scene.add(ring);
 let selC = null;
+export function mapNew(ids) { for (const c of cities) c.label.classList.toggle('new', ids.includes(c.id)); } // yeni açılmış, henüz dokunulmamış şehir: etikette kırmızı nokta
 export function mapSelect(id) {
   selC = cities.find(c => c.id === id) || null; ring.visible = !!selC;
   for (const c of cities) c.label.classList.toggle('sel', c === selC);

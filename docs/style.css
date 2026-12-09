@@ -113,7 +113,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
   padding: 10px 26px 12px; border-radius: 16px; background: #1d3c78; border: 3px solid var(--cream); color: var(--cream); opacity: 0;
   box-shadow: 0 10px 30px rgba(0, 0, 0, .35); text-shadow: none; white-space: nowrap; }
 .arrive small { font-size: 14px; font-weight: 700; opacity: .85; letter-spacing: .04em; }
-.arrive b { font-size: 34px; font-weight: 800; letter-spacing: .06em; line-height: 1.1; }
+.arrive b { font-size: min(34px, 7.4vw); font-weight: 800; letter-spacing: .06em; line-height: 1.1; max-width: 92vw; text-align: center; text-wrap: balance; } /* uzun ad (AMANOHASHIDATE) dar ekranı taşırmasın */
 .arrive span { font-size: 18px; font-weight: 800; color: var(--gold); }
 .arrive span:empty { display: none; }
 .arrive.on { animation: arrive 2.6s cubic-bezier(.3, 1.5, .5, 1) forwards; }
@@ -387,6 +387,8 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 .city-pick { display: flex; align-items: center; gap: 8px; font: inherit; font-size: 22px; font-weight: 800; color: inherit; text-shadow: 0 3px 0 rgba(27, 24, 56, .5); cursor: pointer;
   padding: 6px 16px 7px 12px; border-radius: 99px; border: 2px solid rgba(255, 244, 226, .6); background: rgba(42, 37, 82, .55); }
 .city-pick:active { transform: scale(.96); }
+.city-pick { position: relative; }
+.city-pick .badge.dot { top: -5px; right: -3px; } /* yeni şehir açıldı: yazısız kırmızı nokta */
 .city-pick .map-ico { font-size: 20px; text-shadow: none; }
 .city-pick b { text-align: center; letter-spacing: .5px; }
 .city-pick.locked b { opacity: .6; }
@@ -1277,6 +1279,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 #worldMap .map-labels { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 #worldMap .map-lbl { position: absolute; left: 0; top: 0; background: #fff; color: #2b2b3a; border: 3px solid #2b2b3a; border-radius: 12px; padding: 1px 9px; font-weight: 800; font-size: 14px; white-space: nowrap; box-shadow: 0 3px 0 #2b2b3a; will-change: transform; pointer-events: auto; cursor: pointer; }
 #worldMap .map-lbl.sel { background: #ffc93a; }
+#worldMap .map-lbl.new::after { content: ''; position: absolute; top: -8px; right: -8px; width: 14px; height: 14px; border-radius: 50%; background: var(--red); border: 2px solid #fff; animation: pulse 1.2s ease-in-out infinite; }
 #worldMap .map-lbl.done { padding-left: 4px; }
 #worldMap .map-lbl.done::before { content: '✓'; display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; margin-right: 5px; border-radius: 50%; background: #2e9c4a; color: #fff; font-size: 12px; font-weight: 900; vertical-align: -2px; box-shadow: 0 0 0 2px #fff, 0 0 0 3px #2b2b3a; } /* bitirilen şehir: yeşil onay rozeti */
 #worldMap .map-lbl.locked { background: #dfe3ea; color: #77808f; border-color: #77808f; box-shadow: 0 3px 0 #77808f; }
