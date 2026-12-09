@@ -13,12 +13,13 @@ const RUNS = +process.argv[2] || 3, KM = +process.argv[3] || 25, CITIES = (proce
 const WIDE = { 'otobüse': 0.6, 'trene': 0.6 };
 const VLAT = process.env.VLAT !== undefined ? +process.env.VLAT : 17, EDGE = 3.85, FLY_Y = 5.15, OBSK = 0.08, DX = 0.05, DZ = 0.4;
 const SPEED_MAX = 43, clamp = (v, a, b) => Math.max(a, Math.min(b, v)); // hız formülü main.js spdCap ile aynı kalmalı
-const overAt = m => clamp((m - 6500) / 7000, 0, 2), spdCap = m => SPEED_MAX * (1 + 0.16 * Math.min(1.3, overAt(m)));
-const SPD = (() => { const a = []; let t = 0, d = 0; while (d < 60000) { const v = Math.min(spdCap(d), 15 + 14 * (1 - Math.exp(-t / 75)) + t * 0.032); if (d >= a.length * 100) a.push(v); d += v / 2 / 30; t += 1 / 30; } return a; })();
-const tierAt = m => [5000, 10000, 15000].reduce((s, t) => s + clamp((m - t) / 300, 0, 1), 0); // main.js TIER_M / TIER_SPD ile aynı kalmalı
-const CITY_SPD = 0.06; // main.js cityKAt ile aynı kalmalı (şehir sırası oyundan okunur: __game.cityIdx)
-let cityI = 0; const cityK = m => 1 + CITY_SPD * cityI * clamp((m - 500) / 3500, 0, 1) * clamp((14000 - m) / 6000, 0, 1);
-const spdAt = m => SPD[clamp(Math.round(m / 100), 0, SPD.length - 1)] * cityK(m) * (1 + 0.045 * tierAt(m));
+const SPD_STOP = 10000, SPD_T = 540, SPD_CEIL = 56; // main.js ile aynı kalmalı
+const overAt = m => clamp((m - 6500) / 7000, 0, 2), spdCap = m => SPEED_MAX * (1 + 0.16 * Math.min(1.3, overAt(Math.min(m, SPD_STOP))));
+const SPD = (() => { const a = []; let t = 0, d = 0; while (d < 60000) { const v = Math.min(spdCap(d), 15 + 14 * (1 - Math.exp(-t / 75)) + Math.min(t, SPD_T) * 0.032); if (d >= a.length * 100) a.push(v); d += v / 2 / 30; t += 1 / 30; } return a; })();
+const tierAt = m => [5000, 10000].reduce((s, t) => s + clamp((m - t) / 300, 0, 1), 0); // main.js TIER_M / TIER_SPD ile aynı kalmalı
+const CITY_SPD = 0.04; // main.js cityKAt ile aynı kalmalı (şehir sırası oyundan okunur: __game.cityIdx)
+let cityI = 0; const cityK = m => 1 + CITY_SPD * cityI * clamp((m - 500) / 5500, 0, 1);
+const spdAt = m => Math.min(SPD_CEIL, SPD[clamp(Math.round(m / 100), 0, SPD.length - 1)] * cityK(m) * (1 + 0.03 * tierAt(m)));
 
 function solve(w) {
   const NX = Math.round(2 * EDGE / DX) + 1, X = i => -EDGE + i * DX;

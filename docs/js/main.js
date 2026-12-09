@@ -8,7 +8,7 @@ import { commonGeoJobs, regattaGeo, setHeldSimit, syncBatches, goldMat, makeGull
 import { cherryTreeGeo, toriiGeo, fenceGeo, stoneLanternGeo, hillPathGeo, forestPathGeo, bambooWallGeo, bambooClumpGeo, bambooPoleGeo, rickshawGeo, deerGeo, deerHeadGeo, DEER_NECK, PATH_HW, TORII_X, TORII_H, FENCE_H, LANTERN, CLUMP_R, POLE_Y, RICK, rainbowGeo, makeTokyoTower, maxTrainGeo, gantryGeo, GANTRY, SHINK_X, SHINK_W, SHINK_CAR, SHINK_TOP, SHINK_TALL, CAT_MAST_X, neonMat, neonSignGeo, japanJobs, japanWarm, streetGeo, zebraGeo, hangSignGeo, STREET_LANES, BLOCK_X, HANG, TAXI, BUS, TAXI_COLS, neonBlockH, taxiGeo, busGeo, neonBlockGeo, crowdGeo, shinkansenGeo, railBedGeo, catenaryGeo, tunnelGeo, portalGeo, seaWallGeo } from './japan.js';
 import { chunks, flats, sparkle, sparkPts, puff, updateSpeedLines, updateFx, clearFx, popText } from './fx.js';
 import { audio, sfx } from './audio.js';
-import { map, bindMapInput, mapDraw, mapHome, mapZoom, buildCities, mapSelect, mapState, mapReveal, buildFar } from './worldmap.js';
+import { map, bindMapInput, mapDraw, mapHome, mapZoom, buildCities, mapSelect, mapState, mapReveal, mapNew, buildFar } from './worldmap.js';
 import { flag, recordRun, COUNTRIES } from './board.js';
 import { netOn, myName, shownName, setName, setCountry, validName, rudeName, oddName, ccOf, onGift, sync, startRun, resumeRun, runTicket, markRun, submitScore, stashScore, fetchBoard, dailyRpc, fishDayRpc, nowMs, makeMoveCode, claimMoveCode, fmtCode, deleteAccount } from './net.js';
 
@@ -113,25 +113,27 @@ const late = () => clamp((-genZ - 3250 + HARD() * 1000) / 3000, 0, 1) * (1 + HAR
 // ama hiçbir yer imkânsız değil (tavan hız ~57, iki engel arası medyan ~0,3 sn; 24 km'de 60 hız / 0,26 sn ölçüldü, insan tepkisinin sınırı → kesildi).
 // m: uçulan metre (hız için dist, üretim için -genZ/2)
 const overAt = m => clamp((m - 6500) / 7000, 0, 2), overG = () => overAt(-genZ / 2);
-// hız tavanı: ~15,6 km'de ~52'de durur (20,5 km'ye kadar artınca 10 km üstü oynanmaz oluyordu, 13,5 km/50 de biraz kolay kaldı); yoğunluk rampası (overG) sürer
-const spdCap = m => SPEED_MAX * (1 + 0.16 * Math.min(1.3, overAt(m)));
-// zorluk basamakları: 5, 10, 15 km'de belirgin sıçrama (300 m'de oturur, girerken vites efekti): basamak başına hız +%4,5, sıklık artar.
-// 20 km imkânsızın bir tık altı (Arda). Baca aralığı hızla açılır: geçilebilirlik bozulmaz
-const TIER_M = [5000, 10000, 15000], TIER_SPD = 0.045;
+// hız 10 km'de durur (9 Aralık, Arda: 20 km'ye kadar hızlanması çok fazlaydı). Tavan 10 km'de ~46; yoğunluk rampası (overG) sürer.
+// SPD_T: zamanla artan payın da durduğu saniye (İstanbul 10 km'ye ~540 sn'de varır). SPD_CEIL: şehir ve basamak dahil hiçbir yerde aşılmayan hız (tempo hariç)
+const SPD_STOP = 10000, SPD_T = 540, SPD_CEIL = 56;
+const spdCap = m => SPEED_MAX * (1 + 0.16 * Math.min(1.3, overAt(Math.min(m, SPD_STOP))));
+// zorluk basamakları: 5 ve 10 km'de belirgin sıçrama (300 m'de oturur, girerken vites efekti): basamak başına hız +%3, sıklık artar.
+// 15 km basamağı kalktı: hız 10 km'den sonra artmaz (Arda). Baca aralığı hızla açılır: geçilebilirlik bozulmaz
+const TIER_M = [5000, 10000], TIER_SPD = 0.03;
 const tierAt = m => TIER_M.reduce((s, t) => s + clamp((m - t) / 300, 0, 1), 0), tierG = () => tierAt(-genZ / 2);
 // o metrede beklenen uçuş hızı (birim/sn, tempo hariç): hız formülü 100 m'lik tabloya bir kez işlenir. Engel aralığını saniyeyle kurmak için
-const SPD_TAB = (() => { const a = []; let t = 0, d = 0; while (d < 30000) { const v = Math.min(spdCap(d), 15 + 14 * (1 - Math.exp(-t / 75)) + t * 0.032); if (d >= a.length * 100) a.push(v); d += v / 2 / 30; t += 1 / 30; } return a; })();
-// şehir hızı: her yeni açılan şehir öncekinden zor (Arda). Sıra başına +%6 hız (7 Aralık: +%8'den indi, Arda Mersin'i imkânsız buldu; her şehir bir tık iner, sıra korunur); 0,5 km'den sonra girer, 1,5–8 km tam, 14 km'de söner: geç oyun aynı kalır.
+const SPD_TAB = (() => { const a = []; let t = 0, d = 0; while (d < 30000) { const v = Math.min(spdCap(d), 15 + 14 * (1 - Math.exp(-t / 75)) + Math.min(t, SPD_T) * 0.032); if (d >= a.length * 100) a.push(v); d += v / 2 / 30; t += 1 / 30; } return a; })();
+// şehir hızı: her yeni açılan şehir öncekinden zor (Arda). Sıra başına +%4 hız (9 Aralık: +%6'dan indi, Arda Mersin'i hızlı buldu); 0,5 km'den sonra girer, 6 km'de tam.
 // Engel aralıkları (spdAt) TABAN hızla kurulur: martı daha hızlı geldiği için tepki süresi gerçekten kısalır (aralık da büyüseydi fark sıfırlanıyordu).
 // Geçilebilirlik tests/passable.cjs ile ölçülür (orada martı şehir hızında). Günlük yarışta yok (herkese aynı). passable.cjs CITY_SPD ile aynı kalmalı
-const CITY_SPD = 0.06;
-// hız basamağı Çanakkale'ye kadar tam (+%24), sonra yarım: Trabzon +%27, Samsun +%30; Samsun'dan sonra yine tam: Rize +%36, Mersin +%42 (açık su artık her yerde dolu:
-// kalabalık tavanda, yeni şehri zorlaştıran asıl kaldıraç hız); kalabalık (cityG) sırayla tam büyümeye devam eder
-const cityRank = () => Math.max(0, CITIES.indexOf(city)), cityIdx = () => Math.min(4, cityRank()) + 0.5 * Math.max(0, Math.min(6, cityRank()) - 4) + Math.max(0, cityRank() - 6),
+const CITY_SPD = 0.04;
+// hız basamağı Çanakkale'ye kadar tam (+%16), sonra yarım: Mersin +%24, Tokyo +%26, Kyoto +%28. Kalabalık (cityG) da aynı basamakla büyür
+// 9 Aralık: Çanakkale'den sonra her şehir yarım basamak (Mersin 6, Tokyo 6,5, Kyoto 7; eskiden 7, 8, 9). Arda Mersin'i hızlı buldu, Japonya bir tık üstünde kalsın
+const cityRank = () => Math.max(0, CITIES.indexOf(city)), cityIdx = () => Math.min(4, cityRank()) + 0.5 * Math.max(0, cityRank() - 4),
   cityBand = m => clamp((m - 500) / 1000, 0, 1) * clamp((14000 - m) / 6000, 0, 1);
-const cityKAt = m => 1 + CITY_SPD * cityIdx() * clamp((m - 500) / 3500, 0, 1) * clamp((14000 - m) / 6000, 0, 1); // şehir hızı 4 km'ye yayılır (2. km'de Samsun İstanbul'un 8. km'si gibiydi); kalabalık (cityBand) 1,5 km'de tam
+const cityKAt = m => 1 + CITY_SPD * cityIdx() * clamp((m - 500) / 5500, 0, 1); // 6 km'ye yayılır (4 km'de bitince Mersin 2 → 4 km'de 38'den 51'e fırlıyordu) ve söner değil kalır: tavanı SPD_CEIL tutar // şehir hızı 4 km'ye yayılır (2. km'de Samsun İstanbul'un 8. km'si gibiydi); kalabalık (cityBand) 1,5 km'de tam
 // şehir baskısı: aynı bantta heat'e sıra başına ek (özel bölgeler seyrek kaldığı için İzmir zamanla bakınca İstanbul'dan kolaydı: daha çok rakip, kısa açık su, sık yelkenli)
-const CITY_HEAT = 0.6, cityG = () => CITY_HEAT * cityRank() * cityBand(-genZ / 2);
+const CITY_HEAT = 0.6, cityG = () => CITY_HEAT * cityIdx() * cityBand(-genZ / 2);
 const spdAt = m => SPD_TAB[clamp(Math.round(m / 100), 0, SPD_TAB.length - 1)];
 // ---------------- hat: şehrin iskeleleri (m = uçuşun başından metre). Varmak uçuşu bitirmez, sıradaki durağa devam edilir ----------------
 // Şehirler cities.js'te; sıradaki şehir öncekinin son iskelesine varınca açılır
@@ -2886,7 +2888,8 @@ let runReal = 0, lastEatD = 0, noEat = 0; // lastEatD: önceki karenin mesafesi,
 const clock2 = s => { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60, ss = s % 60; return h ? `${h}:${String(m).padStart(2, '0')}:${String(ss).padStart(2, '0')}` : `${m}:${String(ss).padStart(2, '0')}`; };
 const hoursTxt = s => { const h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${h} ${tr('sa')} ${m} ${tr('dk')}` : `${m} ${tr('dk')}`; };
 let windW0 = 0; // önceki karenin rüzgâr itişi (azalan pay hedefe aktarılır)
-let cdHold = 0, tx = 0, vx = 0, cryT = 4, invuln = 0, smokeT = 0, overLock = 0, countdown = 0, god = false, splashed = false, revives = 0, fishRev = 0, adRevived = false;
+const EASE_T = 1.6;
+let easeT = 0, cdHold = 0, tx = 0, vx = 0, cryT = 4, invuln = 0, smokeT = 0, overLock = 0, countdown = 0, god = false, splashed = false, revives = 0, fishRev = 0, adRevived = false;
 const pw = { magnet: 0, shield: 0, double: 0, tea: 0 };
 let teaK = 1; // Çay Molası: simülasyon bu oranla akar (yumuşak geçiş)
 // güçlendirme yükseltmeleri: simitle alınır, her seviye süreyi tabanın %25'i kadar uzatır (Subway Surfers usulü)
@@ -3083,7 +3086,7 @@ function resetWorld(newWeather = true, at = AT_M) {
   planZones(); // uzun yolculuklar virajlardan önce bilinmeli
   gull.position.set(0, FLY_Y, 0); gull.rotation.set(0, 0, 0); tx = 0; vx = 0; windW0 = 0;
   runReal = 0; lastEatD = 0; noEat = 0; egg1818 = false; speed = 18; playT = 0; points = 0; simitCount = 0; goldCount = 0; banked = 0; recPaid = 0; recBase = 0; carry0 = Math.max(0, +store.get(KEY_CARRY, 0) || 0); combo = 0; bestCombo = 0; comboT = 0; dist = 0;
-  crashObs = null; crashT = 0; vy = 0; trauma = 0; hitStop = 0; timeScale = 1; invuln = 0; smokeT = 0; splashed = false; revives = 0; fishRev = 0; adRevived = false; fishRun = 0; fishTry = 0; fishEarly = false; xpGot = 0;
+  crashObs = null; crashT = 0; vy = 0; trauma = 0; hitStop = 0; timeScale = 1; invuln = 0; easeT = 0; smokeT = 0; splashed = false; revives = 0; fishRev = 0; adRevived = false; fishRun = 0; fishTry = 0; fishEarly = false; xpGot = 0;
   pw.magnet = pw.shield = pw.double = pw.tea = 0; teaK = 1;
   for (const k in run) run[k] = 0; tempos = []; tempoZ = 0; tempoN = 0; tempoK = 1; tempoIn = null; stopI = 1; pierI = 1; stopM = STOPS.map(s => s.m); shownStop = -1; newStop = 0; slowT = 0;
   Math.random = R0; setHeldSimit(ruleOn('giant') ? 2 : 1); // Dev simitler: yolcuların elindeki simit de dev
@@ -3105,7 +3108,7 @@ function warpTo(m) {
   regattaZ = far(regattaZ, 300, 700); balloonZ = far(balloonZ, 200, 500); flamingoZ = far(flamingoZ, 400, 900); chuteZ = far(chuteZ, 300, 700); horseZ = far(horseZ, 300, 700); hamsiZ = far(hamsiZ, 300, 700);
   turtleZ = far(turtleZ, 200, 600); gliderZ = far(gliderZ, 300, 700); beeZ = far(beeZ, 300, 700);
   let t = 0, d = 0; // uçuş süresi: hız formülüyle o mesafeye kaç saniyede varılır
-  while (d < m) { d += Math.min(spdCap(d), 15 + 14 * (1 - Math.exp(-t / 75)) + t * 0.032) * cityKAt(d) / 2 / 30; t += 1 / 30; }
+  while (d < m) { d += Math.min(SPD_CEIL, Math.min(spdCap(d), 15 + 14 * (1 - Math.exp(-t / 75)) + Math.min(t, SPD_T) * 0.032) * cityKAt(d)) / 2 / 30; t += 1 / 30; }
   playT = t;
   while (stopI < STOPS.length && stopM[stopI] <= m) stopI++;
   pierI = stopI;
@@ -3239,6 +3242,7 @@ function renderRouteMap() {
   $('cityName').textContent = city.name; // puan çarpanı adın yanında: rota bitince de cümleye yapışmaz
   if (city.mult > 1) $('cityName').insertAdjacentHTML('beforeend', ` <em class="mult-tag">×${city.mult}</em>`);
   $('cityPick').classList.toggle('fresh', mapUnseen().length > 0); // yeni şehir açıldı: harita düğmesi göz kırpar
+  $('mapDot').classList.toggle('hidden', !newCities().length); // ve yazısız kırmızı nokta: haritada o şehre dokununca kalkar
   $('cityPick').classList.toggle('locked', !open); $('playBtn').classList.toggle('locked', !open); $('routeMap').classList.toggle('locked', !open);
   if (!open) {
     $('routeMap').innerHTML = STOPS.map(s => `<i title="${s.name}"></i>`).join('');
@@ -3309,7 +3313,7 @@ function resumeFlight(end) {
   resuming = f; startGame(); resuming = null;
   if (state !== 'play') return;
   if (end) { cause = 'quit'; showOver(); show('reviveBtn', false); show('fishBtn', false); return; }
-  state = 'countdown'; countdown = CD_STEP * 3; cdShown = 0; show('countdown');
+  state = 'countdown'; countdown = CD_STEP * 3; cdShown = 0; easeIn(); show('countdown');
 }
 function startGame() {
   recShowClose();
@@ -3715,12 +3719,16 @@ function openMap() {
 const KEY_MAPSEEN = 'simit-martisi-mapseen';
 const mapCities = () => CITIES.filter(c => !c.soon);
 const mapUnseen = () => { const seen = store.get(KEY_MAPSEEN, null); return seen ? mapCities().filter(c => cityOpen(c) && !seen.includes(c.id)) : []; };
+// kırmızı nokta (9 Aralık, Arda: yeni şehir açıldığını anlamadım): açılmış ama haritada henüz dokunulmamış şehirler. Bulut harita açılınca dağılır, nokta şehre dokununca gider
+const KEY_MAPTAP = 'simit-martisi-maptap';
+const newCities = () => { const l = store.get(KEY_MAPTAP, null); return Array.isArray(l) ? mapCities().filter(c => cityOpen(c) && !l.includes(c.id)).map(c => c.id) : []; };
 function mapLayer() {
   const st = {}; let next = false;
   for (const c of mapCities()) st[c.id] = !cityOpen(c) ? (next ? 'locked' : (next = true, 'next')) : routeOf(c) === c.stops.length - 1 ? 'done' : 'open';
   mapState(st);
   const fresh = mapUnseen();
   for (const c of fresh) mapReveal(c.id);
+  mapNew(newCities());
   if (fresh.length) setTimeout(() => { if (mapping) sfx.gold(); }, 700);
   store.set(KEY_MAPSEEN, mapCities().filter(cityOpen).map(c => c.id)); // ilk açılışta sessizce kaydolur: eski oyuncuya bulut yağmuru olmaz
 }
@@ -3731,6 +3739,7 @@ function mapPick(id, quiet) {
   mapSel = c; mapSelect(id);
   if (c !== city && cityOpen(c)) { useCity(c, true); store.set(KEY_CITY, c.id); cityWeather(); applyWeather(weather); resetWorld(false); } // açık şehre dokunmak onu seçer (haritayı kapatınca da seçili kalır)
   renderMapCard();
+  if (!quiet) { const l = store.get(KEY_MAPTAP, null); if (Array.isArray(l) && !l.includes(id)) { l.push(id); store.set(KEY_MAPTAP, l); mapNew(newCities()); $('mapDot').classList.toggle('hidden', !newCities().length); } }
   if (!quiet) { sfx.click(); const el = $('mapCard'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
 }
 function renderMapCard() {
@@ -4588,7 +4597,7 @@ function revive() {
   shownScore = shownSimit = shownDist = -1; shownMult = 0; scoreLen = -1;
   ui.combo.classList.remove('on'); renderPowers(); updateHud();
   sfx.power(); audio.music(true); audio.duck(false);
-  state = 'countdown'; countdown = CD_STEP * 3; cdShown = 0; show('countdown');
+  state = 'countdown'; countdown = CD_STEP * 3; cdShown = 0; easeT = EASE_T; show('countdown'); // ikinci şans: kalkan zaten korur, yalnız yavaş kalkış
 }
 function confetti(id = 'confetti', n = 46) {
   const box = $(id); box.textContent = '';
@@ -4659,14 +4668,14 @@ function renderBag() {
     box.appendChild(b);
   }
 }
+// tek dokunuşta açılır (9 Aralık, Arda: basıyorum olmuyor): geri sayımda da çalışır, aynı güç zaten açıksa süresine eklenir (eskiden düğme yalnız sallanıyordu).
+// Basılınca düğme kalkar: "0" ya da soluk düğme ekranda kalabalık yapıyordu; kalanlar sonraki uçuşta yine görünür
 function useBag(k) {
-  if (state !== 'play' || daily || tutorialPending || bagUsed[k]) return;
+  if ((state !== 'play' && state !== 'countdown') || daily || tutorialPending || bagUsed[k]) return;
   const l = startPws(), i = l.indexOf(k); if (i < 0) return;
-  if (pw[k] > 0) { const b = $('bag').querySelector(`[data-k=${k}]`); if (b) bump(b, 'shake'); return; } // aynısı zaten açık: boşa gitmesin
   l.splice(i, 1); store.set(KEY_STARTPW, l); bagUsed[k] = true;
-  pw[k] = dur(k); sfx.power(); vibrate(20); renderPowers();
-  const b = $('bag').querySelector(`[data-k=${k}]`), n = l.filter(x => x === k).length; // düğme yerinde kalır: kalanlar görünsün (soluk = sonraki uçuşa), basan parmak yönlendirmeyi sürdürsün
-  if (b) { b.classList.add('used'); b.querySelector('b').textContent = n; }
+  pw[k] = Math.max(0, pw[k]) + dur(k); sfx.power(); vibrate(20); renderPowers();
+  const b = $('bag').querySelector(`[data-k=${k}]`); if (b) b.remove();
 }
 function tickPowers() {
   for (const el of ui.powers.children) {
@@ -4705,10 +4714,11 @@ const HINTS = [
   ['salon', g => ferries.some(f => f.salon && g.z - f.salon.z > 8 && g.z - f.salon.z < 46), () => 'Camlı salon', 'Geçitten geç'],
   ['wind', g => imbats.some(b => g.z - b.z0 > -2 && g.z - b.z0 < 30), g => (imbats.find(b => g.z - b.z0 > -2 && g.z - b.z0 < 30) || {}).bank ? 'Akıntı seni yana iter' : 'Rüzgâr seni yana iter', 'Karşı koy'],
   ['col', g => obstacles.some(o => o.kind === 'sütuna' && g.z - o.z > 0 && g.z - o.z < 42), () => 'Sütunlar devriliyor', 'Simitleri izle'],
-  ['neon', g => (zoneAt(g.z - 30) || {}).kind === 'neon', () => 'Neon cadde', 'Otobüs ve tabelalara dikkat'],
-  ['shinkansen', g => (zoneAt(g.z - 30) || {}).kind === 'shinkansen', () => 'Shinkansen', 'Karşıdan gelen trene dikkat'],
-  ['torii', g => (zoneAt(g.z - 30) || {}).kind === 'torii', () => 'Torii yolu', 'Dar kapılardan geç'],
-  ['bambu', g => (zoneAt(g.z - 30) || {}).kind === 'bambu', () => 'Bambu ormanı', 'Bambulara dikkat'],
+  // yolculuklar: büyük yazı kısa ad, uyarı küçük satırda (9 Aralık, Arda: uzun uyarı büyük yazıyla bütün ekranı kaplıyordu)
+  ['neon', g => (zoneAt(g.z - 30) || {}).kind === 'neon', () => 'Otobüs ve tabelalara dikkat', 'Neon cadde'],
+  ['shinkansen', g => (zoneAt(g.z - 30) || {}).kind === 'shinkansen', () => 'Karşıdan gelen trene dikkat', 'Shinkansen'],
+  ['torii', g => (zoneAt(g.z - 30) || {}).kind === 'torii', () => 'Dar kapılardan geç', 'Torii yolu'],
+  ['bambu', g => (zoneAt(g.z - 30) || {}).kind === 'bambu', () => 'Bambulara dikkat', 'Bambu ormanı'],
 ];
 function hintTick() {
   if (state !== 'play' || shownSign || lessonDir || performance.now() - arriveAt < 2900) return;
@@ -4736,11 +4746,14 @@ function pause() {
 function resume() {
   if (state !== 'paused') return;
   show('pause', false); audio.resume();
-  state = 'countdown'; countdown = CD_STEP * 3; cdShown = 0;
+  state = 'countdown'; countdown = CD_STEP * 3; cdShown = 0; easeIn();
   show('countdown');
 }
 let cdShown = 0, shownSign = 0;
 const CD_STEP = 2.5 / 3; // 3-2-1'de her rakam kaç saniye
+// kaçış payı (9 Aralık, Arda: devam edince tam hızla engele çakılıyordum): duraklatma, yarım kalan uçuş ya da ikinci şanstan sonra
+// 3-2-1 bitince martı yarım hızdan EASE_T saniyede tam hıza çıkar ve o sürede yanıp sönerek korunur (EASE_T, easeT: invuln'un yanında)
+function easeIn() { easeT = EASE_T; invuln = Math.max(invuln, EASE_T); }
 
 // ---------------- girdi ----------------
 // Fare: ekranın X konumu = martının hedefi. Dokunmatik: göreli sürükleme — parmak nereye konursa konsun martı
@@ -4868,7 +4881,8 @@ function warmPanels() {
   for (const e of els) { e.style.visibility = 'hidden'; e.classList.remove('hidden'); void e.offsetHeight; e.classList.add('hidden'); e.style.visibility = ''; } // aynı adımda geri: oyuncunun açtığı paneli kapatma riski yok
 }
 if (!store.get(KEY_MAPSEEN, null)) store.set(KEY_MAPSEEN, mapCities().filter(cityOpen).map(c => c.id)); // bundan sonra açılan şehir 'yeni' sayılır
-if (QS.has('yenisehir')) store.set(KEY_MAPSEEN, mapCities().filter(cityOpen).slice(0, -1).map(c => c.id)); // deneme: son açılan şehir haritada henüz görülmemiş sayılır (bulut dağılır)
+if (!store.get(KEY_MAPTAP, null)) store.set(KEY_MAPTAP, mapCities().filter(cityOpen).map(c => c.id)); // kırmızı nokta da yalnız bundan sonra açılana
+if (QS.has('yenisehir')) { store.set(KEY_MAPSEEN, mapCities().filter(cityOpen).slice(0, -1).map(c => c.id)); store.set(KEY_MAPTAP, mapCities().filter(cityOpen).slice(0, -1).map(c => c.id)); } // deneme: son açılan şehir haritada henüz görülmemiş sayılır (bulut dağılır)
 if (QS.has('harita')) setTimeout(openMap, 1500); // deneme: harita açılışta açılır
 onBtn('missionsBtn', () => { openMissions(); show('missionsPanel'); for (const m of missions) m.seen = true; store.set(KEY_MIS, missions); renderMenuBadges(); });
 onBtn('closeMissions', () => show('missionsPanel', false));
@@ -5313,8 +5327,9 @@ function frame() {
       if (tz !== tempoIn) { tempoIn = tz; if (tz && tz.kind === 'tail') gearUp(); } // efekt yalnız gerçek hız sıçramasında
       tempoK = damp(tempoK, tz ? (tz.kind === 'tail' ? 1 + (TEMPO_K.tail - 1) * (1 - 0.6 * Math.min(1, overAt(dist))) : TEMPO_K[tz.kind]) : 1, 0.9, dt); // arka rüzgâr geç oyunda yumuşar (×1,14 → ×1,06) // ~2,5 sn'de oturur
       // başlangıç 18 m/sn (eskiden 15, sıkıcıydı); 11'lik tırmanış (zaman sabiti 75 → 65 sn: başta biraz daha çabuk hızlanır) 2,5 dk'da eski eğriye (15 + 14) oturur: geç oyun hızı ve zorluk aynı
-      const base = Math.min(spdCap(dist) * (ruleOn('fast') ? 1.1 : 1), (18 + 11 * (1 - Math.exp(-playT / 65)) + playT * 0.032) * (ruleOn('fast') ? 1.15 : 1));
-      speed = base * cityKAt(dist) * tempoK * (1 + END_SPD * endBm(dist)) * (1 + TIER_SPD * tierAt(dist));
+      const base = Math.min(spdCap(dist) * (ruleOn('fast') ? 1.1 : 1), (18 + 11 * (1 - Math.exp(-playT / 65)) + Math.min(playT, SPD_T) * 0.032) * (ruleOn('fast') ? 1.15 : 1));
+      speed = Math.min(SPD_CEIL * (ruleOn('fast') ? 1.1 : 1), base * cityKAt(dist) * (1 + END_SPD * endBm(dist)) * (1 + TIER_SPD * tierAt(dist))) * tempoK; // tavan: 10 km sonrası ve geç şehirler 56'yı aşmaz; arka rüzgâr yine hissedilir
+      if (easeT > 0) { easeT = Math.max(0, easeT - dt); speed *= 1 - 0.5 * easeT / EASE_T; } // devamdan sonra yarım hızdan kalkış
       { const tn = Math.floor(tierAt(dist) + 1e-6); if (tn > tierN) { tierN = tn; gearUp(); } } // basamağa girerken vites // virajdan fırlama (slingV) yalnız görüntü: görüş açısı ve hız çizgileri. Gerçek hız eklenince viraj çıkışındaki baca geçilmez oluyordu // Hızlı vapurlar: %15 hızlı
       if (stopI < STOPS.length && dist >= stopM[stopI]) arrive();
     } else { speed = 15; autopilot(); }

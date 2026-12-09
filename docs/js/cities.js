@@ -79,14 +79,14 @@ export const CITIES = [
       ['Tömük', 7900, "Tömük'e", 340], ['Erdemli', 9450, "Erdemli'ye", 415], ['Ayaş', 11800, "Ayaş'a", 520], ['Kızkalesi', 15750, "Kızkalesi'ne", 2100]],
   },
   {
-    id: 'tokyo', name: 'Tokyo', mult: 1.9, hard: 4.8, hunger: 4.2, rivK: 0.4, wx: [1, 1, 0.6, 0.3], opened: 'Tebrikler! Tokyo açıldı!', routeKey: 'simit-martisi-route-tokyo', bait: 'simit', gokkusagi: true, tokyokule: true, end: "Tokyo Körfezi'ni baştan sona uçtun!", after: "Mersin'i bitirince açılır",
+    id: 'tokyo', name: 'Tokyo', mult: 1.9, hard: 4.55, hunger: 4.3, rivK: 0.4, wx: [1, 1, 0.6, 0.3], opened: 'Tebrikler! Tokyo açıldı!', routeKey: 'simit-martisi-route-tokyo', bait: 'simit', gokkusagi: true, tokyokule: true, end: "Tokyo Körfezi'ni baştan sona uçtun!", after: "Mersin'i bitirince açılır",
     zones: [{ kind: 'neon', m: 1420, len: 580 }, { kind: 'shinkansen', m: 3150, len: 800 }],
     stops: [['Hinode', 0, "Hinode'ye", 0], ['Takeshiba', 600, "Takeshiba'ya", 70], ['Odaiba', 1300, "Odaiba'ya", 95], ['Shinagawa', 2100, "Shinagawa'ya", 120],
       ['Tennozu', 3000, "Tennozu'ya", 150], ['Haneda', 4100, "Haneda'ya", 185], ['Kawasaki', 5300, "Kawasaki'ye", 230], ['Toyosu', 6600, "Toyosu'ya", 280],
       ['Harumi', 8000, "Harumi'ye", 340], ['Tsukiji', 9500, "Tsukiji'ye", 415], ['Kasai', 11900, "Kasai'ye", 520], ['Maihama', 16000, "Maihama'ya", 2200]],
   },
   {
-    id: 'kyoto', name: 'Kyoto', mult: 2.0, hard: 5.2, hunger: 4.0, rivK: 0.4, wx: [1, 1.2, 0.8, 0.2], opened: 'Tebrikler! Kyoto açıldı!', routeKey: 'simit-martisi-route-kyoto', bait: 'simit', geyik: true, sakura: true, end: "Kyoto kıyısını baştan sona uçtun!", after: "Tokyo'yu bitirince açılır",
+    id: 'kyoto', name: 'Kyoto', mult: 2.0, hard: 4.7, hunger: 4.2, rivK: 0.4, wx: [1, 1.2, 0.8, 0.2], opened: 'Tebrikler! Kyoto açıldı!', routeKey: 'simit-martisi-route-kyoto', bait: 'simit', geyik: true, sakura: true, end: "Kyoto kıyısını baştan sona uçtun!", after: "Tokyo'yu bitirince açılır",
     zones: [{ kind: 'torii', m: 1420, len: 560 }, { kind: 'bambu', m: 3160, len: 760 }],
     stops: [['Higashi-Maizuru', 0, "Higashi-Maizuru'ya", 0], ['Nishi-Maizuru', 600, "Nishi-Maizuru'ya", 75], ['Yura', 1300, "Yura'ya", 100], ['Kurita', 2100, "Kurita'ya", 125],
       ['Miyazu', 3000, "Miyazu'ya", 155], ['Amanohashidate', 4100, "Amanohashidate'ye", 190], ['Ine', 5300, "Ine'ye", 240], ['Kamanyu', 6600, "Kamanyu'ya", 290],
