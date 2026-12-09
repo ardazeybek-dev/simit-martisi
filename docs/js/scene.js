@@ -864,6 +864,49 @@ function* buildKyoto() {
   farShipsBuild(mP); yield;
 }
 
+// Osaka Körfezi: altın akşamüstü. Ortada sık gökdelenler (en uzunu ince, kademeli), solda tepede beyaz duvarlı, yeşil çatılı Osaka Kalesi,
+// sağda kafes gövdeli eski gözetleme kulesi, kıyıda dev dönme dolap ve liman vinçleri; bol pencere ışığı
+const OS_FAC = [0x9a8e88, 0xb8aca0, 0x8a96a8, 0xd2c8bc, 0x7a8294, 0xe0d4c4], OS_ROOF = [0x5a5a62];
+function* buildOsaka() {
+  const mP = paint(), WH = 0xf2efe8, GR = 0x5a9a86, GD = 0xd8b040; yield;
+  farClouds(); yield;
+  farRidges(mP, mP, mP, [24, 8, 6, 3], { far: 0x8a8098, near: 0x6a7068 }, { facades: OS_FAC, roofs: OS_ROOF, roofP: 0.2 }); yield;
+  // arkada alçak, uzun Ikoma dağları
+  const ik = new THREE.Shape(); ik.moveTo(-720, -5); for (let x = -720; x <= 720; x += 40) ik.lineTo(x, 46 + Math.sin(x * 0.012) * 10 + Math.sin(x * 0.031) * 5); ik.lineTo(720, -5); yield;
+  add(new THREE.ShapeGeometry(ik, 2), mP, 0, 0, -495, far, 0x8a7c94); yield;
+  farHaze(-480, 40, 0.7); farHaze(-450, 18); yield;
+  farTown(mP, -404, 18, 52, 0, -200, 320, far, 0.12, { facades: OS_FAC, roofs: OS_ROOF, roofP: 0 }); yield;
+  farTown(mP, -398, 8, 26, 0, -600, 600, far, 0.08, { facades: OS_FAC, roofs: OS_ROOF, roofP: 0.2 }); yield;
+  farHaze(-394, 12, 0.6); yield;
+  farTown(mP, -388, 3, 10, 0, -600, 600, far, 0.15, { facades: OS_FAC, roofs: OS_ROOF, roofP: 0.5 }); yield;
+  add(new THREE.BoxGeometry(1300, 2, 3), mP, 0, 0.4, -383, far, 0x8a8a88); yield;
+  // en uzun kule: üç kademeli ince cam gövde
+  for (const [y, h, w] of [[0, 70, 16], [70, 50, 12], [120, 34, 8]]) { add(new THREE.BoxGeometry(w, h, w), mP, 120, y + h / 2, -406, far, 0x9aa6b8); yield; }
+  // Osaka Kalesi: taş kaide, beyaz katlar, yeşil çatılar, altın süs
+  const cx = -170, cz = -412, ck = new Kit(); yield;
+  ck.add(new THREE.BoxGeometry(36, 12, 30), 0x8a8478, 0, 6, 0);
+  for (let i = 0; i < 5; i++) { const w = 22 - i * 3.6, y = 12 + i * 7; ck.add(new THREE.BoxGeometry(w, 5, w * 0.8), WH, 0, y + 2.5, 0).add(new THREE.ConeGeometry(w * 0.78, 3, 4), GR, 0, y + 6, 0, 0, Math.PI / 4, 0, 1, 1, 0.8); }
+  ck.add(new THREE.BoxGeometry(2, 2.4, 1.2), GD, -3, 50, 0).add(new THREE.BoxGeometry(2, 2.4, 1.2), GD, 3, 50, 0); yield;
+  add(ck.build(), mP, cx, 10, cz); yield;
+  add(new THREE.BoxGeometry(110, 10, 40), mP, cx, 5, cz + 4, far, 0x4f7a48); yield; // kale tepesindeki koru
+  // eski gözetleme kulesi: dört ayaklı kafes, üstte sekizgen gözlem katı
+  const tx = 250, tz = -396; yield;
+  add(new THREE.CylinderGeometry(2.2, 8, 40, 4), mP, tx, 20, tz, far, 0xb8b4ac).rotation.y = Math.PI / 4; yield;
+  add(new THREE.CylinderGeometry(5, 5, 8, 8), mP, tx, 44, tz, far, 0xd8d0c4); yield;
+  add(new THREE.CylinderGeometry(0.5, 0.7, 12, 6), mP, tx, 54, tz, far, 0xe8e4dc); yield;
+  // kıyıda dev dönme dolap: renkli kabinler
+  const wx = -60, wz = -386, wk = new Kit(), R = 34; yield;
+  wk.add(new THREE.TorusGeometry(R, 0.9, 5, 40), 0xe8e4dc, 0, 0, 0);
+  for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; wk.add(new THREE.BoxGeometry(0.5, R, 0.5), 0xd8d4cc, Math.cos(a) * R / 2, Math.sin(a) * R / 2, 0, 0, 0, a - Math.PI / 2).add(new THREE.BoxGeometry(3, 3, 3), [0xff5a5a, 0xffc24a, 0x5ab8ff, 0x7ad87a][i % 4], Math.cos(a) * R, Math.sin(a) * R - 2, 0); }
+  wk.add(new THREE.CylinderGeometry(2, 8, R + 4, 4), 0xcac6be, 0, -(R + 4) / 2, -1); yield;
+  add(wk.build(), mP, wx, R + 4, wz); yield;
+  // liman vinçleri
+  for (const x of [330, 370, 410]) { add(new THREE.BoxGeometry(3, 34, 3), mP, x, 17, -385, far, 0xd8452e); add(new THREE.BoxGeometry(40, 3, 3), mP, x - 10, 34, -385, far, 0xd8452e); yield; }
+  const glowTex = glow(); yield;
+  farLights(240, -600, 600, 2, 48, -392, glowTex); yield;
+  farShipsBuild(mP); yield;
+}
+
 // Tokyo: körfezde akşamüstü, mor-pembe gök. Solda uzakta tepesi karlı Fuji, ortada sık gökdelen ormanı (cam mavisi, gri, beyaz), solda kırmızı-beyaz kafes
 // Tokyo Kulesi, sağda ince uzun Skytree; kıyıda alçak liman sırası, bol pencere ışığı
 const TK_FAC = [0x8a9ab4, 0x6f86a8, 0xb8c0cc, 0xd4d8de, 0x9aa6b8, 0xe2e0dc, 0x7a8296], TK_ROOF = [0x5a6270];
@@ -1170,6 +1213,12 @@ const CITY_PAL = {
     hillFar: 0x6a8a76, hillNear: 0x4f7a48, city: 0x8a8278, cityFar: 0xa8a49a, bridge: 0xe0452a, tower: 0x8a3a2a,
     cloud: 0xffffff, cloud2: 0xf4e8ee, hemiSky: 0xf2f6ff, hemiGround: 0x3f7a6a, sunLight: 0xfff0e2,
   },
+  osaka: { // Osaka Körfezi altın akşamüstü: lacivertten turuncuya inen gök, altın ufuk, bakır yansımalı lacivert deniz, mor-gri kent
+    skyTop: 0x34508a, skyMid: 0xc08a7a, skyLow: 0xf6b87a, horizon: 0xffd89a, fog: 0xe6c4a8, sun: 0xffe2b0,
+    seaDeep: 0x173a5e, seaShallow: 0x3a6e8a, seaSky: 0xf0c8a8, seaFar: 0xb09aa0,
+    hillFar: 0x8a7c94, hillNear: 0x6a7068, city: 0x968c8a, cityFar: 0xb2a8a4, bridge: 0xd8452e, tower: 0xb8b4ac,
+    cloud: 0xffe4c8, cloud2: 0xf4cdb4, hemiSky: 0xfbe8d8, hemiGround: 0x5a5a7a, sunLight: 0xffd8b0,
+  },
   tokyo: { // Tokyo Körfezi akşamüstü: çivit tepeden lavanta ve pembeye inen gök, şeftali ufuk, mor-lacivert deniz, gri-mavi kent
     skyTop: 0x3a3f8a, skyMid: 0x9a7cc0, skyLow: 0xf0a8b8, horizon: 0xffc9a0, fog: 0xd9bccb, sun: 0xffe6c8,
     seaDeep: 0x1a3566, seaShallow: 0x3a76a0, seaSky: 0xe2c4d4, seaFar: 0x9c92ba,
@@ -1183,7 +1232,7 @@ const CITY_PAL = {
     cloud: 0xffffff, cloud2: 0xe8f0f6, hemiSky: 0xeef6ff, hemiGround: 0x3f8a80, sunLight: 0xfff2d8,
   },
 };
-const FAR = { istanbul: buildIstanbul, izmir: buildIzmir, antalya: buildAntalya, mugla: buildMugla, canakkale: buildCanakkale, trabzon: buildTrabzon, samsun: buildSamsun, rize: buildRize, mersin: buildMersin, tokyo: buildTokyo, kyoto: buildKyoto };
+const FAR = { istanbul: buildIstanbul, izmir: buildIzmir, antalya: buildAntalya, mugla: buildMugla, canakkale: buildCanakkale, trabzon: buildTrabzon, samsun: buildSamsun, rize: buildRize, mersin: buildMersin, tokyo: buildTokyo, kyoto: buildKyoto, osaka: buildOsaka };
 let farCity = null;
 // lazy: ufuk silüeti adım adım kurulur (dönen işi main.js kuyruğa koyar), bitene dek gizli; araya başka şehir girerse yarım iş bırakılır.
 // Haritada şehre dokununca tek seferde kurmak telefonda yarım saniyeyi geçiyor, müzik kesiliyordu.

@@ -17,7 +17,7 @@
 // rainK: yağmur yoğunluğu (damla sayısı ve sudaki halkalar; 1 = olağan, en çok 1,5)
 // mult: puan çarpanı (zor şehir biraz daha çok puan; sunucu submit_score aynı çarpanla denetler)
 // hard: zorluk basamağı (engeller daha erken sıklaşır, geç oyun tavanı yükselir), hunger: simit yemeden kaç saniyede acıkırsın (simit %25, altın %60 doldurur)
-// zones (Japonya): denizin yerini 500-1000 m alan uzun yolculuklar [{ kind, m, len }] (main.js ZONE_KINDS); geyik/sakura: Kyoto'nun Nara geyikleri ve kiraz rüzgârı; gokkusagi/tokyokule: Tokyo'nun Gökkuşağı Köprüsü
+// zones (Japonya): denizin yerini 500-1000 m alan uzun yolculuklar [{ kind, m, len }] (main.js ZONE_KINDS); yengec/takoyaki: Osaka'nın dev yengeç tabelası (Truva kalıbı) ve takoyaki teknesi (hamsi kalıbı); geyik/sakura: Kyoto'nun Nara geyikleri ve kiraz rüzgârı; gokkusagi/tokyokule: Tokyo'nun Gökkuşağı Köprüsü
 // (1915 Köprüsü kalıbı: tabliyeden halat ve boyacı iskelesi sarkar) ve Tokyo Kulesi (çay bardağı kule kalıbı: ışık halkası tepeye varınca ışık sütunu martıyı kaldırır)
 // opened: bu şehir açılınca çıkan tebrik, end: son iskeleye varınca yazan cümle, after: kilitliyken menüde yazan cümle, soon: henüz hazır değil (seçicide görünür, açılmaz)
 export const CITIES = [
@@ -92,7 +92,13 @@ export const CITIES = [
       ['Miyazu', 3000, "Miyazu'ya", 155], ['Amanohashidate', 4100, "Amanohashidate'ye", 190], ['Ine', 5300, "Ine'ye", 240], ['Kamanyu', 6600, "Kamanyu'ya", 290],
       ['Taiza', 8000, "Taiza'ya", 350], ['Amino', 9500, "Amino'ya", 430], ['Hamazume', 11900, "Hamazume'ye", 540], ['Kumihama', 16300, "Kumihama'ya", 2300]],
   },
-  { id: 'osaka', name: 'Osaka', soon: true, routeKey: 'simit-martisi-route-osaka', bait: 'simit', after: "Kyoto'yu bitirince açılır", stops: [['Osaka', 0, "Osaka'ya", 0]] },
+  {
+    id: 'osaka', name: 'Osaka', mult: 2.1, hard: 4.8, hunger: 4.1, rivK: 0.4, wx: [1, 1, 0.7, 0.2], opened: 'Tebrikler! Osaka açıldı!', routeKey: 'simit-martisi-route-osaka', bait: 'simit', yengec: true, takoyaki: true, end: "Osaka Körfezi'ni baştan sona uçtun!", after: "Kyoto'yu bitirince açılır",
+    zones: [{ kind: 'sushi', m: 1420, len: 580 }, { kind: 'dotonbori', m: 3150, len: 780 }],
+    stops: [['Tempozan', 0, "Tempozan'a", 0], ['Sakurajima', 600, "Sakurajima'ya", 80], ['Bentencho', 1300, "Bentencho'ya", 105], ['Kujo', 2100, "Kujo'ya", 130],
+      ['Nakanoshima', 3000, "Nakanoshima'ya", 160], ['Namba', 4100, "Namba'ya", 195], ['Shinsekai', 5300, "Shinsekai'ye", 250], ['Sumiyoshi', 6600, "Sumiyoshi'ye", 300],
+      ['Sakai', 8000, "Sakai'ye", 360], ['Takaishi', 9500, "Takaishi'ye", 445], ['Kishiwada', 11900, "Kishiwada'ya", 560], ['Rinku', 16600, "Rinku'ya", 2400]],
+  },
   { id: 'sapporo', name: 'Sapporo', soon: true, routeKey: 'simit-martisi-route-sapporo', bait: 'simit', after: "Osaka'yı bitirince açılır", stops: [['Sapporo', 0, "Sapporo'ya", 0]] },
 ];
 export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];
@@ -100,4 +106,5 @@ export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];
 export const JP_NAMES = {
   Hinode: '日の出', Takeshiba: '竹芝', Odaiba: 'お台場', Shinagawa: '品川', Tennozu: '天王洲', Haneda: '羽田', Kawasaki: '川崎', Toyosu: '豊洲', Harumi: '晴海', Tsukiji: '築地', Kasai: '葛西', Maihama: '舞浜',
   'Higashi-Maizuru': '東舞鶴', 'Nishi-Maizuru': '西舞鶴', Yura: '由良', Kurita: '栗田', Miyazu: '宮津', Amanohashidate: '天橋立', Ine: '伊根', Kamanyu: '蒲入', Taiza: '間人', Amino: '網野', Hamazume: '浜詰', Kumihama: '久美浜',
+  Tempozan: '天保山', Sakurajima: '桜島', Bentencho: '弁天町', Kujo: '九条', Nakanoshima: '中之島', Namba: '難波', Shinsekai: '新世界', Sumiyoshi: '住吉', Sakai: '堺', Takaishi: '高石', Kishiwada: '岸和田', Rinku: 'りんくう',
 };
