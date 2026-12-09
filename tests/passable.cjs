@@ -7,10 +7,10 @@ const NPM = path.join(process.env.APPDATA || '', 'npm/node_modules');
 let playwright;
 for (const p of [path.join(NPM, '@playwright/cli/node_modules/playwright'), path.join(NPM, 'playwright'), 'playwright']) { try { playwright = require(p); break; } catch (e) {} }
 const { chromium } = playwright;
-const RUNS = +process.argv[2] || 3, KM = +process.argv[3] || 25, CITIES = (process.argv[4] || 'istanbul,izmir,antalya,mugla,canakkale,trabzon,samsun,rize,mersin,tokyo,kyoto').split(',');
+const RUNS = +process.argv[2] || 3, KM = +process.argv[3] || 25, CITIES = (process.argv[4] || 'istanbul,izmir,antalya,mugla,canakkale,trabzon,samsun,rize,mersin,tokyo,kyoto,osaka').split(',');
 // iri araçlar (Tokyo otobüsü, tren): yan yana iki aracın arasındaki 0,5 birimlik çatlak kodda geçilir ama ekranda duvardır (kanat açıklığı ~2). Bunlarda payı büyüt.
 // Araç kutularının z boyu main.js obsAll'dan martının gözündeki boyla gelir (aynı yöne giden araç hd / (1 - r) uzun görünür)
-const WIDE = { 'otobüse': 0.6, 'trene': 0.6 };
+const WIDE = { 'otobüse': 0.6, 'trene': 0.6, 'tekneye': 0.6 };
 const VLAT = process.env.VLAT !== undefined ? +process.env.VLAT : 17, EDGE = 3.85, FLY_Y = 5.15, OBSK = 0.08, DX = 0.05, DZ = 0.4;
 const SPEED_MAX = 43, clamp = (v, a, b) => Math.max(a, Math.min(b, v)); // hız formülü main.js spdCap ile aynı kalmalı
 const SPD_STOP = 10000, SPD_T = 540, SPD_CEIL = 56; // main.js ile aynı kalmalı
@@ -60,7 +60,7 @@ function solve(w) {
   const b = await chromium.launch({ args: ['--mute-audio'] });
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   await p.route('**/rest/v1/**', r => r.abort());
-  await p.addInitScript(() => { for (const [k, v] of Object.entries({ 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2026-11-09': '1', 'simit-martisi-tut': 'true', 'simit-martisi-route': '99', 'simit-martisi-route-izmir': '99', ...Object.fromEntries(['antalya', 'mugla', 'canakkale', 'trabzon', 'samsun', 'rize', 'mersin', 'tokyo'].map(c => ['simit-martisi-route-' + c, '99'])) })) localStorage.setItem(k, v); });
+  await p.addInitScript(() => { for (const [k, v] of Object.entries({ 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2026-11-09': '1', 'simit-martisi-tut': 'true', 'simit-martisi-route': '99', 'simit-martisi-route-izmir': '99', ...Object.fromEntries(['antalya', 'mugla', 'canakkale', 'trabzon', 'samsun', 'rize', 'mersin', 'tokyo', 'kyoto'].map(c => ['simit-martisi-route-' + c, '99'])) })) localStorage.setItem(k, v); });
   p.on('pageerror', e => console.log('PAGEERR', e.message));
   await p.goto(`http://localhost:${process.env.PORT || 8765}/?q=0` + (process.env.QS || ''));
   await p.waitForFunction(() => window.__game && __game.state === 'title', null, { timeout: 30000 });

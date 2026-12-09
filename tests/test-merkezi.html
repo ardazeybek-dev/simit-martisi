@@ -53,6 +53,14 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'Japonya · 9 Aralık', id: 'osaka', t: '🦀 Osaka açıldı (Kyoto’yu bitirince)', look: [
+      'Haritada Osaka: Kyoto bitmediyse kart “Kyoto’yu bitirince açılır” demeli. Bittiyse Seç ile Osaka seçilmeli. Sapporo kilitli kalmalı.',
+      'Ufuk: altın akşamüstü, solda tepede beyaz-yeşil Osaka Kalesi, kıyıda dev dönme dolap, ortada gökdelenler, sağda kafes kule.',
+      'Takoyaki teknesi (~0,6 km): yanda kırmızı çatılı tezgâh, çatıda ahtapot; toplar tavadan şeridin üstüne sıçrar, değen yakalar.',
+      'Dev yengeç (~1,1 km): salda kırmızı dev yengeç, kıskaçları sallanır; bacakların arasından karnın altından geçince bonus.',
+      'Sushi bandı (~1,4 km): kayan tabaklarda simit, kenardan uzanan bıçaklar, bantta wasabi ve soya şişeleri.',
+      'Dotonbori kanalı (~3,2 km): gece kanalı, neon binalar, simitli gezi tekneleri, karşıdan fenerli tekne, telden sarkan dev fenerler, kalabalık köprüler.'],
+    links: [['Harita (hepsi açık)', '/?hepsi&city=osaka'], ['Sushi bandı', '/?hepsi&city=osaka&zone=sushi'], ['Dotonbori', '/?hepsi&city=osaka&zone=dotonbori'], ['Dev yengeç', '/?hepsi&city=osaka&yengec'], ['Takoyaki', '/?hepsi&city=osaka&takoyaki'], ['Osaka maketleri', '/?hepsi&city=osaka&japanshow=osaka'], ['Kilitli Osaka', '/?city=kyoto']] },
   { g: 'Japonya · 8 Aralık', id: 'kyoto', t: '⛩️ Kyoto açıldı (Tokyo’yu bitirince)', look: [
       'Haritada Kyoto: Tokyo bitmediyse kart “Tokyo’yu bitirince açılır” demeli. Bittiyse Seç ile Kyoto seçilmeli. Osaka ve Sapporo kilitli kalmalı.',
       'Ufuk: yeşil ormanlı dağlar, solda beş katlı pagoda, önde çamlı ince kum dili (Amanohashidate), kıyıda pembe kiraz öbekleri.',
