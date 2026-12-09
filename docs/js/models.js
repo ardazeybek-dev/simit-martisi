@@ -1536,16 +1536,27 @@ export const GATE_POSTS = (() => {
 const BOARD = new THREE.PlaneGeometry(16.4, 2.6);
 const gateMats = new Map(); // durak başına bir kez: tekrar varışta aynı doku
 export function makeStopGate(...a) { return pureCall(makeStopGate_, a); }
-function makeStopGate_(name) {
-  if (!gateMats.has(name)) gateMats.set(name, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, map: canvasTex(512, 82, (g, w, h) => {
-    g.fillStyle = '#1d3c78'; g.fillRect(0, 0, w, h);
+// jp: Japonca ad (cities.js JP_NAMES). Japonya tabelası kırmızı-beyaz: solda iri Japonca harfler, sağda küçük Latin adı.
+// Japonca harfler telefonun kendi yazı tipiyle çizilir (Android/iOS'ta hazır): pakete yazı tipi eklenmez
+function makeStopGate_(name, jp) {
+  const key = jp ? name + '|jp' : name;
+  if (!gateMats.has(key)) gateMats.set(key, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, map: canvasTex(512, 82, (g, w, h) => {
+    g.fillStyle = jp ? '#c8262e' : '#1d3c78'; g.fillRect(0, 0, w, h);
     g.strokeStyle = '#f6f3ea'; g.lineWidth = 5; g.strokeRect(7, 7, w - 14, h - 14);
-    g.fillStyle = '#f6f3ea'; g.font = '800 46px "Baloo 2", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(name.toLocaleUpperCase('tr'), w / 2, h / 2 + 3, w - 50);
+    g.fillStyle = '#f6f3ea'; g.textBaseline = 'middle';
+    if (jp) {
+      g.textAlign = 'right'; g.font = '900 54px "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif';
+      g.fillText(jp, w * 0.56, h / 2 + 2, w * 0.5);
+      g.textAlign = 'left'; g.font = '800 26px "Baloo 2", Arial, sans-serif';
+      g.fillText(name.toUpperCase(), w * 0.6, h / 2 + 2, w * 0.36);
+    } else {
+      g.textAlign = 'center'; g.font = '800 46px "Baloo 2", Arial, sans-serif';
+      g.fillText(name.toLocaleUpperCase('tr'), w / 2, h / 2 + 3, w - 50);
+    }
   }) }));
   const g = new THREE.Group();
   const posts = new THREE.Mesh(GATE_POSTS, vcMat); posts.castShadow = true; g.add(posts);
-  const b = new THREE.Mesh(BOARD, gateMats.get(name)); b.position.y = GATE_Y + 0.6; g.add(b);
+  const b = new THREE.Mesh(BOARD, gateMats.get(jp ? name + '|jp' : name)); b.position.y = GATE_Y + 0.6; g.add(b);
   return g;
 }
 

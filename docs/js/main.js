@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { rand, pick, clamp, damp, store, vcMat, softMat, canvasTex, seeded, hash, kitLazy, kitStep, kitJob, kitIdle } from './util.js';
 import { MOBILE, renderer, scene, camera, sky, far, farShips, FAR_SHIP_W, updateWater, waveAt, placeSun, sunLight, BEND, BEND2, LEVEL, setHeading, applyWeather, setCityLook, tickFar, duskLook, PAL } from './scene.js';
-import { CITIES, cityOf } from './cities.js';
+import { CITIES, cityOf, JP_NAMES } from './cities.js';
 import { pickWeather, weatherOk, setWeatherFx, updateWeatherFx } from './weather.js';
 import { initShipLights, addShipLights, tickShipLights, tickLamps } from './shiplights.js';
 import { commonGeoJobs, regattaGeo, setHeldSimit, syncBatches, goldMat, makeGull, RIVAL_POP, setKiteGlow, flapGull, makeSimit, makePerson, ferryGeo, FERRY_TYPES, pickFerryType, MAST, FLAG, flagMat, makeKite, BUOY, makeChevron, makeSimitBoat, makeSimitPiece, makeFishingBoat, makeSailboat, makeYacht, makeCruise, cargoGeo, tankerGeo, animCrowd, makeMaiden, BENCH, DOLPHIN, BRIDGE, BRIDGE_Y, bridgeMat, ROD_TIP, FISHERS, FLINE, flineMat, BOBBER, FISH, BIN, BIN_LID, CRATES, ROPE, CAT, SALON_LEN, SALON_GAP, SALON_TOP, salonGeo, glassMat, makePowerUp, makeShieldOrb, POWER, ICON_SVG, DECK, GEO, COSTUMES, COSTUME_SVG, dressGull, paintGull, PIER, LIGHTHOUSE, makeStopGate, warmPeople, setBait, TITLE_SETS, SIMITCI_LOOK, makeSimitCart, makeSimitStand, makePirateShip, PIRATE_GATE, PIRATE_GAP, makeFalls, makeDiveSite, makeWindmill, CUP_JIB, fallsMat, BEACH_COLS, umbrellaGeo, SUNBED, makeBeach, makeRegattaBoat, REGATTA_COLS, REGATTA_BOX, MARK, BALLOONS, BALLOON_COLS, KORDON, MARINA, FLAMINGO, FLAMINGO_FLY, flamingoWing, shoalGeo, SPEEDBOAT, chuteGeo, ROPE_UNIT, ropeMat, PENNANT, makeCarFerry, FERRY_GATE, FERRY_GAP, bridge15Geo, cradleGeo, rope15Geo, BR15_RZ, CRADLE_HW, ROPE15_HW, truvaGeo, TRUVA_LEGS, TRUVA_LEG_R, TRUVA_TOP, WAVE_GATE, WAVE_GAP, makeWave, telLineGeo, cabinGeo, basketGeo, TEL_Y, TEL_SLOPE, TEL_HANG, TEL_PX, BASKET_Y, HORON_LEN, HORON_DECK, horonBoatGeo, horonDancerGeo, MENDIL_ARM, makeHoronThrower, makeKemenceci, KEMENCE, girgirGeo, GIRGIR_RING, hamsiGeo, BANDIRMA_GATE, BANDIRMA_GAP, BANDIRMA_DECK, makeBandirma, deltaBird, reedbedGeo, IRMAK_LEN, riverBankGeo, driftGeo, VINC_PX, VINC_Y, VINC_JIB, CONT_Y, CONT_HOOK, vincGeo, trolleyGeo, containerGeo, CONT_COLS, makeDocker, turtleGeo, TURTLE_FLIP, hivesGeo, HONEY, BEE, gliderGeo, MAVNA_DECK, MAVNA_GATE, MAVNA_GAP, makeMavna, makeKule, KULE_H, KULE_QR, KULE_RING_TEX, KULE_CHASE_TEX, kuleRingMat, kuleLedMat, runwayGeo, RUNWAY_LEN, RUNWAY_X, planeGeo, PLANE_LEN, PLANE_EXH, planeGlowMat, PLANE_GLOW, kaleGeo, kaleFadeMats, KALE_HZ, KALE_FLOOR, KALE_TOP, KALE_MERLON, KALE_GATE, KALE_T, colGeo, colonnadeGeo, COL_FALL, COL_SLOT, COL_SLOTS, COL_X, COL_R, COL_PIV, COL_FL, NAR_COLS, narBoatGeo, crateStackGeo, citrusRingGeo, NAR_LOOKS } from './models.js';
@@ -150,7 +150,7 @@ function useCity(c, lazy = false) { // lazy: haritadan seçim, ufuk silüeti kar
   if (c.zones) preBuild(japanJobs(c.id)); // Japonya: uzun yolculuk maketleri (taksi, neon blok, tren, ray, tünel) boşta önceden
   if (c.sutun || c.kale) preBuild([...COL_FALL.map((_, i) => () => colonnadeGeo(i)), ...KALE_OFF_ALL.map(o => () => kaleGeo(o))]);
   // iskele tabelası (yazılı doku) ve yarış tekneleri de uçuşun ortasında ilk kez kurulunca takılıyordu: boşta önceden
-  preBuild([...STOPS.slice(1).map(st => () => makeStopGate(st.name)), ...(c.regatta || c.cup ? [0, 1, 2, 3].flatMap(ci => [-1, 1].map(sd => () => regattaGeo(ci, sd, !!c.cup))) : [])]);
+  preBuild([...STOPS.slice(1).map(st => () => makeStopGate(st.name, JP_NAMES[st.name])), ...(c.regatta || c.cup ? [0, 1, 2, 3].flatMap(ci => [-1, 1].map(sd => () => regattaGeo(ci, sd, !!c.cup))) : [])]);
 }
 // şehre özgü maket çeşitleri uçuşta ilk çıktıklarında kurulursa telefonda 60-90 ms takılır: şehir seçilince boş anlarda birer birer önceden kurulur (önbellekte kalır)
 const preQ = [];
@@ -1991,12 +1991,25 @@ function addKite(x, z, sw) {
   kites.push({ g: k, bx: x, z, ph: Math.random() * 6, sw });
   return true;
 }
+// Japonya vapurlarının adı (9 Aralık, Arda: teknelerde Japonca büyük tatlı harfler): koyu alt gövdede beyaz hiragana, "maru" gemi adlarının sonu.
+// Harfler telefonun Japonca yazı tipiyle çizilir; adlar: martı, kiraz, Fuji, kırlangıç, liman, ışık, deniz, dalga
+const JP_BOATS = ['かもめ丸', 'さくら丸', 'ふじ丸', 'つばめ丸', 'みなと丸', 'ひかり丸', 'うみ丸', 'なみ丸'];
+const BOAT_NAME = new THREE.PlaneGeometry(4.2, 0.7), boatNameMats = new Map();
+function boatNameMat(nm) {
+  if (!boatNameMats.has(nm)) boatNameMats.set(nm, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: canvasTex(384, 64, (g, w, h) => {
+    g.clearRect(0, 0, w, h); g.fillStyle = '#fff8ea'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '900 52px "Hiragino Maru Gothic ProN", "Hiragino Sans", "Noto Sans CJK JP", "Noto Sans JP", "Yu Gothic", "Meiryo", sans-serif';
+    g.fillText(nm, w / 2, h / 2 + 2, w - 12);
+  }) }));
+  return boatNameMats.get(nm);
+}
 function spawnFerry() {
   const d = difficulty();
   if (genLog) genLog.push('F');
   const ft = pickFerryType(), L = pick(ft.lengths), x0 = 0, zc = genZ - L / 2 - 2; // vapur şeridin tam ortasında: şerit = gövde
   const g = new THREE.Group(); g.position.set(x0, 0, zc); scene.add(g);
   const hull = new THREE.Mesh(ferryGeo(L, ft.id), vcMat); hull.castShadow = hull.receiveShadow = true; g.add(hull);
+  if (city.zones) { const nm = pick(JP_BOATS); for (const sd of [-1, 1]) { const p = new THREE.Mesh(BOAT_NAME, boatNameMat(nm)); p.position.set(sd * 4.03, 0.58, -L / 2 + 7.5); p.rotation.y = sd * Math.PI / 2; g.add(p); } }
   const wake = new THREE.Mesh(WAKE, wakeMat); wake.rotation.x = -Math.PI / 2; wake.position.set(0, 0.5, L / 2 + 13); g.add(wake);
 
   const zFront = zc - L / 2 - 1.2, zBack = zc + L / 2 + 1.5;
@@ -2309,7 +2322,7 @@ function spawnPier() {
   decor = decor.filter(d => (Math.abs(d.z - gz) < (d.vz ? 90 : 34) && Math.abs(d.mesh.position.x) > 7 ? (scene.remove(d.mesh), false) : true));
   land = land.filter(l => (Math.abs(l.z - gz) < 60 ? (scene.remove(l.mesh), false) : true));
   const g = new THREE.Group(); g.position.z = gz; scene.add(g);
-  g.add(addShipLights(makeStopGate(STOPS[i].name), 'gate'));
+  g.add(addShipLights(makeStopGate(STOPS[i].name, JP_NAMES[STOPS[i].name]), 'gate'));
   const b = new THREE.Mesh(last ? LIGHTHOUSE : PIER, vcMat); b.castShadow = true;
   b.position.x = side * (last ? 16 : 17); b.rotation.y = side > 0 ? 0 : Math.PI; g.add(b); addShipLights(b, last ? 'lighthouse' : 'pier');
   const throwers = [];
@@ -5793,13 +5806,21 @@ const SHOUTS = {
 };
 // yöresel ağız (yalnız Türkçede): o şehrin yolcuları sözlerinin çoğunu kendi şivesiyle söyler. Kısa (en çok 18 harf): uçarken bir bakışta okunsun
 const AGIZ = {
+  istanbul: ["Abi napıyosun!", "Yok artık lan!", "Hacı simidim!", "Kanka gördün mü?", "Ayıp ama!", "Vay arkadaş!", "Abi bırak onu!", "Hoop, yavaş!", "Olur mu böyle?", "Ya sabır!"],
+  antalya: ["Ula napıyon!", "Hee gardaş!", "Gız bu ne?", "Ne edeyon la?", "Abo, simidim!", "Bakkele la!", "Hele hele!", "Gardaşım dur!", "Uyy, gitti!", "Napcan la?"],
+  canakkale: ["Bre martı!", "Ne yapıyon be!", "Ula bre!", "Bre gidi!", "Aman be!", "Hadi be!", "Bre yapma!", "Simidim gitti be!", "Ne biçim iş bu?", "Bre şaşkın!"],
+  samsun: ["Ula ne yapaysun!", "Uşağum dur!", "Hade ula!", "Ne oldi ha?", "Ula gel ha!", "Gidi martı!", "Uy uy uy!", "Ha bu ne la?", "Simidum gitti!", "Hayda bre!"],
   izmir: ["Naber la!", "Gız ne yaptın!", "Hee la!", "Gevreğim gitti la!", "Gız martıya bak!", "La bırak onu!", "Abo, uçtu gitti!", "Hacı bu ne la?", "Ne gevrekti ha!", "Çüş la!", "Gız gözüm kaldı!"],
   mugla: ["Gine mi sen!", "Gız ne yapan!", "Hee ya!", "Napan sen la?", "Öyle mi deyon?", "Bakan mı la?", "Etme eyleme!", "Hindi naapcan?", "Abo, simidim!", "Gelemen mi la?", "Ay gızım!"],
   trabzon: ["Ula ne yaptun!", "Uşağum!", "Ha bu ne martu!", "Simidumi aldi!", "Ula durasun!", "Hayde bakayum!", "Gel buraya ula!", "Ne yapaysun?", "Uy uşağum uy!", "Haçan oldi bu?", "Ula bu martu!"],
   rize: ["Ula çayumu da!", "Uşağum dur!", "Ha bu martiya!", "Simidumi aldun!", "Uy anam uy!", "Ne yapaysun ha?", "Çaya bandum ama!", "Ula gel buraya!", "Hayde ula!", "Ah benum simidum!", "Demlenmişti ha!"],
   mersin: ["Abo!", "Hacı napıyon?", "Gardaş simidim!", "Yeğen dur!", "Ula gardaş!", "Bak bak bak!", "Abo bu ne hız!", "Napıyon la?", "Cıvık martı!", "Gız gardaşım!"],
 };
-const agiz = () => (window.I18N.lang === 'tr' && AGIZ[city.id] && Math.random() < 0.6 ? AGIZ[city.id] : null);
+// Japonya: yolcular her dilde çoğunlukla Japonca konuşur (okunuşu + Japoncası; çeviri yok, Japonya'da olduğun belli olsun)
+const JP_SHOUTS = ['Dame! だめ!', 'Kora! こら!', 'Ee?! ええ?!', 'Uso! うそ!', 'Yamete! やめて!', 'Nani?! 何?!', 'Mō! もう!', 'Sugoi! すごい!', 'Abunai! 危ない!', 'Ore no! 俺の!', 'Hayai! 速い!'];
+const JP_CHEERS = ['Arigatō! ありがとう', 'Dōzo! どうぞ', 'Oishii? おいしい?', 'Kawaii! かわいい', 'Ganbatte! 頑張って', 'Yatta! やった!', 'Sugoi! すごい!'];
+const jpCity = () => !!(city && city.zones);
+const agiz = () => (jpCity() && Math.random() < 0.65 ? JP_SHOUTS : window.I18N.lang === 'tr' && AGIZ[city.id] && Math.random() < 0.6 ? AGIZ[city.id] : null);
 const saidRun = new Set();
 // İzmir'de simide gevrek denir: Türkçede yolcular "Gevreğim gitti!" der (ekler uyar: simidim → gevreğim, simitçi → gevrekçi). Antalya simit kalır
 const talk = s => (city.id === 'izmir' && window.I18N.lang === 'tr' ? s.replace(/simid/g, 'gevreğ').replace(/Simid/g, 'Gevreğ').replace(/simit/g, 'gevrek').replace(/Simit/g, 'Gevrek') : s);
@@ -5815,11 +5836,11 @@ let shoutAny = -1e9;
 function shout(p, s, cheer) {
   const now = performance.now(), side = Math.sign(s.x - gull.position.x) || (gull.position.x > 0 ? -1 : 1); // konuşanın tarafı
   if (now - shoutT[side] < 1400 || now - shoutAny < 700) return; // seyrek: ekran laf balonuyla dolmasın // yolu kapatmıyor (şerit dışında): sık çıkabilir
-  const ag = cheer ? null : agiz(), say = cheer ? line(CHEERS) || line(SHOUTS.genel) : (ag && line(ag)) || line(SHOUTS[p.kind] || SHOUTS.amca) || line(SHOUTS.genel);
+  const ag = cheer ? null : agiz(), say = cheer ? (jpCity() && Math.random() < 0.65 && line(JP_CHEERS)) || line(CHEERS) || line(SHOUTS.genel) : (ag && line(ag)) || line(SHOUTS[p.kind] || SHOUTS.amca) || line(SHOUTS.genel);
   if (!say) return; // bu uçuşta söylenecek söz kalmadı
   shoutT[side] = shoutAny = now;
   if (shoutEl[side]) shoutEl[side].remove();
-  shoutEl[side] = popText(talk(tr(say)), tmp2.set(s.x, s.y + 1.3, s.z), cheer ? 'shout cheer' : 'shout', { p: tmp.set(side * (LANE + 0.4), gull.position.y + 1.6, gull.position.z - 3), side }); // şerit sınırının hemen dışı, martının biraz önü ve üstü
+  shoutEl[side] = popText(JP_SHOUTS.includes(say) || JP_CHEERS.includes(say) ? say : talk(tr(say)), tmp2.set(s.x, s.y + 1.3, s.z), cheer ? 'shout cheer' : 'shout', { p: tmp.set(side * (LANE + 0.4), gull.position.y + 1.6, gull.position.z - 3), side }); // şerit sınırının hemen dışı, martının biraz önü ve üstü
 }
 // kapılan simit, martının ekrandaki yerinden HUD'daki simit sayacına uçar (seyrekleştirilmiş: telefonda DOM yükü olmasın)
 const coinV = new THREE.Vector3(), _ahead = [];
@@ -5930,7 +5951,7 @@ function arrive() {
   const i = stopI++, gain = 25 * i * mult();
   points += gain; if (combo > 0) comboT = comboT0();
   const el = $('arrive');
-  $('arriveName').textContent = STOPS[i].name.toLocaleUpperCase('tr'); // iskele adları Türkçe kalır: her dilde BEŞİKTAŞ (i → İ)
+  { const jp = JP_NAMES[STOPS[i].name]; $('arriveName').textContent = jp ? jp + ' ' + STOPS[i].name.toUpperCase() : STOPS[i].name.toLocaleUpperCase('tr'); } // iskele adları Türkçe kalır: her dilde BEŞİKTAŞ (i → İ); Japonya'da Japoncası + TAKESHIBA (İ değil)
   $('arriveSub').textContent = tr(i === STOPS.length - 1 ? city.end : 'İskeleye vardın');
   $('arriveGain').textContent = ''; // puan sessizce eklenir: kartta küçük puan yazısı yok
   if (i === STOPS.length - 1 && !daily && !revives && AT_M <= 0) { const o = ach.st.oneRun || (ach.st.oneRun = []); if (!o.includes(city.id)) { o.push(city.id); store.set(KEY_ACH, ach); renderMenuBadges(); } } // rozet: şehri tek uçuşta, ikinci şanssız bitirdi

@@ -96,3 +96,8 @@ export const CITIES = [
   { id: 'sapporo', name: 'Sapporo', soon: true, routeKey: 'simit-martisi-route-sapporo', bait: 'simit', after: "Osaka'yı bitirince açılır", stops: [['Sapporo', 0, "Sapporo'ya", 0]] },
 ];
 export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];
+// Japonya iskelelerinin Japonca adı: tabelada büyük yazılır, altında Latin harfli adı (9 Aralık, Arda: Japonya'da olduğumuz belli olsun)
+export const JP_NAMES = {
+  Hinode: '日の出', Takeshiba: '竹芝', Odaiba: 'お台場', Shinagawa: '品川', Tennozu: '天王洲', Haneda: '羽田', Kawasaki: '川崎', Toyosu: '豊洲', Harumi: '晴海', Tsukiji: '築地', Kasai: '葛西', Maihama: '舞浜',
+  'Higashi-Maizuru': '東舞鶴', 'Nishi-Maizuru': '西舞鶴', Yura: '由良', Kurita: '栗田', Miyazu: '宮津', Amanohashidate: '天橋立', Ine: '伊根', Kamanyu: '蒲入', Taiza: '間人', Amino: '網野', Hamazume: '浜詰', Kumihama: '久美浜',
+};
