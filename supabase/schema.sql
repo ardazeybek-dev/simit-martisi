@@ -622,3 +622,38 @@ begin
 end $$;
 revoke all on function claim_gifts3(uuid, uuid) from public;
 grant execute on function claim_gifts3(uuid, uuid) to anon, authenticated;
+
+-- hediyede harita açma: note = 'open:<şehir>' (o şehre kadar bütün şehirler bitmiş sayılır). Yalnız yeni istemci (3.13.46+) claim_gifts4 ile alır;
+-- eski istemciler (claim_gifts2/3) bu satırlara dokunmaz, hediye boşa gitmez
+create or replace function claim_gifts2(p_id uuid, p_secret uuid) returns json
+language plpgsql security definer set search_path = public as $$
+declare r json;
+begin
+  if not exists (select 1 from players where id = p_id and secret = p_secret) then raise exception 'unknown player'; end if;
+  with c as (update gifts set claimed_at = now() where player_id = p_id and claimed_at is null and (note is null or (note not like 'msg:%' and note not like 'open:%')) returning amount, fish, note)
+  select json_build_object('simit', coalesce(sum(amount), 0), 'fish', coalesce(sum(fish), 0),
+                           'notes', coalesce(json_agg(note) filter (where note is not null), '[]'::json)) into r from c;
+  return r;
+end $$;
+create or replace function claim_gifts3(p_id uuid, p_secret uuid) returns json
+language plpgsql security definer set search_path = public as $$
+declare r json;
+begin
+  if not exists (select 1 from players where id = p_id and secret = p_secret) then raise exception 'unknown player'; end if;
+  with c as (update gifts set claimed_at = now() where player_id = p_id and claimed_at is null and (note is null or note not like 'open:%') returning amount, fish, note)
+  select json_build_object('simit', coalesce(sum(amount), 0), 'fish', coalesce(sum(fish), 0),
+                           'notes', coalesce(json_agg(note) filter (where note is not null), '[]'::json)) into r from c;
+  return r;
+end $$;
+create or replace function claim_gifts4(p_id uuid, p_secret uuid) returns json
+language plpgsql security definer set search_path = public as $$
+declare r json;
+begin
+  if not exists (select 1 from players where id = p_id and secret = p_secret) then raise exception 'unknown player'; end if;
+  with c as (update gifts set claimed_at = now() where player_id = p_id and claimed_at is null returning amount, fish, note)
+  select json_build_object('simit', coalesce(sum(amount), 0), 'fish', coalesce(sum(fish), 0),
+                           'notes', coalesce(json_agg(note) filter (where note is not null), '[]'::json)) into r from c;
+  return r;
+end $$;
+revoke all on function claim_gifts4(uuid, uuid) from public;
+grant execute on function claim_gifts4(uuid, uuid) to anon, authenticated;

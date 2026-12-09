@@ -2,6 +2,7 @@
 // Hesap yok: oyuncu = cihazda saklanan { id, secret, name }. Sunucuda tablolar kapalı, yalnızca RPC'ler açık (supabase/schema.sql).
 // anon anahtar herkese açık olabilir; service_role anahtarı asla buraya girmez. Ağ yoksa her çağrı null döner, oyun bozulmaz.
 import { store } from './util.js';
+import { CITIES } from './cities.js';
 
 const SB_URL = 'https://sznwlsoyssseckgljulb.supabase.co';
 const SB_KEY = 'sb_publishable_9L0oBO1uWQKbNaGAfvBBOg_dO8bTWSS'; // publishable: istemcide durabilir
@@ -153,7 +154,7 @@ async function syncOnce() {
     if (!giftDone) {
       // claim_gifts3: { simit, fish, notes: ['week:N', 'msg:Metin', ...] } (haftalık ödülde N = sıra; msg = hediye ekranındaki özel mesaj)
       gone = false;
-      const g = await rpc('claim_gifts3', { p_id: p.id, p_secret: p.secret });
+      const g = await rpc('claim_gifts4', { p_id: p.id, p_secret: p.secret }); // claim_gifts4: 3 ile aynı + 'open:<şehir>' (eski istemci bu satırlara dokunmaz)
       // silinmiş hesabın kimliği geri geldiyse: yerel kimlik unutulur, silinmiş sayılır (ad girince yeniden katılır); ilerleme cihazda kalır
       if (g === REJECT && gone) { store.set(KEY_OFF, true); store.set(KEY_PROFILE, null); store.set(KEY_PENDING, null); edits++; return false; }
       if (g !== null && g !== REJECT) {
@@ -163,6 +164,11 @@ async function syncOnce() {
         if (wk.length) store.set('simit-martisi-gift-week', Math.min(...wk));
         const msg = ((g && g.notes) || []).map(String).filter(x => x.startsWith('msg:')).map(x => x.slice(4, 124)).pop();
         if (msg) store.set('simit-martisi-gift-msg', msg);
+        // 'open:<şehir>': o şehre kadar bütün şehirler bitmiş sayılır (harita açılır). Destek için: veritabanından tek oyuncuya gönderilir
+        for (const id of ((g && g.notes) || []).map(String).filter(x => x.startsWith('open:')).map(x => x.slice(5))) {
+          const to = CITIES.findIndex(c => c.id === id);
+          for (const c of CITIES.slice(0, Math.max(0, to))) if ((+store.get(c.routeKey, 0) || 0) < c.stops.length - 1) store.set(c.routeKey, c.stops.length - 1);
+        }
         if (f) store.set('simit-martisi-gift-fish', (+store.get('simit-martisi-gift-fish', 0) || 0) + f);
         if (s) store.set(KEY_GIFT, (+store.get(KEY_GIFT, 0) || 0) + s);
         if ((s || f) && giftCb) giftCb();
