@@ -476,6 +476,232 @@ export function lemonGeo() {
     .add(new THREE.BoxGeometry(0.5, 0.04, 0.24), LEAF, 0.2, 0.55, 0, 0, 0, 0.4).build());
 }
 
+// ---------------- Roma: Antik yol ----------------
+// Büyük çokgen bazalt taşlı eski yol: x ±VIA_HW, iki yanda çimen, fıstık çamları, serviler, yıkık duvar ve mezar kalıntıları. Üstü y=0
+export const VIA_HW = 6.5;
+const PINE = 0x3a6a32, CYPR = 0x2a5a2e, TRAV = 0xe8dcc0, BRICK = 0xb8704a;
+export function viaGeo(len = 160) {
+  len = Math.round(len);
+  return once('via' + len, () => {
+    const k = new Kit(), zc = -len / 2, r = rng(len + 131), DIRT = 0xc8a46a, DRY = 0xb89a5a, MARB = 0xf0e8d8;
+    k.add(new THREE.BoxGeometry(VIA_HW * 2, 0.1, len, 1, 1, Math.round(len / 1.6)), (f) => ((f >> 1) % 2 ? 0x6a6258 : 0x7a7064), 0, -0.05, zc); // eski bazalt taşlar, tozlu
+    for (let z = -1; z > -len; z -= 1.2 + r() * 1.4) k.add(new THREE.BoxGeometry(0.1, 0.02, 0.9 + r()), 0x4a443c, (r() - 0.5) * VIA_HW * 1.8, 0.01, z, 0, r() * 3, 0);
+    for (const s of [-1, 1]) {
+      k.add(new THREE.BoxGeometry(0.8, 0.35, len), 0xb8ac94, s * (VIA_HW + 0.4), 0.17, zc).add(new THREE.BoxGeometry(44, 0.1, len), DIRT, s * (VIA_HW + 22.8), -0.04, zc); // kuru toprak
+      for (let z = -2; z > -len; z -= 2 + r() * 3) k.add(new THREE.ConeGeometry(0.4 + r() * 0.3, 0.6 + r() * 0.5, 5), r() < 0.6 ? DRY : 0x9a8a4a, s * (VIA_HW + 1.5 + r() * 20), 0.3, z); // sarı ot tutamları
+      // yol boyunca dikili kalan sütun sırası: bazıları tam boy başlıklı, bazıları kırık; aralarda düşmüş sütun parçaları
+      for (let z = -3; z > -len; z -= 5) {
+        const x = s * (VIA_HW + 2.6), q = r();
+        if (q < 0.55) { const h = q < 0.3 ? 9 : 3 + r() * 4; k.add(new THREE.CylinderGeometry(0.55, 0.62, h, 10), MARB, x, h / 2 + 0.5, z).add(new THREE.BoxGeometry(1.6, 0.5, 1.6), 0xd8ccb0, x, 0.25, z); if (h > 8) k.add(new THREE.BoxGeometry(1.5, 0.5, 1.5), MARB, x, h + 0.75, z); }
+        else if (q < 0.75) k.add(new THREE.CylinderGeometry(0.58, 0.58, 1.4 + r(), 10), MARB, x + s * r() * 1.5, 0.6, z, 0, r() * 3, Math.PI / 2); // devrik sütun parçası
+      }
+      for (let z = -8; z > -len; z -= 14 + r() * 18) {
+        const x = s * (VIA_HW + 9 + r() * 12), q = r();
+        if (q < 0.3) { // çatısı yıkık tapınak: podyum, dört sütun, yarım alınlık
+          k.add(new THREE.BoxGeometry(8, 1.4, 6), 0xd8ccb0, x, 0.7, z);
+          for (const cx of [-3, -1, 1, 3]) { const h = cx === 3 ? 4 : 8; k.add(new THREE.CylinderGeometry(0.42, 0.48, h, 10), MARB, x + cx, 1.4 + h / 2, z + 2.2); }
+          k.add(new THREE.BoxGeometry(6.6, 0.8, 1.2), MARB, x - 1, 9.8, z + 2.2).add(new THREE.ConeGeometry(3.6, 1.6, 3, 1, false, Math.PI / 2), 0xe8dcc0, x - 1.6, 11, z + 2.2, 0, 0, 0, 1, 1, 0.3);
+        } else if (q < 0.5) k.add(new THREE.CylinderGeometry(3, 3.2, 3.6, 16), 0xd8ccb0, x, 1.8, z).add(new THREE.CylinderGeometry(2.4, 3, 1.6, 16), BRICK, x, 4.4, z).add(new THREE.ConeGeometry(2.4, 1.4, 12), 0x8a9a4a, x, 5.9, z); // yuvarlak mezar
+        else if (q < 0.72) k.add(new THREE.CylinderGeometry(0.3, 0.45, 7, 6), 0x6a4a30, x, 3.5, z).add(new THREE.SphereGeometry(4.2, 10, 6), PINE, x, 7.6, z, 0, 0, 0, 1.25, 0.38, 1.25); // fıstık çamı
+        else if (q < 0.85) k.add(new THREE.ConeGeometry(0.8, 8 + r() * 2, 7), CYPR, x, 4.5, z); // tek tük servi
+        else k.add(new THREE.BoxGeometry(2.4, 2 + r() * 4, 5 + r() * 4), r() < 0.6 ? BRICK : TRAV, x, 1.6, z, 0, r(), 0); // yıkık tuğla duvar
+      }
+    }
+    return k.build();
+  });
+}
+// antik sütun (engel, yolun üstünde dikili): mermer gövde, kaide, başlık; bazısı kırık. Yarıçap OLDCOL.r, tepe OLDCOL.h
+export const OLDCOL = { r: 0.75, h: 9.6 };
+export function oldColGeo(v = 0) {
+  return once('oldCol' + v, () => {
+    const k = new Kit(), M = 0xf0e8d8, h = v === 2 ? 7.4 : OLDCOL.h - 1.2;
+    k.add(new THREE.BoxGeometry(1.7, 0.6, 1.7), 0xd8ccb0, 0, 0.3, 0).add(new THREE.CylinderGeometry(0.62, 0.7, h, 12), M, 0, 0.6 + h / 2, 0);
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; k.add(new THREE.BoxGeometry(0.08, h * 0.95, 0.08), 0xd8d0c0, Math.cos(a) * 0.63, 0.6 + h / 2, Math.sin(a) * 0.63); } // yivler
+    if (v === 2) k.add(new THREE.DodecahedronGeometry(0.62, 0), M, 0.1, 0.6 + h, 0); // kırık tepe
+    else k.add(new THREE.BoxGeometry(1.6, 0.5, 1.6), M, 0, 0.85 + h, 0).add(new THREE.CylinderGeometry(0.85, 0.65, 0.5, 10), M, 0, 0.45 + h, 0)
+      .add(new THREE.BoxGeometry(1.2, 0.2, 1.2), 0xd8ccb0, 0, 1.2 + h, 0);
+    if (v === 1) k.add(new THREE.IcosahedronGeometry(0.45, 0), 0x6a8a3a, 0.5, 2, 0.5); // dibinde ot
+    return k.build();
+  });
+}
+// servi (engel): ince uzun koyu yeşil koni. Yarıçap CYP.r, tepe CYP.h
+export const CYP = { r: 0.95, h: 9.6 };
+export function cypressGeo(v = 0) {
+  return once('cypress' + v, () => new Kit().add(new THREE.CylinderGeometry(0.2, 0.26, 1.2, 6), 0x6a4a30, 0, 0.6, 0)
+    .add(new THREE.ConeGeometry(1.0, CYP.h - 1 - v * 0.4, 8), v % 2 ? CYPR : 0x335f2a, 0, 1 + (CYP.h - 1 - v * 0.4) / 2, 0).add(new THREE.SphereGeometry(0.95, 8, 6), CYPR, 0, 2.2, 0, 0, 0, 0, 1, 1.4, 1).build());
+}
+// yıkık kemer (iki ayak engel, kemer başın üstünde): tuğla ayaklar, travertin kemer. Ayak yarıçapı RUIN.r, tepe RUIN.h; ayaklar ±RUIN.hw
+export const RUIN = { r: 0.55, h: 9.4, hw: 2.25 };
+export function ruinArchGeo(v = 0) {
+  return once('ruinArch' + v, () => {
+    const k = new Kit(), X = RUIN.hw, H = RUIN.h - 1.6;
+    for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(1.1, H, 1.4), BRICK, s * X, H / 2, 0).add(new THREE.BoxGeometry(1.4, 0.4, 1.7), TRAV, s * X, H + 0.2, 0);
+    k.add(new THREE.TorusGeometry(X, 0.5, 6, 14, Math.PI), TRAV, 0, H + 0.3, 0, 0, 0, 0, 1, 0.7, 1.2);
+    if (v === 1) k.add(new THREE.BoxGeometry(1.2, 0.8, 1.2), TRAV, 2.6, 0.4, 1.4).add(new THREE.BoxGeometry(0.9, 0.6, 0.9), BRICK, -3, 0.3, -1.2); // düşmüş taşlar
+    else k.add(new THREE.BoxGeometry(2 * X + 1.4, 0.6, 1.5), TRAV, 0, H + 1.4, 0);                                    // üst kiriş
+    k.add(new THREE.IcosahedronGeometry(0.6, 0), 0x4a7a32, -X, H + 0.7, 0.5).add(new THREE.IcosahedronGeometry(0.5, 0), 0x5a8a3a, X + 0.3, H * 0.6, 0.6); // sarmaşık
+    return k.build();
+  });
+}
+// eşek arabası (simit taşır, çarpmaz): iki tekerlekli ahşap araba, önde eşek, kasada amforalar. Burun −z, tepe CART_TOP
+export const CART_TOP = 2.6;
+export function cartGeo(v = 0) {
+  return once('cart' + v, () => {
+    const k = new Kit(), wood = [0x8a6040, 0x9a7050, 0x7a5232][v % 3];
+    for (const s of [-1, 1]) k.add(new THREE.CylinderGeometry(0.75, 0.75, 0.14, 12), 0x5a3a22, s * 0.85, 0.75, 0.6, 0, 0, Math.PI / 2).add(new THREE.CylinderGeometry(0.2, 0.2, 0.18, 8), 0x3a2a1a, s * 0.86, 0.75, 0.6, 0, 0, Math.PI / 2);
+    k.add(new THREE.BoxGeometry(1.5, 0.5, 2.2), wood, 0, 1.2, 0.6).add(new THREE.BoxGeometry(1.6, 0.1, 2.3), mixHex(wood, 0x000000, 0.25), 0, 0.96, 0.6);
+    for (const s of [-1, 1]) k.add(stick(V(s * 0.4, 1.0, -0.4), V(s * 0.35, 1.1, -2.4), 0.06, 4), wood);                // oklar
+    for (const [x, z] of [[-0.4, 0.2], [0.4, 0.3], [0, 1.1]]) k.add(new THREE.SphereGeometry(0.34, 8, 6), 0xc0703a, x, 1.75, z, 0, 0, 0, 1, 1.3, 1).add(new THREE.CylinderGeometry(0.1, 0.14, 0.3, 6), 0xc0703a, x, 2.2, z); // amforalar
+    const dz = -2.6; // eşek
+    k.add(new THREE.BoxGeometry(0.7, 0.75, 1.6), 0x8a8078, 0, 1.25, dz).add(new THREE.BoxGeometry(0.4, 0.45, 0.8), 0x8a8078, 0, 1.75, dz - 0.95, -0.6)
+      .add(new THREE.BoxGeometry(0.1, 0.45, 0.14), 0x6a625a, -0.14, 2.15, dz - 0.8).add(new THREE.BoxGeometry(0.1, 0.45, 0.14), 0x6a625a, 0.14, 2.15, dz - 0.8);
+    for (const [x, z] of [[-0.24, -0.6], [0.24, -0.6], [-0.24, 0.6], [0.24, 0.6]]) k.add(new THREE.BoxGeometry(0.16, 0.9, 0.16), 0x6a625a, x, 0.45, dz + z);
+    return k.build();
+  });
+}
+// yol kapısı (girişte ve çıkışta): iki travertin ayak, üstte düz alınlık, kenarlarda defne çelengi (yazısız)
+export function viaGateGeo() {
+  return once('viaGate', () => {
+    const k = new Kit(), X = 9.2, H = 13;
+    for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(2.6, H, 2.6), TRAV, s * X, H / 2, 0).add(new THREE.BoxGeometry(3, 0.6, 3), 0xd8ccb0, s * X, 0.3, 0)
+      .add(new THREE.TorusGeometry(0.8, 0.18, 5, 12), 0x4a7a32, s * X, H - 3, 1.35);
+    k.add(new THREE.BoxGeometry(2 * X + 3.4, 2.4, 3), TRAV, 0, H + 1.2, 0).add(new THREE.BoxGeometry(2 * X + 3.8, 0.5, 3.4), 0xd8ccb0, 0, H + 2.6, 0)
+      .add(new THREE.BoxGeometry(8, 1.2, 0.2), 0xc8bca0, 0, H + 1.2, 1.55);
+    return k.build();
+  });
+}
+
+// ---------------- Roma: Arena ----------------
+// Oval taş arena: ortada kum, iki yanda basamaklı tribünler (renkli kalabalık), dışta kemerli dış duvar. Üstü y=0
+export const ARENA_HW = 9;
+export function arenaGeo(len = 160) {
+  len = Math.round(len);
+  return once('arena' + len, () => {
+    const k = new Kit(), zc = -len / 2, r = rng(len + 149), CROWD = [0xe8443a, 0xf2e8d8, 0x3a6ad8, 0xf2c83a, 0x6a9a4a, 0x8a5aa8, 0xe8a070];
+    k.add(new THREE.BoxGeometry(ARENA_HW * 2, 0.1, len), 0xe0c890, 0, -0.05, zc);
+    for (let z = -2; z > -len; z -= 2 + r() * 3) k.add(new THREE.BoxGeometry(1.2 + r(), 0.02, 0.8 + r()), 0xd0b478, (r() - 0.5) * ARENA_HW * 1.8, 0.01, z); // kum izleri
+    for (const s of [-1, 1]) {
+      k.add(new THREE.BoxGeometry(0.8, 2.6, len), 0xd8ccb0, s * (ARENA_HW + 0.4), 1.3, zc).add(new THREE.BoxGeometry(1, 0.3, len), 0xb8352a, s * (ARENA_HW + 0.4), 2.75, zc); // podyum duvarı
+      for (let i = 0; i < 6; i++) {
+        const x = s * (ARENA_HW + 1.6 + i * 2.2), y = 3 + i * 1.6;
+        k.add(new THREE.BoxGeometry(2.2, 0.5, len), (f) => (f % 2 ? 0xc8bca0 : 0xb8ac90), x, y, zc);
+        for (let z = -1.2; z > -len; z -= 1.3 + r() * 1.6) if (r() < 0.75) k.add(new THREE.BoxGeometry(0.6, 0.9, 0.6), CROWD[Math.floor(r() * 7)], x + (r() - 0.5) * 0.8, y + 0.7, z); // seyirciler
+      }
+      const wx = s * (ARENA_HW + 15.6);
+      k.add(new THREE.BoxGeometry(2.4, 20, len), TRAV, wx, 10, zc);
+      for (let z = -3; z > -len; z -= 6) for (const y of [4, 10, 16]) k.add(new THREE.BoxGeometry(0.3, 3.2, 3), 0x7a6a58, wx - s * 1.25, y, z);   // dış duvarda kemer gözleri
+      for (let z = -12; z > -len; z -= 24) k.add(new THREE.CylinderGeometry(0.08, 0.08, 6, 4), 0x6a4a30, wx - s * 0.6, 23, z).add(new THREE.BoxGeometry(0.1, 2, 2.6), [0xb8352a, 0xf2c83a, 0x6a2a8a][Math.floor(r() * 3)], wx - s * 0.6, 24.6, z + 1.4); // flamalar
+    }
+    return k.build();
+  });
+}
+// yarış arabası: iki at, iki tekerlekli araba, arabacı. Karşıdan gelen engel (tepe CHAR.tall) ya da aynı yöne giden simitli araba
+export const CHAR = { len: 6.4, w: 2.4, tall: 6.4 };
+export function chariotGeo(v = 0) {
+  return once('chariot' + v, () => {
+    const k = new Kit(), body = [0xc8a040, 0xb8352a, 0x3a6ad8, 0xe8e0d0][v % 4], horse = [0xf2ece0, 0x5a3a26, 0x8a5a3a][v % 3];
+    for (const s of [-1, 1]) k.add(new THREE.CylinderGeometry(0.85, 0.85, 0.16, 14), 0x5a3a22, s * 1.05, 0.85, 1.9, 0, 0, Math.PI / 2);
+    k.add(new THREE.BoxGeometry(1.9, 1.1, 1.3), body, 0, 1.55, 1.9).add(new THREE.BoxGeometry(2.0, 0.2, 1.4), 0xf2d060, 0, 2.15, 1.9)
+      .add(new THREE.BoxGeometry(0.6, 1.3, 0.5), 0xf2ece0, 0, 2.6, 2.1).add(new THREE.SphereGeometry(0.3, 8, 6), 0xe0ac7e, 0, 3.5, 2.1)
+      .add(new THREE.BoxGeometry(0.7, 0.2, 0.7), body, 0, 3.85, 2.1);                                                      // arabacı, başlık
+    k.add(stick(V(0, 1.3, 1.3), V(0, 1.9, -1.6), 0.09, 4), 0x6a4a30);
+    for (const s of [-0.55, 0.55]) {
+      const x = s, z = -1.6;
+      k.add(new THREE.BoxGeometry(0.7, 0.85, 2.0), horse, x, 2.0, z).add(new THREE.BoxGeometry(0.42, 0.95, 0.5), horse, x, 2.75, z - 1.05, -0.5)
+        .add(new THREE.BoxGeometry(0.38, 0.4, 0.75), horse, x, 3.1, z - 1.45).add(new THREE.BoxGeometry(0.12, 0.6, 0.5), 0xb8352a, x, 3.4, z - 0.95); // gövde, boyun, baş, sorguç
+      for (const [lx, lz] of [[-0.22, -0.75], [0.22, -0.75], [-0.22, 0.75], [0.22, 0.75]]) k.add(new THREE.BoxGeometry(0.16, 1.6, 0.16), horse, x + lx, 0.8, z + lz);
+    }
+    return k.build();
+  });
+}
+// heykel kaidesi (engel): mermer kaide, üstte toga giymiş heykel. Yarıçap STAT.r, tepe STAT.h
+export const STAT = { r: 1.25, h: 7.8 };
+export function statueGeo(v = 0) {
+  return once('statue' + v, () => {
+    const k = new Kit(), M = 0xf0ece4;
+    k.add(new THREE.BoxGeometry(2.2, 2.4, 2.2), 0xd8ccb0, 0, 1.2, 0).add(new THREE.BoxGeometry(2.5, 0.3, 2.5), TRAV, 0, 2.55, 0)
+      .add(new THREE.CylinderGeometry(0.55, 0.85, 3.2, 8), M, 0, 4.3, 0).add(new THREE.BoxGeometry(1.2, 1.1, 0.7), M, 0, 5.9, 0)
+      .add(new THREE.SphereGeometry(0.42, 8, 6), M, 0, 6.85, 0);
+    if (v === 0) k.add(stick(V(0.6, 6.1, 0), V(1.0, 7.6, 0.2), 0.14, 5), M).add(new THREE.TorusGeometry(0.42, 0.08, 4, 10), 0x5a8a3a, 0, 7.05, 0, Math.PI / 2, 0, 0); // kaldırılmış kol, defne
+    else k.add(stick(V(-0.6, 6.0, 0), V(-1.1, 4.9, 0.4), 0.14, 5), M).add(new THREE.CylinderGeometry(0.5, 0.5, 0.1, 10), M, -1.2, 4.7, 0.4, Math.PI / 2, 0, 0); // kalkan
+    return k.build();
+  });
+}
+// mangal ayağı (engel, ikişer kapı yapar): bronz üç ayaklı yüksek mangal, tepede ateş. Yarıçap BRAZ.r, tepe BRAZ.h
+export const BRAZ = { r: 0.5, h: 8.6 };
+export function brazierGeo() {
+  return once('brazier', () => {
+    const k = new Kit(), BR = 0x8a6a3a;
+    k.add(new THREE.CylinderGeometry(0.22, 0.4, 7, 6), BR, 0, 3.5, 0).add(new THREE.CylinderGeometry(0.9, 0.3, 0.8, 10), BR, 0, 7.4, 0);
+    for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2; k.add(stick(V(0, 1.2, 0), V(Math.cos(a) * 0.9, 0, Math.sin(a) * 0.9), 0.08, 4), BR); }
+    k.add(new THREE.ConeGeometry(0.6, 1.2, 7), 0xffa030, 0, 8.3, 0).add(new THREE.ConeGeometry(0.35, 0.8, 6), 0xffe070, 0, 8.3, 0);
+    return k.build();
+  });
+}
+// arena kapısı (girişte ve çıkışta): kemerli taş kapı, üstte kırmızı örtü
+export function arenaGateGeo() {
+  return once('arenaGate', () => {
+    const k = new Kit(), X = 9.6, H = 12;
+    for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(2.4, H, 2.6), TRAV, s * X, H / 2, 0);
+    k.add(new THREE.TorusGeometry(X, 1.1, 6, 24, Math.PI), TRAV, 0, H, 0).add(new THREE.BoxGeometry(2 * X + 4, 3, 2.8), 0xd8ccb0, 0, H + X + 0.6, 0)
+      .add(new THREE.BoxGeometry(6, 2.4, 0.2), 0xb8352a, 0, H + X - 2, 1.4).add(new THREE.BoxGeometry(6.2, 0.3, 0.3), 0xf2d060, 0, H + X - 0.8, 1.45);
+    return k.build();
+  });
+}
+
+// ---------------- Roma: su kemeri (kısa parça) ----------------
+// Truva kalıbı (city.kemer): şeridi eğik kesen uzun su kemeri. Ayaklar AQ_STEP aralıkla dizilir (kutular AQ_R), kemerler martının ve kameranın çok üstünde (AQ_BY):
+// martı ayakların arasından geçer, üstte su kanalı. Yerel x boyunca uzanır, ayaklar x = k*AQ_STEP (k = -AQ_N..AQ_N)
+export const AQ_STEP = 4.6, AQ_N = 4, AQ_R = 0.75, AQ_BY = 11.2;
+export function aqueductGeo() {
+  return once('aqueduct', () => {
+    const k = new Kit(), W = AQ_STEP * AQ_N + 3, by = AQ_BY;
+    for (let i = -AQ_N; i <= AQ_N; i++) {
+      const x = i * AQ_STEP;
+      k.add(new THREE.BoxGeometry(1.5, by - 1.6, 1.8), (f) => (f % 3 ? BRICK : 0xa8603a), x, (by - 1.6) / 2 - 0.4, 0).add(new THREE.BoxGeometry(2.0, 0.8, 2.2), TRAV, x, 0, 0);
+      if (i < AQ_N) k.add(new THREE.TorusGeometry(AQ_STEP / 2 - 0.75, 0.55, 5, 10, Math.PI), BRICK, x + AQ_STEP / 2, by - 2.0, 0, 0, 0, 0, 1, 0.85, 1.6);
+    }
+    k.add(new THREE.BoxGeometry(2 * W, 3.0, 1.9), BRICK, 0, by + 1.1, 0).add(new THREE.BoxGeometry(2 * W, 0.5, 2.3), TRAV, 0, by + 2.8, 0)
+      .add(new THREE.BoxGeometry(2 * W, 0.12, 1.1), 0x4aa8d8, 0, by + 3.08, 0);                                            // üstte su kanalı
+    for (let i = 0; i < 10; i++) k.add(new THREE.IcosahedronGeometry(0.5 + (i % 3) * 0.2, 0), 0x4a7a32, -W + i * W / 5 + 1, by + 3.1, (i % 2) * 0.6 - 0.3); // kanalda otlar
+    return k.build();
+  });
+}
+
+// ---------------- Roma: fıskiye meydanı (kısa parça) ----------------
+// Denizde iki uzun mermer havuz kenarı arasında fıskiye sıraları (main.js spawnFiskiye, city.fiskiye). Her sırada üç fıskiye ağzı; martı yaklaşınca
+// ikisi yükselir (engel), biri köpürür (açık şerit, simit). Kenar FOUNT_LEN boyunda, ağız fountMouthGeo, su sütunu jetGeo (saydam, boyu ölçeklenir)
+export const FOUNT_LEN = 96;
+export function fountRimGeo() {
+  return once('fountRim', () => {
+    const k = new Kit(), L = FOUNT_LEN;
+    for (const s of [-1, 1]) {
+      k.add(new THREE.BoxGeometry(1.4, 1.2, L), 0xf0ece4, s * 6.4, 0.35, -L / 2).add(new THREE.BoxGeometry(1.8, 0.25, L + 0.4), 0xd8ccb0, s * 6.4, 1.05, -L / 2);
+      for (let z = -6; z > -L; z -= 18) { // kenarda deniz atı, istiridye kabuğu heykelleri
+        k.add(new THREE.BoxGeometry(1.6, 1.4, 1.6), 0xd8ccb0, s * 6.6, 1.8, z).add(new THREE.SphereGeometry(0.7, 8, 6), 0xf0ece4, s * 6.6, 3.1, z, 0, 0, 0, 1, 1.3, 0.8)
+          .add(new THREE.CylinderGeometry(1.2, 0.2, 0.6, 10, 1, false, 0, Math.PI), 0xf0ece4, s * 6.6, 3.9, z + 0.3, Math.PI / 2, 0, 0)
+          .add(new THREE.CylinderGeometry(0.12, 0.12, 1.2, 5), 0x8ac8e8, s * 6.0, 2.4, z, 0, 0, s * 1.0);
+      }
+    }
+    for (const z of [0, -L]) k.add(new THREE.BoxGeometry(14.2, 1.2, 1.4), 0xf0ece4, 0, 0.35, z).add(new THREE.BoxGeometry(14.2, 0.1, 0.6), 0x8ac8e8, 0, 0.9, z); // uç kenarlar (alçak, martı üstünden geçer)
+    return k.build();
+  });
+}
+export function fountMouthGeo() {
+  return once('fountMouth', () => new Kit().add(new THREE.CylinderGeometry(1.0, 1.25, 0.7, 12), 0xf0ece4, 0, 0.3, 0).add(new THREE.CylinderGeometry(0.8, 0.8, 0.06, 12), 0x8ac8e8, 0, 0.68, 0)
+    .add(new THREE.CylinderGeometry(0.22, 0.3, 0.5, 8), 0xc8a040, 0, 0.9, 0).build());
+}
+export const JET = { r: 0.85, h: 11.5 };
+export function jetGeo() {
+  return once('jet', () => {
+    const g = new THREE.CylinderGeometry(0.35, 0.7, 1, 10, 1, true); g.translate(0, 0.5, 0);
+    return g;
+  });
+}
+export function jetCapGeo() {
+  return once('jetCap', () => { const g = new THREE.SphereGeometry(1.0, 10, 6); g.scale(1, 0.55, 1); return g; });
+}
+
 // önceden kurulacak çeşitler (main.js preBuild): Venedik seçilince boşta birer birer
 const veniceJobs = () => [
   () => vCanalGeo(160), ...[0, 1, 2, 3, 4, 5, 6, 7].map(v => () => palazzoGeo(v)), ...[0, 1, 2].map(v => () => gondolaGeo(v)), () => vaporettoGeo(), ...[0, 1, 2].map(v => () => bricolaGeo(v)), () => canalGateGeo(),
@@ -497,6 +723,17 @@ const napoliWarm = (vcMat) => [
   vicoGeo(160), ...[0, 1, 2, 3, 4, 5].map(vicoBlockGeo), laundryLineGeo(), ...[0, 1, 2, 3].map(clothesGeo), ...[0, 1, 2].map(ovenGeo), ...[0, 1, 2, 3].map(scooterGeo), vicoGateGeo(),
   terraceGeo(160), ...[0, 1, 2].map(lemonTreeGeo), pergolaPostGeo(), ...[0, 1, 2].map(apeGeo), groveGateGeo(), ashIsletGeo(0), ashIsletGeo(1), limonBoatGeo(), lemonGeo(),
 ].map(g => new THREE.Mesh(g, vcMat));
-const JOBS = { venedik: veniceJobs, napoli: napoliJobs }, WARM = { venedik: veniceWarm, napoli: napoliWarm };
+// Roma: antik yol, arena, su kemeri, fıskiye meydanı
+const romaGeos = () => [
+  viaGeo(160), ...[0, 1, 2].map(cypressGeo), ...[0, 1, 2].map(oldColGeo), ruinArchGeo(0), ruinArchGeo(1), ...[0, 1, 2].map(cartGeo), viaGateGeo(), arenaGeo(160), ...[0, 1, 2, 3].map(chariotGeo),
+  statueGeo(0), statueGeo(1), brazierGeo(), arenaGateGeo(), aqueductGeo(), fountRimGeo(), fountMouthGeo(),
+];
+const romaJobs = () => [
+  () => viaGeo(160), ...[0, 1, 2].map(v => () => cypressGeo(v)), ...[0, 1, 2].map(v => () => oldColGeo(v)), () => ruinArchGeo(0), () => ruinArchGeo(1), ...[0, 1, 2].map(v => () => cartGeo(v)), () => viaGateGeo(),
+  () => arenaGeo(160), ...[0, 1, 2, 3].map(v => () => chariotGeo(v)), () => statueGeo(0), () => statueGeo(1), () => brazierGeo(), () => arenaGateGeo(),
+  () => aqueductGeo(), () => fountRimGeo(), () => fountMouthGeo(), () => jetGeo(), () => jetCapGeo(),
+];
+const romaWarm = (vcMat) => romaGeos().map(g => new THREE.Mesh(g, vcMat));
+const JOBS = { venedik: veniceJobs, napoli: napoliJobs, roma: romaJobs }, WARM = { venedik: veniceWarm, napoli: napoliWarm, roma: romaWarm };
 export const italyJobs = (id) => (JOBS[id] || veniceJobs)();
 export const italyWarm = (vcMat, id) => (WARM[id] || veniceWarm)(vcMat);

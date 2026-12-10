@@ -299,6 +299,20 @@ export const DIORAMA = {
     k.add(cyl(0.3, 0.4, 5, 6), 0x6a4a30, 8.5, 3.5, 1).add(new THREE.SphereGeometry(3, 8, 5), 0x3a6a32, 8.5, 6.6, 1, 0, 0, 0, 1.2, 0.45, 1.2); // fıstık çamı
     return { g: plain([mesh(k.build())]), h: 2.4 };
   },
+  roma() { // oval arena (kemerli duvar, bir yanı yıkık), önde su kemeri, yanda fıstık çamı ve servi
+    const k = new Kit(), TR = 0xe8dcc0;
+    k.add(cyl(13, 13.4, 1, 28), 0x8aaa5a, 0, 0.5, 0);
+    for (let i = 0; i < 22; i++) {
+      const a = (i / 22) * Math.PI * 2, h = i > 14 && i < 19 ? 5 : 9, x = Math.cos(a) * 6.5, z = Math.sin(a) * 4.6 - 2;
+      k.add(box(1.8, h, 1.0), TR, x, 1 + h / 2, z, 0, -a + Math.PI / 2, 0).add(box(0.9, 1.6, 0.3), 0x7a6a58, x * 1.04, 3, z * 1.04 - 0.08, 0, -a + Math.PI / 2, 0);
+    }
+    k.add(cyl(4.4, 4.4, 0.3, 20), 0xe0c890, 0, 1.2, -2, 0, 0, 0, 1.4, 1, 1);
+    for (let i = -3; i <= 3; i++) k.add(box(0.8, 4, 0.8), 0xb8704a, i * 2, 3, 7);
+    k.add(box(14.6, 1.2, 1), 0xb8704a, 0, 5.4, 7).add(box(14.6, 0.2, 0.6), 0x4aa8d8, 0, 6.1, 7);
+    k.add(cyl(0.3, 0.4, 5, 6), 0x6a4a30, 9.5, 3.5, 2).add(new THREE.SphereGeometry(3, 8, 5), 0x3a6a32, 9.5, 6.6, 2, 0, 0, 0, 1.2, 0.45, 1.2)
+      .add(new THREE.ConeGeometry(0.9, 7, 7), 0x2a5a2e, -9.5, 4.5, 1);
+    return { g: plain([mesh(k.build())]), h: 2.6 };
+  },
 };
 
 // ada süsü: ağaçlar, karlı tepeler (hepsi tek gövde). avoid: [x, z, r] şehir yerleri

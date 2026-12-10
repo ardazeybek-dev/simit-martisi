@@ -166,7 +166,7 @@ const JP_HILLS = [[JP_AT[0] - 1.25, JP_AT[1] - 1.0, 0.6]]; // Fuji: Kyoto'nun ku
 // İtalya adası: Türkiye'nin batısında, çizme biçimi (kuzeyde geniş, güneyde topuk ve burun). Şehirler açılış sırasıyla; Venedik Sapporo'dan sonra açılır
 export const IT_AT = [-9.6, 3.8], IT_ZC = 3.6;
 const IT_SHAPE = new THREE.CatmullRomCurve3([[-2.0, 4.2], [-0.6, 4.6], [0.9, 4.4], [1.9, 3.9], [1.6, 3.0], [1.0, 2.4], [1.3, 1.4], [2.0, 0.4], [2.6, -0.6], [3.2, -1.4], [3.0, -2.0], [2.2, -1.6], [1.4, -2.0], [1.2, -3.0], [0.9, -4.0], [0.3, -4.2], [0.2, -3.2], [-0.1, -2.2], [-0.8, -1.2], [-1.4, -0.2], [-1.8, 0.8], [-2.0, 2.0], [-2.6, 2.8], [-2.6, 3.6]].map(([x, y]) => new THREE.Vector3(x, y, 0)), true).getPoints(72).slice(0, -1).map(v => [v.x, v.y]);
-const IT = new Set(['venedik', 'napoli']);
+const IT = new Set(['venedik', 'napoli', 'roma']);
 const itIsland = addIsland(IT_SHAPE, IT_AT[0], IT_AT[1], 0x9cc46a);
 const IT_HILLS = [[IT_AT[0] - 0.9, IT_AT[1] - 3.3, 0.55]]; // kuzeyde Alpler: karlı tepe
 // şehirli ülke adaları (Türkiye dışında): yer, şekil, şehirleri, tepeleri. Haritanın ortak işleri (yol, süs, kamera, ülke adı) buradan okur
@@ -197,7 +197,7 @@ function onJapan(x, z, m = 0) { // çimenin içinde mi (kıyıdan m kadar içeri
 // Türkiye adasında şehirlerin yeri (açılış sırasıyla aşağıdan yukarı kıvrılan yol): [x, z]
 export const CITY_POS = { istanbul: [-2.0, 4.2], izmir: [1.9, 3.2], antalya: [-1.9, 1.5], mugla: [2.2, 0.3], canakkale: [-1.7, -1.1], trabzon: [1.9, -2.5], samsun: [-0.4, -4.1], rize: [1.8, -5.8], mersin: [-1.6, -7.5],
   tokyo: [11.6, -15.4], kyoto: [9.4, -14.6], osaka: [8.8, -12.6], sapporo: [11.4, -18.6], // Japonya adası
-  venedik: [-9.4, 0.5], napoli: [-9.3, 4.4] }; // İtalya adası
+  venedik: [-9.4, 0.5], napoli: [-9.3, 4.4], roma: [-10.3, 2.5] }; // İtalya adası
 const PAD_R = 0.82;
 const padGeo = (() => { const k = new Kit(); k.add(new THREE.CylinderGeometry(PAD_R, PAD_R * 1.06, 0.14, 28), 0xfff1c9, 0, 0.07, 0); k.add(new THREE.CylinderGeometry(PAD_R * 1.07, PAD_R * 1.1, 0.06, 28), 0xd9b98a, 0, 0.0, 0); return k.build(); })();
 const hitMat = new THREE.MeshBasicMaterial({ visible: false });
