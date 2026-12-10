@@ -2108,15 +2108,21 @@ const FERRY_STYLE = {
   hat: { bottom: [0.95, 0x1b2738], stripe: 0xc8352e },    // klasik hat vapuru: sivri yuvarlak kıç, tek pencere bandı
   motor: { bottom: [0.95, 0x22262e], stripe: 0x2f6fb4 },  // kısa motor: küt baş, ayna kıç, lomboz pencereler, mavi bant
   buyuk: { bottom: [0.7, 0x1b2738], stripe: 0xc8352e },   // büyük vapur: iki sıra pencere, altın yaldız şerit, köprü kanatları, filikalar
+  // İtalya: lacivert altlı feribot, gövdede yeşil-beyaz-kırmızı şerit; beyaz-mavi deniz otobüsü (aliscafo)
+  it_trag: { base: 'hat', bottom: [0.95, 0x16264a], body: 0x2a62b0, stripe: 0x1d5fae, tri: true, win: 0xf4f1ea },
+  it_ali: { base: 'motor', bottom: [0.95, 0x1d5fae], stripe: 0xd8352e, win: 0x1e2a3a },
+  // Japonya: kırmızı altlı büyük feribot, mavi şerit; lacivert altlı kıyı feribotu, kırmızı şerit
+  jp_big: { base: 'buyuk', bottom: [0.7, 0xa8302a], body: 0xf6f6f2, stripe: 0x3a9ad8, stripeH: 0.42, gold: 0xf4f1ea },
+  jp_hat: { base: 'hat', bottom: [0.95, 0x24408a], body: 0xeef2f6, stripe: 0x2a5fbf, stripeH: 0.42, win: 0x1e2a3a },
 };
 const ferryCache = new Map();
 export function ferryGeo(...a) { return pureCall(ferryGeo_, a); }
 function ferryGeo_(L, type = 'hat') {
   const key = type + L;
   if (ferryCache.has(key)) return ferryCache.get(key);
-  const k = new Kit(), S = FERRY_STYLE[type];
+  const k = new Kit(), S = FERRY_STYLE[type], base = S.base || type, WINC = S.win || 0x2b4560;
   const sh = new THREE.Shape();
-  if (type === 'motor') {
+  if (base === 'motor') {
     sh.moveTo(-4, -L / 2 + 2); sh.quadraticCurveTo(-4, -L / 2 - 0.6, -2.2, -L / 2 - 1.2); sh.lineTo(2.2, -L / 2 - 1.2); sh.quadraticCurveTo(4, -L / 2 - 0.6, 4, -L / 2 + 2);
     sh.lineTo(4, L / 2 - 1.5); sh.quadraticCurveTo(4, L / 2 + 1.5, 2.6, L / 2 + 1.5); sh.lineTo(-2.6, L / 2 + 1.5); sh.quadraticCurveTo(-4, L / 2 + 1.5, -4, L / 2 - 1.5); sh.closePath();
   } else {
@@ -2131,19 +2137,20 @@ function ferryGeo_(L, type = 'hat') {
   };
   const [bh, bc] = S.bottom;
   layer(0, bh, bc);
-  layer(bh, DECK - bh, 0xf3efe6);
-  layer(2.05, 0.22, S.stripe, 1.012);
-  if (type === 'buyuk') layer(1.93, 0.07, 0xd9b24a, 1.008);
+  layer(bh, DECK - bh, S.body || 0xf3efe6);
+  if (S.tri) { layer(1.98, 0.1, 0x2a8a4a, 1.012); layer(2.08, 0.09, 0xf8f6f0, 1.012); layer(2.17, 0.1, 0xd8352e, 1.012); } // İtalyan şeridi
+  else layer(2.27 - (S.stripeH || 0.22), S.stripeH || 0.22, S.stripe, 1.012);
+  if (base === 'buyuk') layer(1.93, 0.07, S.gold || 0xd9b24a, 1.008);
   // pencereler: bant + dikmeler; motorda tek tek lomboz
-  if (type === 'motor') {
+  if (base === 'motor') {
     for (let z = -L / 2 + 6; z < L / 2 - 4; z += 1.9) for (const s of [-1, 1]) {
       k.add(new THREE.CylinderGeometry(0.2, 0.2, 0.06, 10), 0xf3efe6, s * 4.01, 1.55, z, 0, 0, Math.PI / 2);
-      k.add(new THREE.CylinderGeometry(0.15, 0.15, 0.07, 10), 0x2b4560, s * 4.02, 1.55, z, 0, 0, Math.PI / 2);
+      k.add(new THREE.CylinderGeometry(0.15, 0.15, 0.07, 10), WINC, s * 4.02, 1.55, z, 0, 0, Math.PI / 2);
     }
   } else {
-    for (const y of type === 'buyuk' ? [1.07, 1.62] : [1.5]) {
-      const h = type === 'buyuk' ? 0.36 : 0.5;
-      k.add(new THREE.BoxGeometry(8.04, h, L - 16), 0x2b4560, 0, y, 1.5);
+    for (const y of base === 'buyuk' ? [1.07, 1.62] : [1.5]) {
+      const h = base === 'buyuk' ? 0.36 : 0.5;
+      k.add(new THREE.BoxGeometry(8.04, h, L - 16), WINC, 0, y, 1.5);
       for (let z = -L / 2 + 9; z < L / 2 - 8; z += 1.6) for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(0.02, h, 0.16), 0xf3efe6, s * 4.03, y, z);
     }
   }
@@ -2157,7 +2164,7 @@ function ferryGeo_(L, type = 'hat') {
     for (let z = -L / 2 + 8; z <= L / 2 - 7; z += 8.5) k.add(new THREE.TorusGeometry(0.56, 0.16, 6, 16), (f) => ((Math.floor(f / 2) % 16) >> 2) % 2 ? 0xffffff : 0xf07b22, s * 4.02, DECK + 0.5, z, -Math.PI / 2, s * (Math.PI / 2 - 0.7), 0);
   }
   // kaptan köşkü (uçuş yüksekliğinin altında)
-  if (type === 'motor') {
+  if (base === 'motor') {
     const bz = -L / 2 + 5;
     k.add(new THREE.BoxGeometry(3.2, 1.3, 2.6), 0xf3efe6, 0, DECK + 0.65, bz);
     k.add(new THREE.BoxGeometry(3.24, 0.45, 2.64), 0x2b4560, 0, DECK + 0.95, bz);
@@ -2168,7 +2175,7 @@ function ferryGeo_(L, type = 'hat') {
     k.add(new THREE.BoxGeometry(3.8, 1.5, 3.2), 0xf3efe6, 0, DECK + 0.75, bz);
     k.add(new THREE.BoxGeometry(3.84, 0.5, 3.24), 0x2b4560, 0, DECK + 1.05, bz);
     k.add(new THREE.BoxGeometry(4.2, 0.12, 3.6), S.stripe, 0, DECK + 1.56, bz);
-    if (type === 'buyuk') {
+    if (base === 'buyuk') {
       k.add(new THREE.BoxGeometry(8.4, 0.1, 1.1), 0xf3efe6, 0, DECK + 1.5, bz + 0.6); // köprü kanatları
       for (const s of [-1, 1]) {
         k.add(new THREE.BoxGeometry(0.06, 0.5, 1.1), 0xf3efe6, s * 4.15, DECK + 1.75, bz + 0.6);
@@ -2209,7 +2216,33 @@ export const FERRY_TYPES = [
       .add(new THREE.CylinderGeometry(1.03, 1.05, 0.9, 16), 0x16171c, 0, 4.6, 0)
       .add(new THREE.CylinderGeometry(0.82, 0.82, 0.1, 16), 0x050507, 0, 5.06, 0).build() },
 ];
-export function pickFerryType() { let r = Math.random(); for (const t of FERRY_TYPES) if ((r -= t.w) < 0) return t; return FERRY_TYPES[0]; }
+// ülkeye göre vapur takımı: gövde ve baca başka, çarpma kutuları (hw, hd, top) Türkiye'deki eşinin aynısı → oynanış değişmez
+const chimKit = (body, band, band2) => new Kit()
+  .add(new THREE.CylinderGeometry(0.85, 1, 4.6, 14), body, 0, 2.3, 0)
+  .add(new THREE.CylinderGeometry(0.905, 0.92, 0.5, 14), band, 0, 3.4, 0)
+  .add(new THREE.CylinderGeometry(0.9, 0.915, 0.16, 14), band2, 0, 3.05, 0)
+  .add(new THREE.CylinderGeometry(0.885, 0.905, 0.8, 14), 0x16171c, 0, 4.25, 0)
+  .add(new THREE.CylinderGeometry(0.7, 0.7, 0.1, 14), 0x050507, 0, 4.66, 0).build();
+const IT_FERRIES = [
+  { id: 'it_trag', base: 'hat', w: 0.65, lengths: [44, 49, 54, 58], chim: chimKit(0xf2c83a, 0x1d3c78, 0x1d3c78), hw: 0.95, hd: 0.95, top: 4.7, salon: true },
+  { id: 'it_ali', base: 'motor', w: 0.35, lengths: [34, 38], hw: 0.75, hd: 1.15, top: 3.6, salon: false,
+    chim: new Kit() // deniz otobüsünde baca yok: radar direği (aynı kutu)
+      .add(new THREE.BoxGeometry(1.3, 1.6, 2.0), 0xf3efe6, 0, 0.8, 0).add(new THREE.BoxGeometry(1.34, 0.4, 2.04), 0x1d5fae, 0, 1.3, 0)
+      .add(new THREE.CylinderGeometry(0.12, 0.16, 1.8, 6), 0xd8d8d8, 0, 2.5, 0).add(new THREE.BoxGeometry(1.4, 0.12, 0.3), 0x2a2c30, 0, 3.4, 0, 0, 0.6, 0).build() },
+];
+const JP_FERRIES = [
+  { id: 'jp_big', base: 'buyuk', w: 0.45, lengths: [60, 64], hw: 1.12, hd: 1.12, top: 5.1, salon: true,
+    chim: new Kit() // beyaz geniş baca, mavi bant, ortada kırmızı daire
+      .add(new THREE.CylinderGeometry(1.0, 1.12, 5.0, 16), 0xf4f1ea, 0, 2.5, 0)
+      .add(new THREE.CylinderGeometry(1.055, 1.07, 0.7, 16), 0x2a5fbf, 0, 3.7, 0)
+      .add(new THREE.CylinderGeometry(0.5, 0.5, 2.3, 14), 0xd8352e, 0, 2.6, 0, 0, 0, Math.PI / 2, 1, 1, 1)
+      .add(new THREE.CylinderGeometry(1.03, 1.05, 0.6, 16), 0x16171c, 0, 4.7, 0)
+      .add(new THREE.CylinderGeometry(0.82, 0.82, 0.1, 16), 0x050507, 0, 5.06, 0).build() },
+  { id: 'jp_hat', base: 'hat', w: 0.55, lengths: [44, 49, 54, 58], chim: chimKit(0xf4f1ea, 0x24408a, 0xd8352e), hw: 0.95, hd: 0.95, top: 4.7, salon: true },
+];
+const FERRY_SETS = { it: IT_FERRIES, jp: JP_FERRIES };
+export const ferryTypesFor = (country) => FERRY_SETS[country] || FERRY_TYPES;
+export function pickFerryType(country) { const ts = ferryTypesFor(country); let r = Math.random(); for (const t of ts) if ((r -= t.w) < 0) return t; return ts[0]; }
 export const MAST = new Kit().add(new THREE.CylinderGeometry(0.1, 0.14, 6.8, 6), 0xf3efe6, 0, 3.4, 0).add(new THREE.SphereGeometry(0.16, 6, 4), 0xffd34d, 0, 6.85, 0).build();
 const flagTex = canvasTex(96, 64, (g, w, h) => {
   g.fillStyle = '#e30a17'; g.fillRect(0, 0, w, h);
