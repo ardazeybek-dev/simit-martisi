@@ -2648,7 +2648,7 @@ const ZONE_KINDS = {
       const fl = new THREE.Mesh(ZONE_BOX, snowGroundMat); fl.scale.set(240, SKI_Y + 3, L); fl.position.set(0, SKI_Y, u.z0); fl.receiveShadow = true; g.add(fl);
       const add = (geo, x, z, ry = 0) => { const m = new THREE.Mesh(geo, vcMat); m.position.set(x, SKI_Y, z); m.rotation.y = ry; g.add(m); return m; };
       const n = Math.ceil(L / 160), tl = L / n; for (let i = 0; i < n; i++) add(skiHillGeo(tl), 0, u.z0 - i * tl).receiveShadow = true;
-      add(jumpRampGeo(), -30, u.z0 - 10).castShadow = true;
+      add(jumpRampGeo(), -27, u.z0 - 140).castShadow = true; // rampa solda ileride: başlangıç kulesi kameranın yanına düşmesin, bütün görünsün
       add(snowGateGeo(), 0, u.z0 - 3).castShadow = true; add(snowGateGeo(), 0, u.z1 + 3).castShadow = true;
       return g;
     },
