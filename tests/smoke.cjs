@@ -13,6 +13,8 @@ for (const p of [path.join(NPM, '@playwright/cli/node_modules/playwright'), path
   try { playwright = require(p); break; } catch (e) {}
 }
 if (!playwright) { console.error('Playwright not found: npm i -g playwright && npx playwright install chromium'); process.exit(1); }
+// every game script must be in the offline cache list (sw.js), or the app breaks offline on the first start after an update
+{ const fs = require('fs'), docs = path.join(__dirname, '../docs'), sw = fs.readFileSync(path.join(docs, 'sw.js'), 'utf8'), miss = fs.readdirSync(path.join(docs, 'js')).filter(f => f.endsWith('.js') && !sw.includes(`'js/${f}'`)); if (miss.length) { console.error('SMOKE FAILED\nnot in sw.js cache list: ' + miss.join(', ')); process.exit(1); } }
 
 const PORT = +process.env.PORT || 8765; // 8765 busy? PORT=8777 node tests/smoke.cjs
 const URL = `http://localhost:${PORT}/?q=0&net=1`; // net=1: online parts on (requests to the server are blocked below)
