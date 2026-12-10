@@ -53,6 +53,14 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'Japonya · 10 Aralık', id: 'sapporo', t: '⛄ Sapporo açıldı (Osaka’yı bitirince)', look: [
+      'Haritada Sapporo: Osaka bitmediyse kart “Osaka’yı bitirince açılır” demeli. Bittiyse Seç ile Sapporo seçilmeli. Japonya’da kilitli şehir kalmamalı.',
+      'Ufuk: kış ikindisi, arkada tepesi karlı dağlar, solda yamaçta beyaz kayak rampası, ortada kırmızı TV kulesi, kıyıda tuğla depolar.',
+      'Kar fırtınası (~0,6 km): kıyıda karlı çamlı adacıklar, buz mavisi rüzgâr çizgileri, kar taneleri yana uçar, martı yana itilir.',
+      'Buz heykeli (~1,1 km): buz kütlesinde buz sarayı kapısı; sütunların arasından kemerin altından geçince bonus.',
+      'Kar festivali (~1,45 km): karlı park yolu, iki yanda dev kar heykelleri, simitli kızaklar, kardan adamlar, açıklığı kayan buz duvarları, kar yağar.',
+      'Kayak atlama (~3,25 km): solda dev rampa, iniş pisti, simitli uçan kayakçılar, slalom bayrakları, pistte karlı çamlar.'],
+    links: [['Harita (hepsi açık)', '/?hepsi&city=sapporo'], ['Kar festivali', '/?hepsi&city=sapporo&zone=snowfest'], ['Kayak atlama', '/?hepsi&city=sapporo&zone=skijump'], ['Buz heykeli', '/?hepsi&city=sapporo&buz'], ['Kar fırtınası', '/?hepsi&city=sapporo&kar'], ['Sapporo maketleri', '/?hepsi&city=sapporo&japanshow=sapporo'], ['Kilitli Sapporo', '/?city=osaka']] },
   { g: 'Japonya · 9 Aralık', id: 'osaka', t: '🦀 Osaka açıldı (Kyoto’yu bitirince)', look: [
       'Haritada Osaka: Kyoto bitmediyse kart “Kyoto’yu bitirince açılır” demeli. Bittiyse Seç ile Osaka seçilmeli. Sapporo kilitli kalmalı.',
       'Ufuk: altın akşamüstü, solda tepede beyaz-yeşil Osaka Kalesi, kıyıda dev dönme dolap, ortada gökdelenler, sağda kafes kule.',
