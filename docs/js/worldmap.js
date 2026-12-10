@@ -231,6 +231,11 @@ function tickCities(dt, t) {
     f.label.style.display = off ? 'none' : '';
     if (!off) f.label.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px) translate(-50%, -50%) scale(${fs.toFixed(2)})`;
   }
+  for (const f of landTags) {
+    const s = mapToScreen(f.pos), off = !far || s.back || s.x < -80 || s.x > innerWidth + 80 || s.y < -30 || s.y > innerHeight + 30;
+    f.label.style.display = off ? 'none' : '';
+    if (!off) f.label.style.transform = `translate(${s.x.toFixed(1)}px, ${s.y.toFixed(1)}px) translate(-50%, -50%) scale(${fs.toFixed(2)})`;
+  }
   for (const c of cities) {
     const s = mapToScreen(c.pos), off = far || s.back || s.x < -60 || s.x > innerWidth + 60 || s.y < -30 || s.y > innerHeight + 30;
     c.label.style.display = off ? 'none' : '';
@@ -389,6 +394,13 @@ export const FAR = [
   { id: 'nz', at: [24, 24, 0.9, 1.6, 0x79c46a] },
 ];
 const farIs = [];
+// şehirli ülkelerin adı (Japonya): uzaklaşınca şehir etiketleri gizlenir, ülkenin adı kalsın. "Yakında" yok, açılmayı şehir kartları anlatır
+const landTags = [];
+export function landTag(name) {
+  const label = document.createElement('div'); label.className = 'map-lbl far land';
+  label.innerHTML = '<b></b>'; label.firstChild.textContent = name; labelsEl.appendChild(label);
+  landTags.push({ label, pos: new THREE.Vector3(JP_AT[0], 0.6, JP_ZC + 4.4) });
+}
 let farCloud = null;
 function blobShape(rx, rz, seed) {
   // düzensiz ada kıyısı: yarıçap iki dalgayla oynar (düz sinüs değil, iki frekans toplamı)

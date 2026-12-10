@@ -17,7 +17,7 @@
 // rainK: yağmur yoğunluğu (damla sayısı ve sudaki halkalar; 1 = olağan, en çok 1,5)
 // mult: puan çarpanı (zor şehir biraz daha çok puan; sunucu submit_score aynı çarpanla denetler)
 // hard: zorluk basamağı (engeller daha erken sıklaşır, geç oyun tavanı yükselir), hunger: simit yemeden kaç saniyede acıkırsın (simit %25, altın %60 doldurur)
-// zones (Japonya): denizin yerini 500-1000 m alan uzun yolculuklar [{ kind, m, len }] (main.js ZONE_KINDS); yengec/takoyaki: Osaka'nın dev yengeç tabelası (Truva kalıbı) ve takoyaki teknesi (hamsi kalıbı); geyik/sakura: Kyoto'nun Nara geyikleri ve kiraz rüzgârı; gokkusagi/tokyokule: Tokyo'nun Gökkuşağı Köprüsü
+// zones (Japonya): denizin yerini 500-1000 m alan uzun yolculuklar [{ kind, m, len }] (main.js ZONE_KINDS); buz/kar: Sapporo'nun buz heykeli (Truva kalıbı) ve kar fırtınası (imbat kalıbı); yengec/takoyaki: Osaka'nın dev yengeç tabelası (Truva kalıbı) ve takoyaki teknesi (hamsi kalıbı); geyik/sakura: Kyoto'nun Nara geyikleri ve kiraz rüzgârı; gokkusagi/tokyokule: Tokyo'nun Gökkuşağı Köprüsü
 // (1915 Köprüsü kalıbı: tabliyeden halat ve boyacı iskelesi sarkar) ve Tokyo Kulesi (çay bardağı kule kalıbı: ışık halkası tepeye varınca ışık sütunu martıyı kaldırır)
 // opened: bu şehir açılınca çıkan tebrik, end: son iskeleye varınca yazan cümle, after: kilitliyken menüde yazan cümle, soon: henüz hazır değil (seçicide görünür, açılmaz)
 export const CITIES = [
@@ -99,7 +99,13 @@ export const CITIES = [
       ['Nakanoshima', 3000, "Nakanoshima'ya", 160], ['Namba', 4100, "Namba'ya", 195], ['Shinsekai', 5300, "Shinsekai'ye", 250], ['Sumiyoshi', 6600, "Sumiyoshi'ye", 300],
       ['Sakai', 8000, "Sakai'ye", 360], ['Takaishi', 9500, "Takaishi'ye", 445], ['Kishiwada', 11900, "Kishiwada'ya", 560], ['Rinku', 16600, "Rinku'ya", 2400]],
   },
-  { id: 'sapporo', name: 'Sapporo', soon: true, routeKey: 'simit-martisi-route-sapporo', bait: 'simit', after: "Osaka'yı bitirince açılır", stops: [['Sapporo', 0, "Sapporo'ya", 0]] },
+  {
+    id: 'sapporo', name: 'Sapporo', mult: 2.2, hard: 4.9, hunger: 4.0, rivK: 0.4, wx: [1, 0.3, 0.6, 0.3], opened: 'Tebrikler! Sapporo açıldı!', routeKey: 'simit-martisi-route-sapporo', bait: 'simit', buz: true, kar: true, end: "Ishikari Körfezi'ni baştan sona uçtun!", after: "Osaka'yı bitirince açılır",
+    zones: [{ kind: 'snowfest', m: 1450, len: 600 }, { kind: 'skijump', m: 3250, len: 760 }],
+    stops: [['Shukutsu', 0, "Shukutsu'ya", 0], ['Takashima', 600, "Takashima'ya", 85], ['Temiya', 1300, "Temiya'ya", 110], ['Otaru', 2100, "Otaru'ya", 135],
+      ['Asari', 3000, "Asari'ye", 165], ['Zenibako', 4100, "Zenibako'ya", 200], ['Hoshioki', 5300, "Hoshioki'ye", 255], ['Ishikari', 6600, "Ishikari'ye", 310],
+      ['Atsuta', 8000, "Atsuta'ya", 370], ['Hamamasu', 9500, "Hamamasu'ya", 455], ['Mashike', 11900, "Mashike'ye", 570], ['Rumoi', 16900, "Rumoi'ye", 2500]],
+  },
 ];
 export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];
 // Japonya iskelelerinin Japonca adı: tabelada büyük yazılır, altında Latin harfli adı (9 Aralık, Arda: Japonya'da olduğumuz belli olsun)
@@ -107,4 +113,5 @@ export const JP_NAMES = {
   Hinode: '日の出', Takeshiba: '竹芝', Odaiba: 'お台場', Shinagawa: '品川', Tennozu: '天王洲', Haneda: '羽田', Kawasaki: '川崎', Toyosu: '豊洲', Harumi: '晴海', Tsukiji: '築地', Kasai: '葛西', Maihama: '舞浜',
   'Higashi-Maizuru': '東舞鶴', 'Nishi-Maizuru': '西舞鶴', Yura: '由良', Kurita: '栗田', Miyazu: '宮津', Amanohashidate: '天橋立', Ine: '伊根', Kamanyu: '蒲入', Taiza: '間人', Amino: '網野', Hamazume: '浜詰', Kumihama: '久美浜',
   Tempozan: '天保山', Sakurajima: '桜島', Bentencho: '弁天町', Kujo: '九条', Nakanoshima: '中之島', Namba: '難波', Shinsekai: '新世界', Sumiyoshi: '住吉', Sakai: '堺', Takaishi: '高石', Kishiwada: '岸和田', Rinku: 'りんくう',
+  Shukutsu: '祝津', Takashima: '高島', Temiya: '手宮', Otaru: '小樽', Asari: '朝里', Zenibako: '銭函', Hoshioki: '星置', Ishikari: '石狩', Atsuta: '厚田', Hamamasu: '浜益', Mashike: '増毛', Rumoi: '留萌',
 };

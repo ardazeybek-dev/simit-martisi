@@ -18,7 +18,7 @@ Ishikari Körfezi kıyısı (Otaru → Rumoi), gerçek yer adları:
 ## Tasks
 1. **Modeller (`japan.js`)**: kar caddesi zemini (`snowAveGeo`), kar heykelleri yan süs (`snowSculptGeo`), kardan adam (`snowmanGeo`), kızak (`sledGeo`), buz duvarı (`iceWallGeo`), kar kapısı (`snowGateGeo`), iniş pisti zemini (`skiHillGeo`), atlama rampası (`jumpRampGeo`), uçan kayakçı (`jumperGeo`), slalom bayrağı (`flagPoleGeo`), karlı çam (`snowPineGeo`), buz heykeli kapısı (`iceArchGeo`). `sapporoJobs` / `sapporoWarm`.
 2. **Kar festivali (`ZONE_KINDS.snowfest`)**: `snowmen` (yolda kardan adamlar, üç şeritten biri hep boş: `kardan adama`), `sleds` (aynı yöne kayan kızaklar, üstünde simit, çarpmaz), `icewall` (buz duvarları, açıklık sağa-sola kayar: `buz duvarına`). Kar taneleri yağar.
-3. **Kayak atlama (`ZONE_KINDS.skijump`)**: girişte rampa (martı rampanın ucundan süzülür), `jumpers` (aynı yöne uçan kayakçılar, üstünde simit, çarpmaz), `gates` (slalom bayrak çiftleri, simit aradan: `bayrağa`), `pines` (pistte karlı çamlar: `çama`).
+3. **Kayak atlama (`ZONE_KINDS.skijump`)**: girişte solda dev rampa (martı iniş pistinin üstünde uçar), `jumpers` (aynı yöne uçan kayakçılar, üstünde simit, çarpmaz), `gates` (slalom bayrak çiftleri, simit aradan: `bayrağa`), `pines` (pistte karlı çamlar: `çama`).
 4. **Sapporo şehri**: `cities.js` girişi (`buz`, `kar`, `zones`), Japonca iskele adları; buz heykeli = Truva kalıbı (`horseZ`, kamera kaldırma dışında), kar fırtınası = kiraz rüzgârı kalıbı (`imbatZ`, beyaz çizgiler, kar taneleri, kıyıda karlı çamlar). İkisine de `zoneNear` koruması. `scene.js buildSapporo` (karlı dağlar, TV kulesi, Okurayama rampası, Otaru depoları) + kış paleti. Çeviriler (`i18n.js` + `lang/*.js`).
 5. **Harita**: `soon` kalkar.
 6. **Testler + 3.13.47 + OTA.**
