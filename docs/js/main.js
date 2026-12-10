@@ -6,6 +6,7 @@ import { pickWeather, weatherOk, setWeatherFx, updateWeatherFx } from './weather
 import { initShipLights, addShipLights, tickShipLights, tickLamps } from './shiplights.js';
 import { commonGeoJobs, regattaGeo, setHeldSimit, syncBatches, goldMat, makeGull, RIVAL_POP, setKiteGlow, flapGull, makeSimit, makePerson, ferryGeo, FERRY_TYPES, pickFerryType, MAST, FLAG, flagMat, makeKite, BUOY, makeChevron, makeSimitBoat, makeSimitPiece, makeFishingBoat, makeSailboat, makeYacht, makeCruise, cargoGeo, tankerGeo, animCrowd, makeMaiden, BENCH, DOLPHIN, BRIDGE, BRIDGE_Y, bridgeMat, ROD_TIP, FISHERS, FLINE, flineMat, BOBBER, FISH, BIN, BIN_LID, CRATES, ROPE, CAT, SALON_LEN, SALON_GAP, SALON_TOP, salonGeo, glassMat, makePowerUp, makeShieldOrb, POWER, ICON_SVG, DECK, GEO, COSTUMES, COSTUME_SVG, dressGull, paintGull, PIER, LIGHTHOUSE, makeStopGate, warmPeople, setBait, TITLE_SETS, SIMITCI_LOOK, makeSimitCart, makeSimitStand, makePirateShip, PIRATE_GATE, PIRATE_GAP, makeFalls, makeDiveSite, makeWindmill, CUP_JIB, fallsMat, BEACH_COLS, umbrellaGeo, SUNBED, makeBeach, makeRegattaBoat, REGATTA_COLS, REGATTA_BOX, MARK, BALLOONS, BALLOON_COLS, KORDON, MARINA, FLAMINGO, FLAMINGO_FLY, flamingoWing, shoalGeo, SPEEDBOAT, chuteGeo, ROPE_UNIT, ropeMat, PENNANT, makeCarFerry, FERRY_GATE, FERRY_GAP, bridge15Geo, cradleGeo, rope15Geo, BR15_RZ, CRADLE_HW, ROPE15_HW, truvaGeo, TRUVA_LEGS, TRUVA_LEG_R, TRUVA_TOP, WAVE_GATE, WAVE_GAP, makeWave, telLineGeo, cabinGeo, basketGeo, TEL_Y, TEL_SLOPE, TEL_HANG, TEL_PX, BASKET_Y, HORON_LEN, HORON_DECK, horonBoatGeo, horonDancerGeo, MENDIL_ARM, makeHoronThrower, makeKemenceci, KEMENCE, girgirGeo, GIRGIR_RING, hamsiGeo, BANDIRMA_GATE, BANDIRMA_GAP, BANDIRMA_DECK, makeBandirma, deltaBird, reedbedGeo, IRMAK_LEN, riverBankGeo, driftGeo, VINC_PX, VINC_Y, VINC_JIB, CONT_Y, CONT_HOOK, vincGeo, trolleyGeo, containerGeo, CONT_COLS, makeDocker, turtleGeo, TURTLE_FLIP, hivesGeo, HONEY, BEE, gliderGeo, MAVNA_DECK, MAVNA_GATE, MAVNA_GAP, makeMavna, makeKule, KULE_H, KULE_QR, KULE_RING_TEX, KULE_CHASE_TEX, kuleRingMat, kuleLedMat, runwayGeo, RUNWAY_LEN, RUNWAY_X, planeGeo, PLANE_LEN, PLANE_EXH, planeGlowMat, PLANE_GLOW, kaleGeo, kaleFadeMats, KALE_HZ, KALE_FLOOR, KALE_TOP, KALE_MERLON, KALE_GATE, KALE_T, colGeo, colonnadeGeo, COL_FALL, COL_SLOT, COL_SLOTS, COL_X, COL_R, COL_PIV, COL_FL, NAR_COLS, narBoatGeo, crateStackGeo, citrusRingGeo, NAR_LOOKS } from './models.js';
 import { snowAveGeo, snowSculptGeo, snowmanGeo, sledGeo, iceWallGeo, snowGateGeo, skiHillGeo, jumpRampGeo, jumperGeo, flagPoleGeo, snowPineGeo, iceArchGeo, snowIsletGeo, AVE_HW, SNOWMAN, ICE_WALL_H, FLAG_POLE, PINE, ICE_LEGS, ICE_BY, beltGeo, plateGeo, knifeGeo, wasabiGeo, norenGeo, canalGeo, cruiseGeo, chochinGeo, wireGeo, canalBridgeGeo, crabGeo, crabClawGeo, takoBoatGeo, takoyakiGeo, BELT_HW, PLATE, KNIFE_H, WASABI, CRUISE, CHOCHIN, BPIER, BRIDGE_DECK, BRIDGE_PIERS, CRAB_LEGS, CRAB_CLAW, TAKO_PAN, cherryTreeGeo, toriiGeo, fenceGeo, stoneLanternGeo, hillPathGeo, forestPathGeo, bambooWallGeo, bambooClumpGeo, bambooPoleGeo, rickshawGeo, deerGeo, deerHeadGeo, DEER_NECK, PATH_HW, TORII_X, TORII_H, FENCE_H, LANTERN, CLUMP_R, POLE_Y, RICK, rainbowGeo, makeTokyoTower, maxTrainGeo, gantryGeo, GANTRY, SHINK_X, SHINK_W, SHINK_CAR, SHINK_TOP, SHINK_TALL, CAT_MAST_X, neonMat, neonSignGeo, japanJobs, japanWarm, streetGeo, zebraGeo, hangSignGeo, STREET_LANES, BLOCK_X, HANG, TAXI, BUS, TAXI_COLS, neonBlockH, taxiGeo, busGeo, neonBlockGeo, crowdGeo, shinkansenGeo, railBedGeo, catenaryGeo, tunnelGeo, portalGeo, seaWallGeo } from './japan.js';
+import { VCANAL_HW, FOND_Y, vCanalGeo, PAL_W, palazzoGeo, gondolaGeo, VAPOR, vaporettoGeo, BRICC, bricolaGeo, canalGateGeo, PIAZZA_HW, piazzaGeo, ARC_W, arcadeGeo, campanileGeo, CAFE, cafeGeo, PIGEONS, pigeonsGeo, MAST3, piazzaMastGeo, maskerGeo, piazzaGateGeo, PONTE_LEGS, ponteGeo, buranoIsletGeo, italyJobs, italyWarm } from './italy.js';
 import { chunks, flats, sparkle, sparkPts, puff, updateSpeedLines, updateFx, clearFx, popText } from './fx.js';
 import { audio, sfx } from './audio.js';
 import { map, bindMapInput, mapDraw, mapHome, mapZoom, buildCities, mapSelect, mapState, mapReveal, mapNew, buildFar, landTag } from './worldmap.js';
@@ -147,7 +148,7 @@ function useCity(c, lazy = false) { // lazy: haritadan seçim, ufuk silüeti kar
   STOPS = c.stops.map(([name, m, to, gift]) => ({ name, m: Math.round(m * STOP_K), to, gift }));
   const job = setCityLook(c.id, lazy); if (job) kitJob(job);
   setBait(c.bait);
-  if (c.country === 'jp') preBuild(japanJobs(c.id)); // Japonya: uzun yolculuk maketleri (taksi, neon blok, tren, ray, tünel) boşta önceden
+  if (c.country === 'jp') preBuild(japanJobs(c.id)); else if (c.country === 'it') preBuild(italyJobs(c.id)); // İtalya maketleri de // Japonya: uzun yolculuk maketleri (taksi, neon blok, tren, ray, tünel) boşta önceden
   if (c.sutun || c.kale) preBuild([...COL_FALL.map((_, i) => () => colonnadeGeo(i)), ...KALE_OFF_ALL.map(o => () => kaleGeo(o))]);
   // iskele tabelası (yazılı doku) ve yarış tekneleri de uçuşun ortasında ilk kez kurulunca takılıyordu: boşta önceden
   preBuild([...STOPS.slice(1).map(st => () => makeStopGate(st.name, JP_NAMES[st.name])), ...(c.regatta || c.cup ? [0, 1, 2, 3].flatMap(ci => [-1, 1].map(sd => () => regattaGeo(ci, sd, !!c.cup))) : [])]);
@@ -660,10 +661,13 @@ const IMBAT_PUSH = 2.4, IMBAT_LEN = 70, AKINTI_LEN = 112;
 const SAKURA_SOON = QS.has('sakura');
 // Sapporo (city.kar): kar fırtınası, aynı şerit. Rüzgârüstü kıyıda karlı kayalık adacıklarda çamlar; çizgiler buz mavisi, kar taneleri rüzgârla şeridi yatay geçer. ?kar → hemen gelir
 const KAR_SOON = QS.has('kar');
+// Venedik (city.konfeti): karnaval rüzgârı, aynı şerit. Rüzgârüstü kıyıda renkli balıkçı evli adacıklar; çizgiler altın sarısı, konfeti rüzgârla şeridi geçer. ?konfeti → hemen gelir
+const KONF_SOON = QS.has('konfeti'), CONFETTI = [0xff4a6a, 0xffd23a, 0x3ac8ff, 0x6ad84a, 0xc86aff, 0xffffff];
 const STREAK = new THREE.PlaneGeometry(5, 0.42).rotateX(-Math.PI / 2);
 const streakMat = new THREE.MeshBasicMaterial({ map: canvasTex(64, 4, g => { const r = g.createLinearGradient(0, 0, 64, 0); r.addColorStop(0, 'rgba(255,255,255,0)'); r.addColorStop(0.65, 'rgba(255,255,255,1)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 4); }), transparent: true, opacity: 0.8, depthWrite: false });
 const sakuraStreakMat = streakMat.clone(); sakuraStreakMat.color.set(0xffa8c4); // kiraz rüzgârı: aynı doku, pembe
 const karStreakMat = streakMat.clone(); karStreakMat.color.set(0xdff2ff); // kar fırtınası: aynı doku, buz mavisi
+const konfStreakMat = streakMat.clone(); konfStreakMat.color.set(0xffe08a); // karnaval rüzgârı: altın sarısı
 // girdap: köpük kolları sarmal çizen saydam disk (bir kez kurulur, her akıntıda aynı malzeme)
 const SWIRL = new THREE.CircleGeometry(1, 40).rotateX(-Math.PI / 2);
 const swirlMat = new THREE.MeshBasicMaterial({ map: canvasTex(128, 128, g => {
@@ -717,6 +721,11 @@ function spawnImbat() {
     decor = decor.filter(d => (d.z < z0 + 12 && d.z > z1 - 12 && d.mesh.position.x * sd > 5.5 ? (scene.remove(d.mesh), false) : true));
     for (let z = z0 - rand(6, 14), n = 0; z > z1 + 4 && n < 3; z -= rand(20, 30), n++) { const m = new THREE.Mesh(snowIsletGeo(n % 2), vcMat); m.position.set(sd * (LANE + rand(5.5, 7)), 0, z); m.rotation.y = rand(0, 6); m.castShadow = true; g.add(m); }
   }
+  if (city.konfeti) { // rüzgârüstü kıyıda renkli evli adacıklar, aralıkları düzensiz
+    const sd = -dir;
+    decor = decor.filter(d => (d.z < z0 + 12 && d.z > z1 - 12 && d.mesh.position.x * sd > 5.5 ? (scene.remove(d.mesh), false) : true));
+    for (let z = z0 - rand(6, 14), n = 0; z > z1 + 4 && n < 3; z -= rand(20, 30), n++) { const m = new THREE.Mesh(buranoIsletGeo(n % 2), vcMat); m.position.set(sd * (LANE + rand(5.5, 7)), 0, z); m.rotation.y = sd < 0 ? 0 : Math.PI; m.castShadow = true; g.add(m); }
+  }
   let bank = null, plume = null;
   const drifts = [];
   if (ir) { // ırmak kıyısı rüzgârüstünde (değirmenlerin yeri): delta kıyısı, ağızdan yayılan kızıl su, sürüklenen saz demetleri
@@ -729,7 +738,7 @@ function spawnImbat() {
   }
   const streaks = [];
   for (let i = 0; i < (ir ? 30 : 70); i++) {
-    const m = new THREE.Mesh(STREAK, city.sakura ? sakuraStreakMat : city.kar ? karStreakMat : streakMat); m.position.set(rand(-16, 16), 0.5, rand(z1 - 4, z0 + 4)); m.scale.set(rand(0.6, 1.6) * (ir ? 0.7 : 1), 1, rand(0.7, 1.3));
+    const m = new THREE.Mesh(STREAK, city.sakura ? sakuraStreakMat : city.kar ? karStreakMat : city.konfeti ? konfStreakMat : streakMat); m.position.set(rand(-16, 16), 0.5, rand(z1 - 4, z0 + 4)); m.scale.set(rand(0.6, 1.6) * (ir ? 0.7 : 1), 1, rand(0.7, 1.3));
     const sd = flow(m.position.z);
     if (sd < 0) m.rotation.y = Math.PI;
     g.add(m); streaks.push({ m, v: rand(7, 12), sd });
@@ -745,8 +754,8 @@ function spawnImbat() {
     s.vx = sd * rand(2.6, 4); s.spin = sd * rand(3, 6); sims.push(s);
   }
   if (difficulty() > 0.8) addRival(z0 - (ak ? rand(20, len / 2 - 12) : rand(26, IMBAT_LEN - 18)), dir * rand(2.2, 3.2), rand(0.4, 0.9), undefined, z0 - 4); // rüzgâraltında bekleyen martı
-  imbats.push({ g, z0, z1, dir, streaks, sims, felt: false, sakura: !!city.sakura, kar: !!city.kar, mills, gust: city.mill || ir ? { k: 0.4, to: 0.4, hold: 0, hit: false } : null, zm: ak ? zm : null, swirl, flipped: false, bank, plume, drifts });
-  imbatZ = z1 - (city.sakura || city.kar ? rand(1500, 2000) : ak || ir ? rand(900, 1300) : rand(700, 1100)) * (city.oldK || 1); // kiraz rüzgârı ~0,75-1 km'de bir
+  imbats.push({ g, z0, z1, dir, streaks, sims, felt: false, sakura: !!city.sakura, kar: !!city.kar, konf: !!city.konfeti, mills, gust: city.mill || ir ? { k: 0.4, to: 0.4, hold: 0, hit: false } : null, zm: ak ? zm : null, swirl, flipped: false, bank, plume, drifts });
+  imbatZ = z1 - (city.sakura || city.kar || city.konfeti ? rand(1500, 2000) : ak || ir ? rand(900, 1300) : rand(700, 1100)) * (city.oldK || 1); // kiraz rüzgârı ~0,75-1 km'de bir
   genZ = z1;
 }
 function updateImbat(dt, gz) {
@@ -773,6 +782,7 @@ function updateImbat(dt, gz) {
     if (b.bank) plumeTick(b, k, gz, dt);
     if (b.sakura && gz < b.z0 + 90 && gz > b.z1 - 10 && Math.random() < dt * 22) steam(-b.dir * rand(4, 12), rand(5, 9), gz - rand(4, 40), b.dir * rand(5, 8) * k, -rand(0.4, 0.9), 0, rand(0.1, 0.17), rand(1.6, 2.4), pick(PETALS)); // kiraz yaprakları rüzgârla şeridi geçer
     if (b.kar && gz < b.z0 + 90 && gz > b.z1 - 10 && Math.random() < dt * 34) steam(-b.dir * rand(4, 12), rand(3, 9), gz - rand(4, 40), b.dir * rand(8, 12) * k, -rand(0.6, 1.2), 0, rand(0.08, 0.14), rand(1.2, 1.8), pick(SNOWFLAKES)); // kar taneleri rüzgârla şeridi yatay geçer
+    if (b.konf && gz < b.z0 + 90 && gz > b.z1 - 10 && Math.random() < dt * 30) steam(-b.dir * rand(4, 12), rand(3, 9), gz - rand(4, 40), b.dir * rand(6, 10) * k, -rand(0.5, 1.0), 0, rand(0.1, 0.16), rand(1.4, 2.0), pick(CONFETTI)); // konfeti rüzgârla
     if (b.swirl) { const w = b.swirl; w.rotation.y += b.dir * dt * 2.2; w.position.y = waveAt(w.position.x, w.position.z, t) + 0.24; } // girdap döner, dalgayla kalkıp iner
     for (const s of b.sims) if (!s.taken && !s.pulled && gz - s.z < 30) { s.x = clamp(s.x + s.vx * k * pf(s.x) * dt, -EDGE + 0.4, EDGE - 0.4); s.mesh.position.x = s.x; // rüzgâraltı kenarda durur: şeridin dışına savrulup yakalanamaz olmasın
       s.mesh.rotation.z += s.spin * dt; }
@@ -1312,9 +1322,24 @@ function spawnIce() {
   horseZ = hz - rand(1600, 2100);
   genZ = hz - 14;
 }
+// Venedik (city.ponte): aynı kalıp, taş köprü (italy.js ponteGeo): taş temel adacığında kemerli dükkânlı köprü. Dört ayak engel (fix), köprü gövdesi
+// kameranın üstünde: martı ayakların arasından kemerin altından geçer, simit çizgisi ortadan; geçene Truva'daki bonus. ?ponte → hemen gelir
+const PONTE_SOON = QS.has('ponte');
+function spawnPonte() {
+  const z0 = genZ, hz = z0 - 34, hx = sideX(0.4, 0.9), ry = pick([-1, 1]) * rand(0.15, 0.3), c = Math.cos(ry), sn = Math.sin(ry), tn = Math.tan(ry);
+  decor = decor.filter(d => (Math.abs(d.z - hz) < 12 && Math.abs(d.mesh.position.x) > 6 ? (scene.remove(d.mesh), false) : true)); // köprünün içinde tekne kalmasın
+  const g = new THREE.Group(), body = new THREE.Mesh(ponteGeo(), vcMat); body.castShadow = true; g.add(body);
+  g.position.set(hx, 0, hz); g.rotation.y = ry; scene.add(g);
+  for (const [lx, lz] of PONTE_LEGS) obstacles.push({ x: hx + lx * c + lz * sn, z: hz - lx * sn + lz * c, hw: TRUVA_LEG_R, hd: TRUVA_LEG_R, top: TRUVA_TOP, kind: 'taş köprüye', fix: true, passed: false });
+  for (let dz = 10; dz >= -10; dz -= 2.5) addSimit(clamp(hx + dz * tn, -THROW_X, THROW_X), FLY_Y, hz + dz, dz === 0, THROW_ON); // kemerin altındaki altın
+  horses.push({ g, z: hz, x: hx, done: false, ph: Math.random() * 6 });
+  horseZ = hz - rand(1600, 2100);
+  genZ = hz - 14;
+}
 function spawnHorse() {
   if (city.zones && zoneNear(genZ, 200)) { spawnGap(false); return; } // uzun yolculuğa denk geldi: yolculuktan sonraya kayar
   if (city.buz) { spawnIce(); return; }
+  if (city.ponte) { spawnPonte(); return; }
   if (city.yengec) { spawnCrab(); return; }
   if (city.kale) { spawnKale(); return; }
   if (city.bandirma) { spawnBandirma(); return; }
@@ -2041,6 +2066,7 @@ function addKite(x, z, sw) {
 // Japonya vapurlarının adı (9 Aralık, Arda: teknelerde Japonca büyük tatlı harfler): koyu alt gövdede beyaz hiragana, "maru" gemi adlarının sonu.
 // Harfler telefonun Japonca yazı tipiyle çizilir; adlar: martı, kiraz, Fuji, kırlangıç, liman, ışık, deniz, dalga
 const JP_BOATS = ['かもめ丸', 'さくら丸', 'ふじ丸', 'つばめ丸', 'みなと丸', 'ひかり丸', 'うみ丸', 'なみ丸'];
+const IT_BOATS = ['Serenissima', 'Laguna', 'Gabbiano', 'Bella Venezia', 'Stella Marina', 'Sole', 'Marea', 'Onda'], BOAT_NAMES = { jp: JP_BOATS, it: IT_BOATS };
 const BOAT_NAME = new THREE.PlaneGeometry(4.2, 0.7), boatNameMats = new Map();
 function boatNameMat(nm) {
   if (!boatNameMats.has(nm)) boatNameMats.set(nm, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, map: canvasTex(384, 64, (g, w, h) => {
@@ -2056,7 +2082,7 @@ function spawnFerry() {
   const ft = pickFerryType(), L = pick(ft.lengths), x0 = 0, zc = genZ - L / 2 - 2; // vapur şeridin tam ortasında: şerit = gövde
   const g = new THREE.Group(); g.position.set(x0, 0, zc); scene.add(g);
   const hull = new THREE.Mesh(ferryGeo(L, ft.id), vcMat); hull.castShadow = hull.receiveShadow = true; g.add(hull);
-  if (city.country === 'jp') { const nm = pick(JP_BOATS); for (const sd of [-1, 1]) { const p = new THREE.Mesh(BOAT_NAME, boatNameMat(nm)); p.position.set(sd * 4.03, 0.58, -L / 2 + 7.5); p.rotation.y = sd * Math.PI / 2; g.add(p); } }
+  if (BOAT_NAMES[city.country]) { const nm = pick(BOAT_NAMES[city.country]); for (const sd of [-1, 1]) { const p = new THREE.Mesh(BOAT_NAME, boatNameMat(nm)); p.position.set(sd * 4.03, 0.58, -L / 2 + 7.5); p.rotation.y = sd * Math.PI / 2; g.add(p); } }
   const wake = new THREE.Mesh(WAKE, wakeMat); wake.rotation.x = -Math.PI / 2; wake.position.set(0, 0.5, L / 2 + 13); g.add(wake);
 
   const zFront = zc - L / 2 - 1.2, zBack = zc + L / 2 + 1.5;
@@ -2448,6 +2474,9 @@ const sushiGroundMat = new THREE.MeshLambertMaterial({ color: 0x4a2e1e }), canal
 // Sapporo yolculukları: kar caddesi SNOW_Y (kızak tepesi martının ~1 altında), iniş pisti SKI_Y (uçan kayakçı martının ~0,85 altında)
 const SNOW_Y = 0.8, SKI_Y = 1.0, SNOW_GAPS = [-2.2, 0, 2.2], GATE_C = [-2, 0, 2], JUMPER_Y = 1.8;
 const snowGroundMat = new THREE.MeshLambertMaterial({ color: 0xe8eef6 }), SNOWFLAKES = [0xffffff, 0xf2f8ff, 0xe4f0fc];
+// Venedik yolculukları: kanal suyu VCANAL_Y (gondolcunun şapkası martının ~1,3 altında), meydan PIAZZA_Y (maskelinin şapkası martının ~0,8 altında)
+const VCANAL_Y = 0.7, PIAZZA_Y = 1.0;
+const vCanalGroundMat = new THREE.MeshLambertMaterial({ color: 0x2f6a64 }), piazzaGroundMat = new THREE.MeshLambertMaterial({ color: 0xa89a86 });
 const ZONE_KINDS = {
   test: { // yer tutucu: gri düz zemin, iki yanda duvar; parçaları açık su kalıbı
     groundY: 0.6, light: () => 1,
@@ -2663,7 +2692,156 @@ const ZONE_KINDS = {
       skiSegs[kind](u, z0, len, d); genZ = z0 - len;
     },
   },
+  // Venedik Büyük Kanal: iki yanda pastel saraylar, martı yeşil suyun üstünde uçar. Parçalar: aynı yöne süzülen gondollar (gondolcunun üstünde simit,
+  // çarpmaz), bağlama kazığı öbekleri (üç şeritten biri hep boş), karşıdan gelen vaporetto (engel; öteki şeritlerde gondollar)
+  canal: {
+    groundY: VCANAL_Y, light: () => 1, title: 'Büyük Kanal',
+    ground(u) {
+      const g = new THREE.Group(), L = u.z0 - u.z1;
+      const fl = new THREE.Mesh(ZONE_BOX, vCanalGroundMat); fl.scale.set(240, VCANAL_Y + 3, L); fl.position.set(0, VCANAL_Y, u.z0); fl.receiveShadow = true; g.add(fl);
+      const add = (geo, x, z, ry = 0, y = VCANAL_Y) => { const m = new THREE.Mesh(geo, vcMat); m.position.set(x, y, z); m.rotation.y = ry; g.add(m); return m; };
+      const n = Math.ceil(L / 160), tl = L / n; for (let i = 0; i < n; i++) add(vCanalGeo(tl), 0, u.z0 - i * tl).receiveShadow = true;
+      for (const sd of [-1, 1]) for (let i = 0, z = u.z0 - PAL_W / 2 - 4; z > u.z1 + PAL_W / 2; i++, z -= PAL_W) add(palazzoGeo((i * 3 + (sd > 0 ? 1 : 0)) % 8), sd * (VCANAL_HW + 3), z, sd > 0 ? Math.PI : 0, VCANAL_Y + FOND_Y);
+      add(canalGateGeo(), 0, u.z0 - 3).castShadow = true; add(canalGateGeo(), 0, u.z1 + 3).castShadow = true;
+      return g;
+    },
+    intro() { const z0 = genZ; for (let z = z0 - 10; z > z0 - 36; z -= 3.4) addSimit(0, FLY_Y, z, false); genZ = z0 - 40; },
+    seg(u, left) {
+      const z0 = genZ, d = Math.min(difficulty(), 3) * ZONE_EASE, room = left - 20;
+      const kind = pick(['gondolas', 'poles', 'vapor'].filter(k => k !== u.last)), need = { gondolas: 70, poles: 56, vapor: 80 }[kind];
+      if (room < need) { for (let z = z0 - 6; z > z0 - room + 4; z -= 3.4) addSimit(Math.sin(z * 0.05) * 2, FLY_Y, z, false); genZ = z0 - room; return; }
+      u.last = kind;
+      const len = Math.min(room, kind === 'poles' ? rand(60, 85) : rand(80, 100));
+      canalSegs[kind](u, z0, len, d); genZ = z0 - len;
+    },
+  },
+  // Venedik San Marco meydanı: taş döşemeli açık meydan, iki yanda kemerli revaklar, solda çan kulesi. Parçalar: maskeli karnaval yürüyüşçüleri (aynı yöne
+  // yürür, tepsilerinde simit, çarpmaz), kafe şemsiyeleri ve havalanan güvercin sürüleri (üç şeritten biri hep boş), bayrak direkleri (iki direğin arasından geç)
+  piazza: {
+    groundY: PIAZZA_Y, light: () => 1, title: 'San Marco meydanı',
+    ground(u) {
+      const g = new THREE.Group(), L = u.z0 - u.z1;
+      const fl = new THREE.Mesh(ZONE_BOX, piazzaGroundMat); fl.scale.set(240, PIAZZA_Y + 3, L); fl.position.set(0, PIAZZA_Y, u.z0); fl.receiveShadow = true; g.add(fl);
+      const add = (geo, x, z, ry = 0) => { const m = new THREE.Mesh(geo, vcMat); m.position.set(x, PIAZZA_Y, z); m.rotation.y = ry; g.add(m); return m; };
+      const n = Math.ceil(L / 160), tl = L / n; for (let i = 0; i < n; i++) add(piazzaGeo(tl), 0, u.z0 - i * tl).receiveShadow = true;
+      for (const sd of [-1, 1]) for (let i = 0, z = u.z0 - ARC_W / 2 - 4; z > u.z1 + ARC_W / 2; i++, z -= ARC_W) add(arcadeGeo(i % 2), sd * (PIAZZA_HW + 6), z, sd > 0 ? Math.PI : 0);
+      add(campanileGeo(), -19, u.z0 - 150).castShadow = true;
+      add(piazzaGateGeo(), 0, u.z0 - 3).castShadow = true; add(piazzaGateGeo(), 0, u.z1 + 3).castShadow = true;
+      return g;
+    },
+    intro() { const z0 = genZ; for (let z = z0 - 10; z > z0 - 36; z -= 3.4) addSimit(0, FLY_Y, z, false); genZ = z0 - 40; },
+    seg(u, left) {
+      const z0 = genZ, d = Math.min(difficulty(), 3) * ZONE_EASE, room = left - 20;
+      const kind = pick(['maskers', 'cafes', 'pigeons', 'masts'].filter(k => k !== u.last)), need = { maskers: 70, cafes: 56, pigeons: 56, masts: 64 }[kind];
+      if (room < need) { for (let z = z0 - 6; z > z0 - room + 4; z -= 3.4) addSimit(Math.sin(z * 0.06) * 2, FLY_Y, z, false); genZ = z0 - room; return; }
+      u.last = kind;
+      const len = Math.min(room, kind === 'maskers' ? rand(70, 95) : rand(60, 85));
+      piazzaSegs[kind](u, z0, len, d); genZ = z0 - len;
+    },
+  },
 };
+// Büyük Kanal parçaları
+const canalSegs = {
+  gondolas(u, z0, len, d) { // aynı yöne süzülen gondollar: gondolcunun üstünde simit; zorlukta boş şeritte (arkada) bağlama kazığı
+    let z = z0 - 14; const r = rand(0.3, 0.45);
+    while (z > z0 - len + 8) {
+      const ls = [...OSAKA_X].sort(() => Math.random() - 0.5), n = Math.random() < 0.4 ? 2 : 1;
+      for (let i = 0; i < n; i++) addGondola(u, ls[i], z + rand(-2, 2), r);
+      if (d > 1 && Math.random() < 0.25 + 0.1 * d) bricola(u, ls[2], z - 6);
+      z -= rand(15, 21) - Math.min(d, 2) * 1.2;
+    }
+  },
+  poles(u, z0, len, d) { // bağlama kazığı öbekleri: sırada bir ya da iki, simit boş şeritte
+    let z = z0 - 12;
+    while (z > z0 - len + 6) {
+      const two = Math.random() < 0.35 + 0.15 * d, xs = [...OSAKA_X].sort(() => Math.random() - 0.5).slice(0, two ? 2 : 1);
+      for (const x of xs) bricola(u, x, z + rand(-1, 1));
+      addSimit(pick(OSAKA_X.filter(x => !xs.includes(x))), FLY_Y, z, !!goldRoll(0.03));
+      z -= rand(14, 19) - Math.min(d, 2) * 1.2;
+    }
+  },
+  vapor(u, z0, len, d) { // karşıdan gelen vaporetto sol ya da sağ şeritte; öteki iki şeritte gondollar
+    const vx = pick([-3, 3]), r = rand(0.3, 0.45), lanes = OSAKA_X.filter(x => x !== vx);
+    let z = z0 - 14;
+    while (z > z0 - len + 8) {
+      const ls = [...lanes].sort(() => Math.random() - 0.5), n = Math.random() < 0.35 ? 2 : 1;
+      for (let i = 0; i < n; i++) addGondola(u, ls[i], z + rand(-2, 2), r);
+      z -= rand(16, 22) - Math.min(d, 2) * 1.2;
+    }
+    addVapor(u, vx, z0 - rand(len * 0.35, len * 0.7));
+  },
+};
+function addGondola(u, x, zm, r) { // gondol: gezi teknesi gibi martıya göre süzülür, gondolcunun üstünde simit (çarpmaz)
+  const m = new THREE.Mesh(gondolaGeo((Math.random() * 3) | 0), vcMat); m.castShadow = true; m.position.set(x, VCANAL_Y, zm); u.obj.add(m);
+  zoneCars.push({ mesh: m, zm, r, o: null, s: addSimit(x, FLY_Y, zm, goldRoll(0.035)) });
+}
+function addVapor(u, x, zm) { // vaporetto karşıdan gelir: tente teknesi gibi engel, martı boyunu aşar
+  const r = -0.6, m = new THREE.Mesh(vaporettoGeo(), vcMat); m.castShadow = true; m.rotation.y = Math.PI; m.position.set(x, VCANAL_Y, zm); u.obj.add(m);
+  const c = { mesh: m, zm, r, o: { x, z: zm, hw: VAPOR.w / 2, hd: VAPOR.len / 2 + 1, top: VCANAL_Y + VAPOR.tall, kind: 'vaporettoya', passed: false, r }, s: null };
+  obstacles.push(c.o); zoneCars.push(c);
+}
+function bricola(u, x, z) {
+  const m = new THREE.Mesh(bricolaGeo((Math.random() * 3) | 0), vcMat); m.position.set(x, VCANAL_Y, z); m.rotation.y = rand(0, 6); m.castShadow = true; u.obj.add(m);
+  obstacles.push({ x, z, hw: BRICC.r, hd: BRICC.r, top: VCANAL_Y + BRICC.h, kind: 'kazığa', passed: false });
+}
+// San Marco parçaları
+const piazzaSegs = {
+  maskers(u, z0, len, d) { // aynı yöne yürüyen maskeliler: tepsilerinde simit; zorlukta boş şeritte (arkada) kafe şemsiyesi
+    let z = z0 - 14; const r = rand(0.35, 0.5);
+    while (z > z0 - len + 8) {
+      const ls = [...OSAKA_X].sort(() => Math.random() - 0.5), n = Math.random() < 0.4 ? 2 : 1;
+      for (let i = 0; i < n; i++) addMasker(u, ls[i], z + rand(-2, 2), r);
+      if (d > 1 && Math.random() < 0.25 + 0.1 * d) cafe(u, ls[2], z - 6);
+      z -= rand(15, 21) - Math.min(d, 2) * 1.2;
+    }
+  },
+  cafes(u, z0, len, d) { // kafe şemsiyeleri: sırada bir ya da iki, simit boş şeritte
+    let z = z0 - 12;
+    while (z > z0 - len + 6) {
+      const two = Math.random() < 0.35 + 0.15 * d, xs = [...OSAKA_X].sort(() => Math.random() - 0.5).slice(0, two ? 2 : 1);
+      for (const x of xs) cafe(u, x, z + rand(-1, 1));
+      addSimit(pick(OSAKA_X.filter(x => !xs.includes(x))), FLY_Y, z, !!goldRoll(0.03));
+      z -= rand(14, 19) - Math.min(d, 2) * 1.2;
+    }
+  },
+  pigeons(u, z0, len, d) { // havalanan güvercin sürüleri: sırada bir ya da iki, simit boş şeritte
+    let z = z0 - 12;
+    while (z > z0 - len + 6) {
+      const two = Math.random() < 0.35 + 0.15 * d, xs = [...OSAKA_X].sort(() => Math.random() - 0.5).slice(0, two ? 2 : 1);
+      for (const x of xs) pigeons(u, x, z + rand(-1, 1));
+      addSimit(pick(OSAKA_X.filter(x => !xs.includes(x))), FLY_Y, z, !!goldRoll(0.03));
+      z -= rand(14, 19) - Math.min(d, 2) * 1.2;
+    }
+  },
+  masts(u, z0, len, d) { // bayrak direkleri: iki direk bir kapı; kapı ortası komşu yere kayar, simit aradan (slalom kalıbı)
+    let z = z0 - 10, ci = (Math.random() * 3) | 0;
+    const hw = 2.25 - Math.min(d, 2) * 0.08;
+    while (z > z0 - len + 6) {
+      const c = GATE_C[ci];
+      for (const x of [c - hw, c + hw]) mast(u, x, z);
+      addSimit(c, FLY_Y, z, !!goldRoll(0.035));
+      const gap = rand(15, 20) - Math.min(d, 2) * 1.2, ni = ci === 1 ? pick([0, 2]) : Math.random() < 0.7 ? 1 : 2 - ci;
+      addSimit((c + GATE_C[ni]) / 2, FLY_Y, z - gap / 2, false);
+      ci = ni; z -= gap;
+    }
+  },
+};
+function addMasker(u, x, zm, r) { // maskeli yürüyüşçü: kızak gibi martıya göre yürür, tepsisinde simit (çarpmaz)
+  const m = new THREE.Mesh(maskerGeo((Math.random() * 4) | 0), vcMat); m.castShadow = true; m.position.set(x, PIAZZA_Y, zm); u.obj.add(m);
+  zoneCars.push({ mesh: m, zm, r, o: null, s: addSimit(x, FLY_Y, zm, goldRoll(0.035)) });
+}
+function cafe(u, x, z) {
+  const m = new THREE.Mesh(cafeGeo((Math.random() * 3) | 0), vcMat); m.position.set(x, PIAZZA_Y, z); m.rotation.y = rand(-0.3, 0.3); m.castShadow = true; u.obj.add(m);
+  obstacles.push({ x, z, hw: CAFE.r, hd: CAFE.r, top: PIAZZA_Y + CAFE.h, kind: 'kafe şemsiyesine', passed: false });
+}
+function pigeons(u, x, z) {
+  const m = new THREE.Mesh(pigeonsGeo((Math.random() * 3) | 0), vcMat); m.position.set(x, PIAZZA_Y, z); m.rotation.y = rand(0, 6); u.obj.add(m);
+  obstacles.push({ x, z, hw: PIGEONS.r, hd: PIGEONS.r, top: PIAZZA_Y + PIGEONS.h, kind: 'güvercinlere', passed: false });
+}
+function mast(u, x, z) {
+  const m = new THREE.Mesh(piazzaMastGeo(), vcMat); m.position.set(x, PIAZZA_Y, z); m.castShadow = true; u.obj.add(m);
+  if (Math.abs(x) < EDGE + 0.8) obstacles.push({ x, z, hw: MAST3.r, hd: MAST3.r, top: PIAZZA_Y + MAST3.h, kind: 'bayrak direğine', passed: false });
+}
 // Sapporo: martının önünde yavaşça kar yağar (yolculuk süsü)
 function snowfall(u, dt, gz, every) {
   if ((u.petT = (u.petT || 0) - dt) > 0) return; u.petT = every;
@@ -3444,10 +3622,10 @@ function resetWorld(newWeather = true, at = AT_M) {
   seedAt('w'); genN = 0; turnN = 0;
   clearWorld(); genZ = -8; segCount = 0; convoy = longSea = false; lastGap = ''; lastPw = ''; sceneryZ = 10; maidenZ = city.maiden ? rand(-500, -300) : -Infinity; cruiseZ = rand(-120, -40); anchorZ = rand(-60, -10);
   bridgeZ = !(city.bridges || city.kopru || city.gokkusagi) ? -Infinity : BRIDGE_SOON || KOPRU_SOON || GOKKUSAGI_SOON ? -90 : city.gokkusagi ? -rand(1700, 1900) : city.kopru ? -rand(2650, 2850) : -rand(1150, 1450); // ilk köprü Karaköy'den sonra, 1915 Köprüsü Köprübaşı'ndan önce (~1,35 km)
-  imbatZ = !(city.imbat || city.mill || city.akinti || city.irmak || city.ucak || city.sakura || city.kar) ? -Infinity : IMBAT_SOON || MILL_SOON || AKINTI_SOON || IRMAK_SOON || UCAK_SOON || SAKURA_SOON || KAR_SOON ? -90 : city.sakura || city.kar ? -rand(1150, 1350) : city.ucak ? -rand(1050, 1250) : city.mill ? -rand(3000, 3200) : city.akinti ? -rand(1350, 1550) : city.irmak ? -rand(1400, 1600) : -rand(800, 1000); // ilk imbat Göztepe'den sonra, ilk değirmenler ~0,65-0,75 km, ilk akıntı ~0,7 km, Kızılırmak ağzı ~0,7-0,8 km (Samsun'un ilk özelliği), kalkan uçak ~0,55-0,6 km (Rize'nin ilk özelliği)
+  imbatZ = !(city.imbat || city.mill || city.akinti || city.irmak || city.ucak || city.sakura || city.kar || city.konfeti) ? -Infinity : IMBAT_SOON || MILL_SOON || AKINTI_SOON || IRMAK_SOON || UCAK_SOON || SAKURA_SOON || KAR_SOON || KONF_SOON ? -90 : city.sakura || city.kar || city.konfeti ? -rand(1150, 1350) : city.ucak ? -rand(1050, 1250) : city.mill ? -rand(3000, 3200) : city.akinti ? -rand(1350, 1550) : city.irmak ? -rand(1400, 1600) : -rand(800, 1000); // ilk imbat Göztepe'den sonra, ilk değirmenler ~0,65-0,75 km, ilk akıntı ~0,7 km, Kızılırmak ağzı ~0,7-0,8 km (Samsun'un ilk özelliği), kalkan uçak ~0,55-0,6 km (Rize'nin ilk özelliği)
   pirateZ = !(city.pirate || city.gulet || city.feribot || city.dalga || city.mavna) ? -Infinity : PIRATE_SOON || GULET_SOON || FERRY_SOON || DALGA_SOON || MAVNA_SOON ? -90 : city.dalga ? -rand(2400, 2600) : city.mavna ? -rand(1650, 1850) : city.gulet ? -rand(2600, 2800) : city.feribot ? -rand(950, 1150) : -rand(1050, 1300); // ilk korsan teknesi Kaleiçi'nden sonra, ilk gulet / feribot ~0,5 km (şehrin ilk özelliği), ilk dalga ~1,25 km, ilk çay mavnası ~0,85-0,9 km
   hamsiZ = !(city.hamsi || city.takoyaki) ? -Infinity : HAMSI_SOON || TAKO_SOON ? -90 : city.takoyaki ? -rand(1150, 1350) : -rand(1420, 1600); // ilk hamsi sürüsü ~0,71-0,8 km (Trabzon'un ilk özelliği; balık şansı 700 m'den sonra)
-  horseZ = !(city.truva || city.bandirma || city.kale || city.yengec || city.buz) ? -Infinity : TRUVA_SOON || BANDIRMA_SOON || KALE_SOON || YENGEC_SOON || BUZ_SOON ? -90 : city.buz ? -rand(1900, 2100) : city.yengec ? -rand(2050, 2250) : city.kale ? -rand(2250, 2450) : -rand(1950, 2200); // ilk Truva Atı / Bandırma Vapuru ~1-1,1 km
+  horseZ = !(city.truva || city.bandirma || city.kale || city.yengec || city.buz || city.ponte) ? -Infinity : TRUVA_SOON || BANDIRMA_SOON || KALE_SOON || YENGEC_SOON || BUZ_SOON || PONTE_SOON ? -90 : city.buz || city.ponte ? -rand(1900, 2100) : city.yengec ? -rand(2050, 2250) : city.kale ? -rand(2250, 2450) : -rand(1950, 2200); // ilk Truva Atı / Bandırma Vapuru ~1-1,1 km
   fallsZ = !(city.falls || city.diver || city.kule || city.tokyokule) ? -Infinity : FALLS_SOON || DIVER_SOON || KULE_SOON || TOKYOKULE_SOON ? -90 : city.tokyokule ? -rand(5100, 5300) : city.kule ? -rand(2050, 2250) : city.diver ? -rand(3500, 3700) : -rand(1600, 1900); // ilk şelale Mermerli'den önce, ilk dalgıç ~0,9-1 km, ilk çay bardağı kule ~1,05-1,15 km (uçak dolgusu bitene kadar bekler)
   beachZ = !(city.beach || city.horon || city.narenciye) ? -Infinity : BEACH_SOON || HORON_SOON || NAR_SOON ? -90 : city.narenciye ? -rand(1550, 1750) : city.horon ? -rand(1950, 2150) : -rand(550, 750); // ilk plaj Konyaaltı açıklarında, ilk horon teknesi ~1-1,1 km
   balloonZ = !city.balloons ? -Infinity : BALLOON_SOON ? -90 : city.marina ? -rand(700, 900) : -rand(1000, 1300); // ilk balonlar ~0,5-0,65 km (Kordon), Muğla'da ~0,35-0,45 km (ilk özellik)
@@ -3747,7 +3925,7 @@ function showOver() {
   const final = total();
   const isBest = final > best, prevBest = best, askName = isBest && final > 0 && netOn() && !myName();
   if (isBest) { best = final; store.set(KEY_BEST, best); }
-  const msg = { quit: 'Uçuş bitti', 'rakip martıya': 'Martı kavgası!', 'uçurtmaya': 'Uçurtmaya dolandın!', 'bacaya': 'Bacaya çarptın!', 'otobüse': 'Otobüse çarptın!', 'trene': 'Trene çarptın!', 'çite': 'Çite çarptın!', 'fenere': 'Taş fenere çarptın!', 'bambuya': 'Bambuya çarptın!', 'bıçağa': 'Bıçağa çarptın!', 'wasabiye': 'Wasabiye çarptın!', 'tekneye': 'Tekneye çarptın!', 'kağıt fenere': 'Kâğıt fenere çarptın!', 'köprü ayağına': 'Köprü ayağına çarptın!', 'yengece': 'Dev yengece çarptın!', 'kardan adama': 'Kardan adama çarptın!', 'buz duvarına': 'Buz duvarına çarptın!', 'bayrağa': 'Bayrağa çarptın!', 'çama': 'Çama çarptın!', 'buz heykeline': 'Buz heykeline çarptın!', 'kirişe': 'Kirişe çarptın!', 'tabelaya': 'Tabelaya çarptın!', 'direğe': 'Direğe çarptın!', 'yelkene': 'Yelkene takıldın!', 'oltaya': 'Oltaya takıldın!', 'cama': 'Cama çarptın!', 'korsana': 'Korsan teknesine çarptın!', 'gulete': 'Gulete çarptın!', 'feribota': 'Feribota çarptın!', 'mavnaya': 'Çay mavnasına çarptın!', 'dalgaya': 'Dalgaya kapıldın!', 'teleferiğe': 'Teleferik halatına takıldın!', 'vapura': 'Bandırma Vapuruna çarptın!', 'vince': 'Vinç halatına takıldın!', 'truvaya': 'Truva Atına çarptın!', 'kaleye': 'Kızkalesi surlarına çarptın!', 'sütuna': 'Devrilen sütuna çarptın!', 'halata': 'Halata takıldın!', 'boyacıya': 'Boyacı iskelesine çarptın!', 'paraşüt ipine': 'Paraşüt ipine takıldın!', 'paraşütçüye': 'Paraşütçüye çarptın!', 'açlıktan': 'Açlıktan düştün!', 'soğuktan': 'Donup düştün!' };
+  const msg = { quit: 'Uçuş bitti', 'rakip martıya': 'Martı kavgası!', 'uçurtmaya': 'Uçurtmaya dolandın!', 'bacaya': 'Bacaya çarptın!', 'otobüse': 'Otobüse çarptın!', 'trene': 'Trene çarptın!', 'çite': 'Çite çarptın!', 'fenere': 'Taş fenere çarptın!', 'bambuya': 'Bambuya çarptın!', 'bıçağa': 'Bıçağa çarptın!', 'wasabiye': 'Wasabiye çarptın!', 'tekneye': 'Tekneye çarptın!', 'kağıt fenere': 'Kâğıt fenere çarptın!', 'köprü ayağına': 'Köprü ayağına çarptın!', 'yengece': 'Dev yengece çarptın!', 'kardan adama': 'Kardan adama çarptın!', 'buz duvarına': 'Buz duvarına çarptın!', 'bayrağa': 'Bayrağa çarptın!', 'çama': 'Çama çarptın!', 'buz heykeline': 'Buz heykeline çarptın!', 'taş köprüye': 'Taş köprüye çarptın!', 'vaporettoya': 'Vaporettoya çarptın!', 'kazığa': 'Kazığa çarptın!', 'kafe şemsiyesine': 'Kafe şemsiyesine çarptın!', 'güvercinlere': 'Güvercinlere daldın!', 'bayrak direğine': 'Bayrak direğine çarptın!', 'kirişe': 'Kirişe çarptın!', 'tabelaya': 'Tabelaya çarptın!', 'direğe': 'Direğe çarptın!', 'yelkene': 'Yelkene takıldın!', 'oltaya': 'Oltaya takıldın!', 'cama': 'Cama çarptın!', 'korsana': 'Korsan teknesine çarptın!', 'gulete': 'Gulete çarptın!', 'feribota': 'Feribota çarptın!', 'mavnaya': 'Çay mavnasına çarptın!', 'dalgaya': 'Dalgaya kapıldın!', 'teleferiğe': 'Teleferik halatına takıldın!', 'vapura': 'Bandırma Vapuruna çarptın!', 'vince': 'Vinç halatına takıldın!', 'truvaya': 'Truva Atına çarptın!', 'kaleye': 'Kızkalesi surlarına çarptın!', 'sütuna': 'Devrilen sütuna çarptın!', 'halata': 'Halata takıldın!', 'boyacıya': 'Boyacı iskelesine çarptın!', 'paraşüt ipine': 'Paraşüt ipine takıldın!', 'paraşütçüye': 'Paraşütçüye çarptın!', 'açlıktan': 'Açlıktan düştün!', 'soğuktan': 'Donup düştün!' };
   $('overTitle').textContent = tr(msg[cause] || 'Pat!');
   $('stSimit').textContent = fmt(Math.floor(simitCount));
   $('stDist').textContent = `${fmt(Math.round(dist))} m`;
@@ -5098,6 +5276,8 @@ const HINTS = [
   ['dotonbori', g => (zoneAt(g.z - 30) || {}).kind === 'dotonbori', () => 'Fenerlerin arasından geç', 'Dotonbori kanalı'],
   ['snowfest', g => (zoneAt(g.z - 30) || {}).kind === 'snowfest', () => 'Kardan adamlara dikkat', 'Kar festivali'],
   ['skijump', g => (zoneAt(g.z - 30) || {}).kind === 'skijump', () => 'Bayrakların arasından geç', 'Kayak atlama'],
+  ['canal', g => (zoneAt(g.z - 30) || {}).kind === 'canal', () => 'Vaporettoya dikkat', 'Büyük Kanal'],
+  ['piazza', g => (zoneAt(g.z - 30) || {}).kind === 'piazza', () => 'Güvercinlere dikkat', 'San Marco meydanı'],
 ];
 function hintTick() {
   if (state !== 'play' || shownSign || lessonDir || performance.now() - arriveAt < 2900) return;
@@ -5210,9 +5390,9 @@ $('cityPick').addEventListener('click', e => { e.stopPropagation(); sfx.click();
 onBtn('mapGo', mapGo); map.onTap = id => mapPick(id); onBtn('mapIn', () => mapZoom(0.75)); onBtn('mapOut', () => mapZoom(1.33));
 bindMapInput($('worldMap'), isUi);
 buildCities(CITIES.map(c => ({ id: c.id, name: c.name })), $('mapLabels'));
-const FAR_NAMES = { canada: 'Kanada', america: 'Amerika', mexico: 'Meksika', brazil: 'Brezilya', argentina: 'Arjantin', uk: 'İngiltere', spain: 'İspanya', france: 'Fransa', germany: 'Almanya', italy: 'İtalya', greece: 'Yunanistan', russia: 'Rusya', azerbaijan: 'Azerbaycan', china: 'Çin', korea: 'Kore', india: 'Hindistan', saudi: 'Arabistan', egypt: 'Mısır', africa: 'Afrika', indonesia: 'Endonezya', australia: 'Avustralya', nz: 'Yeni Zelanda' }; // haritadaki gelecek ülkeler (worldmap.js FAR)
+const FAR_NAMES = { canada: 'Kanada', america: 'Amerika', mexico: 'Meksika', brazil: 'Brezilya', argentina: 'Arjantin', uk: 'İngiltere', spain: 'İspanya', france: 'Fransa', germany: 'Almanya', greece: 'Yunanistan', russia: 'Rusya', azerbaijan: 'Azerbaycan', china: 'Çin', korea: 'Kore', india: 'Hindistan', saudi: 'Arabistan', egypt: 'Mısır', africa: 'Afrika', indonesia: 'Endonezya', australia: 'Avustralya', nz: 'Yeni Zelanda' }; // haritadaki gelecek ülkeler (worldmap.js FAR)
 buildFar(Object.entries(FAR_NAMES).map(([id, n]) => ({ id, name: tr(n), sub: tr('Yakında') }))); // uzaklaşınca görünen, henüz açılmayan ülkeler
-landTag(tr('Japonya')); // Japonya şehirli ada: uzaklaşınca şehir adları gizlenir, ülke adı görünür
+landTag(tr('Japonya')); landTag(tr('İtalya'), 'it'); // Japonya şehirli ada: uzaklaşınca şehir adları gizlenir, ülke adı görünür
 // haritanın gölgelendiricileri menüde boşken arka planda derlenir (compileAsync): ilk açılış telefonda yarım saniye donmasın
 function warmMap() {
   if (mapping || !renderer.compileAsync) return;
@@ -6076,7 +6256,7 @@ function frame() {
   // kamera direğin/yelkenin içinden geçmesin: martının önündeki ve kamerayla martı arasındaki yüksek engellerin üstüne çıkar
   // dikey ekranda kamera 1,2 m daha yüksekte durur: aynı payı ekle ki direkte telefonda da masaüstündeki kadar yükselip insin (eskiden 0,25 m kalıyordu)
   const clr = 1.3 + (up - 4.2);
-  for (const o of obstacles) if (o.top < 30 && o.kind !== 'truvaya' && o.kind !== 'yengece' && o.kind !== 'buz heykeline' && o.top + clr > cy && o.z > followZ - 14 && o.z < camera.position.z + 2.5 && Math.abs(o.x - camera.position.x) < o.hw + 2.6) cy = o.top + clr;
+  for (const o of obstacles) if (o.top < 30 && o.kind !== 'truvaya' && o.kind !== 'yengece' && o.kind !== 'buz heykeline' && o.kind !== 'taş köprüye' && o.top + clr > cy && o.z > followZ - 14 && o.z < camera.position.z + 2.5 && Math.abs(o.x - camera.position.x) < o.hw + 2.6) cy = o.top + clr;
   // Truva Atı: bacak kutularının üstüne çıkmak kamerayı atın gövdesine sokar; at yaklaşınca kamera karnın epey altına iner, bakış yataylaşır
   let hT = 0; for (const h of horses) if (!h.vapur && !h.kale && h.z - camera.position.z > -42 && h.z - camera.position.z < 6) hT = 1;
   truvaCam = damp(truvaCam, hT, 4, realDt);
@@ -6187,7 +6367,11 @@ const AGIZ = {
 const JP_SHOUTS = ['Dame! だめ!', 'Kora! こら!', 'Ee?! ええ?!', 'Uso! うそ!', 'Yamete! やめて!', 'Nani?! 何?!', 'Mō! もう!', 'Sugoi! すごい!', 'Abunai! 危ない!', 'Ore no! 俺の!', 'Hayai! 速い!'];
 const JP_CHEERS = ['Arigatō! ありがとう', 'Dōzo! どうぞ', 'Oishii? おいしい?', 'Kawaii! かわいい', 'Ganbatte! 頑張って', 'Yatta! やった!', 'Sugoi! すごい!'];
 const jpCity = () => !!(city && city.country === 'jp');
-const agiz = () => (jpCity() && Math.random() < 0.65 ? JP_SHOUTS : window.I18N.lang === 'tr' && AGIZ[city.id] && Math.random() < 0.6 ? AGIZ[city.id] : null);
+// İtalya: yolcular çoğunlukla İtalyanca bağırır (çeviri yok, İtalya'da olduğun belli olsun)
+const IT_SHOUTS = ['Mamma mia!', 'Attenzione!', 'Ehi! Fermo!', 'Ma dai!', 'Il mio pane!', 'Basta!', 'Aiuto!', 'Che fai?!', 'Ladro!', 'Madonna!'];
+const IT_CHEERS = ['Grazie!', 'Bravo!', 'Prego!', 'Buono?', 'Bellissimo!', 'Mangia!', 'Ciao!'];
+const itCity = () => !!(city && city.country === 'it');
+const agiz = () => (jpCity() && Math.random() < 0.65 ? JP_SHOUTS : itCity() && Math.random() < 0.65 ? IT_SHOUTS : window.I18N.lang === 'tr' && AGIZ[city.id] && Math.random() < 0.6 ? AGIZ[city.id] : null);
 const saidRun = new Set();
 // İzmir'de simide gevrek denir: Türkçede yolcular "Gevreğim gitti!" der (ekler uyar: simidim → gevreğim, simitçi → gevrekçi). Antalya simit kalır
 const talk = s => (city.id === 'izmir' && window.I18N.lang === 'tr' ? s.replace(/simid/g, 'gevreğ').replace(/Simid/g, 'Gevreğ').replace(/simit/g, 'gevrek').replace(/Simit/g, 'Gevrek') : s);
@@ -6203,7 +6387,7 @@ let shoutAny = -1e9;
 function shout(p, s, cheer) {
   const now = performance.now(), side = Math.sign(s.x - gull.position.x) || (gull.position.x > 0 ? -1 : 1); // konuşanın tarafı
   if (now - shoutT[side] < 1400 || now - shoutAny < 700) return; // seyrek: ekran laf balonuyla dolmasın // yolu kapatmıyor (şerit dışında): sık çıkabilir
-  const ag = cheer ? null : agiz(), say = cheer ? (jpCity() && Math.random() < 0.65 && line(JP_CHEERS)) || line(CHEERS) || line(SHOUTS.genel) : (ag && line(ag)) || line(SHOUTS[p.kind] || SHOUTS.amca) || line(SHOUTS.genel);
+  const ag = cheer ? null : agiz(), say = cheer ? (jpCity() && Math.random() < 0.65 && line(JP_CHEERS)) || (itCity() && Math.random() < 0.65 && line(IT_CHEERS)) || line(CHEERS) || line(SHOUTS.genel) : (ag && line(ag)) || line(SHOUTS[p.kind] || SHOUTS.amca) || line(SHOUTS.genel);
   if (!say) return; // bu uçuşta söylenecek söz kalmadı
   shoutT[side] = shoutAny = now;
   if (shoutEl[side]) shoutEl[side].remove();
@@ -6460,7 +6644,7 @@ setTimeout(() => sync(), 1500); // açılışta bekleyen skor (yarıda kalan gö
   const warm = new THREE.Group();
   warm.add(makeKite(), makeSimit(true), makeSimit(), makeSimitPiece(), makeSimitPiece(true), ...['magnet', 'shield', 'double', 'tea'].map(makePowerUp), makeGull(true), makeGull('red'), makeGull('blue'), new THREE.Mesh(salonGeo(0).glass, glassMat), new THREE.Mesh(BRIDGE, bridgeMat), new THREE.Mesh(FLINE, flineMat), new THREE.Mesh(DOLPHIN, vcMat), new THREE.Mesh(FISH, vcMat), makeSimitCart(), makeSimitStand(), makeMaiden(), makePirateShip().g, makePirateShip(true).g, makeCarFerry().g, makeMavna().g, makeKule(), new THREE.Mesh(runwayGeo(), vcMat), new THREE.Mesh(planeGeo(), vcMat), new THREE.Mesh(PLANE_GLOW, planeGlowMat), new THREE.Mesh(bridge15Geo(), vcMat), new THREE.Mesh(cradleGeo(), vcMat), new THREE.Mesh(rope15Geo(), vcMat), new THREE.Mesh(truvaGeo(), vcMat), new THREE.Mesh(narBoatGeo(), vcMat), ...[0, 1, 2].flatMap(i => [new THREE.Mesh(crateStackGeo(i), vcMat), new THREE.Mesh(citrusRingGeo(i), vcMat), makePerson(true, NAR_LOOKS[i]).mesh]), new THREE.Mesh(colGeo(), vcMat), new THREE.Mesh(colonnadeGeo(0), vcMat), ...Object.values(kaleGeo(KALE_OFF[0])).map(q => new THREE.Mesh(q, vcMat)), ...kaleFadeMats.map(m => new THREE.Mesh(kaleGeo(KALE_OFF[0]).front, m)), new THREE.Mesh(SWIRL, swirlMat), makeWave().g, new THREE.Mesh(telLineGeo(), vcMat), new THREE.Mesh(cabinGeo(), vcMat), new THREE.Mesh(basketGeo(), vcMat), new THREE.Mesh(horonBoatGeo(), vcMat), ...[0, 1, 2].flatMap(i => [new THREE.Mesh(horonDancerGeo(i), vcMat), makeHoronThrower(i).mesh]), makeKemenceci().mesh, new THREE.Mesh(KEMENCE, vcMat), new THREE.Mesh(girgirGeo(), vcMat), new THREE.Mesh(hamsiGeo(), vcMat), makeBandirma().g, ...[0, 1].flatMap(i => { const d = deltaBird(i); return [d.stand, d.fly, ...d.wing].map(q => new THREE.Mesh(q, vcMat)); }), new THREE.Mesh(reedbedGeo(0), vcMat), new THREE.Mesh(reedbedGeo(1), vcMat), new THREE.Mesh(riverBankGeo(), vcMat), new THREE.Mesh(driftGeo(), vcMat), new THREE.Mesh(PLUME, plumeMat), new THREE.Mesh(vincGeo(), vcMat), new THREE.Mesh(trolleyGeo(), vcMat), ...CONT_COLS.map((_, i) => new THREE.Mesh(containerGeo(i), vcMat)), makeDocker().mesh, makeFalls(), makeDiveSite(10), makeWindmill(), makeRegattaBoat(0, 1), makeRegattaBoat(0, 1, true), new THREE.Mesh(MARK, vcMat), ...BALLOONS.map(b => new THREE.Mesh(b, vcMat)), new THREE.Mesh(KORDON, vcMat), new THREE.Mesh(MARINA, vcMat), new THREE.Mesh(turtleGeo(), vcMat), new THREE.Mesh(TURTLE_FLIP, vcMat), new THREE.Mesh(hivesGeo(), vcMat), new THREE.Mesh(HONEY, vcMat), new THREE.Mesh(BEE, vcMat), ...[0, 1, 2, 3].map(i => new THREE.Mesh(gliderGeo(i), vcMat)), new THREE.Mesh(FLAMINGO, vcMat), new THREE.Mesh(FLAMINGO_FLY, vcMat), new THREE.Mesh(flamingoWing(0), vcMat), new THREE.Mesh(flamingoWing(1), vcMat), new THREE.Mesh(shoalGeo(), vcMat), new THREE.Mesh(SPEEDBOAT, vcMat), new THREE.Mesh(chuteGeo(), vcMat), new THREE.Mesh(ROPE_UNIT, ropeMat), new THREE.Mesh(PENNANT, vcMat), makeBeach(BEACH_LEN), ...BEACH_COLS.map(c => new THREE.Mesh(umbrellaGeo(c), vcMat)), new THREE.Mesh(umbrellaGeo('straw'), vcMat), new THREE.Mesh(SUNBED, vcMat), ...[0, 1, 2].flatMap(i => [new THREE.Mesh(tankerGeo(i), vcMat), new THREE.Mesh(cargoGeo(i), vcMat)]), ...FERRY_TYPES.flatMap(t => [new THREE.Mesh(t.chim, vcMat), ...t.lengths.map(L => new THREE.Mesh(ferryGeo(L, t.id), vcMat))]));
   warm.add(new THREE.Mesh(neonSignGeo(0), neonMat)); // neon tabela malzemesi (tek malzeme: Japonya şehri seçilmese de derlensin)
-  if (city.country === 'jp') warm.add(...japanWarm(vcMat, city.id)); // Tokyo'dan açılışta maketler de bir kez çizilsin
+  if (city.country === 'jp') warm.add(...japanWarm(vcMat, city.id)); else if (city.country === 'it') warm.add(...italyWarm(vcMat, city.id)); // Tokyo'dan açılışta maketler de bir kez çizilsin
   if (QS.has('japanshow')) japanShow();
   warm.position.set(0, FLY_Y, -20); scene.add(warm);
   puff(0, FLY_Y, -20, true); sparkle(warm.position, 1);

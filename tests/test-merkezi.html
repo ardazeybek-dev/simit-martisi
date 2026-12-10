@@ -53,6 +53,15 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'İtalya · 10 Aralık', id: 'venedik', t: '🛶 Venedik açıldı (Sapporo’yu bitirince)', look: [
+      'Haritada İtalya: Türkiye’nin batısında çizme biçimli ada, üstünde Venedik maketi (çan kulesi, saraylar, gondol). Uzaklaşınca “İtalya” yazmalı, “Yakında” yazmamalı.',
+      'Ufuk: altın ikindi, arkada soluk karlı Alpler, kubbeli kilise, beş kubbeli bazilika, kırmızı çan kulesi, alçak pastel kent.',
+      'Karnaval rüzgârı (~0,6 km): kıyıda renkli evli adacıklar, altın rüzgâr çizgileri, konfeti yana uçar, martı yana itilir.',
+      'Taş köprü (~1,1 km): taş temelde dükkânlı köprü; ayakların arasından kemerin altından geçince bonus.',
+      'Büyük Kanal (~1,45 km): iki yanda saraylar, simitli gondollar, bağlama kazıkları, karşıdan gelen vaporetto.',
+      'San Marco (~3,25 km): revaklar, çan kulesi, simitli maskeliler, kafe şemsiyeleri, güvercin sürüleri, bayrak direkleri.',
+      'Yolcular çoğunlukla İtalyanca bağırır (Mamma mia!), teknelerde İtalyanca ad yazar.'],
+    links: [['Harita (hepsi açık)', '/?hepsi&city=venedik'], ['Büyük Kanal', '/?hepsi&city=venedik&zone=canal'], ['San Marco', '/?hepsi&city=venedik&zone=piazza'], ['Taş köprü', '/?hepsi&city=venedik&ponte'], ['Karnaval rüzgârı', '/?hepsi&city=venedik&konfeti'], ['Kilitli Venedik', '/?city=sapporo']] },
   { g: 'Japonya · 10 Aralık', id: 'sapporo', t: '⛄ Sapporo açıldı (Osaka’yı bitirince)', look: [
       'Haritada Sapporo: Osaka bitmediyse kart “Osaka’yı bitirince açılır” demeli. Bittiyse Seç ile Sapporo seçilmeli. Japonya’da kilitli şehir kalmamalı.',
       'Ufuk: kış ikindisi, arkada tepesi karlı dağlar, solda yamaçta beyaz kayak rampası, ortada kırmızı TV kulesi, kıyıda tuğla depolar.',

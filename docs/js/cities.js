@@ -106,6 +106,13 @@ export const CITIES = [
       ['Asari', 3000, "Asari'ye", 165], ['Zenibako', 4100, "Zenibako'ya", 200], ['Hoshioki', 5300, "Hoshioki'ye", 255], ['Ishikari', 6600, "Ishikari'ye", 310],
       ['Atsuta', 8000, "Atsuta'ya", 370], ['Hamamasu', 9500, "Hamamasu'ya", 455], ['Mashike', 11900, "Mashike'ye", 570], ['Rumoi', 16900, "Rumoi'ye", 2500]],
   },
+  {
+    id: 'venedik', country: 'it', name: 'Venedik', mult: 2.3, hard: 5.0, hunger: 3.9, rivK: 0.4, wx: [1, 0.8, 0.7, 0.1], opened: 'Tebrikler! Venedik açıldı!', routeKey: 'simit-martisi-route-venedik', bait: 'simit', ponte: true, konfeti: true, end: "Venedik lagününü baştan sona uçtun!", after: "Sapporo'yu bitirince açılır",
+    zones: [{ kind: 'canal', m: 1450, len: 620 }, { kind: 'piazza', m: 3250, len: 700 }],
+    stops: [['San Marco', 0, "San Marco'ya", 0], ['Giudecca', 600, "Giudecca'ya", 90], ['Lido', 1300, "Lido'ya", 115], ['Murano', 2100, "Murano'ya", 140],
+      ['Burano', 3000, "Burano'ya", 170], ['Torcello', 4100, "Torcello'ya", 205], ['Punta Sabbioni', 5300, "Punta Sabbioni'ye", 260], ['Jesolo', 6600, "Jesolo'ya", 315],
+      ['Eraclea', 8000, "Eraclea'ya", 380], ['Caorle', 9500, "Caorle'ye", 465], ['Bibione', 11900, "Bibione'ye", 580], ['Trieste', 17200, "Trieste'ye", 2600]],
+  },
 ];
 export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];
 // Japonya iskelelerinin Japonca adı: tabelada büyük yazılır, altında Latin harfli adı (9 Aralık, Arda: Japonya'da olduğumuz belli olsun)

@@ -283,6 +283,14 @@ export const DIORAMA = {
     for (const [x, z, h] of [[-8, 5, 7], [-9, -4, 8], [8.5, -5, 7.5]]) k.add(new THREE.ConeGeometry(h * 0.3, h, 7), 0x2f6b4a, x, 1.2 + h / 2, z).add(new THREE.ConeGeometry(h * 0.18, h * 0.4, 7), 0xffffff, x, 1.2 + h * 0.85, z);
     return { g: plain([mesh(k.build())]), h: 2.1 };
   },
+  venedik() { // kanal kıyısında kırmızı çan kulesi, pastel saraylar, kanalda gondol
+    const k = new Kit();
+    k.add(cyl(13, 13.4, 1, 28), 0xd8cdb4, 0, 0.5, 0).add(box(26, 0.3, 6), 0x2f8a80, 0, 1.05, 6); // taş meydan, önde kanal
+    k.add(box(3.4, 16, 3.4), 0xb05a40, -5, 9, -3).add(box(3.8, 3, 3.8), 0xf1eadb, -5, 18.5, -3).add(new THREE.ConeGeometry(2.8, 5, 4), 0x5a9a7a, -5, 22.5, -3, 0, Math.PI / 4).add(new THREE.SphereGeometry(0.4, 8, 6), 0xe8c04a, -5, 25.2, -3);
+    for (const [x, c, h] of [[1, 0xe8a87c, 8], [5.5, 0xf2d49a, 7], [9.4, 0xd9785a, 6]]) k.add(box(4, h, 5), c, x, 1 + h / 2, -3).add(box(4.4, 0.8, 5.4), 0xb5543a, x, 1.4 + h, -3).add(box(0.1, 2, 1.2), 0x2a3440, x - 1, h - 1, -0.45).add(box(0.1, 2, 1.2), 0x2a3440, x + 1, h - 1, -0.45);
+    k.add(box(1.4, 0.6, 7), 0x16171c, 2, 1.5, 6.5).add(box(0.7, 1.6, 0.5), 0xc8352e, 2, 2.6, 8.6).add(new THREE.SphereGeometry(0.35, 8, 6), 0xf0c8a4, 2, 3.7, 8.6); // gondol ve gondolcu
+    return { g: plain([mesh(k.build())]), h: 2.3 };
+  },
 };
 
 // ada süsü: ağaçlar, karlı tepeler (hepsi tek gövde). avoid: [x, z, r] şehir yerleri
