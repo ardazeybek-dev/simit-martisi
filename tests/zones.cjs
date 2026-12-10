@@ -106,6 +106,7 @@ const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2
     ok(r.cr.length >= 3 && r.cr[0] > 900 && (r.cr[0] < 1400 || r.cr[0] < zs[0].m1 + 450) && r.cr.every(m => !inZone(m - 8, m + 8)), `osaka seed ${s}: giant crab at ${r.cr.join(', ')} m, outside the journeys`);
   }
 
+  // First-piece windows: a short piece that lands near a pier or a journey's start is pushed past the journey (zoneNear), so the first one may come right after it.
   // 1e) Sapporo's own plan: snow festival at 1450 m, ski jump at 3250 m; the ice sculpture never falls inside a journey (the snowstorm is checked by its spot)
   for (let s = 0; s < 3; s++) {
     const r = await g(() => {
