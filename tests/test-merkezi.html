@@ -53,6 +53,15 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'İtalya · 10 Aralık', id: 'roma', t: '🏛️ Roma açıldı (Napoli’yi bitirince), çoğu karada', look: [
+      'Haritada Roma: çizmenin batı kıyısında. Maket: oval arena (bir yanı yıkık), su kemeri, fıstık çamı.',
+      'Ufuk: tozlu sıcak ikindi, kuru okra tepeler, ortada büyük arena, solda sütunlu tapınak ve zafer takı, sağda Pantheon, uzakta su kemeri. Kar yok.',
+      'Fıskiye meydanı (~0,65 km): mermer havuzda beş sıra fıskiye; kaynayan ağızlar fışkırır, sakin ağız açık şerit (simit orada).',
+      'Antik yol (1-2,5 km): kuru toprak, yol boyunca sütun sıraları, tapınaklar, mezarlar; simitli eşek arabaları, yolda antik sütunlar, yıkık kemerler.',
+      'Su kemeri (~2,6 km): şeridi eğik kesen tuğla kemer; ayakların arasından geç.',
+      'Arena (3,3-4,9 km): kum, dolu tribünler; simitli yarış arabaları, karşıdan gelen araba, heykeller, mangal kapıları.',
+      'Gemiler: İtalya’da mavi gövdeli, sarı bacalı feribot ve deniz otobüsü; Japonya’da beyaz-mavi feribotlar.'],
+    links: [['Harita (hepsi açık)', '/?hepsi&city=roma'], ['Antik yol', '/?hepsi&city=roma&zone=via'], ['Arena', '/?hepsi&city=roma&zone=arena'], ['Fıskiye', '/?hepsi&city=roma&fiskiye'], ['Su kemeri', '/?hepsi&city=roma&kemer'], ['Kilitli Roma', '/?city=napoli']] },
   { g: 'İtalya · 10 Aralık', id: 'napoli', t: '🍕 Napoli açıldı (Venedik’i bitirince)', look: [
       'Haritada Napoli: çizmenin ortasında, Venedik’in altında. Maket: tüten Vezüv, renkli evler, fıstık çamı.',
       'Ufuk: parlak öğleden sonra, ortada iki tepeli Vezüv ve dumanı, okra kent, solda taş kale, sağda uzakta Capri.',
