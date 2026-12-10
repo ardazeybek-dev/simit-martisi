@@ -39,7 +39,7 @@ const SEED = {
   'simit-martisi-route-samsun': '99',
   'simit-martisi-route-rize': '99',
   'simit-martisi-route-mersin': '99',
-  'simit-martisi-route-tokyo': '99', 'simit-martisi-route-kyoto': '99', 'simit-martisi-route-osaka': '99', 'simit-martisi-route-sapporo': '99',
+  'simit-martisi-route-tokyo': '99', 'simit-martisi-route-kyoto': '99', 'simit-martisi-route-osaka': '99', 'simit-martisi-route-sapporo': '99', 'simit-martisi-route-venedik': '99',
 };
 
 const up = () => new Promise(res => {

@@ -4,7 +4,7 @@
 const path = require('path'), NPM = path.join(process.env.APPDATA || '', 'npm/node_modules');
 let pw; for (const p of [path.join(NPM, '@playwright/cli/node_modules/playwright'), path.join(NPM, 'playwright'), 'playwright']) { try { pw = require(p); break; } catch (e) {} }
 const PORT = +process.env.PORT || 8778, fails = [], ok = (c, m) => { console.log((c ? '  ok  ' : 'FAIL  ') + m); if (!c) fails.push(m); };
-const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2026-11-09': '1', 'simit-martisi-tut': 'true', 'simit-martisi-daily-auto': '"x"', 'simit-martisi-route-mersin': '99', 'simit-martisi-route-tokyo': '99', 'simit-martisi-route-kyoto': '99', 'simit-martisi-route-osaka': '99', 'simit-martisi-route-sapporo': '99' };
+const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2026-11-09': '1', 'simit-martisi-tut': 'true', 'simit-martisi-daily-auto': '"x"', 'simit-martisi-route-mersin': '99', 'simit-martisi-route-tokyo': '99', 'simit-martisi-route-kyoto': '99', 'simit-martisi-route-osaka': '99', 'simit-martisi-route-sapporo': '99', 'simit-martisi-route-venedik': '99' };
 (async () => {
   const b = await pw.chromium.launch({ args: ['--mute-audio', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
   const ctx = await b.newContext({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, locale: 'tr-TR' }); await ctx.route(/supabase/, r => r.abort());
@@ -143,6 +143,24 @@ const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2
     ok(r.cr.length >= 3 && r.cr[0] > 900 && (r.cr[0] < 1400 || r.cr[0] < zs[0].m1 + 450) && r.cr.every(m => !inZone(m - 8, m + 8)), `venedik seed ${s}: stone bridge at ${r.cr.join(', ')} m, outside the journeys`);
   }
 
+  // 1g) Napoli's own plan: pizza street at 1450 m, lemon groves at 3250 m; the ash cloud and the lemon boat never fall inside a journey
+  for (let s = 0; s < 3; s++) {
+    const r = await g(() => {
+      __game.setCity('napoli'); __game.startGame(); __game.setGod(true);
+      const tk = new Set(), lb = new Set();
+      for (let z = -400; z > -2 * 14000; z -= 200) { __game.genTo(z); for (const b of __game.imbats.list) tk.add(Math.round(-b.z0 / 2)); for (const h of __game.hamsi) lb.add(Math.round(-h.z / 2)); }
+      return { city: __game.city, zones: __game.zones, stops: __game.stops, turnsAll: __game.turnsPlanned, tk: [...tk], lb: [...lb] };
+    });
+    const zs = r.zones, inZone = (a, b) => zs.some(z => b > z.m0 - 20 && a < z.m1 + 20);
+    ok(r.city === 'napoli', `napoli seed ${s}: city opened (${r.city})`);
+    ok(zs[0] && zs[0].kind === 'pizza' && Math.abs(zs[0].m0 - 1450) < 1 && zs[1].kind === 'limoni' && Math.abs(zs[1].m0 - 3250) < 1, `napoli seed ${s}: fixed spots ${zs.slice(0, 2).map(z => z.kind + '@' + z.m0).join(', ')}`);
+    ok(zs.every(z => r.stops.every(m => m + 18 < z.m0 || m - 18 > z.m1)), `napoli seed ${s}: no pier inside a zone`);
+    const hit = zs.find(z => r.turnsAll.some(([a, c]) => c > z.m0 - 40 && a < z.m1 + 40));
+    ok(!hit, `napoli seed ${s}: no turn inside a zone ${hit ? JSON.stringify(hit) : ''}`);
+    ok(r.tk.length >= 3 && r.tk[0] > 500 && r.tk[0] < 850 && r.tk.every(m => !inZone(m, m + 36)), `napoli seed ${s}: ash cloud at ${r.tk.join(', ')} m, outside the journeys`);
+    ok(r.lb.length >= 3 && r.lb[0] > 900 && (r.lb[0] < 1400 || r.lb[0] < zs[0].m1 + 450) && r.lb.every(m => !inZone(m - 16, m + 16)), `napoli seed ${s}: lemon boat at ${r.lb.join(', ')} m, outside the journeys`);
+  }
+
   // 2) warp into a zone: ?zone=<kind> puts one at 150-750 m, ?at=400 starts inside it
   await page.goto(`http://localhost:${PORT}/?q=0&city=istanbul&zone=${KIND}&at=400`); await ready();
   await g(() => { __game.startGame(); __game.setGod(true); }); await page.waitForTimeout(1500);
@@ -165,7 +183,7 @@ const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2
   ok(Math.abs(out.exp - 1) < 0.02, `exposure back to 1 after the zone (${out.exp})`);
 
   // 5) each journey flown through on autopilot (invincible): its own obstacles are there, simits get eaten, its light inside, sea again after
-  const JOURNEYS = { neon: { kinds: ['otobüse', 'tabelaya'], dark: 0.95 }, shinkansen: { kinds: ['trene', 'kirişe'], dark: 0.8 }, torii: { kinds: ['çite', 'fenere'], dark: 0.95 }, bambu: { kinds: ['bambuya'], dark: 0.85 }, sushi: { kinds: ['bıçağa', 'wasabiye'], dark: 1.01 }, dotonbori: { kinds: ['kağıt fenere', 'köprü ayağına'], dark: 0.9 }, snowfest: { kinds: ['kardan adama', 'buz duvarına'], dark: 0.95 }, skijump: { kinds: ['bayrağa', 'çama'], dark: 1.01 }, canal: { kinds: ['kazığa', 'vaporettoya'], dark: 1.01 }, piazza: { kinds: ['kafe şemsiyesine', 'güvercinlere', 'bayrak direğine'], dark: 1.01 } };
+  const JOURNEYS = { neon: { kinds: ['otobüse', 'tabelaya'], dark: 0.95 }, shinkansen: { kinds: ['trene', 'kirişe'], dark: 0.8 }, torii: { kinds: ['çite', 'fenere'], dark: 0.95 }, bambu: { kinds: ['bambuya'], dark: 0.85 }, sushi: { kinds: ['bıçağa', 'wasabiye'], dark: 1.01 }, dotonbori: { kinds: ['kağıt fenere', 'köprü ayağına'], dark: 0.9 }, snowfest: { kinds: ['kardan adama', 'buz duvarına'], dark: 0.95 }, skijump: { kinds: ['bayrağa', 'çama'], dark: 1.01 }, canal: { kinds: ['kazığa', 'vaporettoya'], dark: 1.01 }, piazza: { kinds: ['kafe şemsiyesine', 'güvercinlere', 'bayrak direğine'], dark: 1.01 }, pizza: { kinds: ['çamaşıra', 'pizza fırınına'], dark: 0.95 }, limoni: { kinds: ['limon ağacına', 'çardak direğine'], dark: 1.01 } };
   for (const [kind, want] of Object.entries(JOURNEYS)) {
     if (process.env.KIND && process.env.KIND !== kind) continue;
     errs.length = 0;
@@ -205,6 +223,9 @@ const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2
     ok(!m.far.some(t => t.includes('İtalya') && t.includes('Yakında')) && m.far.some(t => t === 'İtalya'), 'map: Italy keeps its country name, no "coming soon" cloud');
     await g(() => __game.mapTap('venedik')); await page.waitForTimeout(150); // Venice is off screen from Japan: tap it as if panned there
     ok(!(await g(() => document.getElementById('mapGoal').textContent)).includes('🔒'), 'map: Venice is open after Sapporo');
+    ok(m.picks.includes('napoli'), 'map: Naples is on the map (Italy island)');
+    await g(() => __game.mapTap('napoli')); await page.waitForTimeout(150);
+    ok(!(await g(() => document.getElementById('mapGoal').textContent)).includes('🔒'), 'map: Naples is open after Venice');
     await g(() => { localStorage.removeItem('simit-martisi-route-mersin'); localStorage.removeItem('simit-martisi-route-tokyo'); localStorage.removeItem('simit-martisi-route-kyoto'); localStorage.removeItem('simit-martisi-route-osaka'); localStorage.removeItem('simit-martisi-city'); });
     await page.goto(`http://localhost:${PORT}/?q=0`); await ready(); await mapOpen();
     ok(await g(() => __game.mapView.tx < 3), 'map: opens on Turkey while Tokyo is locked');

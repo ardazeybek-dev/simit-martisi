@@ -21,7 +21,7 @@ const URL = `http://localhost:${PORT}/?q=0&net=1`; // net=1: online parts on (re
 const ROOT = path.join(__dirname, '..');
 const MENU = ['settingsBtn', 'shopBtn', 'wardrobeBtn', 'missionsBtn', 'dailyBtn', 'achBtn', 'boardBtn', 'upsBtn', 'modeBtn'];
 const CLOSE = { shopPanel: 'closeShop', roadPanel: 'closeRoad', missionsPanel: 'closeMissions', achPanel: 'closeAch', upPanel: 'closeUps', boardPanel: 'closeBoard', profilePanel: 'skipName', dailyPanel: 'closeWheel', dayRunPanel: 'closeDayRun', settings: 'closeSettings' };
-const CITIES = ['istanbul', 'izmir', 'antalya', 'mugla', 'canakkale', 'trabzon', 'samsun', 'rize', 'mersin', 'tokyo', 'kyoto', 'osaka', 'sapporo', 'venedik'];
+const CITIES = ['istanbul', 'izmir', 'antalya', 'mugla', 'canakkale', 'trabzon', 'samsun', 'rize', 'mersin', 'tokyo', 'kyoto', 'osaka', 'sapporo', 'venedik', 'napoli'];
 const FLY_MS = 20000;
 
 // a returning player: tutorial done, every city unlocked, no name yet
@@ -37,7 +37,7 @@ const SEED = {
   'simit-martisi-route-trabzon': '99',
   'simit-martisi-route-samsun': '99',
   'simit-martisi-route-rize': '99',
-  'simit-martisi-route-mersin': '99', 'simit-martisi-route-tokyo': '99', 'simit-martisi-route-kyoto': '99', 'simit-martisi-route-osaka': '99', 'simit-martisi-route-sapporo': '99',
+  'simit-martisi-route-mersin': '99', 'simit-martisi-route-tokyo': '99', 'simit-martisi-route-kyoto': '99', 'simit-martisi-route-osaka': '99', 'simit-martisi-route-sapporo': '99', 'simit-martisi-route-venedik': '99',
 };
 
 const up = () => new Promise(res => {

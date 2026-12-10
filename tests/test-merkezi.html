@@ -53,6 +53,14 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'İtalya · 10 Aralık', id: 'napoli', t: '🍕 Napoli açıldı (Venedik’i bitirince)', look: [
+      'Haritada Napoli: çizmenin ortasında, Venedik’in altında. Maket: tüten Vezüv, renkli evler, fıstık çamı.',
+      'Ufuk: parlak öğleden sonra, ortada iki tepeli Vezüv ve dumanı, okra kent, solda taş kale, sağda uzakta Capri.',
+      'Kül bulutu (~0,6 km): kıyıda tüten volkanik adacıklar, gri rüzgâr çizgileri, kül yana uçar, martı yana itilir.',
+      'Limon teknesi (~1,1 km): mavi mavnada limon sandığı; martı yaklaşınca limonlar şeridin üstüne sıçrar, değdiğin limon küçük bonus.',
+      'Pizzacılar sokağı (~1,45 km): dar taş sokak, okra binalar, simitli scooterlar, iplerde sarkan çamaşırlar, odun fırınları.',
+      'Limon bahçeleri (~3,25 km): teraslı yamaçlar, limon ağaçları, limon yüklü kamyonetler, çardak direkleri (aradan geç).'],
+    links: [['Harita (hepsi açık)', '/?hepsi&city=napoli'], ['Pizzacılar sokağı', '/?hepsi&city=napoli&zone=pizza'], ['Limon bahçeleri', '/?hepsi&city=napoli&zone=limoni'], ['Kül bulutu', '/?hepsi&city=napoli&kul'], ['Limon teknesi', '/?hepsi&city=napoli&limon'], ['Kilitli Napoli', '/?city=venedik']] },
   { g: 'İtalya · 10 Aralık', id: 'venedik', t: '🛶 Venedik açıldı (Sapporo’yu bitirince)', look: [
       'Haritada İtalya: Türkiye’nin batısında çizme biçimli ada, üstünde Venedik maketi (çan kulesi, saraylar, gondol). Uzaklaşınca “İtalya” yazmalı, “Yakında” yazmamalı.',
       'Ufuk: altın ikindi, arkada soluk karlı Alpler, kubbeli kilise, beş kubbeli bazilika, kırmızı çan kulesi, alçak pastel kent.',
