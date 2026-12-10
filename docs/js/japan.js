@@ -854,6 +854,239 @@ export function takoyakiGeo() {
   });
 }
 
+// ---------------- Sapporo: Kar festivali ----------------
+// Martı karlı bir parkın ortasındaki yürüyüş yolunda uçar. Yol x ±AVE_HW (çiğnenmiş kar), iki yanda kar yığınları, sokak lambaları, alçak kar çitleri;
+// yolun ardında dev kar heykelleri (snowSculptGeo, çağıran dizer). Üstü y=0, z 0..-len. Buz saydam değil: açık mavi tonlar (tek çizim)
+export const AVE_HW = 6.2;
+const SNOW = 0xf4f8fc, SNOW_S = 0xd6e2ee, SNOW_D = 0xb8c8da, ICE = 0xbfe6f6, ICE_D = 0x8cc8e4, ICE_L = 0xe6f7ff, LAMP = 0xffe2a0, COAL = 0x26262c;
+export function snowAveGeo(len = 160) {
+  len = Math.round(len);
+  return once('snowAve' + len, () => {
+    const k = new Kit(), zc = -len / 2, r = rng(len + 47);
+    k.add(new THREE.BoxGeometry(AVE_HW * 2, 0.1, len), 0xc6d2de, 0, -0.05, zc);                                         // çiğnenmiş yol
+    for (let z = -2; z > -len; z -= 1.6 + r() * 1.4) k.add(new THREE.BoxGeometry(0.34, 0.02, 0.5), 0xa8b6c6, (r() - 0.5) * AVE_HW * 1.6, 0.01, z, 0, r() - 0.5, 0); // ayak izleri
+    for (const s of [-1, 1]) {
+      k.add(new THREE.BoxGeometry(14, 1.2, len), SNOW, s * (AVE_HW + 7), 0.6, zc)                                        // kar yığını
+        .add(new THREE.BoxGeometry(1.4, 0.7, len), SNOW_S, s * (AVE_HW + 0.5), 0.35, zc);                               // yol kenarı küreme
+      for (let z = -3; z > -len; z -= 2.2) k.add(new THREE.BoxGeometry(0.18, 1.1, 0.18), 0x6a4a34, s * (AVE_HW + 1.4), 1.6, z); // alçak çit kazıkları
+      k.add(new THREE.BoxGeometry(0.1, 0.12, len), 0xd8352a, s * (AVE_HW + 1.4), 2.0, zc).add(new THREE.BoxGeometry(0.1, 0.12, len), 0xd8352a, s * (AVE_HW + 1.4), 1.5, zc);
+      for (let z = -8; z > -len; z -= 16) { // sokak lambası: koyu direk, sıcak ışıklı fener
+        const x = s * (AVE_HW + 3.2);
+        k.add(new THREE.CylinderGeometry(0.16, 0.22, 7, 6), 0x2e3440, x, 4.7, z).add(new THREE.BoxGeometry(0.8, 1.0, 0.8), 0x2e3440, x, 8.5, z)
+          .add(new THREE.BoxGeometry(0.62, 0.7, 0.62), LAMP, x, 8.45, z).add(new THREE.ConeGeometry(0.62, 0.5, 4), SNOW, x, 9.25, z, 0, Math.PI / 4, 0);
+      }
+      for (let z = -5; z > -len; z -= 5 + r() * 6) k.add(new THREE.SphereGeometry(0.8 + r() * 1.4, 8, 6), r() < 0.5 ? SNOW : SNOW_S, s * (AVE_HW + 4 + r() * 8), 1.1, z, 0, 0, 0, 1.4, 0.55, 1.2); // kar tümsekleri
+    }
+    return k.build();
+  });
+}
+// dev kar heykeli (yan süs, ~14-20 yüksek): v=0 kar kalesi, v=1 oturan kar ayısı, v=2 kar ejderi, v=3 buz kulesi. Ön yüzü +x (yola); sol yanda −x için döndürülür
+export function snowSculptGeo(v = 0) {
+  return once('snowSculpt' + v, () => {
+    const k = new Kit(), i = v % 4;
+    k.add(new THREE.BoxGeometry(16, 2.4, 16), SNOW_S, 0, 1.2, 0);                                                       // kaide
+    if (i === 0) {
+      k.add(new THREE.BoxGeometry(12, 9, 11), SNOW, 0, 6.9, 0);
+      for (const [x, z] of [[-5.5, -5], [5.5, -5], [-5.5, 5], [5.5, 5]]) k.add(new THREE.CylinderGeometry(1.8, 2, 13, 10), SNOW, x, 8.9, z).add(new THREE.ConeGeometry(2.3, 4, 10), ICE, x, 17.4, z);
+      for (let z = -4; z <= 4; z += 2) k.add(new THREE.BoxGeometry(1, 1.2, 1), SNOW, 6, 12, z);                          // mazgallar
+      k.add(new THREE.BoxGeometry(0.3, 4.6, 3), SNOW_D, 6.05, 4.7, 0);
+      k.add(new THREE.CylinderGeometry(2.4, 2.6, 6, 10), SNOW, 0, 14.4, 0).add(new THREE.ConeGeometry(3, 5, 10), ICE, 0, 19.9, 0);
+    } else if (i === 1) {
+      k.add(new THREE.SphereGeometry(5.4, 14, 10), SNOW, 0, 7.6, 0, 0, 0, 0, 1, 1.1, 1)                                   // gövde
+        .add(new THREE.SphereGeometry(3.4, 12, 9), SNOW, 1.6, 14.6, 0).add(new THREE.SphereGeometry(1.2, 8, 6), SNOW, 1.6, 17.6, -2.2).add(new THREE.SphereGeometry(1.2, 8, 6), SNOW, 1.6, 17.6, 2.2)
+        .add(new THREE.SphereGeometry(1.5, 8, 6), SNOW_S, 4.6, 13.9, 0, 0, 0, 0, 1, 0.8, 1).add(new THREE.SphereGeometry(0.42, 6, 5), COAL, 5.9, 14.2, 0)
+        .add(new THREE.SphereGeometry(0.34, 6, 5), COAL, 4.4, 15.6, -1.2).add(new THREE.SphereGeometry(0.34, 6, 5), COAL, 4.4, 15.6, 1.2);
+      for (const z of [-3, 3]) k.add(new THREE.SphereGeometry(2, 10, 8), SNOW, 3.4, 3.6, z, 0, 0, 0, 1.4, 0.9, 1).add(new THREE.SphereGeometry(1.6, 10, 8), SNOW, 2.8, 9.4, z * 1.35);
+    } else if (i === 2) {
+      const pts = [V(-6, 3.4, -5), V(-3, 6, -2), V(0, 4.6, 1), V(3, 7, 3), V(4.6, 11, 1.6)];
+      for (let j = 0; j < pts.length - 1; j++) k.add(stick(pts[j], pts[j + 1], 2.1 - j * 0.15, 8), SNOW).add(new THREE.SphereGeometry(2.1 - j * 0.15, 8, 6), SNOW, pts[j].x, pts[j].y, pts[j].z);
+      k.add(new THREE.BoxGeometry(4.6, 2.6, 3), SNOW, 6.2, 12.2, 1.6, 0, 0, -0.2).add(new THREE.ConeGeometry(0.5, 3, 6), ICE, 4.4, 14.2, 0.6, 0.3, 0, 0.3).add(new THREE.ConeGeometry(0.5, 3, 6), ICE, 4.4, 14.2, 2.6, -0.3, 0, 0.3)
+        .add(new THREE.SphereGeometry(0.4, 6, 5), COAL, 7.4, 13, 0.6).add(new THREE.SphereGeometry(0.4, 6, 5), COAL, 7.4, 13, 2.6);
+      for (let j = 0; j < 6; j++) k.add(new THREE.ConeGeometry(0.8, 2, 4), ICE, -4 + j * 1.6, 7.6 + Math.sin(j) * 1.2, -1 + j * 0.8);  // sırt dikenleri
+    } else {
+      for (let j = 0; j < 4; j++) { const w = 7 - j * 1.5; k.add(new THREE.BoxGeometry(w, 4, w), (f) => (f % 3 ? ICE : ICE_D), 0, 4.4 + j * 4, 0, 0, j * 0.4, 0); }
+      k.add(new THREE.ConeGeometry(1.6, 5, 6), ICE_L, 0, 20.4, 0);
+    }
+    return k.build();
+  });
+}
+// kardan adam (engel): yarıçap SNOWMAN.r, tepe SNOWMAN.h. Kömür gözler, havuç burun, atkı (v renk), kova şapka, dal kollar. Yüzü +z (gelen martıya)
+export const SNOWMAN = { r: 1.35, h: 5.4 };
+export function snowmanGeo(v = 0) {
+  return once('snowman' + v, () => {
+    const k = new Kit(), sc = [0xd8352a, 0x2a6ab8, 0x3a9a4a][v % 3];
+    k.add(new THREE.SphereGeometry(1.35, 12, 9), SNOW, 0, 1.2, 0).add(new THREE.SphereGeometry(1.0, 12, 9), SNOW, 0, 2.9, 0).add(new THREE.SphereGeometry(0.72, 10, 8), SNOW, 0, 4.2, 0)
+      .add(new THREE.TorusGeometry(0.78, 0.2, 6, 14), sc, 0, 3.6, 0, Math.PI / 2).add(new THREE.BoxGeometry(0.34, 0.9, 0.12), sc, 0.4, 3.1, 0.8, 0, 0, 0.15)
+      .add(new THREE.ConeGeometry(0.13, 0.8, 6), 0xf08a2a, 0, 4.2, 1.05, Math.PI / 2)
+      .add(new THREE.SphereGeometry(0.1, 5, 4), COAL, -0.26, 4.42, 0.62).add(new THREE.SphereGeometry(0.1, 5, 4), COAL, 0.26, 4.42, 0.62)
+      .add(new THREE.CylinderGeometry(0.52, 0.62, 0.7, 10), v === 1 ? 0x2a2c34 : 0x8a4a2a, 0, 5.05, 0, -0.15);              // kova şapka
+    for (const y of [2.6, 3.0, 3.3]) k.add(new THREE.SphereGeometry(0.1, 5, 4), COAL, 0, y, 0.98 - (y - 2.6) * 0.1);
+    for (const s of [-1, 1]) k.add(stick(V(s * 0.9, 3.1, 0), V(s * 2.1, 3.9, 0.2), 0.07, 4), 0x5a3a24).add(stick(V(s * 1.8, 3.7, 0.1), V(s * 2.0, 4.3, 0.1), 0.05, 4), 0x5a3a24);
+    return k.build();
+  });
+}
+// kızak: ahşap kızak, üstünde sıkı giyinmiş iki çocuk, önde ipi çeken yetişkin. Burun −z, tepe SLED_TOP
+export const SLED = { len: 4.2, w: 1.7 }, SLED_TOP = 2.6;
+const COATS = [0xd8352a, 0x2a6ab8, 0xf2b81a, 0x3a9a4a, 0x8a4ab8];
+const bundled = (k, x, y, z, c, hat) => k.add(new THREE.CylinderGeometry(0.42, 0.5, 1.1, 8), c, x, y + 0.55, z).add(new THREE.SphereGeometry(0.3, 8, 6), 0xf0c8a4, x, y + 1.35, z)
+  .add(new THREE.SphereGeometry(0.33, 8, 6), hat, x, y + 1.5, z + 0.05, 0, 0, 0, 1, 0.8, 1).add(new THREE.SphereGeometry(0.13, 6, 4), SNOW, x, y + 1.82, z);
+export function sledGeo(v = 0) {
+  return once('sled' + v, () => {
+    const k = new Kit(), r = rng(v * 13 + 3), { len: L, w: W } = SLED;
+    for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(0.12, 0.12, L), 0xa8acb4, s * (W / 2 - 0.1), 0.06, 0).add(new THREE.BoxGeometry(0.12, 0.5, 0.12), 0xa8acb4, s * (W / 2 - 0.1), 0.3, -L / 2 + 0.1, -0.6);
+    k.add(new THREE.BoxGeometry(W, 0.14, L - 0.6), 0xb07a46, 0, 0.42, 0.2);                                             // tahta oturak
+    bundled(k, 0, 0.5, 0.9, COATS[Math.floor(r() * 5)], COATS[Math.floor(r() * 5)]);
+    bundled(k, 0, 0.5, -0.4, COATS[Math.floor(r() * 5)], COATS[Math.floor(r() * 5)]);
+    const ax = 0, az = -L / 2 - 1.6, c = COATS[Math.floor(r() * 5)];                                                    // ipi çeken yetişkin
+    k.add(new THREE.BoxGeometry(0.7, 1.4, 0.5), c, ax, 1.5, az).add(new THREE.SphereGeometry(0.32, 8, 6), 0xf0c8a4, ax, 2.45, az).add(new THREE.SphereGeometry(0.34, 8, 6), COAL, ax, 2.58, az + 0.04, 0, 0, 0, 1, 0.7, 1)
+      .add(new THREE.BoxGeometry(0.24, 0.8, 0.26), 0x2a2c34, ax - 0.2, 0.4, az).add(new THREE.BoxGeometry(0.24, 0.8, 0.26), 0x2a2c34, ax + 0.2, 0.4, az)
+      .add(stick(V(ax + 0.3, 1.5, az + 0.2), V(0, 0.45, -L / 2 + 0.1), 0.03, 4), 0xe8e0c8);
+    return k.build();
+  });
+}
+// buz duvarı: x 0..w (0,5'lik genişlikler), yükseklik ICE_WALL_H, kalınlık 1. Buz blokları, açık kenarlı derzler
+export const ICE_WALL_H = 6.2;
+export function iceWallGeo(w = 4) {
+  w = Math.round(w * 2) / 2;
+  return once('iceWall' + w, () => {
+    const k = new Kit(), r = rng(Math.round(w * 10) + 9), rows = 5, bh = ICE_WALL_H / rows;
+    for (let j = 0; j < rows; j++) {
+      let x = j % 2 ? -0.5 : 0;
+      while (x < w) { const bw = Math.min(1.4 + r() * 0.6, w - Math.max(0, x)), x0 = Math.max(0, x); if (bw > 0.1) k.add(new THREE.BoxGeometry(bw - 0.06, bh - 0.06, 1), r() < 0.5 ? ICE : (r() < 0.5 ? ICE_D : ICE_L), x0 + bw / 2, bh * (j + 0.5), 0); x = x0 + bw; }
+    }
+    k.add(new THREE.BoxGeometry(w + 0.1, 0.3, 1.2), SNOW, w / 2, ICE_WALL_H + 0.15, 0);                                  // tepede kar
+    for (let x = 0.4; x < w; x += 0.7 + r() * 0.5) k.add(new THREE.ConeGeometry(0.12, 0.5 + r() * 0.5, 5), ICE_L, x, ICE_WALL_H - 0.3, 0.55, Math.PI); // buz sarkıtları
+    return k.build();
+  });
+}
+// kar kapısı (yolculuğun girişi ve çıkışı): iki buz sütun, üstte kar kemeri (alt kenarı kameranın üstünde), sarkıtlar, sıcak fenerler
+export function snowGateGeo() {
+  return once('snowGate', () => {
+    const k = new Kit(), X = 9.6, H = 14.5;
+    for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(2.2, H, 2.2), (f) => (f % 3 ? ICE : ICE_D), s * X, H / 2, 0).add(new THREE.ConeGeometry(1.7, 3, 4), SNOW, s * X, H + 1.6, 0, 0, Math.PI / 4, 0)
+      .add(new THREE.BoxGeometry(0.9, 1.2, 0.9), LAMP, s * (X - 1.5), 8.5, 1.2);
+    k.add(new THREE.BoxGeometry(X * 2 + 2, 2.2, 2.4), SNOW, 0, H, 0).add(new THREE.BoxGeometry(X * 2 + 2.6, 0.5, 2.8), SNOW_S, 0, H - 1.2, 0);
+    for (let x = -X + 1; x < X; x += 0.9) k.add(new THREE.ConeGeometry(0.2, 0.8 + ((x * 7) % 1 + 1) * 0.4, 5), ICE_L, x, H - 1.9, 0.9, Math.PI);
+    k.add(new THREE.OctahedronGeometry(1.2, 0), ICE_L, 0, H + 2.2, 0);                                                    // tepede buz kristali
+    return k.build();
+  });
+}
+
+// ---------------- Sapporo: Kayak atlama ----------------
+// İniş pisti: geniş karlı yamaç, ortada pist x ±PISTE_HW (mavi oluk çizgileri, kırmızı mesafe çizgileri), iki yanda mavi seyirci panoları, ardında karlı çam ormanı.
+// Üstü y=0 (zemin düz: oyun hep aynı yükseklikte). Rampa yolculuğun başında ayrı süs (jumpRampGeo)
+export const PISTE_HW = 7.5;
+export function skiHillGeo(len = 160) {
+  len = Math.round(len);
+  return once('skiHill' + len, () => {
+    const k = new Kit(), zc = -len / 2, r = rng(len + 59);
+    k.add(new THREE.BoxGeometry(PISTE_HW * 2, 0.1, len), 0xeef4fa, 0, -0.05, zc);
+    for (const x of [-4.4, -1.5, 1.5, 4.4]) k.add(new THREE.BoxGeometry(0.16, 0.02, len), 0xa8c4de, x, 0.01, zc);          // oluklar
+    for (let z = -10; z > -len; z -= 20) k.add(new THREE.BoxGeometry(PISTE_HW * 2, 0.02, 0.3), z % 40 ? 0x3a7ad8 : 0xd8352a, 0, 0.02, z); // mesafe çizgileri
+    for (const s of [-1, 1]) {
+      k.add(new THREE.BoxGeometry(30, 1.0, len), SNOW, s * (PISTE_HW + 15), 0.5, zc)
+        .add(new THREE.BoxGeometry(0.2, 1.2, len), 0x2a5aa8, s * (PISTE_HW + 0.3), 0.6, zc).add(new THREE.BoxGeometry(0.24, 0.16, len), 0xf4f8fc, s * (PISTE_HW + 0.3), 1.25, zc); // seyirci panosu
+      for (let z = -2; z > -len; z -= 1.5 + r() * 2) k.add(new THREE.CylinderGeometry(0.24, 0.3, 1.2, 6), COATS[Math.floor(r() * 5)], s * (PISTE_HW + 1.4 + r() * 2.6), 1.6, z).add(new THREE.SphereGeometry(0.22, 6, 5), 0xf0c8a4, s * (PISTE_HW + 1.4 + r() * 0.1), 2.35, z); // seyirciler
+      for (let z = -4; z > -len; z -= 3.5 + r() * 3) { // karlı çamlar
+        const x = s * (PISTE_HW + 7 + r() * 20), h = 6 + r() * 6;
+        k.add(new THREE.CylinderGeometry(0.3, 0.4, 1.6, 5), 0x4a3426, x, 1.8, z).add(new THREE.ConeGeometry(h * 0.3, h, 7), 0x2f5a3e, x, 2.4 + h / 2, z).add(new THREE.ConeGeometry(h * 0.2, h * 0.45, 7), SNOW, x, 2.4 + h * 0.8, z);
+      }
+    }
+    return k.build();
+  });
+}
+// atlama rampası (girişte, solda büyük süs): yüksek iniş kulesi, −z'ye inen rampa (kar ve iz kanalları), kalkış masası, ardından iniş yamacı;
+// orijin kalkış masasının ucu, rampa +z'ye ve yukarı uzanır. Yanında hakem kulesi
+export function jumpRampGeo() {
+  return once('jumpRamp', () => {
+    const k = new Kit(), top = V(0, 46, 70), lip = V(0, 9, 0), dz = top.z - lip.z, dy = top.y - lip.y, L = Math.hypot(dz, dy), a = Math.atan2(dy, dz);
+    k.add(new THREE.BoxGeometry(6, 1.2, L), SNOW, 0, (top.y + lip.y) / 2, (top.z + lip.z) / 2, -a)                          // rampa yüzü (+z ucu yukarıda)
+      .add(new THREE.BoxGeometry(6.6, 0.8, L), 0x8a96a8, 0, (top.y + lip.y) / 2 - 1, (top.z + lip.z) / 2, -a);
+    for (const x of [-1.1, 1.1]) k.add(new THREE.BoxGeometry(0.3, 0.1, L), 0x9ab8d8, x, (top.y + lip.y) / 2 + 0.62, (top.z + lip.z) / 2, -a);
+    for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(0.2, 1.2, L), 0xd8352a, s * 3.1, (top.y + lip.y) / 2 + 1, (top.z + lip.z) / 2, -a);
+    for (let u = 0.15; u < 1; u += 0.2) { const y = lip.y + dy * u, z = lip.z + dz * u; k.add(new THREE.BoxGeometry(5, y, 1.6), 0x6a7484, 0, y / 2, z); } // ayaklar
+    k.add(new THREE.BoxGeometry(9, 12, 9), 0x7a8496, 0, top.y + 4, top.z + 3).add(new THREE.BoxGeometry(10, 1.6, 10), 0xd8352a, 0, top.y + 10.6, top.z + 3) // başlangıç kulesi
+      .add(new THREE.BoxGeometry(8, 3, 0.2), 0x2a3a4e, 0, top.y + 6, top.z - 1.5);
+    k.add(new THREE.BoxGeometry(6, 1.2, 6), SNOW, 0, lip.y - 0.6, -3, -0.2);                                                // kalkış masası
+    const hy = lip.y - 2, ly = 0.5, hz = -6, lz = -120; // iniş yamacı: kalkışın altından aşağı
+    k.add(new THREE.BoxGeometry(26, 2, Math.hypot(hy - ly, hz - lz)), SNOW, 0, (hy + ly) / 2 - 1, (hz + lz) / 2, -Math.atan2(hy - ly, hz - lz));
+    k.add(new THREE.BoxGeometry(4, 18, 4), 0x9aa4b4, 16, 9, -40).add(new THREE.BoxGeometry(7, 4, 6), 0x2a3a4e, 16, 20, -40).add(new THREE.BoxGeometry(8, 0.8, 7), 0xd8352a, 16, 22.4, -40); // hakem kulesi
+    return k.build();
+  });
+}
+// uçan kayakçı (V duruşu, öne eğik): burun −z, orijin kayakların altı, tepe JUMPER_TOP. v: tulum rengi
+export const JUMPER_TOP = 1.5;
+export function jumperGeo(v = 0) {
+  return once('jumper' + v, () => {
+    const k = new Kit(), c = COATS[v % 5], c2 = mixHex(c, 0xffffff, 0.45);
+    for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(0.16, 0.06, 2.9), (f) => (f % 2 ? 0xf2f2f2 : c), s * 0.32, 0.1, -0.6, 0, s * 0.22, 0); // V açık kayaklar
+    k.add(new THREE.BoxGeometry(0.5, 0.36, 1.7), c, 0, 0.55, -0.1, -0.35).add(new THREE.BoxGeometry(0.52, 0.12, 1.2), c2, 0, 0.74, -0.2, -0.35) // gövde öne eğik
+      .add(new THREE.SphereGeometry(0.26, 8, 6), c, 0, 1.1, -1.05).add(new THREE.BoxGeometry(0.36, 0.14, 0.12), 0x2a2c34, 0, 1.1, -1.3); // kask, gözlük
+    for (const s of [-1, 1]) k.add(stick(V(s * 0.22, 0.6, 0.5), V(s * 0.3, 0.2, 0.9), 0.1, 4), c).add(stick(V(s * 0.24, 0.62, -0.6), V(s * 0.36, 0.44, 0.5), 0.07, 4), c); // bacaklar, yanda kollar
+    return k.build();
+  });
+}
+// slalom bayrağı (engel): ince direk, tepede bayrak (v=0 kırmızı, v=1 mavi). Yarıçap FLAG_POLE.r, tepe FLAG_POLE.h
+export const FLAG_POLE = { r: 0.35, h: 7.4 };
+export function flagPoleGeo(v = 0) {
+  return once('flagPole' + v, () => {
+    const k = new Kit(), c = v ? 0x2a6ab8 : 0xd8352a;
+    k.add(new THREE.CylinderGeometry(0.11, 0.13, FLAG_POLE.h, 6), (f, y) => (Math.floor((y + 4) / 0.8) % 2 ? c : 0xf4f4f4), 0, FLAG_POLE.h / 2, 0)
+      .add(new THREE.BoxGeometry(0.08, 1.8, 1.6), c, 0, FLAG_POLE.h - 1.1, -0.85).add(new THREE.BoxGeometry(0.1, 0.4, 1.6), 0xf4f4f4, 0, FLAG_POLE.h - 1.3, -0.85)
+      .add(new THREE.CylinderGeometry(0.5, 0.5, 0.2, 8), SNOW_S, 0, 0.1, 0);
+    return k.build();
+  });
+}
+// pistte karlı çam (engel): yarıçap PINE.r, tepe PINE.h. v: biçim
+export const PINE = { r: 1.3, h: 9.5 };
+export function snowPineGeo(v = 0) {
+  return once('snowPine' + v, () => {
+    const k = new Kit(), r = rng(v * 7 + 21), n = 3 + (v % 2);
+    k.add(new THREE.CylinderGeometry(0.28, 0.36, 1.8, 6), 0x4a3426, 0, 0.9, 0).add(new THREE.SphereGeometry(1.4, 8, 5), SNOW, 0, 0.1, 0, 0, 0, 0, 1, 0.4, 1);
+    for (let j = 0; j < n; j++) {
+      const y = 1.6 + j * (7.6 / n), rr = 2.3 - j * (1.7 / n), h = 3.6 - j * 0.4;
+      k.add(new THREE.ConeGeometry(rr, h, 8), 0x2a5238, 0, y + h / 2, 0, 0, r(), 0).add(new THREE.ConeGeometry(rr * 0.82, h * 0.35, 8), SNOW, 0, y + h * 0.78, 0, 0, r(), 0);
+    }
+    k.add(new THREE.ConeGeometry(0.4, 1.1, 6), SNOW, 0, PINE.h - 0.5, 0);
+    return k.build();
+  });
+}
+
+// ---------------- Sapporo: buz heykeli (kısa parça) ----------------
+// Truva kalıbı (main.js spawnHorse, city.buz): yüzen buz kütlesinin üstünde dev buz sarayı kapısı. Dört sütun şeritte engel (ICE_LEGS, yarıçap TRUVA_LEG_R kutusu),
+// kemer ve saray martının ve kameranın çok üstünde (ICE_BY). Sütunlar açık mavi, katmanlı; tepede kuleler, sarkıtlar, kar kuşu
+export const ICE_LEGS = [[3.0, 1.3], [3.0, -1.3], [-3.0, 1.3], [-3.0, -1.3]], ICE_BY = 13.4;
+export function iceArchGeo() {
+  return once('iceArch', () => {
+    const k = new Kit(), by = ICE_BY;
+    k.add(new THREE.CylinderGeometry(7.4, 8, 1.6, 9), (f) => (f % 2 ? SNOW : SNOW_S), 0, 0.2, 0, 0, 0.3, 0, 1, 1, 0.75);     // yüzen buz kütlesi
+    for (const [lx, lz] of ICE_LEGS) {
+      k.add(new THREE.CylinderGeometry(0.62, 0.72, by - 0.8, 8), (f, y) => (Math.floor(y / 1.6) % 2 ? ICE : ICE_L), lx, 0.8 + (by - 0.8) / 2, lz)
+        .add(new THREE.BoxGeometry(1.7, 0.7, 1.7), ICE_D, lx, 1.2, lz).add(new THREE.BoxGeometry(1.7, 0.7, 1.7), ICE_D, lx, by - 0.3, lz);
+    }
+    k.add(new THREE.BoxGeometry(9.4, 2.2, 4.4), ICE, 0, by + 1.1, 0).add(new THREE.BoxGeometry(6.4, 0.6, 4.6), ICE_L, 0, by - 0.1, 0); // kemer
+    for (let x = -4.2; x <= 4.3; x += 0.7) k.add(new THREE.ConeGeometry(0.16, 0.7 + Math.abs(Math.sin(x * 3)) * 0.8, 5), ICE_L, x, by - 0.4, 2.25, Math.PI); // sarkıtlar
+    k.add(new THREE.BoxGeometry(7, 3.4, 3.6), (f) => (f % 3 ? ICE : ICE_D), 0, by + 3.9, 0);                                  // saray gövdesi
+    for (const s of [-1, 1]) k.add(new THREE.CylinderGeometry(1.1, 1.2, 6, 8), ICE, s * 3.9, by + 4.2, 0).add(new THREE.ConeGeometry(1.4, 3, 8), ICE_L, s * 3.9, by + 8.7, 0);
+    k.add(new THREE.CylinderGeometry(1.5, 1.6, 5, 8), ICE, 0, by + 8, 0).add(new THREE.ConeGeometry(1.9, 3.6, 8), ICE_L, 0, by + 12.3, 0)
+      .add(new THREE.OctahedronGeometry(0.8, 0), 0xffffff, 0, by + 14.6, 0);
+    for (let x = -3; x <= 3.1; x += 1.5) k.add(new THREE.BoxGeometry(0.7, 1.4, 0.12), ICE_D, x, by + 4, 1.85);                // buz pencereler
+    return k.build();
+  });
+}
+// kar fırtınası kıyısı (kısa parça, kiraz rüzgârı kalıbı): karlı kayalık adacıkta iki-üç çam
+export function snowIsletGeo(v = 0) {
+  return once('snowIslet' + v, () => {
+    const k = new Kit(), r = rng(v * 11 + 4);
+    k.add(new THREE.CylinderGeometry(3.4, 4.2, 1.4, 8), 0x6a6e78, 0, 0.2, 0).add(new THREE.CylinderGeometry(3.3, 3.5, 0.5, 8), SNOW, 0, 1.1, 0).add(new THREE.DodecahedronGeometry(1.4, 0), SNOW_S, 2.2, 1, 1.2);
+    for (let j = 0; j < 2 + v % 2; j++) {
+      const x = (r() - 0.5) * 3.4, z = (r() - 0.5) * 3, h = 5 + r() * 3;
+      k.add(new THREE.CylinderGeometry(0.2, 0.3, 1.2, 5), 0x4a3426, x, 1.8, z).add(new THREE.ConeGeometry(h * 0.28, h, 7), 0x2a5238, x, 2.3 + h / 2, z).add(new THREE.ConeGeometry(h * 0.19, h * 0.42, 7), SNOW, x, 2.3 + h * 0.8, z);
+    }
+    return k.build();
+  });
+}
+
 // önceden kurulacak çeşitler (main.js preBuild): Tokyo seçilince boşta birer birer
 const tokyoJobs = () => [
   ...TAXI_COLS.map((_, i) => () => taxiGeo(i)), () => busGeo(),
@@ -884,6 +1117,18 @@ const osakaWarm = (vcMat) => [
   beltGeo(160), ...[0, 1, 2, 3].map(plateGeo), knifeGeo(6), wasabiGeo(0), wasabiGeo(1), norenGeo(), canalGeo(160), cruiseGeo(false), cruiseGeo(true), ...[0, 1, 2].map(chochinGeo), wireGeo(),
   ...[0, 1, 2].map(canalBridgeGeo), crowdGeo(16), ...[0, 1, 2, 3, 4, 5].map(neonBlockGeo), crabGeo(), crabClawGeo(), takoBoatGeo(), takoyakiGeo(),
 ].map(g => new THREE.Mesh(g, vcMat)).concat([0, 1, 2, 3, 4, 5].map(s => new THREE.Mesh(neonSignGeo(s), neonMat)));
+// Sapporo: kar festivali, kayak atlama, buz heykeli, kar fırtınası kıyısı
+const sapporoJobs = () => [
+  () => snowAveGeo(160), ...[0, 1, 2, 3].map(v => () => snowSculptGeo(v)), ...[0, 1, 2].map(v => () => snowmanGeo(v)), ...[0, 1, 2].map(v => () => sledGeo(v)),
+  ...[1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7].map(w => () => iceWallGeo(w)), () => snowGateGeo(),
+  () => skiHillGeo(160), () => jumpRampGeo(), ...[0, 1, 2, 3, 4].map(v => () => jumperGeo(v)), () => flagPoleGeo(0), () => flagPoleGeo(1), ...[0, 1, 2].map(v => () => snowPineGeo(v)),
+  () => iceArchGeo(), () => snowIsletGeo(0), () => snowIsletGeo(1),
+];
+const sapporoWarm = (vcMat) => [
+  snowAveGeo(160), ...[0, 1, 2, 3].map(snowSculptGeo), ...[0, 1, 2].map(snowmanGeo), ...[0, 1, 2].map(sledGeo), iceWallGeo(3), iceWallGeo(5), snowGateGeo(),
+  skiHillGeo(160), jumpRampGeo(), ...[0, 1, 2, 3, 4].map(jumperGeo), flagPoleGeo(0), flagPoleGeo(1), ...[0, 1, 2].map(snowPineGeo), iceArchGeo(), snowIsletGeo(0), snowIsletGeo(1),
+].map(g => new THREE.Mesh(g, vcMat));
 // şehre göre: yalnız o şehrin maketleri kurulur ve ısıtılır
-export const japanJobs = (id) => (id === 'osaka' ? osakaJobs() : id === 'kyoto' ? kyotoJobs() : tokyoJobs());
-export const japanWarm = (vcMat, id) => (id === 'osaka' ? osakaWarm(vcMat) : id === 'kyoto' ? kyotoWarm(vcMat) : tokyoWarm(vcMat));
+const JOBS = { tokyo: tokyoJobs, kyoto: kyotoJobs, osaka: osakaJobs, sapporo: sapporoJobs }, WARM = { tokyo: tokyoWarm, kyoto: kyotoWarm, osaka: osakaWarm, sapporo: sapporoWarm };
+export const japanJobs = (id) => (JOBS[id] || tokyoJobs)();
+export const japanWarm = (vcMat, id) => (WARM[id] || tokyoWarm)(vcMat);
