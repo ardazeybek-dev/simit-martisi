@@ -1044,7 +1044,7 @@ export function snowPineGeo(v = 0) {
     const k = new Kit(), r = rng(v * 7 + 21), n = 3 + (v % 2);
     k.add(new THREE.CylinderGeometry(0.28, 0.36, 1.8, 6), 0x4a3426, 0, 0.9, 0).add(new THREE.SphereGeometry(1.4, 8, 5), SNOW, 0, 0.1, 0, 0, 0, 0, 1, 0.4, 1);
     for (let j = 0; j < n; j++) {
-      const y = 1.6 + j * (7.6 / n), rr = 2.3 - j * (1.7 / n), h = 3.6 - j * 0.4;
+      const y = 1.6 + j * (7.6 / n), rr = 1.5 - j * (0.8 / n), h = 3.6 - j * 0.4; // dallar çarpma kutusu kadar (eskiden 2,3: boşluk varken kapalı görünüyordu)
       k.add(new THREE.ConeGeometry(rr, h, 8), 0x2a5238, 0, y + h / 2, 0, 0, r(), 0).add(new THREE.ConeGeometry(rr * 0.82, h * 0.35, 8), SNOW, 0, y + h * 0.78, 0, 0, r(), 0);
     }
     k.add(new THREE.ConeGeometry(0.4, 1.1, 6), SNOW, 0, PINE.h - 0.5, 0);
