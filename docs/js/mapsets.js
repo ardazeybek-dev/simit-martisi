@@ -291,6 +291,14 @@ export const DIORAMA = {
     k.add(box(1.4, 0.6, 7), 0x16171c, 2, 1.5, 6.5).add(box(0.7, 1.6, 0.5), 0xc8352e, 2, 2.6, 8.6).add(new THREE.SphereGeometry(0.35, 8, 6), 0xf0c8a4, 2, 3.7, 8.6); // gondol ve gondolcu
     return { g: plain([mesh(k.build())]), h: 2.3 };
   },
+  napoli() { // tüten Vezüv, eteğinde renkli evler ve fıstık çamı, önde körfez
+    const k = new Kit();
+    k.add(cyl(13, 13.4, 1, 28), 0x8aaa5a, 0, 0.5, 0).add(box(26, 0.3, 6), 0x2f8ac0, 0, 1.05, 7);
+    k.add(new THREE.ConeGeometry(9, 14, 10), 0x6a5a50, -1, 8, -4).add(cyl(2.6, 2.6, 0.4, 10), 0x3a3230, -1, 15.1, -4).add(new THREE.SphereGeometry(2.4, 8, 6), 0xd8d0c8, -0.4, 17.4, -4.4).add(new THREE.SphereGeometry(1.8, 8, 6), 0xe8e0d8, 0.8, 19.6, -4.8);
+    for (const [x, c, h] of [[-6, 0xe0a050, 4], [-2.4, 0xd8704a, 5], [1.4, 0xf0d098, 4.4], [5, 0xe8c070, 3.6]]) k.add(box(3.2, h, 3.2), c, x, 1 + h / 2, 3.4).add(box(3.4, 0.4, 3.4), 0xf2ece0, x, 1.2 + h, 3.4);
+    k.add(cyl(0.3, 0.4, 5, 6), 0x6a4a30, 8.5, 3.5, 1).add(new THREE.SphereGeometry(3, 8, 5), 0x3a6a32, 8.5, 6.6, 1, 0, 0, 0, 1.2, 0.45, 1.2); // fıstık çamı
+    return { g: plain([mesh(k.build())]), h: 2.4 };
+  },
 };
 
 // ada süsü: ağaçlar, karlı tepeler (hepsi tek gövde). avoid: [x, z, r] şehir yerleri

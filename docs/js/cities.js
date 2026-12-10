@@ -113,6 +113,13 @@ export const CITIES = [
       ['Burano', 3000, "Burano'ya", 170], ['Torcello', 4100, "Torcello'ya", 205], ['Punta Sabbioni', 5300, "Punta Sabbioni'ye", 260], ['Jesolo', 6600, "Jesolo'ya", 315],
       ['Eraclea', 8000, "Eraclea'ya", 380], ['Caorle', 9500, "Caorle'ye", 465], ['Bibione', 11900, "Bibione'ye", 580], ['Trieste', 17200, "Trieste'ye", 2600]],
   },
+  {
+    id: 'napoli', country: 'it', name: 'Napoli', mult: 2.4, hard: 5.1, hunger: 3.8, rivK: 0.4, wx: [1.3, 0.5, 0.5, 0], opened: 'Tebrikler! Napoli açıldı!', routeKey: 'simit-martisi-route-napoli', bait: 'simit', kul: true, limon: true, end: "Napoli Körfezi'ni baştan sona uçtun!", after: "Venedik'i bitirince açılır",
+    zones: [{ kind: 'pizza', m: 1450, len: 620 }, { kind: 'limoni', m: 3250, len: 720 }],
+    stops: [['Beverello', 0, "Beverello'ya", 0], ['Mergellina', 600, "Mergellina'ya", 95], ['Posillipo', 1300, "Posillipo'ya", 120], ['Nisida', 2100, "Nisida'ya", 145],
+      ['Pozzuoli', 3000, "Pozzuoli'ye", 175], ['Procida', 4100, "Procida'ya", 210], ['Ischia', 5300, "Ischia'ya", 265], ['Capri', 6600, "Capri'ye", 320],
+      ['Sorrento', 8000, "Sorrento'ya", 385], ['Positano', 9500, "Positano'ya", 470], ['Amalfi', 11900, "Amalfi'ye", 590], ['Salerno', 17500, "Salerno'ya", 2700]],
+  },
 ];
 export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];
 // Japonya iskelelerinin Japonca adı: tabelada büyük yazılır, altında Latin harfli adı (9 Aralık, Arda: Japonya'da olduğumuz belli olsun)
