@@ -3141,12 +3141,12 @@ const ZONE_KINDS = {
 // uçurum köyü parçaları
 const TREN_K = 0.21; // trenin yana kayması: martının her birimine karşılık
 const borgoSegs = {
-  treno(u, z0, len) { // tren sokağı enine keser: vagonlar duvar, açık vagon boşluk; martı vardığında boşluk xa'da. Simitler önceden xa'yı gösterir, biri vagonla gelir
+  treno(u, z0, len) { // tren sokağı enine keser: vagonlar duvar, açık vagon boşluk; martı vardığında boşluk bir yanda (xa): ortada duran vagona çarpar. Simitler önceden xa'yı gösterir, biri vagonla gelir
     let dir = pick([-1, 1]);
     for (let z = z0 - 40; z > z0 - len + 12; z -= 58, dir = -dir) {
       const g = new THREE.Group(); g.position.set(0, BORGO_Y, z); u.obj.add(g);
       const cr = new THREE.Mesh(crossingGeo(), vcMat); cr.castShadow = cr.receiveShadow = true; g.add(cr);
-      const xa = rand(-1.7, 1.7), cars = [[0, flatcarGeo()]];
+      const xa = pick([-1, 1]) * rand(2.2, 2.9), cars = [[0, flatcarGeo()]];
       for (let i = 0; i < 3; i++) for (const s of [-1, 1]) cars.push([s * (TRENO.gap + TRENO.wag / 2 + i * TRENO.step), trenoGeo(i === 2 && s === dir ? 1 : 0)]);
       for (const c of cars) { c.m = new THREE.Mesh(c[1], vcMat); c.m.castShadow = true; if (dir < 0) c.m.rotation.y = Math.PI; g.add(c.m); }
       const s = addSimit(xa, FLY_Y, z, !!goldRoll(0.2)); let horn = false;
