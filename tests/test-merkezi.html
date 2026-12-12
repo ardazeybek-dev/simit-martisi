@@ -53,6 +53,13 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'Fransa · 12 Aralık', id: 'saintmichel', t: '🏰 Saint-Michel açıldı (Paris’i bitirince)', look: [
+      'Ufukta surlu manastır adası, solda beyaz yarlar, sağda liman ve fener.',
+      'Gelgit kumsalı: atlılar arkadan gelir, geçecekleri iki şeritte önce kırmızı ok yanar. Kalan şeritte dur.',
+      'Kale sokağı: duvar yolu ikiye böler, yeşil flamalı kapının yanını duvardan önce seç.',
+      'Dev uçurtmalar: boş kalan şeritten geç. Dev ıstakoz: suya indirdiği kıskacın üstünden geç.',
+    ],
+    links: [['Harita (hepsi açık)', '/?hepsi&harita&city=saintmichel'], ['Gelgit', '/?hepsi&city=saintmichel&zone=gelgit'], ['Kale sokağı', '/?hepsi&city=saintmichel&zone=surici'], ['Uçurtmalar', '/?hepsi&city=saintmichel&eg=ucurtma'], ['Istakoz', '/?hepsi&city=saintmichel&eg=istakoz']] },
   { g: 'Fransa · 12 Aralık', id: 'paris', t: '🗼 Paris açıldı (Hawaii’yi bitirince)', look: [
       'Haritada Fransa adası ve Paris. Maket: demir kule, zafer takı, kafeli evler, kruvasan. Ufuk: demir kule, beyaz kubbeler, yel değirmeni, altın kubbe.',
       'Ressamlar yokuşu: dev fırça önden yolu boyar, izin dışı tablolarla dolu. İzi takip et.',

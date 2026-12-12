@@ -230,6 +230,13 @@ export const CITIES = [
       ['Concorde', 5100, "Concorde'a", 270], ['Alma', 6000, "Alma'ya", 240], ['Passy', 7000, "Passy'ye", 260],
       ['Javel', 8300, "Javel'e", 350], ['Boulogne', 9700, "Boulogne'a", 440], ['Saint-Cloud', 12000, "Saint-Cloud'ya", 620], ['Suresnes', 19600, "Suresnes'e", 3300]],
   },
+  {
+    id: 'saintmichel', country: 'fr', name: 'Saint-Michel', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1, 0.6, 1.0, 0], opened: 'Tebrikler! Saint-Michel açıldı!', routeKey: 'simit-martisi-route-saintmichel', bait: 'simit', eg: ['ucurtma', 'istakoz'], end: "Saint-Michel'i baştan sona uçtun!", after: "Paris'i bitirince açılır",
+    zones: [{ kind: 'gelgit', m: 1000, len: 1500 }, { kind: 'surici', m: 3300, len: 1600 }], // gelgit kumsalı ve kale sokağı
+    stops: [['Granville', 0, "Granville'e", 0], ['Carolles', 550, "Carolles'a", 110], ['Genêts', 2700, "Genêts'ye", 200], ['Tombelaine', 3150, "Tombelaine'e", 160],
+      ['Cancale', 5100, "Cancale'a", 270], ['Saint-Malo', 6000, "Saint-Malo'ya", 240], ['Dinard', 7000, "Dinard'a", 260],
+      ['Cherbourg', 8300, "Cherbourg'a", 350], ['Honfleur', 9700, "Honfleur'e", 440], ['Étretat', 12000, "Étretat'ya", 620], ['Dieppe', 19700, "Dieppe'e", 3300]],
+  },
 ];
 export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];
 // Japonya iskelelerinin Japonca adı: tabelada büyük yazılır, altında Latin harfli adı (9 Aralık, Arda: Japonya'da olduğumuz belli olsun)

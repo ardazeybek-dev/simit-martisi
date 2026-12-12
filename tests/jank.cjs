@@ -39,7 +39,7 @@ const SEED = {
   'simit-martisi-route-samsun': '99',
   'simit-martisi-route-rize': '99',
   'simit-martisi-route-mersin': '99',
-  'simit-martisi-route-tokyo': '99', 'simit-martisi-route-kyoto': '99', 'simit-martisi-route-osaka': '99', 'simit-martisi-route-sapporo': '99', 'simit-martisi-route-venedik': '99', 'simit-martisi-route-napoli': '99', 'simit-martisi-route-roma': '99', 'simit-martisi-route-cinqueterre': '99', 'simit-martisi-route-iskenderiye': '99', 'simit-martisi-route-kahire': '99', 'simit-martisi-route-luksor': '99', 'simit-martisi-route-asvan': '99', 'simit-martisi-route-rio': '99', 'simit-martisi-route-manaus': '99', 'simit-martisi-route-iguacu': '99', 'simit-martisi-route-salvador': '99', 'simit-martisi-route-newyork': '99', 'simit-martisi-route-neworleans': '99', 'simit-martisi-route-sanfrancisco': '99', 'simit-martisi-route-hawaii': '99', 'simit-martisi-route-paris': '99',
+  'simit-martisi-route-tokyo': '99', 'simit-martisi-route-kyoto': '99', 'simit-martisi-route-osaka': '99', 'simit-martisi-route-sapporo': '99', 'simit-martisi-route-venedik': '99', 'simit-martisi-route-napoli': '99', 'simit-martisi-route-roma': '99', 'simit-martisi-route-cinqueterre': '99', 'simit-martisi-route-iskenderiye': '99', 'simit-martisi-route-kahire': '99', 'simit-martisi-route-luksor': '99', 'simit-martisi-route-asvan': '99', 'simit-martisi-route-rio': '99', 'simit-martisi-route-manaus': '99', 'simit-martisi-route-iguacu': '99', 'simit-martisi-route-salvador': '99', 'simit-martisi-route-newyork': '99', 'simit-martisi-route-neworleans': '99', 'simit-martisi-route-sanfrancisco': '99', 'simit-martisi-route-hawaii': '99', 'simit-martisi-route-paris': '99', 'simit-martisi-route-saintmichel': '99',
 };
 
 const up = () => new Promise(res => {
