@@ -19,6 +19,7 @@
 // hard: zorluk basamağı (engeller daha erken sıklaşır, geç oyun tavanı yükselir), hunger: simit yemeden kaç saniyede acıkırsın (simit %25, altın %60 doldurur)
 // zones (Japonya): denizin yerini 500-1000 m alan uzun yolculuklar [{ kind, m, len }] (main.js ZONE_KINDS); buz/kar: Sapporo'nun buz heykeli (Truva kalıbı) ve kar fırtınası (imbat kalıbı); yengec/takoyaki: Osaka'nın dev yengeç tabelası (Truva kalıbı) ve takoyaki teknesi (hamsi kalıbı); geyik/sakura: Kyoto'nun Nara geyikleri ve kiraz rüzgârı; gokkusagi/tokyokule: Tokyo'nun Gökkuşağı Köprüsü
 // (1915 Köprüsü kalıbı: tabliyeden halat ve boyacı iskelesi sarkar) ve Tokyo Kulesi (çay bardağı kule kalıbı: ışık halkası tepeye varınca ışık sütunu martıyı kaldırır)
+// lav/grotta: Napoli'nin Vezüv taşları (gölge martıyı izler, kilitlenir, taş oraya düşer) ve Mavi Mağarası (kıvrılan dar su yolu)
 // opened: bu şehir açılınca çıkan tebrik, end: son iskeleye varınca yazan cümle, after: kilitliyken menüde yazan cümle, soon: henüz hazır değil (seçicide görünür, açılmaz)
 export const CITIES = [
   {
@@ -114,7 +115,7 @@ export const CITIES = [
       ['Eraclea', 8000, "Eraclea'ya", 380], ['Caorle', 9500, "Caorle'ye", 465], ['Bibione', 11900, "Bibione'ye", 580], ['Trieste', 17200, "Trieste'ye", 2600]],
   },
   {
-    id: 'napoli', country: 'it', name: 'Napoli', mult: 2.4, hard: 5.1, hunger: 3.8, rivK: 0.4, wx: [1.3, 0.5, 0.5, 0], opened: 'Tebrikler! Napoli açıldı!', routeKey: 'simit-martisi-route-napoli', bait: 'simit', kul: true, limon: true, end: "Napoli Körfezi'ni baştan sona uçtun!", after: "Venedik'i bitirince açılır",
+    id: 'napoli', country: 'it', name: 'Napoli', mult: 2.4, hard: 5.1, hunger: 3.8, rivK: 0.4, wx: [1.3, 0.5, 0.5, 0], opened: 'Tebrikler! Napoli açıldı!', routeKey: 'simit-martisi-route-napoli', bait: 'simit', lav: true, grotta: true, end: "Napoli Körfezi'ni baştan sona uçtun!", after: "Venedik'i bitirince açılır",
     zones: [{ kind: 'pizza', m: 1450, len: 1100 }, { kind: 'limoni', m: 3250, len: 1100 }],
     stops: [['Beverello', 0, "Beverello'ya", 0], ['Mergellina', 600, "Mergellina'ya", 95], ['Posillipo', 1300, "Posillipo'ya", 120], ['Nisida', 2650, "Nisida'ya", 145],
       ['Pozzuoli', 3000, "Pozzuoli'ye", 175], ['Procida', 4450, "Procida'ya", 210], ['Ischia', 5300, "Ischia'ya", 265], ['Capri', 6600, "Capri'ye", 320],

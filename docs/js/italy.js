@@ -439,41 +439,85 @@ export function groveGateGeo() {
   });
 }
 
-// ---------------- Napoli: Vezüv kül bulutu (kısa parça) ----------------
-// İmbat kalıbı (city.kul): rüzgârüstü kıyıda tüten küçük volkanik adacıklar; çizgiler kül grisi, kül taneleri rüzgârla şeridi geçer
+// ---------------- Napoli: Vezüv taşları (kısa parça) ----------------
+// main.js spawnLav (city.lav): şeridin iki yanında tüten küçük volkanik adacıklar, gökten düşen kor damarlı lav taşı (yarıçap LAVA.r)
 export function ashIsletGeo(v = 0) {
   return once('ashIslet' + v, () => {
     const k = new Kit(), r = rng(v * 17 + 8);
     k.add(new THREE.CylinderGeometry(3.6, 4.4, 1.4, 8), 0x3a3634, 0, 0.2, 0).add(new THREE.ConeGeometry(3.0, 4.2 + v, 8), 0x4a4440, 0, 2.9 + v / 2, 0)
-      .add(new THREE.CylinderGeometry(0.9, 0.9, 0.3, 8), 0xd8502a, 0, 5.0 + v, 0).add(new THREE.SphereGeometry(1.2, 6, 4), 0xb8b0a8, 0.3, 6.2 + v, 0, 0, 0, 0, 1.2, 0.8, 1)
-      .add(new THREE.SphereGeometry(1.6, 6, 4), 0xc8c0b8, -0.4, 7.6 + v, 0.4, 0, 0, 0, 1.3, 0.8, 1);                        // tüten duman
+      .add(new THREE.CylinderGeometry(0.9, 0.9, 0.3, 8), 0xd8502a, 0, 5.0 + v, 0);                 // ağzından duman main.js'te tüter
     for (let i = 0; i < 4; i++) k.add(new THREE.DodecahedronGeometry(0.6 + r() * 0.5, 0), 0x2a2624, (r() - 0.5) * 6, 0.9, (r() - 0.5) * 6);
     return k.build();
   });
 }
-// ---------------- Napoli: limon teknesi (kısa parça) ----------------
-// Hamsi kalıbı (main.js spawnHamsi, city.limon): şeridin yanında limon sandıklı mavna. Yerel −x şeride bakar: iç kenarda uzun limon yığını (LIMON_PAN x, z ±12),
-// martı yaklaşınca limonlar yığından şeridin üstüne kavis çizerek sıçrar. Dış yanda çizgili tenteli tezgâh, sepetler
-export const LIMON_PAN = -7;
-export function limonBoatGeo() {
-  return once('limonBoat', () => {
-    const k = new Kit(), r = rng(57), B = 0x2a6ab8;
-    k.add(new THREE.BoxGeometry(11.5, 1.2, 27), B, -3.25, -0.1, 0).add(new THREE.BoxGeometry(11.6, 0.3, 27.1), 0xf4f1ea, -3.25, 0.55, 0)
-      .add(new THREE.BoxGeometry(11.3, 0.1, 26.8), 0xa8774a, -3.25, 0.72, 0);
-    k.add(new THREE.BoxGeometry(3, 0.8, 25), 0x8a6a44, LIMON_PAN, 1.15, 0);                                                // limon sandığı
-    for (let z = -11.4; z <= 11.5; z += 0.9) for (const x of [-0.8, 0, 0.8]) k.add(new THREE.SphereGeometry(0.4, 7, 5), r() < 0.85 ? LEMON : LEAF, LIMON_PAN + x + (r() - 0.5) * 0.3, 1.7 + r() * 0.2, z, 0, 0, 0, 1, 1.25, 1);
-    k.add(new THREE.BoxGeometry(3.2, 1.0, 24), 0xe8e2d2, 0.8, 1.2, 0)
-      .add(new THREE.BoxGeometry(0.25, 3.2, 0.25), 0x6a4026, -0.6, 2.6, -11.8).add(new THREE.BoxGeometry(0.25, 3.2, 0.25), 0x6a4026, -0.6, 2.6, 11.8);
-    for (let z = -12; z < 12; z += 2) k.add(new THREE.BoxGeometry(4.6, 0.3, 2), (z / 2) % 2 ? 0xf2c83a : 0xf4f1ea, 0.6, 4.4, z + 1, 0, 0, 0.25); // çizgili tente
-    for (const z of [-8, -2, 4, 9]) k.add(new THREE.CylinderGeometry(0.7, 0.5, 0.8, 8), 0x8a6a44, 1.4, 2.1, z).add(new THREE.SphereGeometry(0.5, 6, 4), LEMON, 1.4, 2.6, z, 0, 0, 0, 1.2, 0.8, 1.2); // sepetler
-    for (const z of [-5, 3]) k.add(new THREE.BoxGeometry(0.7, 1.4, 0.6), 0xf4f1ea, -4.6, 1.5, z).add(new THREE.SphereGeometry(0.32, 8, 6), 0xe0ac7e, -4.6, 2.5, z).add(new THREE.CylinderGeometry(0.4, 0.4, 0.1, 10), 0xe8d08a, -4.6, 2.75, z); // satıcılar, hasır şapka
+export const LAVA = { r: 1.35 };
+export function lavaRockGeo(v = 0) {
+  return once('lavaRock' + v, () => {
+    const k = new Kit(), r = rng(v * 23 + 4);
+    k.add(new THREE.DodecahedronGeometry(LAVA.r, 0), (f) => (f % 5 === 1 ? 0xff7a2a : f % 7 === 2 ? 0xffb03a : f % 2 ? 0x3a302c : 0x2a2220), 0, 0, 0, v, v * 2, 0);
+    for (let i = 0; i < 5; i++) { const a = r() * 6.28, b = (r() - 0.5) * 2.4, c = Math.cos(b); k.add(new THREE.DodecahedronGeometry(0.42 + r() * 0.25, 0), i % 2 ? 0x4a3c34 : 0xe8562a, Math.cos(a) * c * 1.05, Math.sin(b) * 1.05, Math.sin(a) * c * 1.05, a, b, 0); }
     return k.build();
   });
 }
-// sıçrayan limon
-export function lemonGeo() {
-  return once('lemon', () => new Kit().add(new THREE.SphereGeometry(0.42, 10, 8), LEMON, 0, 0, 0, 0, 0, 0, 1, 1.3, 1).add(new THREE.ConeGeometry(0.1, 0.2, 5), 0xe8c02a, 0, 0.6, 0)
-    .add(new THREE.BoxGeometry(0.5, 0.04, 0.24), LEAF, 0.2, 0.55, 0, 0, 0, 0.4).build());
+
+// ---------------- Napoli: Mavi Mağara (kısa parça) ----------------
+// main.js spawnGrotta (city.grotta): Capri'nin deniz mağarası. Kıvrılan dar su yolu (grottaC: yolun ortası, GROTTA.hw: yarı genişlik), iki yanda martı boyunu aşan
+// kaya set (tepe GROTTA.top), üstte sarkıtlı geniş kubbe. Set alçak: kamera üstünden yolun kıvrımını önceden görür. Giriş z=0, çıkış -GROTTA.len, y=0 su
+export const GROTTA = { len: 190, hw: 1.85, top: 6.7, n: 3 };
+export function grottaC(v, d) { // d: girişten uzaklık; iki uçta yol ortada
+  const u = Math.max(0, Math.min(1, d / GROTTA.len)), e = Math.min(1, u / 0.14, (1 - u) / 0.14), k = e * e * (3 - 2 * e);
+  const w = [[2.4, 0, 0.35], [2.0, 2.2, 0.5], [2.7, 3.6, 0.2]][v % 3];
+  return k * Math.max(-1.9, Math.min(1.9, 1.75 * Math.sin(u * w[0] * 6.283 + w[1]) + w[2] * Math.sin(u * 4.1 * 6.283 + 1)));
+}
+export const grottaHW = d => { const e = Math.max(0, 1 - Math.min(d, GROTTA.len - d) / 16); return GROTTA.hw + 4.2 * e * e; }; // yarı genişlik: iki ağızda huni gibi açılır
+function gridGeo(rows) { // nokta ızgarası → yüzey: rows[i][j] = [x, y, z]
+  const n = rows.length, m = rows[0].length, pos = new Float32Array(n * m * 3), idx = [];
+  rows.forEach((r, i) => r.forEach((q, j) => pos.set(q, (i * m + j) * 3)));
+  for (let i = 0; i < n - 1; i++) for (let j = 0; j < m - 1; j++) { const a = i * m + j, b = a + 1, c = a + m, d = c + 1; idx.push(a, c, b, b, c, d); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+const GROT = [0x7894bc, 0x6a86b0, 0x88a4ca, 0x5e7aa4], GLOW_R = [0x3ab0f0, 0x5ac8ff, 0x329ce0];
+export function grottaGeo(v = 0) { // kaya: set + kubbe + ağızlar (malzeme çift yüzlü)
+  return once('grotta' + v, () => {
+    const k = new Kit(), r = rng(v * 31 + 12), L = GROTTA.len;
+    const rock = (f, y) => (y < 1.6 ? GLOW_R[f % 3] : y < 3.2 ? mixHex(GLOW_R[f % 3], GROT[f % 4], 0.6) : GROT[(f * 7) % 4]); // suya yakın yerde mavi ışık
+    for (const s of [-1, 1]) {
+      const rows = [];
+      for (let d = 0; d <= L; d += 2.5) {
+        const x = grottaC(v, d) + s * grottaHW(d), j = () => r() * 0.5; // pürüz hep dışa doğru: yol göründüğünden dar olmasın
+        rows.push([[x + s * j() * 0.3, -0.6, -d], [x + s * j() * 0.6, 2.6 + j(), -d], [x + s * (0.1 + j() * 0.6), GROTTA.top - 0.9, -d], [x + s * (0.7 + j()), GROTTA.top + j() * 0.4, -d], [x + s * (3 + j()), GROTTA.top - 0.2 + j(), -d], [s * 15.5, 8 + j() * 2, -d]]);
+      }
+      k.add(gridGeo(rows), rock);
+      for (const e of [rows[0], rows[rows.length - 1]]) k.add(gridGeo([e, e.map(q => [q[0], -0.8, q[2]])]), rock); // setin ön ve arka yüzü
+    }
+    const vault = [];
+    for (let d = 0; d <= L; d += 6) { const row = []; for (let i = 0; i <= 12; i++) { const a = (i / 12) * Math.PI, q = 14 + r() * 2.4; row.push([Math.cos(a) * (q + 1.5), Math.sin(a) * q + 2, -d]); } vault.push(row); }
+    k.add(gridGeo(vault), (f) => GROT[(f * 5) % 4]);
+    for (let d = 10; d < L - 6; d += 5 + r() * 5) { // sarkıtlar: kubbeden iner, kameranın epey üstünde biter
+      const x = (r() - 0.5) * 18, h = 2 + r() * 3, y = 2 + Math.sqrt(Math.max(0, 196 - x * x * 0.8));
+      k.add(new THREE.ConeGeometry(0.7 + r() * 0.5, h, 5), r() < 0.5 ? 0x7a90a8 : 0x586c84, x, y - h / 2 + 0.6, -d, Math.PI);
+    }
+    for (let d = 8; d < L - 6; d += 9 + r() * 8) { // setin üstünde parlayan mavi kristaller
+      const s = r() < 0.5 ? -1 : 1, x = grottaC(v, d) + s * (grottaHW(d) + 1.6 + r() * 2.6);
+      for (let i = 0; i < 3; i++) k.add(new THREE.ConeGeometry(0.28, 1.2 + r() * 1.2, 4), i % 2 ? 0x9af0ff : 0x5ad0ff, x + (i - 1) * 0.5, GROTTA.top + 0.8, -d + r(), 0, 0, (i - 1) * 0.35);
+    }
+    for (const [z, o] of [[0, 1], [-L, -1]]) { // ağızlar: beyaz-gri kayalık yamaç, üstünde çalılar
+      const face = [];
+      for (const [q, dz] of [[13.2, -5], [14, 0.4], [17.5, 1.8], [22, 0.4], [28, -4], [33, -13], [35, -36]]) { const row = []; for (let i = 0; i <= 14; i++) { const a = (i / 14) * Math.PI; row.push([Math.cos(a) * (q + 1.5 + r()), Math.sin(a) * (q + r() * 2) * (q > 20 ? 0.9 : 1) + 2 - (i === 0 || i === 14 ? 3.5 : 0), z + o * (dz + r())]); } face.push(row); }
+      k.add(gridGeo(face), (f) => [0xd8d0bc, 0xc8bea8, 0xe4dccb, 0xb8ae98][(f * 5) % 4]);
+      for (let i = 0; i < 12; i++) { const a = 0.35 + r() * 2.45; k.add(new THREE.IcosahedronGeometry(1.1 + r() * 0.9, 0), r() < 0.5 ? 0x5a8a3e : 0x4a7636, Math.cos(a) * 22, Math.sin(a) * 19.5 + 2.4, z - o * 3, 0, 0, 0, 1.3, 0.7, 1); }
+    }
+    return k.build();
+  });
+}
+export function grottaWaterGeo(v = 0) { // parlayan mavi su: ortası açık
+  return once('grottaWater' + v, () => {
+    const k = new Kit(), r = rng(v + 3), L = GROTTA.len, w = d => grottaHW(d) + 0.5;
+    const strip = (a, b, y) => { const rows = []; for (let d = 2; d <= L - 2; d += 4) { const c = grottaC(v, d); const q = w(d); rows.push([[c + a * q, y, -d], [c + b * q, y, -d]]); } return gridGeo(rows); };
+    k.add(strip(-1, -0.45, 0), 0x1a8ee4).add(strip(-0.45, 0.45, 0), 0x44ccfc).add(strip(0.45, 1, 0), 0x1a8ee4);
+    for (let d = 5; d < L - 5; d += 2 + r() * 3) k.add(new THREE.BoxGeometry(0.5 + r() * 1.3, 0.02, 0.14), 0xb8f4ff, grottaC(v, d) + (r() - 0.5) * 2.6, 0.03, -d); // pırıltılar
+    return k.build();
+  });
 }
 
 // ---------------- Roma: Antik yol ----------------
@@ -713,15 +757,15 @@ const veniceWarm = (vcMat) => [
   piazzaGeo(160), arcadeGeo(0), arcadeGeo(1), campanileGeo(), ...[0, 1, 2].map(cafeGeo), ...[0, 1, 2].map(pigeonsGeo), piazzaMastGeo(), ...[0, 1, 2, 3].map(maskerGeo), piazzaGateGeo(),
   ponteGeo(), buranoIsletGeo(0), buranoIsletGeo(1),
 ].map(g => new THREE.Mesh(g, vcMat));
-// Napoli: pizzacılar sokağı, limon bahçeleri, kül bulutu adacıkları, limon teknesi
+// Napoli: pizzacılar sokağı, limon bahçeleri, Vezüv taşları, Mavi Mağara
 const napoliJobs = () => [
   () => vicoGeo(160), ...[0, 1, 2, 3, 4, 5].map(v => () => vicoBlockGeo(v)), () => laundryLineGeo(), ...[0, 1, 2, 3].map(v => () => clothesGeo(v)), ...[0, 1, 2].map(v => () => ovenGeo(v)),
   ...[0, 1, 2, 3].map(v => () => scooterGeo(v)), () => vicoGateGeo(), () => terraceGeo(160), ...[0, 1, 2].map(v => () => lemonTreeGeo(v)), () => pergolaPostGeo(), ...[0, 1, 2].map(v => () => apeGeo(v)),
-  () => groveGateGeo(), () => ashIsletGeo(0), () => ashIsletGeo(1), () => limonBoatGeo(), () => lemonGeo(),
+  () => groveGateGeo(), () => ashIsletGeo(0), () => ashIsletGeo(1), () => lavaRockGeo(0), () => lavaRockGeo(1), ...[0, 1, 2].flatMap(v => [() => grottaGeo(v), () => grottaWaterGeo(v)]),
 ];
 const napoliWarm = (vcMat) => [
   vicoGeo(160), ...[0, 1, 2, 3, 4, 5].map(vicoBlockGeo), laundryLineGeo(), ...[0, 1, 2, 3].map(clothesGeo), ...[0, 1, 2].map(ovenGeo), ...[0, 1, 2, 3].map(scooterGeo), vicoGateGeo(),
-  terraceGeo(160), ...[0, 1, 2].map(lemonTreeGeo), pergolaPostGeo(), ...[0, 1, 2].map(apeGeo), groveGateGeo(), ashIsletGeo(0), ashIsletGeo(1), limonBoatGeo(), lemonGeo(),
+  terraceGeo(160), ...[0, 1, 2].map(lemonTreeGeo), pergolaPostGeo(), ...[0, 1, 2].map(apeGeo), groveGateGeo(), ashIsletGeo(0), ashIsletGeo(1), lavaRockGeo(0), lavaRockGeo(1),
 ].map(g => new THREE.Mesh(g, vcMat));
 // Roma: antik yol, arena, su kemeri, fıskiye meydanı
 const romaGeos = () => [
