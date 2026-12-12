@@ -251,6 +251,13 @@ export const CITIES = [
       ['Westminster', 5100, "Westminster'a", 270], ['Vauxhall', 6000, "Vauxhall'a", 240], ['Chelsea', 7000, "Chelsea'ye", 260],
       ['Battersea', 8300, "Battersea'ye", 350], ['Putney', 9700, "Putney'e", 440], ['Richmond', 12000, "Richmond'a", 620], ['Windsor', 19900, "Windsor'a", 3300]],
   },
+  {
+    id: 'barselona', country: 'es', name: 'Barselona', mult: 1.8, hard: 5.4, hunger: 3.6, rivK: 0.4, wx: [1, 0.4, 0.2, 0], opened: 'Tebrikler! Barselona açıldı!', routeKey: 'simit-martisi-route-barselona', bait: 'simit', eg: ['dondurma', 'plajtop'], end: "Barselona'yı baştan sona uçtun!", after: "Londra'yı bitirince açılır",
+    zones: [{ kind: 'mozaik', m: 1000, len: 1500 }, { kind: 'fiesta', m: 3300, len: 1600 }], // mozaik parkı ve fiesta sokağı
+    stops: [['Barceloneta', 0, "Barceloneta'ya", 0], ['Poblenou', 550, "Poblenou'ya", 110], ['Gràcia', 2700, "Gràcia'ya", 200], ['Montjuïc', 3150, "Montjuïc'e", 160],
+      ['Sitges', 5100, "Sitges'e", 270], ['Tarragona', 6000, "Tarragona'ya", 240], ['Salou', 7000, "Salou'ya", 260],
+      ['Peñíscola', 8300, "Peñíscola'ya", 350], ['Valensiya', 9700, "Valensiya'ya", 440], ['Alicante', 12000, "Alicante'ye", 620], ['Málaga', 20000, "Málaga'ya", 3300]],
+  },
 ];
 export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];
 // Japonya iskelelerinin Japonca adı: tabelada büyük yazılır, altında Latin harfli adı (9 Aralık, Arda: Japonya'da olduğumuz belli olsun)

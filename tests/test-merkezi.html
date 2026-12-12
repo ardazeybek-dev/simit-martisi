@@ -53,6 +53,13 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'İspanya · 12 Aralık', id: 'barselona', t: '💃 Barselona açıldı (Londra’yı bitirince)', look: [
+      'Haritada Amerika ile Fransa arasında İspanya adası. Ufukta sivri kuleli bazilika, tepede masal sarayı, yelken otel.',
+      'Mozaik parkı: kenardaki dev yelpazelerden biri açılır, öteki kenardan geç.',
+      'Fiesta sokağı: boğalar kırmızı pelerinlere koşar, pelerinsiz şerit boştur.',
+      'Dondurmalar: eriyenin üstünden geç. Plaj topları: göğe fırlayanın altından geç.',
+    ],
+    links: [['Harita (hepsi açık)', '/?hepsi&harita&city=barselona'], ['Mozaik parkı', '/?hepsi&city=barselona&zone=mozaik'], ['Fiesta', '/?hepsi&city=barselona&zone=fiesta'], ['Dondurma', '/?hepsi&city=barselona&eg=dondurma'], ['Plaj topları', '/?hepsi&city=barselona&eg=plajtop']] },
   { g: 'İngiltere · 12 Aralık', id: 'londra', t: '🎡 Londra açıldı (Nice’i bitirince)', look: [
       'Haritada Fransa’nın kuzeyinde İngiltere adası. Ufukta saat kulesi, dönme dolap, kubbe, cam kuleler.',
       'Satranç bahçesi: at L hamlesiyle zıplar, kalktığı kare (yeşil halka) boştur. Atın indiği yere dikkat.',

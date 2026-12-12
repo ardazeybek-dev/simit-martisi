@@ -7,7 +7,7 @@ const NPM = path.join(process.env.APPDATA || '', 'npm/node_modules');
 let playwright;
 for (const p of [path.join(NPM, '@playwright/cli/node_modules/playwright'), path.join(NPM, 'playwright'), 'playwright']) { try { playwright = require(p); break; } catch (e) {} }
 const { chromium } = playwright;
-const RUNS = +process.argv[2] || 3, KM = +process.argv[3] || 25, CITIES = (process.argv[4] || 'istanbul,izmir,antalya,mugla,canakkale,trabzon,samsun,rize,mersin,tokyo,kyoto,osaka,sapporo,venedik,napoli,roma,cinqueterre,iskenderiye,kahire,luksor,asvan,rio,manaus,iguacu,salvador,newyork,neworleans,sanfrancisco,hawaii,paris,saintmichel,nice,londra').split(',');
+const RUNS = +process.argv[2] || 3, KM = +process.argv[3] || 25, CITIES = (process.argv[4] || 'istanbul,izmir,antalya,mugla,canakkale,trabzon,samsun,rize,mersin,tokyo,kyoto,osaka,sapporo,venedik,napoli,roma,cinqueterre,iskenderiye,kahire,luksor,asvan,rio,manaus,iguacu,salvador,newyork,neworleans,sanfrancisco,hawaii,paris,saintmichel,nice,londra,barselona').split(',');
 // iri araçlar (Tokyo otobüsü, tren): yan yana iki aracın arasındaki 0,5 birimlik çatlak kodda geçilir ama ekranda duvardır (kanat açıklığı ~2). Bunlarda payı büyüt.
 // Araç kutularının z boyu main.js obsAll'dan martının gözündeki boyla gelir (aynı yöne giden araç hd / (1 - r) uzun görünür)
 const WIDE = { 'otobüse': 0.6, 'trene': 0.6, 'tekneye': 0.6 };
