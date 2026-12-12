@@ -183,7 +183,7 @@ const brIsland = addIsland(BR_SHAPE, BR_AT[0], BR_AT[1], 0x5fb54e);
 // Amerika: Türkiye'nin batısında, İtalya'nın kuzeyinde geniş ada
 export const US_AT = [-12.4, -4.6], US_ZC = -4.6;
 const US_SHAPE = new THREE.CatmullRomCurve3([[-3.7, 1.6], [-2.2, 2.4], [-0.6, 2.2], [0.8, 2.6], [2.2, 2.5], [3.3, 1.9], [3.0, 0.8], [2.5, -0.2], [2.7, -1.5], [1.9, -2.5], [1.4, -1.9], [0.2, -2.1], [-1.2, -2.4], [-2.6, -1.8], [-3.6, -0.6], [-4.0, 0.6]].map(([x, y]) => new THREE.Vector3(x, y, 0)), true).getPoints(72).slice(0, -1).map(p => [p.x, p.y]);
-const US = new Set(['newyork', 'neworleans']);
+const US = new Set(['newyork', 'neworleans', 'sanfrancisco']);
 const usIsland = addIsland(US_SHAPE, US_AT[0], US_AT[1], 0x86c95e);
 const ISLES = { jp: { at: JP_AT, zc: JP_ZC, shape: JP_SHAPE, ids: JP, hills: JP_HILLS, mesh: jpIsland }, it: { at: IT_AT, zc: IT_ZC, shape: IT_SHAPE, ids: IT, hills: IT_HILLS, mesh: itIsland }, eg: { at: EG_AT, zc: EG_ZC, shape: EG_SHAPE, ids: EG, hills: [], mesh: egIsland }, br: { at: BR_AT, zc: BR_ZC, shape: BR_SHAPE, ids: BR, hills: [], mesh: brIsland }, us: { at: US_AT, zc: US_ZC, shape: US_SHAPE, ids: US, hills: [], mesh: usIsland } };
 const isleOf = id => Object.keys(ISLES).find(k => ISLES[k].ids.has(id)) || 'tr';
@@ -214,7 +214,7 @@ export const CITY_POS = { istanbul: [-2.0, 4.2], izmir: [1.9, 3.2], antalya: [-1
   tokyo: [11.6, -15.4], kyoto: [9.4, -14.6], osaka: [8.8, -12.6], sapporo: [11.4, -18.6], // Japonya adası
   venedik: [-9.4, 0.5], napoli: [-9.3, 4.4], roma: [-10.3, 2.5], cinqueterre: [-11.2, 0.9], // İtalya adası
   iskenderiye: [-2.9, 10.5], kahire: [-0.5, 11.6], luksor: [-2.6, 13.2], asvan: [-0.5, 14.8], rio: [-12.0, 15.5], salvador: [-11.7, 13.3], manaus: [-14.2, 12.6], iguacu: [-13.9, 16.5],
-  newyork: [-10.1, -5.4], neworleans: [-10.9, -3.1] }; // Mısır adası
+  newyork: [-10.1, -5.4], neworleans: [-10.9, -3.1], sanfrancisco: [-14.9, -4.9] }; // Mısır adası
 const PAD_R = 0.82;
 const padGeo = (() => { const k = new Kit(); k.add(new THREE.CylinderGeometry(PAD_R, PAD_R * 1.06, 0.14, 28), 0xfff1c9, 0, 0.07, 0); k.add(new THREE.CylinderGeometry(PAD_R * 1.07, PAD_R * 1.1, 0.06, 28), 0xd9b98a, 0, 0.0, 0); return k.build(); })();
 const hitMat = new THREE.MeshBasicMaterial({ visible: false });

@@ -336,6 +336,17 @@ export const DIORAMA = {
     k.add(cyl(0.4, 1, 6, 7), 0x7a6450, -9.8, 4, 3.4); for (let i = 0; i < 3; i++) k.add(new THREE.SphereGeometry(1.8, 7, 5), [0x4f9a58, 0x6ab060, 0x3f8650][i], -9.8 + (i - 1) * 1.2, 7 + (i % 2), 3.4, 0, i, 0, 1.1, 0.6, 1.1); for (let i = 0; i < 4; i++) k.add(new THREE.ConeGeometry(0.2, 1.8, 5), 0x9ab88a, -11 + i * 0.8, 5.6, 3.8, Math.PI);
     return { g: plain([mesh(k.build())]), h: 2.5 };
   },
+  sanfrancisco() { // kızıl köprü, sis, pastel evler, tramvay
+    const k = new Kit(), R = 0xe2553a;
+    k.add(cyl(13, 13.4, 1, 28), 0x9ac078, 0, 0.5, 0).add(box(24, 0.3, 9), 0x3a8ab8, 0, 1.05, -5.5);
+    for (const x of [-5.6, 5.6]) { for (const z of [-7, -4.6]) k.add(box(0.8, 13, 0.8), R, x, 7, z); for (const y of [6.4, 9.6, 12.8]) k.add(box(0.7, 0.9, 2.6), R, x, y, -5.8); } k.add(box(24, 0.6, 2.6), R, 0, 4.4, -5.8).add(box(24, 0.1, 2), 0x6a6e7c, 0, 4.76, -5.8);
+    for (let i = 0; i < 12; i++) { const a = i / 12, b = (i + 1) / 12, Y = q => 5.4 + 7.6 * (2 * q - 1) ** 2, dy = Y(b) - Y(a), dx = 11.2 / 12; for (const z of [-7, -4.6]) k.add(box(Math.hypot(dx, dy) + 0.05, 0.26, 0.26), R, -5.6 + (a + b) / 2 * 11.2, (Y(a) + Y(b)) / 2, z, 0, 0, Math.atan2(dy, dx)).add(box(0.1, Y(a) - 4.6, 0.1), R, -5.6 + a * 11.2, (Y(a) + 4.6) / 2, z); } for (const s of [-1, 1]) for (const z of [-7, -4.6]) k.add(box(9.4, 0.26, 0.26), R, s * 8.9, 9, z, 0, 0, -s * 0.95);
+    for (let i = 0; i < 9; i++) k.add(new THREE.SphereGeometry(1.3 + (i % 3) * 0.35, 8, 6), 0xf4f7fb, -9 + i * 2.3, 2 + (i % 2) * 0.6, -7.4 + (i % 3) * 1.4, 0, 0, 0, 1.3, 0.7, 1);
+    for (const [x, c, r] of [[-7.6, 0xf6b8c0, 0xb85a78], [-4, 0xa8d8d0, 0x2f7a78], [-0.4, 0xf8e0a0, 0xc8783a], [3.2, 0xc0c0f0, 0x5a58a8]]) { k.add(box(3.2, 5, 3.4), c, x, 3.5, 2.4).add(new THREE.ConeGeometry(2.5, 2.6, 4), r, x, 7.2, 2.4, 0, Math.PI / 4).add(cyl(0.8, 0.8, 3.4, 6), c, x - 0.6, 3.6, 4.2).add(box(0.8, 2, 0.1), r, x + 0.9, 2, 4.16); for (const y of [3, 4.8]) k.add(box(0.8, 0.9, 0.1), 0xffe6a8, x - 0.6, y, 5).add(box(0.7, 0.9, 0.1), 0x4a6a8a, x + 0.9, y + 0.6, 4.14); }
+    k.add(box(18, 0.2, 2.6), 0xb0705a, -1, 1.1, 8).add(box(5, 1.5, 2), 0xa83038, 2.4, 2.2, 8).add(box(3, 1.5, 1.8), 0xf6e8c8, 2.4, 3.6, 8).add(box(5.2, 0.3, 2.2), 0xf6ecd8, 2.4, 4.5, 8); for (const x of [-0.1, 4.9]) k.add(box(0.14, 2, 0.14), 0xffc21e, x, 3.5, 8.8); for (let i = -1; i <= 1; i++) k.add(box(0.6, 0.8, 0.1), 0x4a6a8a, 2.4 + i, 3.8, 8.94);
+    k.add(new THREE.SphereGeometry(2.4, 8, 6), 0x5a9a50, 9, 1.4, 3, 0, 0, 0, 1, 0.9, 1.2);
+    return { g: plain([mesh(k.build())]), h: 2.5 };
+  },
   salvador() { // kayalığın üstünde renkli evler, asansör kulesi ve köprüsü, çizgili fener, yelkenli sal
     const k = new Kit(), C = [0xf2708a, 0x48b8d0, 0xffc83a, 0x6ac47a, 0xf58a4a, 0x9a7ae0];
     k.add(cyl(13, 13.4, 1, 28), 0xf0dca8, 0, 0.5, 0).add(box(23, 0.3, 8), 0x1fa8b8, 0, 1.05, 8).add(box(17, 4.4, 7), 0xb89878, -1.5, 3.2, -5.4);

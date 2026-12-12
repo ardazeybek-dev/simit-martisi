@@ -209,6 +209,13 @@ export const CITIES = [
       ['Bywater', 5100, "Bywater'a", 270], ['Marigny', 6000, "Marigny'ye", 240], ['Jackson Square', 7000, "Jackson Square'e", 260],
       ['Canal Street', 8300, "Canal Street'e", 350], ['Garden District', 9700, "Garden District'e", 440], ['Baton Rouge', 12000, "Baton Rouge'a", 620], ['Natchez', 19300, "Natchez'e", 3300]],
   },
+  {
+    id: 'sanfrancisco', country: 'us', name: 'San Francisco', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1, 0.4, 1.4, 0], opened: 'Tebrikler! San Francisco açıldı!', routeKey: 'simit-martisi-route-sanfrancisco', bait: 'simit', eg: ['fok', 'ejder'], end: "San Francisco'yu baştan sona uçtun!", after: "New Orleans'ı bitirince açılır",
+    zones: [{ kind: 'kizil', m: 1000, len: 1500 }, { kind: 'tyokus', m: 3300, len: 1600 }], // kızıl köprü ve tramvay yokuşu
+    stops: [['Half Moon Bay', 0, "Half Moon Bay'e", 0], ['Pacifica', 550, "Pacifica'ya", 110], ['Ocean Beach', 2700, "Ocean Beach'e", 200], ['Presidio', 3150, "Presidio'ya", 160],
+      ['Marina', 5100, "Marina'ya", 270], ['Fort Mason', 6000, "Fort Mason'a", 240], ['Embarcadero', 7000, "Embarcadero'ya", 260],
+      ['Oakland', 8300, "Oakland'a", 350], ['Berkeley', 9700, "Berkeley'e", 440], ['Sausalito', 12000, "Sausalito'ya", 620], ['Angel Island', 19400, "Angel Island'a", 3300]],
+  },
 ];
 export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];
 // Japonya iskelelerinin Japonca adı: tabelada büyük yazılır, altında Latin harfli adı (9 Aralık, Arda: Japonya'da olduğumuz belli olsun)
