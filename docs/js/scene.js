@@ -1775,16 +1775,16 @@ export function setHeading(yaw) {
 const WEATHER = {
   clear: { farFog: 0, tint: 0xffffff, amt: 0, sun: 1, fog: [60, 260] },
   rain: { farFog: 0.55, tint: 0x5d6879, amt: 0.62, sun: 0.26, fog: [30, 185], sea: 1.05, light: 0.78, sky: 0.82 }, // bulutlu, kurşuni: belli olsun
-  snow: { farFog: 0.55, tint: 0xe2e8f2, amt: 0.55, sun: 0.7, fog: [40, 220] },
-  fog: { farFog: 1, tint: 0xe9e6e8, amt: 0.72, sun: 0.55, fog: [14, 135] },
+  snow: { farFog: 0.5, tint: 0xd3e3f8, amt: 0.46, sun: 0.85, fog: [40, 220], farK: 0.8 }, // ayaz: serin mavi, parlak; siluet seçilir
+  fog: { farFog: 1, tint: 0xece4e2, amt: 0.66, sun: 0.75, fog: [14, 135], glow: 0.4, farK: 1.25 }, // glow: sis şehrin ufuk renginden ışık alır (gri değil); görüş mesafesi aynı
 };
-const _t = new THREE.Color();
+const _t = new THREE.Color(), _hz = new THREE.Color();
 const toned = (hex, w) => new THREE.Color(hex).lerp(_t, w.amt);
 let teaMist = null, mistKind = 'clear';
 const MIST = { clear: 0, rain: 0.22, snow: 0.3, fog: 0.5 };
 function applyMist() { if (!teaMist) return; teaMist.material.opacity = MIST[mistKind] || 0; teaMist.visible = teaMist.material.opacity > 0; if (scene.fog) teaMist.material.color.copy(scene.fog.color); }
 export function applyWeather(kind) {
-  const w = WEATHER[kind] || WEATHER.clear; _t.setHex(w.tint); mistKind = kind;
+  const w = WEATHER[kind] || WEATHER.clear; _t.setHex(w.tint); if (w.glow) _t.lerp(_hz.setHex(PAL.horizon), w.glow); mistKind = kind;
   const u = skyMat.uniforms, ws = { amt: w.sky || w.amt }; // yağmurda gök ayrıca koyulaşır: bulutlu, kurşuni
   u.top.value.copy(toned(PAL.skyTop, ws)); u.mid.value.copy(toned(PAL.skyMid, ws)); u.low.value.copy(toned(PAL.skyLow, ws)); u.hor.value.copy(toned(PAL.horizon, ws));
   u.sunCol.value.setHex(PAL.sun).multiplyScalar(w.sun);
@@ -1794,7 +1794,7 @@ export function applyWeather(kind) {
   wu.uDeep.value.copy(toned(PAL.seaDeep, { amt: w.amt * (w.sea || 0.4) })); wu.uShallow.value.copy(toned(PAL.seaShallow, { amt: w.amt * (w.sea || 0.4) }));
   sunLight.intensity = 2.4 * (0.5 + w.sun * 0.5) * (w.light || 1); hemi.color.copy(toned(PAL.hemiSky, w)); hemi.intensity = 1.25 * (w.light || 1);
   for (const m of farMats) {
-    const amt = Math.min(0.85, w.amt * (kind === 'fog' ? 1.6 : 1.1));
+    const amt = Math.min(0.85, w.amt * (w.farK || 1.1));
     if (m.userData.wash) m.userData.wash.value.set(_t.r, _t.g, _t.b, amt); else m.color.copy(toned(m.userData.base, { amt }));
   }
   applyMist();

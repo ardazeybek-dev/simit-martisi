@@ -2143,11 +2143,12 @@ const EG_Q = QS.get('eg');
 let egs = [], egZ = -Infinity, egN = 0, egW = 0, egPull = 0; // egW: parçanın martıyı yana çekişi (rüzgâr gibi hedefe eklenir)
 const egList = () => (EG_Q && EG_PIECES[EG_Q] ? [EG_Q] : (city.eg || []));
 function spawnEg() {
-  const list = egList(), kind = list[egN % list.length], K = EG_PIECES[kind], v = genV(), L = K.len(v);
+  const list = egList(), kind = list[egN % list.length], K = EG_PIECES[kind], v = genV();
+  let n = 3, L = K.len(v, n); if (K.short && pieceBlocked(L + 24)) L = K.len(v, n = 2); // uzun parça iskeleyle viraj arasına sığmıyorsa kısası gelir (yoksa ilki 5 km'ye kalabiliyordu)
   if (pieceBlocked(L + 24)) { spawnGap(false); return; }
   const z0 = genZ, g = new THREE.Group(), q = { kind, g, z0, z1: z0 - L, done: false }; scene.add(g);
   decor = decor.filter(d => (d.z < z0 + 8 && d.z > q.z1 - 10 && Math.abs(d.mesh.position.x) < 17 ? (scene.remove(d.mesh), false) : true));
-  K.build(q, v); egs.push(q); egN++;
+  K.build(q, v, n); egs.push(q); egN++;
   egZ = q.z1 - rand(800, 1100); genZ = q.z1 - 6;
 }
 const egMesh = (q, geo, x, y, z, ry = 0, mat = vcMat) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = mat === vcMat; q.g.add(m); return m; };
@@ -2257,10 +2258,10 @@ const EG_PIECES = {
   },
   // terazi: simit yediğin yandaki kefe ağırlaşıp suya iner ve yol açılır, öteki kefe yükselip kapanır. Hiç yemesen de baştan bir yan açıktır
   terazi: {
-    len: v => 60 + 2 * clamp(v * 2.2, 66, 100),
-    build(q, v) {
+    short: true, len: (v, n) => 60 + (n - 1) * clamp(v * 2.2, 66, 100),
+    build(q, v, n) {
       const gap = clamp(v * 2.2, 66, 100), lead = clamp(v * 0.95, 27, 44), T = EG.TERAZI; q.ts = [];
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < n; i++) {
         const z = q.z0 - 50 - i * gap, s = pick([-1, 1]); egMesh(q, EG.teraziAyakGeo(), 0, 0, z);
         const arm = egMesh(q, EG.teraziKolGeo(), 0, T.y, z), pans = [-1, 1].map(sd => egMesh(q, EG.kefeGeo(), sd * T.x, T.y, z));
         obstacles.push({ x: 0, z, hw: 0.42, hd: 0.5, top: 99, kind: 'teraziye', passed: false });
@@ -2283,14 +2284,14 @@ const EG_PIECES = {
   },
   // timsahlı sazlık: uzun saz adaları ırmağı ikiye böler; bir kolda timsah pusuda (kabarcıklar ve sırtı görünür), ada başlamadan sakin kol seçilir
   saz: {
-    len: v => 16 + 3 * (EG.SAZ.len + clamp(v * 1.1, 32, 48)),
-    build(q, v) {
+    short: true, len: (v, n) => 16 + n * (EG.SAZ.len + clamp(v * 1.1, 32, 48)),
+    build(q, v, n) {
       const step = EG.SAZ.len + clamp(v * 1.1, 32, 48); q.cr = []; let px = 0;
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < n; i++) {
         const z = q.z0 - 16 - clamp(v * 0.6, 18, 28) - i * step, c = pick([-1, 1]), zc = z - 22; egMesh(q, EG.sazAdaGeo(), 0, 0, z);
         obstacles.push({ x: 0, z: z - EG.SAZ.len / 2, hw: EG.SAZ.hw, hd: EG.SAZ.len / 2, top: 99, kind: 'sazlığa', passed: false }, { x: c * 2.75, z: zc, hw: EG.TIMSAH.hw, hd: EG.TIMSAH.hd, top: 99, kind: 'timsaha', passed: false });
         const b = egMesh(q, EG.timsahGeo(0), c * 2.75, -2, zc), j = new THREE.Mesh(EG.timsahGeo(1), vcMat); j.position.set(0, 4.1, -1.1); b.add(j);
-        addSimit((px - c * 2.4) / 2, FLY_Y, z + 12, false); for (let d = 2; d < EG.SAZ.len; d += 4.4) addSimit(-c * 2.4, FLY_Y, z - d, i === 2 && d > 40); px = -c * 2.4;
+        addSimit((px - c * 2.4) / 2, FLY_Y, z + 12, false); for (let d = 2; d < EG.SAZ.len; d += 4.4) addSimit(-c * 2.4, FLY_Y, z - d, i === n - 1 && d > 40); px = -c * 2.4;
         q.cr.push({ z: zc, zi: z, x: c * 2.75, b, j, up: 0, rise: v * 0.95, snd: 0 });
       }
     },
@@ -3717,7 +3718,7 @@ const abuSegs = {
     for (let z = z0 - 30; z > z0 - len + 8; z -= gap) {
       let pos = [0, 1, 2].sort(() => Math.random() - 0.5).slice(0, 2); const st = [pos]; // st[i]: i. adımdan sonraki şeritler
       for (let i = 0; i < n; i++) { const free = [0, 1, 2].find(l => !pos.includes(l)); pos = [...pos]; pos[i % 2] = free; st.push(pos); }
-      const ms = [0, 1].map(i => zMesh(u, EG.ayakGeo(i), OSAKA_X[st[0][i]], ABU_Y, z));
+      const ms = [0, 1].map(i => zMesh(u, EG.ayakGeo(i), OSAKA_X[st[0][i]], ABU_Y, z)); for (const q of ms) q.scale.set(EG.AYAK.k, 1, EG.AYAK.k);
       const at = gz => {
         const d = gz - z - stop, k = n - d / beat, i = d <= 0 ? n - 1 : clamp(Math.floor(k), 0, n - 1), e = d <= 0 ? 1 : clamp(clamp(k - i, 0, 1) * 1.35, 0, 1), w = e * e * (3 - 2 * e);
         return [0, 1].map(j => { const a = OSAKA_X[st[i][j]], b = OSAKA_X[st[i + 1][j]]; return { x: a + (b - a) * w, y: j === i % 2 ? Math.sin(e * Math.PI) * 1.9 : 0, i }; });
@@ -6709,11 +6710,25 @@ function warmPanels() {
   // gizli kostüm parçaları bir anlığına açılır (yoksa ilk açılışta telefonda ~0,5 sn takılıyordu)
   try {
     podBoats(); const par = gull.parent, hid = []; gull.traverse(o => { if (!o.visible) { hid.push(o); o.visible = true; } });
-    pod.scene.add(gull, sky, far, sparkPts); renderer.compileAsync(pod.scene, pod.cam).catch(() => {});
+    pod.scene.add(gull, sky, far, sparkPts); renderer.compileAsync(pod.scene, pod.cam).then(() => { podWarm = null; warmPodList(); }, () => {});
     scene.add(sky, far, sparkPts); for (const o of hid) o.visible = false; if (par) par.add(gull);
   } catch (e) {}
+  if (wardTab !== 'setler') renderWardrobe(); // kutular boşken yerleşim ısınmıyordu: ~100 kostüm çizimi de şimdiden kurulur
   const els = ['settings', 'wardrobe'].map($).filter(e => e && e.classList.contains('hidden'));
   for (const e of els) { e.style.visibility = 'hidden'; e.classList.remove('hidden'); void e.offsetHeight; e.classList.add('hidden'); e.style.visibility = ''; } // aynı adımda geri: oyuncunun açtığı paneli kapatma riski yok
+}
+// derlemek yetmiyor (haritadaki gibi): podyumun ilk gerçek çizimi de menüde birkaç nesnelik parçalar hâlinde önceden yapılır, aynı karede menü sahnesi üstüne çizer
+let podWarm = null;
+const podMeshes = vis => { const l = [], f = o => { if (o.isMesh || o.isPoints || o.isSprite || o.isLine) l.push(o); }; for (const r of [pod.scene, gull, far]) vis ? r.traverseVisible(f) : r.traverse(f); return l; };
+function warmPodList() { if (!dressing) podWarm = podMeshes(true); }
+function warmPodStep() {
+  if (state !== 'title' || dressing || mapping || menuModal() || document.hidden) return;
+  const part = podWarm.splice(0, 5), keep = new Set(), all = podMeshes(false), was = all.map(o => o.visible), gp = gull.parent, fp = far.parent;
+  for (const o of part) for (let p = o; p; p = p.parent) keep.add(p);
+  for (const o of all) if (!keep.has(o)) o.visible = false;
+  try { pod.scene.add(gull, far); renderer.render(pod.scene, pod.cam); } catch (e) {}
+  if (gp) gp.add(gull); if (fp) fp.add(far); all.forEach((o, i) => { o.visible = was[i]; });
+  if (!podWarm.length) podWarm = null;
 }
 if (!store.get(KEY_MAPSEEN, null)) store.set(KEY_MAPSEEN, mapCities().filter(cityOpen).map(c => c.id)); // bundan sonra açılan şehir 'yeni' sayılır
 if (!store.get(KEY_MAPTAP, null)) store.set(KEY_MAPTAP, mapCities().filter(cityOpen).map(c => c.id)); // kırmızı nokta da yalnız bundan sonra açılana
@@ -7613,7 +7628,7 @@ function frame() {
   if (dressing) podDraw(realDt); // kostüm podyumu: dünya yerine
   else if (mapping) mapDraw(renderer, realDt, t); // dünya haritası
   else if (recS.on) recDraw(realDt); // maç sonu rekor ekranı
-  else { if (mapWarm) warmMapStep(t); tickLamps(realDt, camera, weather, gull.position); parkFar(); syncBatches(scene, camera); renderer.render(scene, camera); } // simitler: tek InstancedMesh (models.js)
+  else { if (podWarm) warmPodStep(); else if (mapWarm) warmMapStep(t); tickLamps(realDt, camera, weather, gull.position); parkFar(); syncBatches(scene, camera); renderer.render(scene, camera); } // simitler: tek InstancedMesh (models.js)
   if (firstFrame) { firstFrame = false; const l = $('loader'); l.classList.add('done'); setTimeout(() => l.remove(), 700); warmPeople(); }
 }
 

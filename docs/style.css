@@ -122,6 +122,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
   padding: 6px 12px 6px 16px; border-radius: 999px; background: rgba(226, 70, 59, .88); color: var(--cream); box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
   opacity: 0; transform: translateX(-50%) scale(.7); transition: opacity .2s, transform .25s cubic-bezier(.3, 1.6, .5, 1); }
 .turn-sign.on { opacity: 1; transform: translateX(-50%) scale(1); }
+@media (max-width: 480px) and (orientation: portrait) { .turn-sign { top: calc(140px + var(--sat)); } } /* dar ekranda açlık çubuğunun altına iner: yan yana sığmıyordu */
 .turn-sign b { font-size: 20px; letter-spacing: .08em; }
 .turn-sign svg { width: 48px; height: 20px; fill: var(--cream); }
 .turn-sign.on svg { animation: chev .5s linear infinite; }

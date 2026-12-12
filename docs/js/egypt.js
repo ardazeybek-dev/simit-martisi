@@ -685,7 +685,7 @@ export function abuGateGeo() { // giriş ve çıkış: kayaya oyulmuş geniş ka
   });
 }
 // yürüyen dev ayak (engel): kırık heykelin ayağı ve baldırı, tepesinde altın bilezik. Boyu kameranın altında. Parmaklar +z (martıya)
-export const AYAK = { r: 1.2, h: 8 };
+export const AYAK = { r: 1.43, k: 1.2, h: 8 }; // r: yan yana iki ayağın arasından geçilemesin (şerit 3); k: modelin yatay büyütmesi
 export function ayakGeo(v = 0) {
   return once('ayak' + v, () => {
     const k = new Kit(), S = v % 2 ? 0xe2b678 : 0xd4a264, D = 0xa87844;

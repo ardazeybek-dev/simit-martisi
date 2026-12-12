@@ -57,6 +57,7 @@ function solve(w) {
   return { fails, minFree: +minFree.toFixed(2), minAt: Math.round(minAt) };
 }
 
+const byKind = {};
 (async () => {
   const b = await chromium.launch({ args: ['--mute-audio'] });
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
@@ -76,7 +77,9 @@ function solve(w) {
     cityI = w.ci || 0; const res = solve(w); total += res.fails.length;
     console.log(`${city}#${r}: obstacles ${w.obs.length} sails ${w.mov.sails.length} pirates ${w.mov.pirates.length} | IMPOSSIBLE ${res.fails.length}`);
     for (const f of res.fails.slice(0, 6)) console.log('   ✗', f.m, 'm', f.boxes);
+    for (const f of res.fails) for (const k of new Set(String(f.boxes).split(/\[[^\]]*\]\s*/).map(x => x.trim()).filter(Boolean))) byKind[k] = (byKind[k] || 0) + 1;
   }
+  if (total) console.log('BY KIND', Object.entries(byKind).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ')); // VLAT=0: every new obstacle kind must appear here (it really forces a move)
   console.log('TOTAL IMPOSSIBLE', total);
   process.exitCode = total ? 1 : 0;
   await b.close();
