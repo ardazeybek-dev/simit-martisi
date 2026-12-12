@@ -155,13 +155,19 @@ export function updateFx(dt) {
 const v3 = new THREE.Vector3();
 const popLayer = document.getElementById('pops');
 // balonun genişliği yazı tipinden hesaplanır: offsetWidth uçuşun ortasında bütün sayfanın düzenini hesaplatıyordu (zayıf telefonda ~15 ms)
-const popG = document.createElement('canvas').getContext('2d'), popFont = {};
+const popG = document.createElement('canvas').getContext('2d'), popFont = {}, popW = new Map();
 function popWidth(el, text, cls) {
   const key = `${cls}|${innerWidth}x${innerHeight}`;
   let f = popFont[key];
   if (!f) { const s = getComputedStyle(el); f = popFont[key] = { font: `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`, pad: ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((n, k) => n + (parseFloat(s[k]) || 0), 0) }; }
-  popG.font = f.font;
-  return Math.ceil(popG.measureText(text).width + f.pad);
+  const k = f.font + text; let w = popW.get(k);
+  if (w === undefined) { popG.font = f.font; popW.set(k, w = popG.measureText(text).width); }
+  return Math.ceil(w + f.pad);
+}
+// yolcu sözlerinin ilk ölçümü (özellikle Japonca harfler: yedek yazı tipi yüklenir) uçuşta 120-230 ms donduruyordu: menüde boşken önceden ölçülür
+export function warmPop(text, cls) {
+  const el = document.createElement('div'); el.className = 'pop ' + cls; el.style.visibility = 'hidden'; el.textContent = text;
+  popLayer.appendChild(el); popWidth(el, text, cls); el.remove();
 }
 export function popText(text, worldPos, cls = '', edge = null) { // edge: { p: dünya noktası, side: ±1 } → balon o noktadan dışa doğru açılır
   v3.copy(edge ? edge.p : worldPos).project(camera);

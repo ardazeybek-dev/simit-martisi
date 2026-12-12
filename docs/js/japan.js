@@ -489,7 +489,7 @@ export function forestPathGeo(len = 160) {
   return once('fpath' + len, () => {
     const k = new Kit(), zc = -len / 2, r = rng(len + 9);
     k.add(new THREE.BoxGeometry(PATH_HW * 2, 0.1, len), 0x9a8058, 0, 0.05, zc)
-      .add(new THREE.BoxGeometry(60, 0.08, len), 0x4f6a34, 0, 0.02, zc);                                              // orman tabanı
+      .add(new THREE.BoxGeometry(60, 0.08, len), 0x4f6a34, 0, -0.03, zc);                                              // orman tabanı
     for (let z = -2; z > -len; z -= 2.6) k.add(new THREE.BoxGeometry(1.6 + r(), 0.06, 1 + r() * 0.6), 0x8a8478, (r() - 0.5) * 6, 0.12, z, 0, r(), 0); // basamak taşları
     for (const s of [-1, 1]) { // alçak bambu çit (kenar)
       k.add(new THREE.BoxGeometry(0.12, 0.12, len), 0xb89a5a, s * (PATH_HW + 0.3), 1.0, zc).add(new THREE.BoxGeometry(0.12, 0.12, len), 0xb89a5a, s * (PATH_HW + 0.3), 0.55, zc);
@@ -708,7 +708,7 @@ export function canalGeo(len = 160) {
     for (let z = -3; z > -len; z -= 4 + r() * 3) k.add(new THREE.BoxGeometry(1.5 + r() * 3, 0.02, 0.12), 0x4a7a86, (r() - 0.5) * 10, 0.02, z); // dalgacıklar
     for (let z = -5; z > -len; z -= 8 + r() * 5) k.add(new THREE.BoxGeometry(0.5, 0.02, 2 + r() * 3), NEON_COLS[Math.floor(r() * 4)], (r() < 0.5 ? -1 : 1) * (4.5 + r() * 2), 0.03, z); // neon yansımaları
     for (const s of [-1, 1]) {
-      k.add(new THREE.BoxGeometry(0.8, WALK_Y + 1, len), 0x6e6a64, s * (CANAL_HW + 0.4), (WALK_Y - 1) / 2, zc)                   // taş rıhtım
+      k.add(new THREE.BoxGeometry(0.8, WALK_Y + 1, len), 0x6e6a64, s * (CANAL_HW + 0.4), (WALK_Y - 1) / 2 - 0.12, zc)                   // taş rıhtım
         .add(new THREE.BoxGeometry(BLOCK_X + 0.4 - CANAL_HW, 0.3, len, 1, 1, Math.round(len / 2)), (f) => ((f >> 1) % 2 ? 0x5e5a56 : 0x6a6560), s * (CANAL_HW + BLOCK_X + 0.4) / 2, WALK_Y - 0.15, zc) // yürüyüş yolu
         .add(new THREE.BoxGeometry(0.1, 0.1, len), 0x9aa0a8, s * (CANAL_HW + 0.3), WALK_Y + 1.0, zc);                         // korkuluk
       for (let z = -1; z > -len; z -= 2.5) k.add(new THREE.BoxGeometry(0.1, 1.0, 0.1), 0x9aa0a8, s * (CANAL_HW + 0.3), WALK_Y + 0.5, z);

@@ -129,8 +129,8 @@ export function piazzaGeo(len = 160) {
   return once('piazza' + len, () => {
     const k = new Kit(), zc = -len / 2, r = rng(len + 83);
     k.add(new THREE.BoxGeometry(PIAZZA_HW * 2 + 30, 0.1, len), 0xa89a86, 0, -0.05, zc);
-    for (let z = -4; z > -len; z -= 8) k.add(new THREE.BoxGeometry(PIAZZA_HW * 2 + 30, 0.02, 0.4), STONE, 0, 0.01, z); // beyaz taş şeritler
-    for (const x of [-6, 0, 6]) k.add(new THREE.BoxGeometry(0.4, 0.02, len), STONE, x, 0.01, zc);
+    for (let z = -4; z > -len; z -= 8) k.add(new THREE.BoxGeometry(PIAZZA_HW * 2 + 30, 0.08, 0.4), STONE, 0, 0.04, z); // beyaz taş şeritler
+    for (const x of [-6, 0, 6]) k.add(new THREE.BoxGeometry(0.4, 0.08, len), STONE, x, 0.03, zc);
     for (let z = -3; z > -len; z -= 2 + r() * 3) k.add(new THREE.BoxGeometry(0.3, 0.02, 0.3), 0x8a7c6a, (r() - 0.5) * PIAZZA_HW * 2, 0.02, z); // eski taş lekeleri
     return k.build();
   });

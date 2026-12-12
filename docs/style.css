@@ -109,13 +109,13 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 .icon-btn:active { transform: scale(.92); }
 .icon-btn svg { width: 22px; height: 22px; }
 /* viraj uyarısı: oklar dönüş yönüne akar */
-.arrive { position: fixed; z-index: 6; pointer-events: none; left: 50%; top: 24%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center;
+.arrive { position: fixed; z-index: 6; pointer-events: none; left: 50%; top: 19%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center;
   padding: 10px 26px 12px; border-radius: 16px; background: #1d3c78; border: 3px solid var(--cream); color: var(--cream); opacity: 0;
   box-shadow: 0 10px 30px rgba(0, 0, 0, .35); text-shadow: none; white-space: nowrap; }
 .arrive small { font-size: 14px; font-weight: 700; opacity: .85; letter-spacing: .04em; }
 .arrive b { font-size: min(34px, 7.4vw); font-weight: 800; letter-spacing: .06em; line-height: 1.1; max-width: 92vw; text-align: center; text-wrap: balance; } /* uzun ad (AMANOHASHIDATE) dar ekranı taşırmasın */
 .arrive span { font-size: 18px; font-weight: 800; color: var(--gold); }
-.arrive span:empty { display: none; }
+.arrive small:empty, .arrive span:empty { display: none; }
 .arrive.on { animation: arrive 2.6s cubic-bezier(.3, 1.5, .5, 1) forwards; }
 @keyframes arrive { 0% { opacity: 0; transform: translateX(-50%) scale(.5); } 12% { opacity: 1; transform: translateX(-50%) scale(1); } 80% { opacity: 1; transform: translateX(-50%) scale(1); } 100% { opacity: 0; transform: translateX(-50%) scale(.9) translateY(-14px); } }
 .turn-sign { position: fixed; z-index: 5; pointer-events: none; left: 50%; top: calc(112px + var(--sat)); display: flex; align-items: center; gap: 10px;
