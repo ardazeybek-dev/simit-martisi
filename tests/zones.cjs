@@ -143,13 +143,13 @@ const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2
     ok(r.cr.length >= 3 && r.cr[0] > 900 && (r.cr[0] < 1400 || r.cr[0] < zs[0].m1 + 450) && r.cr.every(m => !inZone(m - 8, m + 8)), `venedik seed ${s}: stone bridge at ${r.cr.join(', ')} m, outside the journeys`);
   }
 
-  // 1g) Napoli's own plan: pizza street at 1450 m, lemon groves at 3250 m; the ash cloud and the lemon boat never fall inside a journey
+  // 1g) Napoli's own plan: pizza street at 1450 m, lemon groves at 3250 m; the Vesuvius stones and the Blue Grotto never fall inside a journey or over a pier
   for (let s = 0; s < 3; s++) {
     const r = await g(() => {
       __game.setCity('napoli'); __game.startGame(); __game.setGod(true);
       const tk = new Set(), lb = new Set();
-      for (let z = -400; z > -2 * 14000; z -= 200) { __game.genTo(z); for (const b of __game.imbats.list) tk.add(Math.round(-b.z0 / 2)); for (const h of __game.hamsi) lb.add(Math.round(-h.z / 2)); }
-      return { city: __game.city, zones: __game.zones, stops: __game.stops, turnsAll: __game.turnsPlanned, tk: [...tk], lb: [...lb] };
+      for (let z = -400; z > -2 * 14000; z -= 200) { __game.genTo(z); for (const b of __game.lavs) tk.add(Math.round(-b.z0 / 2) + '/' + Math.round(-b.z1 / 2)); for (const h of __game.grottos) lb.add(Math.round(-h.z0 / 2) + '/' + Math.round(-h.z1 / 2)); }
+      return { city: __game.city, zones: __game.zones, stops: __game.stops, turnsAll: __game.turnsPlanned, tk: [...tk].map(t => t.split('/').map(Number)), lb: [...lb].map(t => t.split('/').map(Number)) };
     });
     const zs = r.zones, inZone = (a, b) => zs.some(z => b > z.m0 - 20 && a < z.m1 + 20);
     ok(r.city === 'napoli', `napoli seed ${s}: city opened (${r.city})`);
@@ -157,8 +157,9 @@ const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2
     ok(zs.every(z => r.stops.every(m => m + 18 < z.m0 || m - 18 > z.m1)), `napoli seed ${s}: no pier inside a zone`);
     const hit = zs.find(z => r.turnsAll.some(([a, c]) => c > z.m0 - 40 && a < z.m1 + 40));
     ok(!hit, `napoli seed ${s}: no turn inside a zone ${hit ? JSON.stringify(hit) : ''}`);
-    ok(r.tk.length >= 3 && r.tk[0] > 500 && r.tk[0] < 850 && r.tk.every(m => !inZone(m, m + 36)), `napoli seed ${s}: ash cloud at ${r.tk.join(', ')} m, outside the journeys`);
-    ok(r.lb.length >= 3 && r.lb[0] > 900 && (r.lb[0] < 1400 || r.lb[0] < zs[0].m1 + 450) && r.lb.every(m => !inZone(m - 16, m + 16)), `napoli seed ${s}: lemon boat at ${r.lb.join(', ')} m, outside the journeys`);
+    const clearOf = l => l.every(([a, b]) => !inZone(a, b) && r.stops.every(m => b < m - 15 || a > m + 15) && !r.turnsAll.some(([c, e]) => e > a && c < b));
+    ok(r.tk.length >= 3 && r.tk[0][0] > 300 && r.tk[0][0] < zs[0].m0 && clearOf(r.tk), `napoli seed ${s}: Vesuvius stones at ${r.tk.map(q => q.join('-')).join(', ')} m, clear of journeys, piers and turns`);
+    ok(r.lb.length >= 3 && r.lb[0][0] > 620 && r.lb[0][0] < zs[1].m1 + 900 && clearOf(r.lb), `napoli seed ${s}: Blue Grotto at ${r.lb.map(q => q.join('-')).join(', ')} m, clear of journeys, piers and turns`);
   }
 
   // 1h) Rome is mostly land: ancient road 1000-2500 m, arena 3300-4900 m; the fountain square and the aqueduct never fall inside a journey
@@ -182,6 +183,19 @@ const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2
   for (const id of ['tokyo', 'kyoto', 'osaka', 'sapporo', 'venedik', 'napoli', 'roma']) {
     const zs = await g(id => { __game.setCity(id); __game.startGame(); return __game.zones; }, id);
     ok(zs.slice(0, 2).every(z => z.m1 - z.m0 >= 1000), `${id}: journeys at least 1 km (${zs.slice(0, 2).map(z => z.m1 - z.m0).join(', ')} m)`);
+  }
+
+  // 1j) Napoli's own mechanics: the stone's shadow follows the gull, then locks where the gull was; the grotto darkens the scene and gives the light back
+  {
+    await page.goto(`http://localhost:${PORT}/?q=0&hepsi&city=napoli&lav`); await ready();
+    await g(() => { __game.startGame(); __game.setGod(true); window.__lg = []; let pst = {}; setInterval(() => { if (__game.state !== 'play') return; __game.autopilot(); for (const s of __game.lavs) for (const q of s.rocks) { if (q.st === 2 && pst[q.z] === 1) __lg.push({ gx: __game.gx, x: q.x, ox: q.ox, ahead: __game.gz - q.z }); pst[q.z] = q.st; } }, 16); });
+    await page.waitForFunction(() => __lg.length >= 4, null, { timeout: 60000 });
+    const l = await g(() => __lg);
+    ok(l.every(q => Math.abs(q.x - Math.max(-3.85, Math.min(3.85, q.gx))) < 1.6 && q.x === q.ox && q.ahead > 8), `lava stones lock onto the gull ahead of time: ${l.map(q => `${q.gx.toFixed(1)}->${q.x}@${q.ahead.toFixed(0)}`).join(', ')}`);
+    await page.goto(`http://localhost:${PORT}/?q=0&hepsi&city=napoli&grotta`); await ready();
+    await g(() => { __game.startGame(); __game.setGod(true); window.__ex = 9; setInterval(() => { if (__game.state !== 'play') return; __game.autopilot(); const q = __game.grottos[0]; if (q && __game.gz < q.z0 && __game.gz > q.z1) __ex = Math.min(__ex, __game.exposure); if (q && q.done) window.__out = true; }, 16); });
+    await page.waitForFunction(() => window.__out, null, { timeout: 60000 }); await page.waitForTimeout(1500);
+    const e = await g(() => [__ex, __game.exposure]); ok(e[0] < 0.85 && Math.abs(e[1] - 1) < 0.02, `Blue Grotto: dark inside (${e[0].toFixed(2)}), bright again after (${e[1].toFixed(2)})`);
   }
 
   // 2) warp into a zone: ?zone=<kind> puts one at 150-750 m, ?at=400 starts inside it

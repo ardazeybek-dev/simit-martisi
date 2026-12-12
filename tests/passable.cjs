@@ -23,7 +23,7 @@ const spdAt = m => Math.min(SPD_CEIL, SPD[clamp(Math.round(m / 100), 0, SPD.leng
 
 function solve(w) {
   const NX = Math.round(2 * EDGE / DX) + 1, X = i => -EDGE + i * DX;
-  const stat = w.obs.filter(o => o.top > FLY_Y && (o.kind !== 'yelkene' || o.fix) && o.kind !== 'korsana' && o.kind !== 'gulete' && o.kind !== 'feribota' && o.kind !== 'mavnaya' && o.kind !== 'sütuna' && o.kind !== 'dalgaya' && o.kind !== 'paraşüt ipine' && o.kind !== 'teleferiğe' && o.kind !== 'vince'); // gulet, feribot, çay mavnası ve dalga korsan gibi kayar (movAll); yarış yelkenlisi (fix) yerinde durur; paraşüt ipi, teleferik sepet ipi ve vinç halatı kayar ve incedir, kapatamaz
+  const stat = w.obs.filter(o => o.top > FLY_Y && (o.kind !== 'yelkene' || o.fix) && o.kind !== 'korsana' && o.kind !== 'gulete' && o.kind !== 'feribota' && o.kind !== 'mavnaya' && o.kind !== 'sütuna' && o.kind !== 'dalgaya' && o.kind !== 'paraşüt ipine' && o.kind !== 'teleferiğe' && o.kind !== 'vince' && o.kind !== 'lav taşına'); // gulet, feribot, çay mavnası ve dalga korsan gibi kayar (movAll); yarış yelkenlisi (fix) yerinde durur; paraşüt ipi, teleferik sepet ipi ve vinç halatı kayar ve incedir, kapatamaz; lav taşı (Napoli) martıya nişan alır, sırada tek taş: şeridin üçte ikisi hep boş
   // z'ye göre sıralı statik engeller: tarama penceresi
   stat.sort((a, b) => b.z - a.z);
   const tail = w.tempo.filter(t => t.kind === 'tail'), calm = w.tempo.filter(t => t.kind === 'calm');
