@@ -53,6 +53,20 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'Amerika · 12 Aralık', id: 'hawaii', t: '🌋 Hawaii açıldı (San Francisco’yu bitirince)', look: [
+      'Haritada Hawaii. Maket: lavlı yanardağ, palmiyeler, tiki, dalgadaki sörfçü. Ufuk: gün batımında tüten dev yanardağ, krater, oteller, saz kulübeler.',
+      'Yanardağ yolu: üç lav ağzı sırayla söner, vardığında sönük olanın üstünden geçilir. Yanlarda lav akar, tepede simitli taş kapı.',
+      'Ateş dansı gecesi: ortada davulun üstünde dansçı, ateş topunu çevirir; topun ters yanı boştur.',
+      'Dev dalga: tünel yer değiştirir, sonra durur. Zıplayan balina: atladığı yan boş kalır, öteki yana düşer.',
+    ],
+    links: [['Harita (hepsi açık)', '/?hepsi&harita&city=hawaii'], ['Yanardağ yolu', '/?hepsi&city=hawaii&zone=lavyol'], ['Ateş dansı', '/?hepsi&city=hawaii&zone=luau'], ['Dev dalga', '/?hepsi&city=hawaii&eg=tup'], ['Balinalar', '/?hepsi&city=hawaii&eg=kambur']] },
+  { g: 'Amerika · 12 Aralık', id: 'sanfrancisco', t: '🌉 San Francisco açıldı (New Orleans’ı bitirince)', look: [
+      'Haritada San Francisco. Maket: kızıl köprü, sis, pastel evler, tramvay. Ufuk: asma köprü, tepelere tırmanan evler, piramit kule.',
+      'Kızıl köprü: sisin içinde kırmızı lamba iskele demek, yeşil lamba boş. Sis yaklaşınca dağılır.',
+      'Tramvay yokuşu: yandan geçen vagonların arasındaki boşluk tam vardığında önüne gelir. Üstte fenerler.',
+      'İskeledeki foklar: biri dalar, üstünden geçilir. Su ejderhası: gövdesinin ters yanından kıvrılınır.',
+    ],
+    links: [['Harita (hepsi açık)', '/?hepsi&harita&city=sanfrancisco'], ['Kızıl köprü', '/?hepsi&city=sanfrancisco&zone=kizil'], ['Tramvay yokuşu', '/?hepsi&city=sanfrancisco&zone=tyokus'], ['Foklar', '/?hepsi&city=sanfrancisco&eg=fok'], ['Su ejderhası', '/?hepsi&city=sanfrancisco&eg=ejder']] },
   { g: 'Amerika · 12 Aralık', id: 'neworleans', t: '🎷 New Orleans açıldı (New York’u bitirince)', look: [
       'Haritada New Orleans. Maket: demir balkonlu evler, dev saksofon, çarklı gemi. Ufuk: üç kuleli katedral, yosunlu selviler, nehir gemisi.',
       'Karnaval maskeleri: üç maskeden gülenin açık ağzından geç.',
