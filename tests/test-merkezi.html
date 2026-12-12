@@ -53,6 +53,13 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'Amerika · 12 Aralık', id: 'newyork', t: '🗽 New York açıldı (Salvador’u bitirince)', look: [
+      'Haritada Amerika adası ve New York. Maket: gökdelenler, meşaleli heykel, taksi. Ufuk: gökdelen ormanı, taş kuleli köprü, adacığında heykel.',
+      'Geçit balonları (ilk 0,5 km): üç balondan yükselenin altından geç.',
+      'Işıklı cadde (1-2,5 km): iki dev taksi. Sinyal veren şerit değiştirir, bıraktığı şeritten geç. Sosis arabaları, simitli okul otobüsleri.',
+      'Açılan köprü: kısa kanat kalkar, onun altından geç.',
+      'Gökdelen şantiyesi (3,3-4,9 km): vinçte sallanan kiriş bir yanda durur, öteki yandan geç. Su depoları, simitli yük arabaları.'],
+    links: [['Harita (hepsi açık)', '/?hepsi&harita&city=newyork'], ['Işıklı cadde', '/?hepsi&city=newyork&zone=cadde'], ['Taksiler', '/?hepsi&city=newyork&zone=cadde&seg=taksi'], ['Şantiye', '/?hepsi&city=newyork&zone=santiye'], ['Kiriş', '/?hepsi&city=newyork&zone=santiye&seg=kiris'], ['Balonlar', '/?hepsi&city=newyork&eg=sisme'], ['Açılan köprü', '/?hepsi&city=newyork&eg=baskul'], ['Kilitli New York', '/?city=salvador']] },
   { g: 'Brezilya · 12 Aralık', id: 'salvador', t: '🐋 Salvador açıldı (İguazu’yu bitirince, Brezilya tamam)', look: [
       'Haritada Salvador: adanın kuzeydoğusu. Maket: kayalıkta renkli evler, asansör kulesi, çizgili fener. Ufuk: altın akşamüstü, iki katlı şehir.',
       'Balinalar (ilk 0,5 km): dev kuyruk bir yandan kalkar, ters yandan geç. Ortada bir balina üstünden atlar.',

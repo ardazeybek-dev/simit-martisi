@@ -194,6 +194,14 @@ export const CITIES = [
       ['Pituba', 5100, "Pituba'ya", 270], ['Amaralina', 6000, "Amaralina'ya", 240], ['Rio Vermelho', 7000, "Rio Vermelho'ya", 260],
       ['Ondina', 8300, "Ondina'ya", 350], ['Farol da Barra', 9700, "Farol da Barra'ya", 440], ['Pelourinho', 12000, "Pelourinho'ya", 620], ['Itaparica', 19100, "Itaparica'ya", 3300]],
   },
+  // ---- Amerika: modeller usa.js, kısa parçalar yine eg listesinde ----
+  {
+    id: 'newyork', country: 'us', name: 'New York', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.2, 0.6, 0.6, 0], opened: 'Tebrikler! New York açıldı!', routeKey: 'simit-martisi-route-newyork', bait: 'simit', eg: ['sisme', 'baskul'], end: "New York'u baştan sona uçtun!", after: "Salvador'u bitirince açılır",
+    zones: [{ kind: 'cadde', m: 1000, len: 1500 }, { kind: 'santiye', m: 3300, len: 1600 }], // ışıklı cadde ve gökdelen şantiyesi
+    stops: [['Coney Island', 0, "Coney Island'a", 0], ['Bay Ridge', 550, "Bay Ridge'e", 110], ['Red Hook', 2700, "Red Hook'a", 200], ['Battery Park', 3150, "Battery Park'a", 160],
+      ['Dumbo', 5100, "Dumbo'ya", 270], ['South Street', 6000, "South Street'e", 240], ['Williamsburg', 7000, "Williamsburg'a", 260],
+      ['Queens', 8300, "Queens'e", 350], ['Harlem', 9700, "Harlem'e", 440], ['Bronx', 12000, "Bronx'a", 620], ['Liberty Island', 19200, "Liberty Island'a", 3300]],
+  },
 ];
 export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];
 // Japonya iskelelerinin Japonca adı: tabelada büyük yazılır, altında Latin harfli adı (9 Aralık, Arda: Japonya'da olduğumuz belli olsun)
