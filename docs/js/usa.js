@@ -498,6 +498,134 @@ export function ejderBasGeo() { // ejderhanın başı (yüzü +z'de: martıya ba
   });
 }
 
+// ---------------- Hawaii: yanardağ yolu ----------------
+export const LAV_HW = 6.6, LAV_W = 14;
+const BAZALT = 0x4a4450, BAZALT_D = 0x35303c, LAV = 0xff6a1a, LAV_A = 0xffc23a, EGRELTI = 0x3fa052;
+export function lavYolGeo(len = 160) { // koyu taş yol, iki yanda akan lav, taşların arasında ince lav çatlakları
+  len = Math.round(len);
+  return once('lavYol' + len, () => {
+    const k = new Kit(), zc = -len / 2, r = rng(len + 57); k.add(box(11, 0.14, len), 0x5c5562, 0, -0.06, zc);
+    for (let z = -2; z > -len + 1; z -= 3.2) for (let i = 0; i < 4; i++) k.add(cyl(1 + r() * 0.6, 1.2 + r() * 0.6, 0.06, 6), [0x6a6270, 0x554e5c, 0x746c7a][Math.floor(r() * 3)], -4 + i * 2.6 + r(), 0.02, z + r(), 0, r() * 3);
+    for (let z = -6; z > -len + 4; z -= 9) { let x = -4.8, q = z; for (let i = 0; i < 5; i++) { const a = r() * 0.9 - 0.45; k.add(box(2.1, 0.05, 0.16), LAV, x + 0.9, 0.05, q, 0, a); x += 1.9; q -= Math.sin(a) * 1.9; } }
+    for (const s of [-1, 1]) { k.add(box(1.9, 0.1, len), LAV, s * 6.3, 0, zc); for (let z = -1.5; z > -len; z -= 3) k.add(box(0.7 + r() * 0.7, 0.06, 1.7), LAV_A, s * (6 + r() * 0.6), 0.05, z).add(ico(0.5 + r() * 0.35), BAZALT, s * (5.3 + r() * 0.2), 0.12, z + 1.2, r() * 3, r() * 3); }
+    return k.build();
+  });
+}
+const ico = r => new THREE.IcosahedronGeometry(r, 0);
+export function lavYanGeo(v = 0) { // yan: bazalt yar, üstünden dökülen lav, eğreltiler (ön yüzü +x)
+  return once('lavYan' + v, () => {
+    const k = new Kit(), r = rng(v * 17 + 5); for (let i = 0; i < 7; i++) { const z = -6 + i * 2, h = 8 + r() * 7 + (v % 2 ? 2 : 0); k.add(cyl(1.5, 1.9, h, 6), i % 2 ? BAZALT : BAZALT_D, -2 - r() * 1.2, h / 2, z, 0, r()).add(cyl(1.2, 1.5, h * 0.6, 6), 0x5a5362, -0.4, h * 0.3, z + 0.9, 0, r()); if (v !== 1) k.add(ball(1.5, 7, 5), i % 3 ? EGRELTI : 0x2f8a4a, -2.4, h + 0.2, z, 0, 0, 0, 1, 0.5, 1); }
+    if (v % 2 === 0) { const z = v ? 3 : -2; k.add(box(0.5, 9.6, 2.2), LAV, 0.9, 4.8, z).add(box(0.2, 9.4, 0.7), LAV_A, 1.2, 4.7, z + 0.4).add(ball(1.5, 8, 6), LAV, 0.6, 9.5, z, 0, 0, 0, 1, 0.6, 1).add(ball(1.7, 9, 5), LAV_A, 1.4, 0.2, z, 0, 0, 0, 1, 0.3, 1.2); }
+    for (let i = 0; i < 3; i++) { const z = -4.6 + i * 4.4 + r(); for (let j = 0; j < 6; j++) { const a = j * 1.047; k.add(cone(0.24, 2, 4), j % 2 ? EGRELTI : 0x5fc06a, 0.7 + Math.cos(a) * 0.7, 0.9, z + Math.sin(a) * 0.7, Math.sin(a) * 0.8, 0, -Math.cos(a) * 0.8); } if (i === v % 3) k.add(ball(0.34, 6, 5), 0xff5a8a, 1.1, 1.6, z); }
+    return k.build();
+  });
+}
+function tikiYuz(k, x, y, z, s, c = 0xb0703a) { // tiki yüzü: kaşlar, gözler, dişli ağız (yüzü +z'de)
+  k.add(box(2.2 * s, 3.2 * s, 1.7 * s), c, x, y, z).add(box(2.4 * s, 0.4 * s, 1.9 * s), 0x8a5228, x, y + 1.5 * s, z).add(box(0.5 * s, 1.1 * s, 0.6 * s), 0xd89a5a, x, y + 0.2 * s, z + 0.95 * s).add(box(1.7 * s, 0.75 * s, 0.2 * s), 0x5a1a1a, x, y - 0.9 * s, z + 0.86 * s);
+  for (const q of [-1, 1]) k.add(ball(0.36 * s, 8, 6), WHITE, x + q * 0.6 * s, y + 0.65 * s, z + 0.84 * s).add(ball(0.17 * s, 6, 5), DARK, x + q * 0.58 * s, y + 0.62 * s, z + 1.13 * s).add(box(0.85 * s, 0.24 * s, 0.4 * s), 0x6a3a1c, x + q * 0.6 * s, y + 1.12 * s, z + 0.9 * s, 0, 0, q * 0.35); for (let i = -2; i <= 2; i++) k.add(box(0.24 * s, 0.26 * s, 0.1 * s), WHITE, x + i * 0.32 * s, y - 0.68 * s, z + 0.98 * s).add(box(0.24 * s, 0.22 * s, 0.1 * s), WHITE, x + i * 0.32 * s, y - 1.14 * s, z + 0.98 * s);
+}
+export function lavGateGeo() { // kapı: iki yanda tiki sütunu, üstte köprü taşı (altı kameranın üstünde)
+  return once('lavGate', () => {
+    const k = new Kit(); for (const s of [-1, 1]) { k.add(box(4, 1.2, 3.6), BAZALT_D, s * 8.8, 0.6, 0); tikiYuz(k, s * 8.8, 3.8, 0, 1.4); tikiYuz(k, s * 8.8, 8.5, 0, 1.4, 0xc88048); k.add(cyl(1.5, 1.8, 4.6, 7), BAZALT, s * 8.8, 13, 0).add(cyl(1.7, 1, 1.2, 9), 0x8a5228, s * 11.4, 10.6, 0).add(cyl(0.3, 0.3, 10, 6), 0x8a5228, s * 11.4, 5, 0).add(cone(1.2, 2.6, 7), LAV, s * 11.4, 12.4, 0).add(cone(0.7, 1.8, 6), LAV_A, s * 11.4, 12.2, 0.4); }
+    k.add(box(22, 2.8, 3), BAZALT, 0, 15.8, 0).add(box(20, 1.4, 2.4), BAZALT_D, 0, 17.8, 0).add(tor(1.15, 0.5, 8, 18), BAGEL, 0, 15.8, 1.6); for (let i = -4; i <= 4; i++) if (i) k.add(box(0.24, 1.9, 0.2), LAV, i * 2.1, 15.8, 1.52, 0, 0, i * 0.3).add(ball(0.9, 7, 5), EGRELTI, i * 2.3, 18.6, 0);
+    return k.build();
+  });
+}
+export const FISK = { r: 1.43, up: 0, down: -9.2 };
+export function fiskGeo(v = 0) { // lav fıskiyesi: yerden fışkıran lav sütunu
+  return once('fisk' + v, () => {
+    const k = new Kit(), r = rng(v * 7 + 3); for (let i = 0; i < 6; i++) k.add(cyl(1.0 - i * 0.07, 1.1 - i * 0.07, 1.3, 9), i % 2 ? LAV : 0xff8a24, Math.sin(i * 1.7) * 0.12, 0.6 + i * 1.2, 0); k.add(cyl(0.5, 0.6, 7.6, 8), LAV_A, 0, 3.9, 0.62);
+    for (let i = 0; i < 12; i++) { const a = i * 2.4, R = 0.7 + r() * 0.5; k.add(ball(0.34 + r() * 0.22, 7, 5), [LAV, LAV_A, 0xfff0a0][i % 3], Math.cos(a) * R, 6.6 + r() * 1.6, Math.sin(a) * R); } k.add(ball(1.15, 10, 7), LAV_A, 0, 7.5, 0, 0, 0, 0, 1, 0.8, 1); return k.build();
+  });
+}
+export const agizGeo = () => once('agiz', () => { const k = new Kit(); k.add(cyl(1.3, 2.1, 0.8, 9), BAZALT, 0, 0.36, 0).add(cyl(1.12, 1.12, 0.12, 9), LAV, 0, 0.76, 0).add(cyl(0.6, 0.6, 0.14, 8), LAV_A, 0, 0.78, 0); for (let i = 0; i < 7; i++) k.add(ico(0.4), i % 2 ? BAZALT_D : 0x6a6270, Math.cos(i * 0.9) * 1.6, 0.5, Math.sin(i * 0.9) * 1.6); return k.build(); });
+export const BAZ = { r: 1.2, h: 7.2 };
+export function bazaltGeo(v = 0) { // lav çatlaklı bazalt sütunu (engel)
+  return once('bazalt' + v, () => {
+    const k = new Kit(); for (const [x, z, h] of [[0, 0, 7.1], [-0.75, 0.35, 5.6], [0.7, 0.45, 4.6], [0.35, -0.75, 6.2], [-0.5, -0.65, 4]]) k.add(cyl(0.62, 0.7, h, 6), [BAZALT, 0x5c5566, 0x6c6476][(v + Math.round(h)) % 3], x, h / 2, z, 0, v); for (let i = 0; i < 4; i++) k.add(box(0.13, 1.3, 0.1), i % 2 ? LAV : LAV_A, -0.1 + Math.sin(i * 2) * 0.16, 1.2 + i * 1.3, 0.95 - i * 0.1, 0, 0, i % 2 ? 0.5 : -0.5); k.add(ball(0.6, 7, 5), EGRELTI, 0, 7.1, 0, 0, 0, 0, 1, 0.5, 1); if (v) k.add(ball(0.24, 6, 5), [0xff5a8a, WHITE][v - 1], 0.3, 7.4, 0.3); return k.build();
+  });
+}
+export function cipGeo(v = 0) { // tepesinde sörf tahtası olan cip (simit taşır)
+  return once('cip' + v, () => {
+    const k = new Kit(), A = [0x2ab0a8, 0xff8a3a, 0xf0506a][v % 3]; k.add(box(1.9, 0.8, 3.8), A, 0, 1, 0).add(box(1.7, 0.4, 1.1), A, 0, 1.55, -1.3).add(box(1.6, 0.5, 0.07), GLASS, 0, 1.95, -0.7, 0.25).add(box(1.8, 0.12, 2.3), WHITE, 0, 2.4, 0.5).add(ball(0.5, 12, 6), TAXI, 0, 2.6, 0.2, 0, 0, 0, 0.8, 0.16, 4).add(box(0.1, 0.05, 3.4), RED, 0, 2.7, 0.2); for (const s of [-1, 1]) { for (const z of [-1.25, 1.25]) k.add(cyl(0.5, 0.5, 0.36, 12), DARK, s * 0.92, 0.5, z, 0, 0, Math.PI / 2).add(cyl(0.22, 0.22, 0.4, 8), WHITE, s * 0.92, 0.5, z, 0, 0, Math.PI / 2); for (const z of [-0.55, 1.5]) k.add(box(0.1, 1.1, 0.1), WHITE, s * 0.82, 1.9, z); k.add(ball(0.2, 7, 5), 0xfff4c4, s * 0.6, 1.1, -1.95); } return k.build();
+  });
+}
+
+// ---------------- Hawaii: ateşli luau gecesi ----------------
+export const LUAU_W = 14;
+export function luauYolGeo(len = 160) { // kumsal yolu: hasır serili orta, deniz kabuğu ve çiçek kenarlar
+  len = Math.round(len);
+  return once('luauYol' + len, () => {
+    const k = new Kit(), zc = -len / 2, r = rng(len + 71); k.add(box(13.4, 0.1, len), 0xe8cc94, 0, -0.06, zc).add(box(9.6, 0.06, len), 0xc89a5e, 0, 0.01, zc); for (let z = -1; z > -len + 1; z -= 2) k.add(box(9.6, 0.03, 0.9), 0xd8ae70, 0, 0.04, z); for (const s of [-1, 1]) k.add(box(0.3, 0.06, len), 0xe2453a, s * 4.5, 0.05, zc).add(box(0.2, 0.06, len), 0xffc21e, s * 4.1, 0.05, zc);
+    for (const s of [-1, 1]) for (let z = -1; z > -len; z -= 1.9) { const c = [0xff5a8a, 0xfff4e0, 0xffc21e, 0xff8a3a][Math.floor(r() * 4)]; for (let j = 0; j < 4; j++) k.add(ball(0.2, 5, 4), c, s * 5.7 + Math.cos(j * 1.57) * 0.24, 0.12, z + Math.sin(j * 1.57) * 0.24); k.add(ball(0.13, 5, 4), 0xffe070, s * 5.7, 0.24, z); }
+    return k.build();
+  });
+}
+function palm(k, x, z, h, b = 0.1) { let px = x, py = 0; for (let i = 0; i < 6; i++) { k.add(cyl(0.3 - i * 0.02, 0.36 - i * 0.02, h / 6 + 0.1, 7), i % 2 ? 0x9a7248 : 0x8a6440, px, py + h / 12, z, 0, 0, -b * i * 0.3); px += b * i * 0.5; py += h / 6; } for (let i = 0; i < 8; i++) { const a = i * 0.785; for (let j = 0; j < 3; j++) k.add(box(1.5, 0.1, 0.9 - j * 0.2), i % 2 ? 0x3fa052 : 0x2f8a4a, px + Math.cos(a) * (0.7 + j * 1.2), py + 0.35 - j * j * 0.45, z + Math.sin(a) * (0.7 + j * 1.2), 0, -a, -0.15 - j * 0.35); } for (let i = 0; i < 3; i++) k.add(ball(0.34, 7, 5), 0x6a4426, px + Math.cos(i * 2.1) * 0.4, py - 0.2, z + Math.sin(i * 2.1) * 0.4); }
+function hula(k, x, y, z, c, v = 0) { // hulacı: çimen etek, çiçek kolye (yüzü +x'te)
+  const T = [0xc88a5a, 0xa86a42][v % 2]; k.add(cone(0.75, 1.3, 10), 0x9ac04a, x, y + 0.75, z).add(cyl(0.3, 0.34, 0.8, 8), T, x, y + 1.7, z).add(box(0.5, 0.26, 0.72), c, x, y + 1.85, z).add(ball(0.34, 8, 6), T, x, y + 2.45, z).add(ball(0.37, 8, 6), 0x2a1a14, x - 0.08, y + 2.55, z).add(tor(0.36, 0.1, 5, 12), c, x, y + 2.72, z, Math.PI / 2).add(tor(0.36, 0.11, 5, 12), 0xfff4e0, x + 0.05, y + 2.08, z, Math.PI / 2); for (const s of [-1, 1]) k.add(box(0.16, 0.16, 0.95), T, x + 0.1, y + 2.0 + s * 0.22, z + s * 0.72, -s * (0.5 * s + 0.1));
+}
+export function luauYanGeo(v = 0) { // yan: palmiye, meşale, saz kulübe veya hulacılar (ön yüzü +x)
+  return once('luauYan' + v, () => {
+    const k = new Kit(), C = [0xff5a8a, 0xffc21e, 0xff8a3a, 0xf6f0e4]; k.add(box(9, 0.2, 14), 0xe8cc94, -3.4, 0, 0); palm(k, -1.6, -5.2, 10 + v, 0.5); palm(k, -4.4, 5.4, 13, -0.4);
+    for (const z of [-3.4, 3.4]) k.add(cyl(0.12, 0.14, 4.2, 6), 0x9a7248, 0.9, 2.1, z).add(cone(0.42, 0.9, 7), 0x8a5228, 0.9, 4.2, z, Math.PI).add(cone(0.36, 1.2, 6), LAV, 0.9, 5.2, z).add(cone(0.2, 0.8, 5), LAV_A, 1.05, 5.1, z);
+    if (v % 2) { k.add(box(4.4, 3.4, 5), 0xc89a5e, -3.4, 1.7, 0); for (let i = 0; i < 6; i++) k.add(box(0.1, 3.4, 0.2), 0x9a7248, -1.16, 1.7, -2.3 + i * 0.92); k.add(cone(4.6, 3.4, 8), 0xd8b060, -3.4, 5, 0).add(cone(3.4, 2.6, 8), 0xc89a4a, -3.4, 6.2, 0).add(box(0.2, 1.3, 2.2), 0xffe6a0, -1.12, 1.9, 0).add(box(0.9, 0.2, 2.8), 0x9a7248, -0.8, 1.1, 0); for (let i = -1; i <= 1; i++) k.add(ball(0.3, 7, 5), 0x6a4426, -0.7, 1.4, i * 0.8).add(box(0.05, 0.5, 0.05), [RED, TAXI, TEAL][i + 1], -0.62, 1.8, i * 0.8, 0, 0, 0.3); }
+    else { k.add(cyl(2.6, 2.8, 0.7, 14), 0x9a7248, -2.2, 0.35, 0); for (let i = 0; i < 3; i++) hula(k, -1.5 - Math.abs(i - 1) * 0.8, 0.7, (i - 1) * 1.8, C[(v + i) % 4], i + v); k.add(cyl(0.6, 0.5, 1.5, 10), 0x8a5228, -3.8, 1.4, 0).add(cyl(0.62, 0.62, 0.12, 10), 0xf6ecd0, -3.8, 2.2, 0); }
+    return k.build();
+  });
+}
+export const cicekTelGeo = (v = 0) => once('cicekTel' + v, () => { const k = new Kit(), C = v ? [0xff5a8a, 0xfff4e0] : [0xffc21e, 0xff8a3a]; k.add(box(20, 0.1, 0.1), EGRELTI, 0, 17, 0); for (let i = 0; i < 25; i++) { const x = -9 + i * 0.75, y = 16.9 - Math.abs(Math.sin(i * 0.5236)) * 1.7; k.add(ball(0.42, 6, 5), C[i % 2], x, y, 0).add(ball(0.18, 5, 4), 0xffe070, x, y, 0.36); } return k.build(); });
+export function luauGateGeo() { // kapı: bambu direkler, saz çatı ve dev çiçekler (altı kameranın üstünde)
+  return once('luauGate', () => {
+    const k = new Kit(); for (const s of [-1, 1]) { for (const [x, z] of [[8, 0.7], [9.2, -0.6], [8.6, 0]]) { k.add(cyl(0.45, 0.5, 15, 8), 0xd8b45a, s * x, 7.5, z); for (let y = 2; y < 15; y += 2.6) k.add(cyl(0.54, 0.54, 0.2, 8), 0xa8843a, s * x, y, z); } tikiYuz(k, s * 11.4, 2.5, 0.6, 1.5, 0xb0703a); }
+    k.add(box(22, 0.8, 1), 0xd8b45a, 0, 14.6, 0).add(box(22, 0.8, 1), 0xd8b45a, 0, 17.4, 0); for (let i = 0; i < 12; i++) k.add(box(1.9, 2.8, 3.4), i % 2 ? 0xd8b060 : 0xc89a4a, -10.5 + i * 1.9, 18.8, 0, 0.12); k.add(tor(1.1, 0.46, 8, 18), BAGEL, 0, 16, 0.6); for (const x of [-7, -4.6, -2.4, 2.4, 4.6, 7]) { const c = Math.abs(x) === 4.6 ? 0xfff4e0 : Math.abs(x) === 7 ? 0xffc21e : 0xff5a8a; for (let j = 0; j < 5; j++) k.add(ball(0.55, 7, 5), c, x + Math.cos(j * 1.257) * 0.66, 16 + Math.sin(j * 1.257) * 0.66, 0.7, 0, 0, 0, 1, 1, 0.5); k.add(ball(0.36, 6, 5), 0xffe070, x, 16, 1.05); }
+    return k.build();
+  });
+}
+export const DANS = { r: 1.43, R: 3, ball: 1.43 };
+export function dansciGeo(v = 0) { // ateş dansçısı, yüksek davulun üstünde (yüzü +z'de)
+  return once('dansci' + v, () => {
+    const k = new Kit(), T = [0xc88a5a, 0xa86a42, 0xb87848][v % 3]; k.add(cyl(1.35, 1.1, 3, 14), 0x9a5228, 0, 1.5, 0).add(cyl(1.42, 1.42, 0.24, 14), 0xf6ecd0, 0, 3.05, 0); for (let i = 0; i < 8; i++) k.add(box(0.5, 0.5, 0.1), i % 2 ? TAXI : RED, Math.sin(i * 0.785) * 1.26, 1.6, Math.cos(i * 0.785) * 1.26, 0, i * 0.785, 0.785);
+    for (const s of [-1, 1]) k.add(cyl(0.26, 0.24, 1.3, 7), T, s * 0.36, 3.8, 0).add(box(0.3, 1.5, 0.3), T, s * 0.85, 6.3, 0, 0, 0, -s * 0.5); k.add(cone(1, 1.3, 10), 0x9ac04a, 0, 4.5, 0).add(cyl(0.6, 0.46, 1.4, 9), T, 0, 5.6, 0).add(tor(0.5, 0.16, 5, 12), [0xff5a8a, 0xffc21e, 0xfff4e0][v % 3], 0, 6.1, 0.1, Math.PI / 2).add(ball(0.52, 9, 7), T, 0, 6.9, 0).add(ball(0.56, 9, 7), 0x2a1a14, 0, 7.05, -0.12); for (let i = 0; i < 5; i++) k.add(cone(0.16, 0.8, 5), i % 2 ? RED : TAXI, (i - 2) * 0.24, 7.7, 0, 0, 0, -(i - 2) * 0.25); for (const s of [-1, 1]) k.add(ball(0.08, 5, 4), WHITE, s * 0.2, 6.98, 0.48); k.add(box(0.3, 0.08, 0.06), WHITE, 0, 6.72, 0.5); return k.build();
+  });
+}
+export function alevGeo() { // dönen ateş topu
+  return once('alev', () => { const k = new Kit(); k.add(ball(1.2, 12, 9), LAV).add(ball(0.9, 10, 7), LAV_A, 0, 0.2, 0.5); for (let i = 0; i < 9; i++) { const a = i * 2.4; k.add(cone(0.42, 1.5, 6), i % 3 ? 0xff8a24 : LAV_A, Math.cos(a) * 0.8, 0.9 + (i % 3) * 0.3, Math.sin(a) * 0.7, Math.sin(a) * 0.5, 0, -Math.cos(a) * 0.5); } return k.build(); });
+}
+export const TIKI = { r: 1.2, h: 7 };
+export function tikiGeo(v = 0) { // üst üste iki tiki yüzü (engel)
+  return once('tiki' + v, () => { const k = new Kit(); k.add(cyl(1.3, 1.4, 0.4, 10), BAZALT, 0, 0.2, 0); tikiYuz(k, 0, 1.9, 0, 0.95, [0xb0703a, 0xc88048, 0x9a6a4a][v % 3]); tikiYuz(k, 0, 4.9, 0, 0.95, [0xc88048, 0x9a6a4a, 0xb0703a][v % 3]); for (let i = 0; i < 5; i++) k.add(cone(0.26, 1, 5), [RED, TAXI, TEAL][(v + i) % 3], (i - 2) * 0.42, 6.8 - Math.abs(i - 2) * 0.14, 0, 0, 0, -(i - 2) * 0.2); return k.build(); });
+}
+export function ananasGeo(v = 0) { // tekerlekli ananas arabası (simit taşır)
+  return once('ananas' + v, () => { const k = new Kit(), A = [TEAL, RED, 0xff8a3a][v % 3]; k.add(box(1.9, 0.5, 3.2), 0x9a7248, 0, 0.8, 0).add(box(2, 0.2, 3.3), A, 0, 1.1, 0); for (const s of [-1, 1]) for (const z of [-1, 1]) k.add(cyl(0.45, 0.45, 0.24, 12), 0x8a5228, s * 1, 0.45, z, 0, 0, Math.PI / 2); for (const z of [-0.95, 0, 0.95]) { k.add(ball(0.52, 9, 7), 0xf0b02a, 0, 1.6, z, 0, 0, 0, 1, 1.1, 0.85); for (let i = 0; i < 4; i++) k.add(cone(0.14, 0.7, 4), 0x3fa052, Math.cos(i * 1.57) * 0.16, 2.3, z + Math.sin(i * 1.57) * 0.16, Math.sin(i * 1.57) * 0.4, 0, -Math.cos(i * 1.57) * 0.4); } return k.build(); });
+}
+
+// ---------------- Hawaii: dalga tüneli (kısa) ----------------
+export const DALGA = { r: 1.46, hd: 1.3, up: 0, down: -9.5 };
+export function dalgaGeo(v = 0) { // kabaran dalga parçası: martıya doğru kıvrılan köpüklü tepe, üstünde sörfçü
+  return once('dalga' + v, () => {
+    const k = new Kit(), C = [0x1670a8, 0x1a80b4, 0x2090c0, 0x2aa2ca, 0x3ab4d4, 0x56c6de, 0x7ad6e6]; for (let i = 0; i < 7; i++) k.add(ball(1.5, 14, 8), C[i], 0, 0.1 + i * 0.86, -1.3 + i * i * 0.035, 0, 0, 0, 1.12 - i * 0.015, 0.62, 1.15 - i * 0.07);
+    for (let i = 0; i < 5; i++) { const q = i * 0.42; k.add(ball(0.78 - i * 0.06, 10, 7), i > 2 ? 0xffffff : 0x9ae2ee, 0, 5.9 + Math.sin(q + 0.6) * 0.95, 0.2 + i * 0.4, 0, 0, 0, 2.0, 0.8, 1); } for (let i = 0; i < 7; i++) k.add(ball(0.42 + (i % 2) * 0.12, 8, 6), i % 2 ? 0xffffff : 0xe6f8fc, -1.35 + i * 0.45, 6.0 - (i % 3) * 0.24, 1.9).add(ball(0.5, 8, 5), 0xf2fbfe, -1.35 + i * 0.45, 0.2, 1.2 + (i % 2) * 0.3); for (const x of [-0.95, 0, 0.95]) k.add(ball(0.16, 6, 5), 0xd0f2f8, x, 2.6, 0.2, 0, 0, 0, 1, 9, 1);
+    const A = [RED, TAXI, PUR][v % 3], T = [0xc88a5a, 0xd8a074, 0x8a5a3a][v % 3]; k.add(ball(0.5, 10, 6), A, 0, 4.2, 1.7, 0.5, 0, 0.3, 0.8, 0.2, 2.2).add(box(0.5, 0.8, 0.4), [TEAL, RED, ORG][v % 3], 0, 4.8, 1.6).add(ball(0.3, 7, 5), T, 0, 5.5, 1.7).add(box(1.5, 0.16, 0.16), T, 0, 5, 1.7, 0, 0, 0.25); return k.build();
+  });
+}
+export const kabartiGeo = () => once('kabarti', () => { const k = new Kit(); k.add(ball(1, 26, 9), 0x2296c4, 0, -0.2, -0.9, 0, 0, 0, 11, 2.1, 3.4).add(ball(1, 26, 9), 0x3ab0d2, 0, 0, -0.2, 0, 0, 0, 9.4, 1.7, 2.6); for (let i = 0; i < 26; i++) { const x = -9.4 + i * 0.75, e = Math.sqrt(Math.max(0, 1 - (x / 10) ** 2)); k.add(ball(0.5 + (i % 3) * 0.14, 8, 5), i % 2 ? 0xffffff : 0xe6f8fc, x, 0.3, e * 2.5 - 0.1, 0, 0, 0, 1.2, 0.7, 1); } return k.build(); }); // dalganın iki yana sönen eteği
+export function tupGeo() { // dalganın tüneli: içinden geçilen su halkası
+  return once('tup', () => { const k = new Kit(); k.add(tor(2.25, 0.62, 10, 28), 0x2aa2ca, 0, FLY, -0.5, 0, 0, 0, 1, 1.1, 2).add(tor(2.1, 0.42, 8, 28), 0x7ad6e6, 0, FLY, 0.7, 0, 0, 0, 1, 1.1, 1.4); for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; k.add(ball(0.34 + (i % 3) * 0.08, 8, 6), 0xffffff, Math.cos(a) * 2.5, FLY + Math.sin(a) * 2.8, 0.8); } k.add(box(1.6, 2.8, 2), 0x2290c0, 0, 1, -0.2).add(ball(1.1, 8, 5), 0xeefafe, 0, 0, 0.4, 0, 0, 0, 1.4, 0.4, 1); return k.build(); });
+}
+const FLY = 5.15;
+
+// ---------------- Hawaii: zıplayan balina (kısa) ----------------
+export const KAMBUR = { hw: 2.6, hd: 2.6, x: 1.9 };
+export function kamburGeo() { // kambur balina: boyu x ekseninde, başı +x'te
+  return once('kambur', () => {
+    const k = new Kit(), M = 0x3a6a9a, B = 0xe8f2f6; k.add(ball(2, 16, 11), M, 0, 0, 0, 0, 0, 0, 1.5, 1, 0.95).add(ball(1.85, 14, 9), B, 0.35, -0.45, 0, 0, 0, 0, 1.36, 0.82, 0.92).add(ball(1.2, 11, 8), M, -2.7, 0.35, 0, 0, 0, 0.2, 1.3, 0.7, 0.75).add(ball(0.7, 9, 6), M, -4, 0.9, 0, 0, 0, 0.4, 1.4, 0.6, 0.6).add(cone(0.5, 1.1, 5), M, -1.2, 2.1, 0, 0, 0, 0.5);
+    for (const s of [-1, 1]) { k.add(ball(0.9, 9, 5), M, -5.0, 1.5, s * 0.95, 0, s * 0.6, 0.3, 0.75, 0.16, 1.2).add(ball(0.9, 9, 5), B, 0.4, -1.1, s * 2.2, s * 0.5, 0, 0.2, 0.7, 0.16, 1.5).add(ball(0.26, 8, 6), WHITE, 1.9, 0.5, s * 1.42).add(ball(0.14, 6, 5), DARK, 1.96, 0.52, s * 1.62).add(box(1.4, 0.12, 0.1), 0x24506e, 2.1, -0.1, s * 1.36, 0, s * 0.35, 0.2); for (let i = 0; i < 3; i++) k.add(box(2.6, 0.07, 0.1), 0xb8ccd8, 0.6, -1.0 - i * 0.28, s * (1.5 - i * 0.3)); } return k.build();
+  });
+}
+
+export const ipGeo = () => once('ip', () => { const k = new Kit(); for (let i = 0; i < 6; i++) k.add(ball(0.13, 5, 4), i % 2 ? 0xf6ecd0 : 0xffc21e, 0, 0, 0.6 + i * 0.36); return k.build(); }); // ateş topunun zinciri (+z boyunca)
+
 // önceden kurulacak çeşitler (main.js preBuild)
 const R3 = [0, 1, 2], R4 = [0, 1, 2, 3];
 const nyJobs = () => [
@@ -515,6 +643,11 @@ const sfJobs = () => [
   () => tyokusGeo(160), ...R4.map(v => () => viktoryaGeo(v)), () => telGeo(0), () => telGeo(1), () => tykGateGeo(), ...R3.map(v => () => vagonGeo(v)), () => tunelGeo(), ...R3.map(v => () => postaGeo(v)), ...R3.map(v => () => miniTramGeo(v)),
   ...R3.map(v => () => fokGeo(v)), () => iskelePadGeo(), () => ejderKemerGeo(), () => ejderBasGeo(),
 ];
-const JOBS = { newyork: nyJobs, neworleans: noJobs, sanfrancisco: sfJobs };
+const hwJobs = () => [
+  () => lavYolGeo(160), ...R3.map(v => () => lavYanGeo(v)), () => lavGateGeo(), ...R3.map(v => () => fiskGeo(v)), () => agizGeo(), ...R3.map(v => () => bazaltGeo(v)), ...R3.map(v => () => cipGeo(v)),
+  () => luauYolGeo(160), ...R4.map(v => () => luauYanGeo(v)), () => cicekTelGeo(0), () => cicekTelGeo(1), () => luauGateGeo(), ...R3.map(v => () => dansciGeo(v)), () => alevGeo(), () => ipGeo(), ...R3.map(v => () => tikiGeo(v)), ...R3.map(v => () => ananasGeo(v)),
+  ...R3.map(v => () => dalgaGeo(v)), () => tupGeo(), () => kabartiGeo(), () => kamburGeo(),
+];
+const JOBS = { newyork: nyJobs, neworleans: noJobs, sanfrancisco: sfJobs, hawaii: hwJobs };
 export const usaJobs = (id) => (JOBS[id] || nyJobs)();
 export const usaWarm = (vcMat, id) => usaJobs(id).map(j => new THREE.Mesh(j(), vcMat));

@@ -216,6 +216,13 @@ export const CITIES = [
       ['Marina', 5100, "Marina'ya", 270], ['Fort Mason', 6000, "Fort Mason'a", 240], ['Embarcadero', 7000, "Embarcadero'ya", 260],
       ['Oakland', 8300, "Oakland'a", 350], ['Berkeley', 9700, "Berkeley'e", 440], ['Sausalito', 12000, "Sausalito'ya", 620], ['Angel Island', 19400, "Angel Island'a", 3300]],
   },
+  {
+    id: 'hawaii', country: 'us', name: 'Hawaii', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.2, 0.4, 0.2, 0], opened: 'Tebrikler! Hawaii açıldı!', routeKey: 'simit-martisi-route-hawaii', bait: 'simit', eg: ['tup', 'kambur'], end: "Hawaii'yi baştan sona uçtun!", after: "San Francisco'yu bitirince açılır",
+    zones: [{ kind: 'lavyol', m: 1000, len: 1500 }, { kind: 'luau', m: 3300, len: 1600 }], // yanardağ yolu ve ateş dansı gecesi
+    stops: [['Waikiki', 0, "Waikiki'ye", 0], ['Diamond Head', 550, "Diamond Head'e", 110], ['Hanauma', 2700, "Hanauma'ya", 200], ['Kailua', 3150, "Kailua'ya", 160],
+      ['Kaneohe', 5100, "Kaneohe'ye", 270], ['Laie', 6000, "Laie'ye", 240], ['Haleiwa', 7000, "Haleiwa'ya", 260],
+      ['Lahaina', 8300, "Lahaina'ya", 350], ['Kihei', 9700, "Kihei'ye", 440], ['Hana', 12000, "Hana'ya", 620], ['Hilo', 19500, "Hilo'ya", 3300]],
+  },
 ];
 export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];
 // Japonya iskelelerinin Japonca adı: tabelada büyük yazılır, altında Latin harfli adı (9 Aralık, Arda: Japonya'da olduğumuz belli olsun)
