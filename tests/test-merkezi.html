@@ -53,6 +53,13 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'Mısır · 12 Aralık', id: 'asvan', t: '🐘 Asvan açıldı (Luksor’u bitirince)', look: [
+      'Haritada Asvan: Nil’in güneyi. Maket: kayaya oyulmuş dört dev, mavi Nubya evi, beyaz yelkenli. Ufuk: Abu Simbel, altın kumullar, renkli köy.',
+      'Yıkanan filler (ilk 0,5 km): fil su püskürtür ve seni karşı yandaki kayaya iter, file doğru kır.',
+      'Nubya köyü (1-2,5 km): boyalı kubbeli evler. Halkalı simidi al, aynı renkteki kapı da açılır; baştan hep bir kapı açık. Çömlek kuleleri, sepetli eşekler.',
+      'Asvan barajı: kapaklar geçidi bir şeritten ötekine kaydırır, varmadan durur; köpüren sudan geç.',
+      'Abu Simbel (3,3-4,9 km): iki dev taş ayak adım atar, boş kalan şeritten geç. Şahin ve kral heykelleri, simitli güneş arabaları.'],
+    links: [['Harita (hepsi açık)', '/?hepsi&harita&city=asvan'], ['Nubya köyü', '/?hepsi&city=asvan&zone=nubya'], ['Renkli kapılar', '/?hepsi&city=asvan&zone=nubya&seg=renk'], ['Abu Simbel', '/?hepsi&city=asvan&zone=abu'], ['Dev ayaklar', '/?hepsi&city=asvan&zone=abu&seg=ayak'], ['Filler', '/?hepsi&city=asvan&eg=fil'], ['Baraj', '/?hepsi&city=asvan&eg=baraj'], ['Kilitli Asvan', '/?city=luksor']] },
   { g: 'Mısır · 12 Aralık', id: 'luksor', t: '🐊 Luksor açıldı (Kahire’yi bitirince)', look: [
       'Haritada Luksor: Nil’in batı kıyısı. Maket: tapınak kapısı, iki dikilitaş, balon. Ufuk: gün doğumu, pembe yamaçlar, tapınak, oturan iki dev, renkli sıcak hava balonları.',
       'Timsahlı sazlık (ilk 0,5 km): sazlık ırmağı ikiye böler, kabarcıklı kolda timsah var, öbür koldan geç.',

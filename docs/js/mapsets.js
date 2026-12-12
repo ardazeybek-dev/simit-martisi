@@ -309,6 +309,15 @@ export const DIORAMA = {
     k.add(box(1.6, 0.8, 3.4), 0xe8443a, 5, 1.6, 8.5, 0, 0.9, 0).add(box(1.7, 0.2, 3.5), 0xf4f1ea, 5, 2, 8.5, 0, 0.9, 0);
     return { g: plain([mesh(k.build())]), h: 2.2 };
   },
+  asvan() { // kayaya oyulmuş dört dev, önünde mavi Nubya evi, ırmakta beyaz yelkenli, granit kayalar
+    const k = new Kit(), S = 0xd8a460, D = 0xb07c44;
+    k.add(cyl(13, 13.4, 1, 28), 0xe6cf8e, 0, 0.5, 0).add(box(23, 0.3, 7), 0x2f8ac8, 0, 1.05, 8);
+    k.add(new THREE.DodecahedronGeometry(9, 0), D, 0, 4, -6, 0, 0.4, 0, 1.25, 1.05, 0.6).add(box(17, 11, 2), 0xc89050, 0, 6, -2.4).add(box(2, 4, 0.5), 0x3a2a22, 0, 3, -1.2);
+    for (const x of [-6.6, -3.2, 3.2, 6.6]) k.add(box(2.7, 1.2, 3), D, x, 1.6, -0.2).add(box(2.2, 4, 1.6), S, x, 4.2, -1).add(box(0.8, 2.8, 0.8), S, x - 0.6, 3, 0.8).add(box(0.8, 2.8, 0.8), S, x + 0.6, 3, 0.8).add(new THREE.SphereGeometry(1.0, 10, 8), 0xe8b878, x, 7.2, -0.6).add(new THREE.SphereGeometry(1.3, 10, 7), D, x, 7.5, -1.0).add(cyl(0.8, 0.7, 1.3, 8), S, x, 9.1, -1);
+    k.add(box(3.6, 2.6, 2.8), 0x2f86d8, -8.4, 2.3, 4.2).add(new THREE.SphereGeometry(1.5, 10, 7), 0xfdf6e6, -8.4, 3.6, 4.2).add(box(0.9, 1.6, 0.2), 0xf2b02a, -8.4, 1.8, 5.65);
+    k.add(box(1.4, 0.7, 4), 0x7a4e2c, 4, 1.6, 8.4, 0, 1, 0).add(new THREE.ConeGeometry(2.1, 7, 3), 0xffffff, 4, 5.6, 8.4, 0, 0.8, 0, 1, 1, 0.14).add(new THREE.DodecahedronGeometry(1.5, 0), 0xa87468, -2, 1.4, 9).add(new THREE.DodecahedronGeometry(1.0, 0), 0xc08a7a, -0.4, 1.3, 10);
+    return { g: plain([mesh(k.build())]), h: 2.4 };
+  },
   luksor() { // tapınak kapısı, önünde iki dikilitaş, boyalı sütunlar, gökte balon
     const k = new Kit(), S = 0xe0b87c, D = 0xc09454;
     k.add(cyl(13, 13.4, 1, 28), 0xe6cf8e, 0, 0.5, 0).add(box(22, 0.3, 4.6), 0x3a9ad0, 0, 1.05, 9.4);

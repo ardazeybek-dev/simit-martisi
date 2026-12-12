@@ -158,6 +158,13 @@ export const CITIES = [
       ['Gurna', 5100, "Gurna'ya", 270], ['Armant', 6000, "Armant'a", 240], ['Tod', 7000, "Tod'a", 260],
       ['Esna', 8300, "Esna'ya", 350], ['El Kab', 9700, "El Kab'a", 440], ['Edfu', 12000, "Edfu'ya", 620], ['Silsila', 18600, "Silsila'ya", 3100]],
   },
+  {
+    id: 'asvan', country: 'eg', name: 'Asvan', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.9, 0, 0.4, 0], opened: 'Tebrikler! Asvan açıldı!', routeKey: 'simit-martisi-route-asvan', bait: 'simit', eg: ['fil', 'baraj'], end: "Asvan'da Nil'i baştan sona uçtun!", after: "Luksor'u bitirince açılır",
+    zones: [{ kind: 'nubya', m: 1000, len: 1500 }, { kind: 'abu', m: 3300, len: 1600 }], // Nubya köyü ve Abu Simbel
+    stops: [['Kom Ombo', 0, "Kom Ombo'ya", 0], ['Daraw', 550, "Daraw'a", 110], ['Elefantin', 2700, "Elefantin'e", 200], ['Asvan', 3150, "Asvan'a", 160],
+      ['Seheyl', 5100, "Seheyl'e", 270], ['Philae', 6000, "Philae'ye", 240], ['Kalabşa', 7000, "Kalabşa'ya", 260],
+      ['Amada', 8300, "Amada'ya", 350], ['Toşka', 9700, "Toşka'ya", 440], ['Nasır Gölü', 12000, "Nasır Gölü'ne", 620], ['Abu Simbel', 18700, "Abu Simbel'e", 3200]],
+  },
 ];
 export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];
 // Japonya iskelelerinin Japonca adı: tabelada büyük yazılır, altında Latin harfli adı (9 Aralık, Arda: Japonya'da olduğumuz belli olsun)
