@@ -238,7 +238,7 @@ const PERKS = { crown: 'Altın simit %20 daha sık çıkar', simitcrown: 'Simit 
   fes: 'Simit puanı +%4', beanie: 'Karda %15 yavaş üşür', chef: 'Çay molası +%12 süre', captain: 'Mıknatıs +%12 süre', tray: 'Görev ödülleri +%12', glasses: 'Kalkan +%10 süre', hearts: 'Kombo süresi +%8', bigglasses: 'Kıl payı alanı %15 daha geniş', mustache: 'Kıl payı puanı +%20', pacifier: 'Dirilince kalkan +%20 süre', bowtie: 'Yunus bonusu +%40', pink: 'Simit puanı +%5', night: 'Yağmurda rüzgâr %15 az iter', mint: 'Baca dumanı öksürtmez', sunset: 'Mesafeden cüzdana +%10', ice: 'Karda %50 yavaş üşür', durum: 'Açlık %18 yavaş bastırır',
   fisher: 'Balık yakalama şansı +%25', buoy: 'Açlık %20 yavaş bastırır', pirate: 'Altın simitler %33 daha değerli',
   ari: 'Mıknatıs daha sık çıkar', snorkel: 'Dirilmek yarı balık ister', medal: 'Rekorda cüzdan bonusu +%25', cini: '2x Puan +%12 süre',
-  samuray: 'Simit kapma alanı %5 daha geniş', can: 'Altın simit %10 daha sık çıkar', gondol: 'Yağmurda rüzgâr %10 az iter', maske: 'Dirilince kalkan +%15 süre', firavun: 'Mesafeden cüzdana +%8', yaka: 'Rekorda cüzdan bonusu +%15', tuytac: 'Kombo süresi +%6', cicekk: 'Açlık %12 yavaş bastırır', kovboy: 'Güçlendirmeler +%5 süre', fular: 'Karda %10 yavaş üşür', ressamb: 'Yakaladığın simitler cüzdana +%5', baget: 'Açlık %8 yavaş bastırır', melon: 'Görev ödülleri +%8', monokl: 'Kıl payı alanı %8 daha geniş', montera: 'Balık yakalama şansı +%15', gul: 'Kombo süresi +%5' };
+  samuray: 'Simit kapma alanı %5 daha geniş', can: 'Altın simit %10 daha sık çıkar', gondol: 'Yağmurda rüzgâr %10 az iter', maske: 'Dirilince kalkan +%15 süre', firavun: 'Mesafeden cüzdana +%8', yaka: 'Rekorda cüzdan bonusu +%15', tuytac: 'Kombo süresi +%6', cicekk: 'Açlık %12 yavaş bastırır', kovboy: 'Güçlendirmeler +%5 süre', fular: 'Karda %10 yavaş üşür', ressamb: 'Yakaladığın simitler cüzdana +%5', baget: 'Açlık %8 yavaş bastırır', melon: 'Görev ödülleri +%8', monokl: 'Kıl payı alanı %8 daha geniş', montera: 'Balık yakalama şansı +%15', gul: 'Kombo süresi +%5', tirol: 'Açlık %8 yavaş bastırır', kalpk: 'Görev ödülleri +%8' };
 // aynı şeyi iyileştiren parçalar (açlık, üşüme, görev ödülü) toplanmaz: giyililerin en güçlüsü işler
 // kostüm setleri: üç parçası birlikte giyilince set bonusu işler (perk yoksa simit puanı +%10; aynı işi yapan parça bonusuyla toplanmaz, set geçer). Her sette bir şapka var: aynı anda tek set tamamlanır
 const SETS = [
@@ -261,13 +261,14 @@ const SETS = [
   { name: 'Fransa seti', ids: ['ressamb', 'baget', 'mustache'], k: 'fr', perk: 'Yakaladığın simitler cüzdana +%20' },
   { name: 'İngiltere seti', ids: ['melon', 'monokl', 'bowtie'], k: 'gb', perk: 'Görev ödülleri +%20' },
   { name: 'İspanya seti', ids: ['montera', 'gul', 'sunset'], k: 'es', perk: 'Balık yakalama şansı +%40' },
+  { name: 'Almanya seti', ids: ['tirol', 'kalpk', 'glasses'], k: 'de', perk: 'Açlık %30 yavaş bastırır' },
 ];
 const SET_PERK = 'Simit puanı +%10';
 const setOf = ids => SETS.find(st => st.ids.every(id => ids.includes(id)));
 const setOn = () => { try { const st = setOf(look.on); return !!st && !st.k; } catch (e) { return false; } };
 const setPerk = st => st.perk || SET_PERK;
 const setIs = k => SETS.find(st => st.k === k).ids.every(perk);
-const misK = () => (setIs('tray') || setIs('gb') ? 1.2 : perk('tray') ? 1.12 : perk('kurye') ? 1.1 : perk('melon') ? 1.08 : 1); // görev ödülü çarpanı
+const misK = () => (setIs('tray') || setIs('gb') ? 1.2 : perk('tray') ? 1.12 : perk('kurye') ? 1.1 : perk('melon') || perk('kalpk') ? 1.08 : 1); // görev ödülü çarpanı
 const fishK = () => (setIs('fisher') || setIs('es') ? 1.4 : perk('fisher') ? 1.25 : perk('montera') ? 1.15 : 1);
 const perk = id => { try { return look.on.includes(id); } catch (e) { return false; } };
 const comboT0 = () => COMBO_T * (setIs('love') || setIs('br') ? 1.15 : perk('hearts') ? 1.08 : perk('tuytac') ? 1.06 : perk('gul') ? 1.05 : 1); // Kalpli gözlük: kombo süresi +%8
@@ -9179,7 +9180,7 @@ function judgeTurn(u) {
 function hungerTick(dt) {
   if (weather === 'snow' || tutorialPending) { if (shownFull >= 0) { show('hungry', false); shownFull = -1; } return; }
   const was = full;
-  if (dist >= 50) full = Math.max(0, full - dt / (city.hunger || 8) * (setIs('chef') ? 0.7 : perk('buoy') ? 0.8 : perk('durum') ? 0.82 : perk('cicekk') ? 0.88 : perk('baget') ? 0.92 : 1)); // Can simidi %20, Dürüm martı %18 yavaş acıkır (en güçlüsü işler)
+  if (dist >= 50) full = Math.max(0, full - dt / (city.hunger || 8) * (setIs('chef') || setIs('de') ? 0.7 : perk('buoy') ? 0.8 : perk('durum') ? 0.82 : perk('cicekk') ? 0.88 : perk('baget') || perk('tirol') ? 0.92 : 1)); // Can simidi %20, Dürüm martı %18 yavaş acıkır (en güçlüsü işler)
   if (was >= 0.25 && full < 0.25) { sfx.shiver(); vibrate(20); } // titreme başladı: 2 sn sonra düşer
   starve = full < 0.25; // son çeyrek (8 sn'lik barda son 2 sn): martı titrer, başı düşer
   if (full <= 0) { crash('açlıktan'); if (state === 'play') full = 0.35; } // açlıktan düşer (kalkan yutarsa biraz doyar)
