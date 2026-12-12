@@ -53,6 +53,13 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'Brezilya · 12 Aralık', id: 'rio', t: '⚽ Rio açıldı (Asvan’ı bitirince)', look: [
+      'Haritada Brezilya adası ve Rio. Maket: şeker somunu tepe, teleferik, plaj. Ufuk: yuvarlak yeşil dağlar, renkli tepe mahallesi, kıyı otelleri.',
+      'Havai fişekler (ilk 0,5 km): yan yana üç mavna. Yeşil işaretlinin üstünden geç, ötekiler patlar.',
+      'Samba geçidi (1-2,5 km): dansçı sıralarının arasındaki yol sağa sola kıvrılır, simitleri izle. Davul kuleleri, simitli geçit arabaları.',
+      'Sörf dalgası: dev dalga bir yandan sokulur, ters yandan geç.',
+      'Büyük stat (3,3-4,9 km): kaleci bir yana uçar, öteki yandan geç. Öndeki topa değersen gol olur (+15). Defans oyuncuları, simitli saha arabaları.'],
+    links: [['Harita (hepsi açık)', '/?hepsi&harita&city=rio'], ['Samba geçidi', '/?hepsi&city=rio&zone=samba'], ['Dansçılar', '/?hepsi&city=rio&zone=samba&seg=dans'], ['Stat', '/?hepsi&city=rio&zone=stad'], ['Kaleci', '/?hepsi&city=rio&zone=stad&seg=kaleci'], ['Havai fişek', '/?hepsi&city=rio&eg=havai'], ['Dalga', '/?hepsi&city=rio&eg=dalga'], ['Kilitli Rio', '/?city=asvan']] },
   { g: 'Mısır · 12 Aralık', id: 'asvan', t: '🐘 Asvan açıldı (Luksor’u bitirince)', look: [
       'Haritada Asvan: Nil’in güneyi. Maket: kayaya oyulmuş dört dev, mavi Nubya evi, beyaz yelkenli. Ufuk: Abu Simbel, altın kumullar, renkli köy.',
       'Yıkanan filler (ilk 0,5 km): fil su püskürtür ve seni karşı yandaki kayaya iter, file doğru kır.',

@@ -318,6 +318,17 @@ export const DIORAMA = {
     k.add(box(1.4, 0.7, 4), 0x7a4e2c, 4, 1.6, 8.4, 0, 1, 0).add(new THREE.ConeGeometry(2.1, 7, 3), 0xffffff, 4, 5.6, 8.4, 0, 0.8, 0, 1, 1, 0.14).add(new THREE.DodecahedronGeometry(1.5, 0), 0xa87468, -2, 1.4, 9).add(new THREE.DodecahedronGeometry(1.0, 0), 0xc08a7a, -0.4, 1.3, 10);
     return { g: plain([mesh(k.build())]), h: 2.4 };
   },
+  rio() { // şeker somunu tepe ve teleferiği, dalgalı kaldırımlı plaj, şemsiyeler, futbol topu
+    const k = new Kit();
+    k.add(cyl(13, 13.4, 1, 28), 0xf2dca0, 0, 0.5, 0).add(box(22, 0.3, 8), 0x22b0c0, 0, 1.05, 8);
+    k.add(new THREE.SphereGeometry(5, 12, 10), 0x7a8a6a, 4, 2, -4, 0, 0, 0, 0.8, 2.3, 0.8).add(new THREE.SphereGeometry(5.2, 10, 8), 0x3f9a4a, 4, 0.4, -4, 0, 0, 0, 1.1, 0.8, 1.1).add(new THREE.SphereGeometry(3.6, 10, 8), 0x3f9a4a, -5, 1, -5, 0, 0, 0, 1.2, 1.3, 1);
+    k.add(box(0.12, 0.12, 10.5), 0x3a3a40, -0.6, 9.4, -4.5, 0, Math.PI / 2 - 0.1, 0.6).add(box(1.6, 1.4, 1.2), 0xffc928, -0.8, 8.2, -4.4).add(box(1.7, 0.5, 1.3), 0x24303c, -0.8, 8.4, -4.4);
+    for (let i = 0; i < 9; i++) k.add(box(2.1, 0.12, 1.4), i % 2 ? 0x2a2a30 : 0xfbf6ea, -8.6 + i * 2.15, 1.1, 2.6, 0, i % 2 ? 0.2 : -0.2, 0);
+    for (const [x, c] of [[-7, 0xf0409a], [-3, 0xffc928], [7.4, 0x2a5cd0]]) k.add(cyl(0.12, 0.12, 3, 5), 0xffffff, x, 2.5, 5).add(new THREE.ConeGeometry(1.9, 1, 8), c, x, 4.2, 5);
+    for (const [x, z, h] of [[-9.6, -1, 5.6], [9.4, 0.6, 5], [-6.4, 0, 4.4]]) { k.add(cyl(0.22, 0.34, h, 6), 0x8a6a45, x, 1 + h / 2, z); for (let i = 0; i < 6; i++) k.add(box(2.4, 0.2, 0.7), 0x2f9a4a, x + Math.cos(i * 1.047) * 1.05, 1 + h, z + Math.sin(i * 1.047) * 1.05, 0, -i * 1.047, -0.35); }
+    k.add(new THREE.IcosahedronGeometry(1.5, 1), (f) => (f % 7 === 0 ? 0x24242c : 0xfbf6ea), 1.6, 2.5, 5.4);
+    return { g: plain([mesh(k.build())]), h: 2.5 };
+  },
   luksor() { // tapınak kapısı, önünde iki dikilitaş, boyalı sütunlar, gökte balon
     const k = new Kit(), S = 0xe0b87c, D = 0xc09454;
     k.add(cyl(13, 13.4, 1, 28), 0xe6cf8e, 0, 0.5, 0).add(box(22, 0.3, 4.6), 0x3a9ad0, 0, 1.05, 9.4);

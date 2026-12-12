@@ -165,6 +165,14 @@ export const CITIES = [
       ['Seheyl', 5100, "Seheyl'e", 270], ['Philae', 6000, "Philae'ye", 240], ['Kalabşa', 7000, "Kalabşa'ya", 260],
       ['Amada', 8300, "Amada'ya", 350], ['Toşka', 9700, "Toşka'ya", 440], ['Nasır Gölü', 12000, "Nasır Gölü'ne", 620], ['Abu Simbel', 18700, "Abu Simbel'e", 3200]],
   },
+  // ---- Brezilya: modeller brazil.js, kısa parçalar yine eg listesinde (main.js EG_PIECES) ----
+  {
+    id: 'rio', country: 'br', name: 'Rio', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.4, 0.5, 0.4, 0], opened: 'Tebrikler! Rio açıldı!', routeKey: 'simit-martisi-route-rio', bait: 'simit', eg: ['havai', 'dalga'], end: "Rio'nun kıyılarını baştan sona uçtun!", after: "Asvan'ı bitirince açılır",
+    zones: [{ kind: 'samba', m: 1000, len: 1500 }, { kind: 'stad', m: 3300, len: 1600 }], // samba geçidi ve büyük stat
+    stops: [['Niterói', 0, "Niterói'ye", 0], ['Flamengo', 550, "Flamengo'ya", 110], ['Botafogo', 2700, "Botafogo'ya", 200], ['Urca', 3150, "Urca'ya", 160],
+      ['Copacabana', 5100, "Copacabana'ya", 270], ['Ipanema', 6000, "Ipanema'ya", 240], ['Leblon', 7000, "Leblon'a", 260],
+      ['Barra', 8300, "Barra'ya", 350], ['Grumari', 9700, "Grumari'ye", 440], ['Ilha Grande', 12000, "Ilha Grande'ye", 620], ['Paraty', 18800, "Paraty'ye", 3300]],
+  },
 ];
 export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];
 // Japonya iskelelerinin Japonca adı: tabelada büyük yazılır, altında Latin harfli adı (9 Aralık, Arda: Japonya'da olduğumuz belli olsun)
