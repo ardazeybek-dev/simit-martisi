@@ -8019,6 +8019,8 @@ function setTx(v) {
   }
 }
 const menuModal = () => !$('flightPanel').classList.contains('hidden') || !$('giftPanel').classList.contains('hidden') || !$('dayRunPanel').classList.contains('hidden') || !$('achPanel').classList.contains('hidden') || !$('upPanel').classList.contains('hidden') || !$('missionsPanel').classList.contains('hidden') || !$('dailyPanel').classList.contains('hidden') || !$('settings').classList.contains('hidden') || !$('boardPanel').classList.contains('hidden') || !$('profilePanel').classList.contains('hidden') || !$('roadPanel').classList.contains('hidden') || !$('shopPanel').classList.contains('hidden');
+// ön ısıtma günlük ödül paneli açıkken de sürer: panel günün ilk açılışında kendiliğinden gelir, oyuncu onu okurken gardırop ve harita hazırlanır (yoksa kapatıp hemen basan oyuncu ~0,5 sn takılıyordu)
+const warmWait = () => menuModal() && $('dailyPanel').classList.contains('hidden');
 const isUi = e => e.target.closest && e.target.closest('button, .card, .no-steer');
 addEventListener('pointerdown', e => {
   audio.unlock();
@@ -8085,7 +8087,7 @@ function warmMapList() {
   mapWarm = { all, list };
 }
 function warmMapStep(t) {
-  if (state !== 'title' || dressing || menuModal() || document.hidden) return;
+  if (state !== 'title' || dressing || warmWait() || document.hidden) return;
   const part = mapWarm.list.splice(0, 6), keep = new Set();
   for (const o of part) for (let p = o; p; p = p.parent) keep.add(p); // çizilecek nesnenin ataları da açık kalmalı
   const was = mapWarm.all.map(o => o.visible);
@@ -8096,7 +8098,7 @@ function warmMapStep(t) {
 }
 function warmMapDom() {
   if (mapping) return;
-  if (state !== 'title' || dressing || menuModal() || document.hidden) { setTimeout(warmMapDom, 1000); return; }
+  if (state !== 'title' || dressing || warmWait() || document.hidden) { setTimeout(warmMapDom, 1000); return; }
   const e = $('worldMap'); e.style.visibility = 'hidden'; e.classList.remove('hidden'); void e.offsetHeight; e.classList.add('hidden'); e.style.visibility = '';
 }
 // gardırop/ayarlar haritadan önce ısınır: menüye gelen oyuncu çoğu zaman önce onları açar (zayıf telefonda harita sırası geç geliyordu)
@@ -8104,7 +8106,7 @@ setTimeout(warmPanels, 1200); setTimeout(warmMap, 5000);
 // gardırop ve ayarlar da ilk açılışta takılıyordu (telefonda ~0,3 sn): podyum sahnesinin gölgelendiricileri martıyla birlikte
 // arka planda derlenir, iki panel görünmez açılıp aynı anda kapanır (ilk stil/yerleşim işi önceden yapılır). Yalnız menüde, boşken, bir kez.
 function warmPanels() {
-  if (state !== 'title' || dressing || mapping || menuModal() || document.hidden) { setTimeout(warmPanels, 1000); return; }
+  if (state !== 'title' || dressing || mapping || warmWait() || document.hidden) { setTimeout(warmPanels, 1000); return; }
   // tekneler, şehir silueti, gök ve giyme parıltısı da podyumun ışığında (sissiz) ayrıca derlenir. compile yalnız görünenleri derler:
   // gizli kostüm parçaları bir anlığına açılır (yoksa ilk açılışta telefonda ~0,5 sn takılıyordu)
   try {
@@ -8118,14 +8120,16 @@ function warmPanels() {
 }
 // derlemek yetmiyor (haritadaki gibi): podyumun ilk gerçek çizimi de menüde birkaç nesnelik parçalar hâlinde önceden yapılır, aynı karede menü sahnesi üstüne çizer
 let podWarm = null;
-const podMeshes = vis => { const l = [], f = o => { if (o.isMesh || o.isPoints || o.isSprite || o.isLine) l.push(o); }; for (const r of [pod.scene, gull, far]) vis ? r.traverseVisible(f) : r.traverse(f); return l; };
+const podMeshes = vis => { const l = [], f = o => { if (o.isMesh || o.isPoints || o.isSprite || o.isLine) l.push(o); }; for (const r of [pod.scene, gull, far, sky, sparkPts]) vis ? r.traverseVisible(f) : r.traverse(f); return l; };
 function warmPodList() { if (!dressing) podWarm = podMeshes(true); }
 function warmPodStep() {
-  if (state !== 'title' || dressing || mapping || menuModal() || document.hidden) return;
-  const part = podWarm.splice(0, 5), keep = new Set(), all = podMeshes(false), was = all.map(o => o.visible), gp = gull.parent, fp = far.parent;
+  if (state !== 'title' || dressing || mapping || document.hidden) return; // adımlar küçük: oyuncu başka bir paneldeyken de sürer
+  const part = podWarm.splice(0, 5), keep = new Set(), all = podMeshes(false), was = all.map(o => o.visible), cull = part.map(o => o.frustumCulled), gp = gull.parent, fp = far.parent;
   for (const o of part) for (let p = o; p; p = p.parent) keep.add(p);
   for (const o of all) if (!keep.has(o)) o.visible = false;
-  try { pod.scene.add(gull, far); renderer.render(pod.scene, pod.cam); } catch (e) {}
+  for (const o of part) o.frustumCulled = false; // kameranın dışında kalan parça çizilmez, ısınmazdı
+  try { pod.scene.add(gull, far, sky, sparkPts); renderer.render(pod.scene, pod.cam); } catch (e) {}
+  part.forEach((o, i) => { o.frustumCulled = cull[i]; }); scene.add(sky, sparkPts);
   if (gp) gp.add(gull); if (fp) fp.add(far); all.forEach((o, i) => { o.visible = was[i]; });
   if (!podWarm.length) podWarm = null;
 }
