@@ -28,7 +28,7 @@ def patch_html(html):
     html = re.sub(r'<meta name="(apple-mobile-web-app[^"]*|mobile-web-app-capable)"[^>]*>\n', "", html)
     html = sub1(html, f'<link rel="modulepreload" href="{THREE_CDN}" crossorigin>', '<link rel="modulepreload" href="js/three.module.min.js">', "modulepreload")
     html = sub1(html, THREE_CDN, "./js/three.module.min.js", "import map")
-    html = sub1(html, '<script type="module" src="js/main.js"></script>', '<script src="js/native.js"></script>\n<script type="module" src="js/main.js"></script>', "native glue")
+    html = sub1(html, '<script type="module" src="js/main.js" onerror="simitRetry()"></script>', '<script src="js/native.js"></script>\n<script type="module" src="js/main.js" onerror="simitRetry()"></script>', "native glue")
     html = sub1(html, "if ('serviceWorker' in navigator && location.protocol === 'https:') {", "if (false) { // uygulama: güncelleme mağazadan gelir, service worker yok", "service worker")
     return html
 
