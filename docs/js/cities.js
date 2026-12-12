@@ -237,6 +237,13 @@ export const CITIES = [
       ['Cancale', 5100, "Cancale'a", 270], ['Saint-Malo', 6000, "Saint-Malo'ya", 240], ['Dinard', 7000, "Dinard'a", 260],
       ['Cherbourg', 8300, "Cherbourg'a", 350], ['Honfleur', 9700, "Honfleur'e", 440], ['Étretat', 12000, "Étretat'ya", 620], ['Dieppe', 19700, "Dieppe'e", 3300]],
   },
+  {
+    id: 'nice', country: 'fr', name: 'Nice', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1, 0.4, 0.2, 0], opened: 'Tebrikler! Nice açıldı!', routeKey: 'simit-martisi-route-nice', bait: 'simit', eg: ['flamingo', 'parfum'], end: "Nice'i baştan sona uçtun!", after: "Saint-Michel'i bitirince açılır",
+    zones: [{ kind: 'lavanta', m: 1000, len: 1500 }, { kind: 'festival', m: 3300, len: 1600 }], // lavanta tarlası ve sinema festivali
+    stops: [['Menton', 0, "Menton'a", 0], ['Monako', 550, "Monako'ya", 110], ['Villefranche', 2700, "Villefranche'a", 200], ['Cimiez', 3150, "Cimiez'ye", 160],
+      ['Antibes', 5100, "Antibes'e", 270], ['Cannes', 6000, "Cannes'a", 240], ['Saint-Raphaël', 7000, "Saint-Raphaël'e", 260],
+      ['Saint-Tropez', 8300, "Saint-Tropez'ye", 350], ['Toulon', 9700, "Toulon'a", 440], ['Cassis', 12000, "Cassis'ye", 620], ['Marsilya', 19800, "Marsilya'ya", 3300]],
+  },
 ];
 export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];
 // Japonya iskelelerinin Japonca adı: tabelada büyük yazılır, altında Latin harfli adı (9 Aralık, Arda: Japonya'da olduğumuz belli olsun)
