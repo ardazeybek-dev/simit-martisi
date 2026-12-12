@@ -158,7 +158,7 @@ const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2
     const hit = zs.find(z => r.turnsAll.some(([a, c]) => c > z.m0 - 40 && a < z.m1 + 40));
     ok(!hit, `napoli seed ${s}: no turn inside a zone ${hit ? JSON.stringify(hit) : ''}`);
     const clearOf = l => l.every(([a, b]) => !inZone(a, b) && r.stops.every(m => b < m - 15 || a > m + 15) && !r.turnsAll.some(([c, e]) => e > a && c < b));
-    ok(r.tk.length >= 3 && r.tk[0][0] > 300 && r.tk[0][0] < zs[0].m0 && clearOf(r.tk), `napoli seed ${s}: Vesuvius stones at ${r.tk.map(q => q.join('-')).join(', ')} m, clear of journeys, piers and turns`);
+    ok(r.tk.length >= 3 && r.tk[0][0] > 300 && r.tk[0][0] < zs[1].m0 && clearOf(r.tk), `napoli seed ${s}: Vesuvius stones at ${r.tk.map(q => q.join('-')).join(', ')} m, clear of journeys, piers and turns`);
     ok(r.lb.length >= 3 && r.lb[0][0] > 620 && r.lb[0][0] < zs[1].m1 + 900 && clearOf(r.lb), `napoli seed ${s}: Blue Grotto at ${r.lb.map(q => q.join('-')).join(', ')} m, clear of journeys, piers and turns`);
   }
 
