@@ -318,6 +318,15 @@ export const DIORAMA = {
     k.add(box(1.4, 0.7, 4), 0x7a4e2c, 4, 1.6, 8.4, 0, 1, 0).add(new THREE.ConeGeometry(2.1, 7, 3), 0xffffff, 4, 5.6, 8.4, 0, 0.8, 0, 1, 1, 0.14).add(new THREE.DodecahedronGeometry(1.5, 0), 0xa87468, -2, 1.4, 9).add(new THREE.DodecahedronGeometry(1.0, 0), 0xc08a7a, -0.4, 1.3, 10);
     return { g: plain([mesh(k.build())]), h: 2.4 };
   },
+  salvador() { // kayalığın üstünde renkli evler, asansör kulesi ve köprüsü, çizgili fener, yelkenli sal
+    const k = new Kit(), C = [0xf2708a, 0x48b8d0, 0xffc83a, 0x6ac47a, 0xf58a4a, 0x9a7ae0];
+    k.add(cyl(13, 13.4, 1, 28), 0xf0dca8, 0, 0.5, 0).add(box(23, 0.3, 8), 0x1fa8b8, 0, 1.05, 8).add(box(17, 4.4, 7), 0xb89878, -1.5, 3.2, -5.4);
+    for (let i = 0; i < 6; i++) { const h = 3.2 + (i * 2) % 3, x = -8.6 + i * 2.7; k.add(box(2.6, h, 4), C[i], x, 5.4 + h / 2, -5.4).add(box(2.8, 0.7, 4.3), 0xc8643a, x, 5.7 + h, -5.4, 0.16).add(box(0.8, 1.2, 0.1), 0xfbf6ea, x, 6.8, -3.36); }
+    k.add(box(2.4, 11, 2.4), 0xf6ead0, 5.2, 6.4, 0.4).add(box(2.9, 0.6, 2.9), 0xfbf6ea, 5.2, 12, 0.4).add(box(1.6, 1.2, 5), 0xf6ead0, 5.2, 8.6, -2.8); for (let i = 0; i < 4; i++) k.add(box(0.8, 1.3, 0.1), 0x3a6a8a, 5.2, 3 + i * 2.4, 1.65);
+    for (let i = 0; i < 5; i++) k.add(cyl(1.1 - i * 0.12, 1.2 - i * 0.12, 1.5, 10), i % 2 ? 0xfbf6ea : 0x2a2430, 10, 1.7 + i * 1.5, 1.4); k.add(cyl(0.5, 0.5, 1, 8), 0xfff2a0, 10, 9.2, 1.4).add(new THREE.ConeGeometry(0.9, 1, 8), 0xe83a3a, 10, 10.1, 1.4);
+    k.add(box(2, 0.5, 4), 0xb08048, -3.6, 1.6, 8, 0, 1.2, 0).add(new THREE.ConeGeometry(1.9, 6, 3), 0xe83a3a, -3.6, 4.9, 8, 0, 0.6, 0, 1, 1, 0.14); for (const [x, z] of [[-8.4, 2], [0.4, 3]]) { k.add(cyl(0.22, 0.34, 4.6, 6), 0x8a6a45, x, 3.2, z); for (let i = 0; i < 6; i++) k.add(box(2.2, 0.2, 0.6), 0x4aa850, x + Math.cos(i * 1.047), 5.5, z + Math.sin(i * 1.047), 0, -i * 1.047, -0.35); }
+    return { g: plain([mesh(k.build())]), h: 2.4 };
+  },
   iguacu() { // at nalı kayalıktan dökülen şelaleler, üstünde gökkuşağı, önde ahşap yol ve turuncu kelebek
     const k = new Kit(), R = [0xff4a4a, 0xff9a2e, 0xffdc3a, 0x3ccc5a, 0x3aa0f0, 0x9a5ae8];
     k.add(cyl(13, 13.4, 1, 28), 0x62b44e, 0, 0.5, 0).add(cyl(8.6, 8.6, 0.4, 24), 0x3cc0d4, 0, 1.0, 4);

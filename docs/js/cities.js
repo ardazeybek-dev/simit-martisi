@@ -187,6 +187,13 @@ export const CITIES = [
       ['Itaipulândia', 5100, "Itaipulândia'ya", 270], ['São Miguel', 6000, "São Miguel'e", 240], ['Itaipu', 7000, "Itaipu'ya", 260],
       ['Três Fronteiras', 8300, "Três Fronteiras'a", 350], ['Foz do Iguaçu', 9700, "Foz do Iguaçu'ya", 440], ['Parque das Aves', 12000, "Parque das Aves'e", 620], ['Garganta do Diabo', 19000, "Garganta do Diabo'ya", 3300]],
   },
+  {
+    id: 'salvador', country: 'br', name: 'Salvador', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.4, 0.5, 0.3, 0], opened: 'Tebrikler! Salvador açıldı!', routeKey: 'simit-martisi-route-salvador', bait: 'simit', eg: ['balina', 'yelken'], end: "Salvador'un kıyılarını baştan sona uçtun!", after: "İguazu'yu bitirince açılır",
+    zones: [{ kind: 'yokus', m: 1000, len: 1500 }, { kind: 'asansor', m: 3300, len: 1600 }], // renkli yokuş ve asansörlü liman
+    stops: [['Praia do Forte', 0, "Praia do Forte'ye", 0], ['Arembepe', 550, "Arembepe'ye", 110], ['Itapuã', 2700, "Itapuã'ya", 200], ['Piatã', 3150, "Piatã'ya", 160],
+      ['Pituba', 5100, "Pituba'ya", 270], ['Amaralina', 6000, "Amaralina'ya", 240], ['Rio Vermelho', 7000, "Rio Vermelho'ya", 260],
+      ['Ondina', 8300, "Ondina'ya", 350], ['Farol da Barra', 9700, "Farol da Barra'ya", 440], ['Pelourinho', 12000, "Pelourinho'ya", 620], ['Itaparica', 19100, "Itaparica'ya", 3300]],
+  },
 ];
 export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];
 // Japonya iskelelerinin Japonca adı: tabelada büyük yazılır, altında Latin harfli adı (9 Aralık, Arda: Japonya'da olduğumuz belli olsun)

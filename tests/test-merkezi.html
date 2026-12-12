@@ -53,6 +53,13 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'Brezilya · 12 Aralık', id: 'salvador', t: '🐋 Salvador açıldı (İguazu’yu bitirince, Brezilya tamam)', look: [
+      'Haritada Salvador: adanın kuzeydoğusu. Maket: kayalıkta renkli evler, asansör kulesi, çizgili fener. Ufuk: altın akşamüstü, iki katlı şehir.',
+      'Balinalar (ilk 0,5 km): dev kuyruk bir yandan kalkar, ters yandan geç. Ortada bir balina üstünden atlar.',
+      'Renkli yokuş (1-2,5 km): capoeira ustası döner, tekmesi bir yanda durur, ters yandan geç. Meyve kuleleri, simitli tezgâhlar.',
+      'Gezen yelkenler: üç sal yer değiştirir, yelkensiz olanı gözünle izle ve üstünden geç.',
+      'Asansörlü liman (3,3-4,9 km): üç kabin inip çıkar, biri yukarıda durur, onun altından geç. Çizgili fenerler, kakao arabaları.'],
+    links: [['Harita (hepsi açık)', '/?hepsi&harita&city=salvador'], ['Renkli yokuş', '/?hepsi&city=salvador&zone=yokus'], ['Capoeira', '/?hepsi&city=salvador&zone=yokus&seg=tekme'], ['Asansörler', '/?hepsi&city=salvador&zone=asansor&seg=kabin'], ['Yelkenler', '/?hepsi&city=salvador&eg=yelken'], ['Balinalar', '/?hepsi&city=salvador&eg=balina'], ['Kilitli Salvador', '/?city=iguacu']] },
   { g: 'Brezilya · 12 Aralık', id: 'iguacu', t: '🌈 İguazu açıldı (Manaus’u bitirince)', look: [
       'Haritada İguazu: adanın güneyi. Maket: at nalı şelale, gökkuşağı, dev kelebek. Ufuk: baştan başa şelaleler.',
       'Fırtına (ilk 0,5 km): iki kızgın bulutun altına yıldırım düşer, gülen güneşin altından geç.',
