@@ -2330,9 +2330,9 @@ const EG_PIECES = {
     build(q, v) {
       const gap = clamp(v * 1.25, 36, 56); q.fl = []; let s = pick([-1, 1]), px = 0;
       for (let i = 0; i < 4; i++, s = Math.random() < 0.75 ? -s : s) {
-        const z = q.z0 - 28 - i * gap, m = egMesh(q, EG.filGeo(), 0, 0, z, s < 0 ? Math.PI : 0), R = EG.GRANIT.r;
-        egMesh(q, EG.granitGeo(i % 3), -s * 2.9, 0, z, rand(0, 6)); obstacles.push({ x: -s * 2.9, z, hw: R, hd: R, top: 99, kind: 'granite', passed: false });
-        if (i % 2) { egMesh(q, EG.granitGeo((i + 1) % 3), 0, 0, z - 1, rand(0, 6)); obstacles.push({ x: 0, z: z - 1, hw: R, hd: R, top: 99, kind: 'granite', passed: false }); }
+        const z = q.z0 - 28 - i * gap, m = egMesh(q, EG.filGeo(), 0, 0, z, s < 0 ? Math.PI : 0), R = POST_R, k = R / EG.GRANIT.r;
+        egMesh(q, EG.granitGeo(i % 3), -s * 2.9, 0, z, rand(0, 6)).scale.set(k, 1, k); obstacles.push({ x: -s * 2.9, z, hw: R, hd: R, top: 99, kind: 'granite', passed: false });
+        if (i % 2) { egMesh(q, EG.granitGeo((i + 1) % 3), 0, 0, z - 1, rand(0, 6)).scale.set(k, 1, k); obstacles.push({ x: 0, z: z - 1, hw: R, hd: R, top: 99, kind: 'granite', passed: false }); }
         const x = s * (i % 2 ? 2.7 : 1.4); addSimit((px + x) / 2, FLY_Y, z + gap / 2, false); for (const dz of [5, 1, -3]) addSimit(x, FLY_Y, z + dz, i === 3 && dz === 1); px = x; q.fl.push({ z, s, m, snd: 0 });
       }
     },
@@ -3569,7 +3569,8 @@ function egSeg(u, left, segs, T) {
   u.last = kind; const len = Math.min(room, rand(a, b)); segs[kind](u, z0, len, d); genZ = z0 - len;
 }
 const zMesh = (u, geo, x, y, z, ry = 0) => { const m = new THREE.Mesh(geo, vcMat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = true; u.obj.add(m); return m; };
-function zPost(u, geo, x, y, z, r, h, kind, ry = rand(0, 6)) { zMesh(u, geo, x, y, z, ry); obstacles.push({ x, z, hw: r, hd: r, top: y + h, kind, passed: false }); } // duran engel
+const POST_R = 1.43; // duran engelin yarıçapı: şeritler 3 arayla, daha incesinde yan yana iki engelin arasında çatlak kalıyor, hiç kıpırdamadan geçiliyordu
+function zPost(u, geo, x, y, z, r, h, kind, ry = rand(0, 6)) { const m = zMesh(u, geo, x, y, z, ry), k = Math.max(1, POST_R / r); m.scale.set(k, 1, k); r *= k; obstacles.push({ x, z, hw: r, hd: r, top: y + h, kind, passed: false }); } // duran engel
 function zRollers(u, z0, len, d, geo, y, post) { // simit taşıyan araçlar; zorlukta boş şeridin gerisinde duran engel
   let z = z0 - 14; const r = rand(0.35, 0.5);
   while (z > z0 - len + 8) {
