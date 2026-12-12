@@ -1538,7 +1538,8 @@ const gateMats = new Map(); // durak başına bir kez: tekrar varışta aynı do
 export function makeStopGate(...a) { return pureCall(makeStopGate_, a); }
 // jp: Japonca ad (cities.js JP_NAMES). Japonya tabelası kırmızı-beyaz: solda iri Japonca harfler, sağda küçük Latin adı.
 // Japonca harfler telefonun kendi yazı tipiyle çizilir (Android/iOS'ta hazır): pakete yazı tipi eklenmez
-function makeStopGate_(name, jp) {
+// loc: büyük harfin dili; İtalyan adı İ olmadan (CAPRI)
+function makeStopGate_(name, jp, loc = 'tr') {
   const key = jp ? name + '|jp' : name;
   if (!gateMats.has(key)) gateMats.set(key, new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, map: canvasTex(512, 82, (g, w, h) => {
     g.fillStyle = jp ? '#c8262e' : '#1d3c78'; g.fillRect(0, 0, w, h);
@@ -1551,7 +1552,7 @@ function makeStopGate_(name, jp) {
       g.fillText(name.toUpperCase(), w * 0.6, h / 2 + 2, w * 0.36);
     } else {
       g.textAlign = 'center'; g.font = '800 46px "Baloo 2", Arial, sans-serif';
-      g.fillText(name.toLocaleUpperCase('tr'), w / 2, h / 2 + 3, w - 50);
+      g.fillText(name.toLocaleUpperCase(loc), w / 2, h / 2 + 3, w - 50);
     }
   }) }));
   const g = new THREE.Group();

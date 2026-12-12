@@ -152,7 +152,7 @@ function useCity(c, lazy = false) { // lazy: haritadan seçim, ufuk silüeti kar
   preBuild(['shout', 'shout cheer'].flatMap(k => Array.from({ length: 24 }, (_, i) => () => { const s = cityLines(c, k === 'shout')[i]; if (s) warmPop(s, k); })));
   if (c.sutun || c.kale) preBuild([...COL_FALL.map((_, i) => () => colonnadeGeo(i)), ...KALE_OFF_ALL.map(o => () => kaleGeo(o))]);
   // iskele tabelası (yazılı doku) ve yarış tekneleri de uçuşun ortasında ilk kez kurulunca takılıyordu: boşta önceden
-  preBuild([...STOPS.slice(1).map(st => () => makeStopGate(st.name, JP_NAMES[st.name])), ...(c.regatta || c.cup ? [0, 1, 2, 3].flatMap(ci => [-1, 1].map(sd => () => regattaGeo(ci, sd, !!c.cup))) : [])]);
+  preBuild([...STOPS.slice(1).map(st => () => makeStopGate(st.name, JP_NAMES[st.name], pierLoc(c))), ...(c.regatta || c.cup ? [0, 1, 2, 3].flatMap(ci => [-1, 1].map(sd => () => regattaGeo(ci, sd, !!c.cup))) : [])]);
 }
 // şehre özgü maket çeşitleri uçuşta ilk çıktıklarında kurulursa telefonda 60-90 ms takılır: şehir seçilince boş anlarda birer birer önceden kurulur (önbellekte kalır)
 const preQ = [];
@@ -2650,7 +2650,7 @@ function spawnPier() {
   decor = decor.filter(d => (Math.abs(d.z - gz) < (d.vz ? 90 : 34) && Math.abs(d.mesh.position.x) > 7 ? (scene.remove(d.mesh), false) : true));
   land = land.filter(l => (Math.abs(l.z - gz) < 60 ? (scene.remove(l.mesh), false) : true));
   const g = new THREE.Group(); g.position.z = gz; scene.add(g);
-  g.add(addShipLights(makeStopGate(STOPS[i].name, JP_NAMES[STOPS[i].name]), 'gate'));
+  g.add(addShipLights(makeStopGate(STOPS[i].name, JP_NAMES[STOPS[i].name], pierLoc(city)), 'gate'));
   const b = new THREE.Mesh(last ? LIGHTHOUSE : PIER, vcMat); b.castShadow = true;
   b.position.x = side * (last ? 16 : 17); b.rotation.y = side > 0 ? 0 : Math.PI; g.add(b); addShipLights(b, last ? 'lighthouse' : 'pier');
   const throwers = [];
@@ -3727,6 +3727,17 @@ function clearTrainSims(u) {
     scene.remove(s.mesh); return false;
   });
 }
+// yürüyen engel (otobüs, yüksek tekne) kayarken yoldaki simitlerin içinden geçmesin: geçtiği yerdeki simitler kalkar (araçların taşıdıkları kalır)
+function clearBusSims(u) {
+  const own = new Set(zoneCars.flatMap(c => [c.s, ...(c.sims || []).map(q => q.s)])), runs = zoneCars.filter(c => c.o && !c.path && c.zm < u.z0 && c.zm > u.z1).map(c => {
+    const hd = c.o.hd + 0.5, at = hd / (1 - c.r), far = c.zm + 60 * c.r;
+    return { x: c.o.x, hw: c.o.hw + 0.3, a: Math.min(c.zm - at, far - hd), b: Math.max(c.zm + at, far + hd) };
+  });
+  if (runs.length) simits = simits.filter(s => {
+    if (own.has(s) || s.person || s.th || s.bin || s.taken || s.pulled || !runs.some(q => Math.abs(s.x - q.x) < q.hw && s.z > q.a && s.z < q.b)) return true;
+    scene.remove(s.mesh); return false;
+  });
+}
 const shinkSegs = {
   ride(u, z0, len, d) { // aynı yöne martıdan yavaş giden tren(ler): çatısındaki simitler
     const s = pick([-1, 1]);
@@ -3972,7 +3983,7 @@ function zoneStep() {
     buildZone(u); return true;
   }
   const left = genZ - u.z1;
-  if (left > 20) { const n = zoneCars.length; ZONE_KINDS[u.kind].seg(u, left); slowCars(n); return true; }
+  if (left > 20) { const n = zoneCars.length; ZONE_KINDS[u.kind].seg(u, left); slowCars(n); clearBusSims(u); return true; }
   u.done = true; genZ = u.z1; spawnGap(false, 30, true); return true;
 }
 function zoneTick(dt) { // her kare: martının bölgesi ve sahne ışığı (tünel karanlığı; şimşek bununla çarpılır)
@@ -5979,8 +5990,10 @@ const HINTS = [
   ['borgo', g => (zoneAt(g.z - 30) || {}).kind === 'borgo', () => 'Trenin boşluğundan geç', 'Uçurum köyü'],
   ['uliveto', g => (zoneAt(g.z - 30) || {}).kind === 'uliveto', () => 'Dönen taşın ters yanından geç', 'Zeytinlik'],
 ];
+const pierLoc = c => (c.country === 'it' ? 'en' : 'tr'); // iskele adının büyük harfi: Türkçede i → İ, İtalyancada i → I
+const upSign = s => s.split(' ').map(w => w.toLocaleUpperCase(/^(Shinkansen|Torii|Sushi|Dotonbori)$/.test(w) ? 'en' : window.I18N.locale)).join(' '); // Japonca adlar Türkçede de İ olmadan: SUSHI BANDI
 function signCard(name, sub = '') { // üstteki tabela: büyük ad, varsa küçük uyarı
-  $('arriveSub').textContent = sub; $('arriveName').textContent = tr(name).toLocaleUpperCase(window.I18N.locale); $('arriveGain').textContent = '';
+  $('arriveSub').textContent = sub; $('arriveName').textContent = upSign(tr(name)); $('arriveGain').textContent = '';
   bump($('arrive'), 'on');
 }
 function hintTick() {
@@ -7214,7 +7227,7 @@ function arrive() {
   const i = stopI++, gain = 25 * i * mult();
   points += gain; if (combo > 0) comboT = comboT0();
   const el = $('arrive');
-  { const jp = JP_NAMES[STOPS[i].name]; $('arriveName').textContent = jp ? jp + ' ' + STOPS[i].name.toUpperCase() : STOPS[i].name.toLocaleUpperCase('tr'); } // iskele adları Türkçe kalır: her dilde BEŞİKTAŞ (i → İ); Japonya'da Japoncası + TAKESHIBA (İ değil)
+  { const jp = JP_NAMES[STOPS[i].name]; $('arriveName').textContent = jp ? jp + ' ' + STOPS[i].name.toUpperCase() : STOPS[i].name.toLocaleUpperCase(pierLoc(city)); } // iskele adları Türkçe kalır: her dilde BEŞİKTAŞ (i → İ); İtalya'da CAPRI; Japonya'da Japoncası + TAKESHIBA (İ değil)
   $('arriveSub').textContent = i === STOPS.length - 1 ? tr(city.end) : ''; // ara iskelede yalnız adı yazar
   $('arriveGain').textContent = ''; // puan sessizce eklenir: kartta küçük puan yazısı yok
   if (i === STOPS.length - 1 && !daily && !revives && AT_M <= 0) { const o = ach.st.oneRun || (ach.st.oneRun = []); if (!o.includes(city.id)) { o.push(city.id); store.set(KEY_ACH, ach); renderMenuBadges(); } } // rozet: şehri tek uçuşta, ikinci şanssız bitirdi
