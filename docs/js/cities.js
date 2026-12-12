@@ -20,6 +20,7 @@
 // zones (Japonya): denizin yerini 500-1000 m alan uzun yolculuklar [{ kind, m, len }] (main.js ZONE_KINDS); buz/kar: Sapporo'nun buz heykeli (Truva kalıbı) ve kar fırtınası (imbat kalıbı); yengec/takoyaki: Osaka'nın dev yengeç tabelası (Truva kalıbı) ve takoyaki teknesi (hamsi kalıbı); geyik/sakura: Kyoto'nun Nara geyikleri ve kiraz rüzgârı; gokkusagi/tokyokule: Tokyo'nun Gökkuşağı Köprüsü
 // (1915 Köprüsü kalıbı: tabliyeden halat ve boyacı iskelesi sarkar) ve Tokyo Kulesi (çay bardağı kule kalıbı: ışık halkası tepeye varınca ışık sütunu martıyı kaldırır)
 // lav/grotta: Napoli'nin Vezüv taşları (gölge martıyı izler, kilitlenir, taş oraya düşer) ve Mavi Mağarası (kıvrılan dar su yolu)
+// can/fener: Cinque Terre'nin eğik çan kuleleri (sallanan çan) ve deniz feneri (gece, ışığın durduğu simit)
 // opened: bu şehir açılınca çıkan tebrik, end: son iskeleye varınca yazan cümle, after: kilitliyken menüde yazan cümle, soon: henüz hazır değil (seçicide görünür, açılmaz)
 export const CITIES = [
   {
@@ -127,6 +128,13 @@ export const CITIES = [
     stops: [['Fiumicino', 0, "Fiumicino'ya", 0], ['Ostia', 550, "Ostia'ya", 100], ['Castel Fusano', 2700, "Castel Fusano'ya", 190], ['Torvaianica', 3150, "Torvaianica'ya", 150],
       ['Ardea', 5100, "Ardea'ya", 260], ['Anzio', 6000, "Anzio'ya", 230], ['Nettuno', 7000, "Nettuno'ya", 250],
       ['Sabaudia', 8300, "Sabaudia'ya", 330], ['Capocotta', 9700, "Capocotta'ya", 420], ['Terracina', 12000, "Terracina'ya", 600], ['Gaeta', 17800, "Gaeta'ya", 2800]],
+  },
+  {
+    id: 'cinqueterre', country: 'it', name: 'Cinque Terre', mult: 2.6, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.3, 0.6, 0.5, 0], opened: 'Tebrikler! Cinque Terre açıldı!', routeKey: 'simit-martisi-route-cinqueterre', bait: 'simit', can: true, fener: true, end: "Cinque Terre kıyısını baştan sona uçtun!", after: "Roma'yı bitirince açılır",
+    zones: [{ kind: 'borgo', m: 1000, len: 1500 }, { kind: 'uliveto', m: 3300, len: 1600 }], // çoğu karada: uçurum köyü ve zeytinlik
+    stops: [['Riomaggiore', 0, "Riomaggiore'ye", 0], ['Manarola', 550, "Manarola'ya", 105], ['Corniglia', 2700, "Corniglia'ya", 195], ['Vernazza', 3150, "Vernazza'ya", 155],
+      ['Monterosso', 5100, "Monterosso'ya", 265], ['Levanto', 6000, "Levanto'ya", 235], ['Moneglia', 7000, "Moneglia'ya", 255],
+      ['Sestri Levante', 8300, "Sestri Levante'ye", 340], ['Rapallo', 9700, "Rapallo'ya", 430], ['Portofino', 12000, "Portofino'ya", 610], ['Genova', 18100, "Genova'ya", 2900]],
   },
 ];
 export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];

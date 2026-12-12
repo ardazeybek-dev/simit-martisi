@@ -135,6 +135,7 @@ export const sfx = {
   near() { hiss(0.22, 0.12, 1400, 'bandpass', 0, 0.8); tone('sine', 900, 0.12, 0.05, { f1: 1500, when: 0.02 }); },
   cough() { for (let i = 0; i < 2; i++) hiss(0.12, 0.25, 500, 'bandpass', i * 0.16, 1.5); },
   crash() { hiss(0.6, 0.55, 700, 'lowpass'); tone('sine', 170, 0.5, 0.4, { f1: 40 }); hiss(0.25, 0.25, 2500, 'bandpass', 0.02); },
+  bell(k = 1) { for (const [m, v, d] of [[1, 0.09, 1.5], [2.4, 0.05, 0.9], [2.98, 0.035, 0.6]]) tone('sine', 330 * m, d, v * k, { attack: 0.004 }); }, // kule çanı
   splash() { hiss(0.7, 0.35, 1200, 'lowpass', 0, 0.7); hiss(0.4, 0.12, 4000, 'highpass', 0.05); },
   whoosh() { sweep(1.2, 0.2, 240, 1500, 0, 1.4); },
   sling() { sweep(0.8, 0.28, 500, 3400, 0, 1); tone('triangle', 520, 0.35, 0.07, { f1: 1240 }); tone('triangle', 780, 0.3, 0.05, { f1: 1860, when: 0.07 }); },

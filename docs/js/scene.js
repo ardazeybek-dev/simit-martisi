@@ -1026,6 +1026,43 @@ function* buildNapoli() {
   farShipsBuild(mP); yield;
 }
 
+// Cinque Terre: denize dik inen yeşil yamaçlar, aralarındaki koylarda kayaya tırmanan rengârenk köyler, yamaçta taş teraslar, kıyıdan geçen tren yolu kemerleri, sağda burunda fener
+const CT_FAC = [0xf0785a, 0xf8c24a, 0xf29ab0, 0x5ab8b0, 0xf4a05a, 0xb08ad0, 0xf6e0a8, 0xe85a5a], CT_ROOF = [0xc8683e, 0xa85a3a];
+function* buildCinqueterre() {
+  const mP = paint(); yield;
+  farClouds(); yield;
+  farRidges(mP, mP, mP, [40, 18, 4, 2], { far: 0x8aa0b0, near: 0x5a8a5a }, { facades: CT_FAC, roofs: CT_ROOF, roofP: 0.6 }); yield;
+  farHaze(-480, 40, 0.5); yield;
+  // dik burunlar: yeşil sırt, altta kahverengi kaya yüzü; aralardaki koylarda köy
+  const cap = (x, w, h, z, c) => { const s = new THREE.Shape(); s.moveTo(x - w, -5); s.lineTo(x - w * 0.8, h * 0.45); s.lineTo(x - w * 0.45, h * 0.8); s.lineTo(x - w * 0.1, h); s.lineTo(x + w * 0.3, h * 0.86); s.lineTo(x + w * 0.62, h * 0.5); s.lineTo(x + w * 0.9, h * 0.22); s.lineTo(x + w, -5); add(new THREE.ShapeGeometry(s), mP, 0, 0, z, far, c); };
+  for (const [x, w, h, z, c] of [[-470, 170, 92, -470, 0x5a8a4a], [-210, 150, 76, -466, 0x6a9a52], [40, 170, 104, -474, 0x548246], [290, 150, 82, -468, 0x639450], [520, 160, 96, -472, 0x5a8a4a]]) { cap(x, w, h, z, c); cap(x + 4, w * 0.98, h * 0.2, z + 6, 0x9a8468); yield; }
+  // taş duvarlı teraslar (bağ ve zeytin)
+  const tk = new Kit(); yield;
+  for (const [x, w, h] of [[-210, 150, 76], [40, 170, 104], [290, 150, 82]]) for (let i = 0; i < 6; i++) tk.add(new THREE.BoxGeometry(w * (0.95 - i * 0.12), 1, 2), 0xb8ac84, x + 4, h * (0.24 + i * 0.09), -462);
+  add(tk.build(), mP, 0, 0, 0); yield;
+  farHaze(-458, 14, 0.4); yield;
+  // köyler: kayanın üstünde basamak basamak renkli evler, birinde çan kulesi
+  for (const [vx, n, seed] of [[-350, 8, 1], [-80, 11, 2], [165, 9, 3], [410, 8, 4]]) {
+    const k = new Kit(); let r = seed * 7; const rnd = () => { r = (r * 16807 + 11) % 2147483647; return (r % 1000) / 1000; };
+    k.add(new THREE.BoxGeometry(n * 8 + 10, 9, 12), 0x8a7460, vx, 3, -400); yield;
+    for (let j = 0; j < 4; j++) for (let i = 0; i < n - j * 2; i++) {
+      const w = 7 + rnd() * 1.6, h = 13 + rnd() * 7, x = vx + (i - (n - j * 2 - 1) / 2) * 8 + (j % 2) * 2, y = 6 + j * 10, c = CT_FAC[Math.floor(rnd() * 8)], z = -396 - j * 4;
+      k.add(new THREE.BoxGeometry(w, h, 4), c, x, y + h / 2, z).add(new THREE.BoxGeometry(w + 0.8, 1, 4.4), CT_ROOF[i % 2], x, y + h + 0.4, z);
+      for (const q of [-1.8, 1.8]) for (let u = 4; u < h - 2; u += 5) k.add(new THREE.BoxGeometry(1.3, 2.1, 0.3), 0x4a5a62, x + q, y + u, z + 2.1);
+    }
+    k.add(new THREE.BoxGeometry(6, 34, 5), 0xf2e4c4, vx + 12, 46, -412).add(new THREE.ConeGeometry(5, 9, 4), 0xc8683e, vx + 12, 67, -412, 0, Math.PI / 4); yield;
+    add(k.build(), mP, 0, 0, 0); yield;
+  }
+  // kıyı boyunca tren yolu kemerleri
+  const rk = new Kit(); yield;
+  for (const [x0, x1] of [[-280, -140], [-20, 110], [225, 350]]) { rk.add(new THREE.BoxGeometry(x1 - x0, 2.4, 4), 0xc8b494, (x0 + x1) / 2, 12, -398); for (let x = x0 + 5; x < x1; x += 13) rk.add(new THREE.BoxGeometry(3, 12, 4), 0xb8a484, x, 5, -398); }
+  rk.add(new THREE.CylinderGeometry(3, 4, 30, 10), 0xf4f0e8, 560, 30, -392).add(new THREE.CylinderGeometry(3.1, 3.4, 7, 10), 0xd8352a, 560, 30, -392).add(new THREE.ConeGeometry(3.6, 5, 10), 0xd8352a, 560, 48, -392).add(new THREE.DodecahedronGeometry(22, 0), 0x8a7460, 560, 4, -394, 0, 0, 0, 1.6, 0.6, 0.6);
+  add(rk.build(), mP, 0, 0, 0); yield;
+  const glowTex = glow(); yield;
+  farLights(50, -400, 460, 8, 40, -390, glowTex); yield;
+  farShipsBuild(mP); yield;
+}
+
 // Osaka Körfezi: altın akşamüstü. Ortada sık gökdelenler (en uzunu ince, kademeli), solda tepede beyaz duvarlı, yeşil çatılı Osaka Kalesi,
 // sağda kafes gövdeli eski gözetleme kulesi, kıyıda dev dönme dolap ve liman vinçleri; bol pencere ışığı
 const OS_FAC = [0x9a8e88, 0xb8aca0, 0x8a96a8, 0xd2c8bc, 0x7a8294, 0xe0d4c4], OS_ROOF = [0x5a5a62];
@@ -1375,6 +1412,12 @@ const CITY_PAL = {
     hillFar: 0x6a8a76, hillNear: 0x4f7a48, city: 0x8a8278, cityFar: 0xa8a49a, bridge: 0xe0452a, tower: 0x8a3a2a,
     cloud: 0xffffff, cloud2: 0xf4e8ee, hemiSky: 0xf2f6ff, hemiGround: 0x3f7a6a, sunLight: 0xfff0e2,
   },
+  cinqueterre: { // Ligurya yaz öğlesi: pırıl mavi gök, beyaza yakın ufuk, cam göbeği deniz, yeşil yamaçlar
+    skyTop: 0x2f86dc, skyMid: 0x86c4f0, skyLow: 0xdcecec, horizon: 0xfdf0d4, fog: 0xdcebe8, sun: 0xfffaea,
+    seaDeep: 0x0a5aa0, seaShallow: 0x22b0b8, seaSky: 0xd8eef4, seaFar: 0x7ab8cc,
+    hillFar: 0x8aa0b0, hillNear: 0x5a8a5a, city: 0xf0a070, cityFar: 0xf0c8a0, bridge: 0xc8b494, tower: 0xf2e4c4,
+    cloud: 0xffffff, cloud2: 0xf2f6f8, hemiSky: 0xf6faff, hemiGround: 0x5a9a7a, sunLight: 0xfff4dc,
+  },
   roma: { // Ostia ikindisi: sıcak altın ışık, açık gök, yeşil-mavi deniz, sarı-turuncu kent
     skyTop: 0x6a92c0, skyMid: 0xc8c8c0, skyLow: 0xf0d098, horizon: 0xffd890, fog: 0xecd4a8, sun: 0xffe8b8,
     seaDeep: 0x1a5a7a, seaShallow: 0x3a90a0, seaSky: 0xe0d8c4, seaFar: 0xb0b0a0,
@@ -1418,7 +1461,7 @@ const CITY_PAL = {
     cloud: 0xffffff, cloud2: 0xe8f0f6, hemiSky: 0xeef6ff, hemiGround: 0x3f8a80, sunLight: 0xfff2d8,
   },
 };
-const FAR = { venedik: buildVenedik, napoli: buildNapoli, roma: buildRoma, istanbul: buildIstanbul, izmir: buildIzmir, antalya: buildAntalya, mugla: buildMugla, canakkale: buildCanakkale, trabzon: buildTrabzon, samsun: buildSamsun, rize: buildRize, mersin: buildMersin, tokyo: buildTokyo, kyoto: buildKyoto, osaka: buildOsaka, sapporo: buildSapporo };
+const FAR = { cinqueterre: buildCinqueterre, venedik: buildVenedik, napoli: buildNapoli, roma: buildRoma, istanbul: buildIstanbul, izmir: buildIzmir, antalya: buildAntalya, mugla: buildMugla, canakkale: buildCanakkale, trabzon: buildTrabzon, samsun: buildSamsun, rize: buildRize, mersin: buildMersin, tokyo: buildTokyo, kyoto: buildKyoto, osaka: buildOsaka, sapporo: buildSapporo };
 let farCity = null;
 // lazy: ufuk silüeti adım adım kurulur (dönen işi main.js kuyruğa koyar), bitene dek gizli; araya başka şehir girerse yarım iş bırakılır.
 // Haritada şehre dokununca tek seferde kurmak telefonda yarım saniyeyi geçiyor, müzik kesiliyordu.

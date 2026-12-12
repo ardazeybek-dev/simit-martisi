@@ -299,6 +299,16 @@ export const DIORAMA = {
     k.add(cyl(0.3, 0.4, 5, 6), 0x6a4a30, 8.5, 3.5, 1).add(new THREE.SphereGeometry(3, 8, 5), 0x3a6a32, 8.5, 6.6, 1, 0, 0, 0, 1.2, 0.45, 1.2); // fıstık çamı
     return { g: plain([mesh(k.build())]), h: 2.4 };
   },
+  cinqueterre() { // kayalıkta üst üste renkli evler, çan kulesi, önde koyda tekne, yanda fener
+    const k = new Kit(), C = [0xf0785a, 0xf8c24a, 0xf29ab0, 0x5ab8b0, 0xf4a05a, 0xb08ad0];
+    k.add(cyl(13, 13.4, 1, 28), 0x7aa85a, 0, 0.5, 0).add(box(24, 0.3, 8), 0x22a0b8, 0, 1.05, 7.5);
+    k.add(new THREE.DodecahedronGeometry(8, 0), 0x8a7460, 0, 2, -2, 0, 0.4, 0, 1.15, 0.6, 0.8).add(new THREE.DodecahedronGeometry(6, 0), 0x5a8a4a, -1, 6, -7, 0, 1, 0, 1.5, 1, 0.7);
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 4 - j; i++) { const x = (i - (3 - j) / 2) * 3.7, y = 4 + j * 3.6, h = 4.6 + ((i * 3 + j) % 3) * 0.6; k.add(box(3.4, h, 3), C[(i * 2 + j) % 6], x, y + h / 2, 2 - j * 2.2).add(box(3.7, 0.5, 3.3), 0xc8683e, x, y + h + 0.2, 2 - j * 2.2).add(box(0.8, 1.3, 0.2), 0x2f5a4a, x - 0.7, y + h * 0.6, 3.55 - j * 2.2).add(box(0.8, 1.3, 0.2), 0x2f5a4a, x + 0.7, y + h * 0.6, 3.55 - j * 2.2); }
+    k.add(box(2.2, 8, 2.2), 0xf2e4c4, 5.6, 9, -3, 0, 0, 0.08).add(new THREE.ConeGeometry(2, 2.6, 4), 0xc8683e, 5.2, 14.2, -3, 0, Math.PI / 4, 0);
+    k.add(cyl(0.9, 1.2, 6, 10), 0xf6f2ea, -9, 4, 5).add(cyl(1.08, 1.12, 1.6, 10), 0xd8352a, -9, 4, 5).add(new THREE.ConeGeometry(1.2, 1.6, 10), 0xd8352a, -9, 7.8, 5);
+    k.add(box(1.6, 0.8, 3.4), 0xe8443a, 5, 1.6, 8.5, 0, 0.9, 0).add(box(1.7, 0.2, 3.5), 0xf4f1ea, 5, 2, 8.5, 0, 0.9, 0);
+    return { g: plain([mesh(k.build())]), h: 2.2 };
+  },
   roma() { // oval arena (kemerli duvar, bir yanı yıkık), önde su kemeri, yanda fıstık çamı ve servi
     const k = new Kit(), TR = 0xe8dcc0;
     k.add(cyl(13, 13.4, 1, 28), 0x8aaa5a, 0, 0.5, 0);
