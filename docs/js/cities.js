@@ -202,6 +202,13 @@ export const CITIES = [
       ['Dumbo', 5100, "Dumbo'ya", 270], ['South Street', 6000, "South Street'e", 240], ['Williamsburg', 7000, "Williamsburg'a", 260],
       ['Queens', 8300, "Queens'e", 350], ['Harlem', 9700, "Harlem'e", 440], ['Bronx', 12000, "Bronx'a", 620], ['Liberty Island', 19200, "Liberty Island'a", 3300]],
   },
+  {
+    id: 'neworleans', country: 'us', name: 'New Orleans', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.2, 0.8, 0.8, 0], opened: 'Tebrikler! New Orleans açıldı!', routeKey: 'simit-martisi-route-neworleans', bait: 'simit', eg: ['maske', 'cark'], end: "New Orleans'ı baştan sona uçtun!", after: "New York'u bitirince açılır",
+    zones: [{ kind: 'caz', m: 1000, len: 1500 }, { kind: 'bataklik', m: 3300, len: 1600 }], // caz sokağı ve bataklık
+    stops: [['Grand Isle', 0, "Grand Isle'a", 0], ['Port Sulphur', 550, "Port Sulphur'a", 110], ['Belle Chasse', 2700, "Belle Chasse'a", 200], ['Algiers', 3150, "Algiers'e", 160],
+      ['Bywater', 5100, "Bywater'a", 270], ['Marigny', 6000, "Marigny'ye", 240], ['Jackson Square', 7000, "Jackson Square'e", 260],
+      ['Canal Street', 8300, "Canal Street'e", 350], ['Garden District', 9700, "Garden District'e", 440], ['Baton Rouge', 12000, "Baton Rouge'a", 620], ['Natchez', 19300, "Natchez'e", 3300]],
+  },
 ];
 export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];
 // Japonya iskelelerinin Japonca adı: tabelada büyük yazılır, altında Latin harfli adı (9 Aralık, Arda: Japonya'da olduğumuz belli olsun)

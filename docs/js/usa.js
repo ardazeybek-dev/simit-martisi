@@ -197,6 +197,173 @@ export function kanatGeo(L) {
   });
 }
 
+// ---------------- New Orleans: caz sokağı ----------------
+export const CAZ_HW = 6.6, CAZ_W = 16;
+const MOR = 0x7a3ac0, ALTIN = 0xffc83a, YESIL = 0x2aa05a, MARDI = [MOR, ALTIN, YESIL], PIRINC = 0xf2b23a, PIRINC_D = 0xc8862a;
+export function cazGeo(len = 160) { // sıcak taş döşeme, ortada tramvay rayı, yerde boncuklar
+  len = Math.round(len);
+  return once('caz' + len, () => {
+    const k = new Kit(), zc = -len / 2, r = rng(len + 11);
+    k.add(box(13.2, 0.1, len), 0x8a7a88, 0, -0.05, zc);
+    for (let z = -1; z > -len; z -= 2) for (let i = 0; i < 6; i++) if ((i + z) % 3) k.add(box(1.7, 0.03, 0.9), [0x9a8a98, 0x7c6c7c, 0xa89aa6][Math.floor(r() * 3)], -4.6 + i * 1.85 + (z % 4 ? 0.5 : 0), 0.005, z);
+    for (const s of [-1, 1]) k.add(box(0.14, 0.05, len), 0xc8ccd4, s * 1.1, 0.02, zc).add(box(1.3, 0.34, len), 0xc8a890, s * 6.4, 0.1, zc).add(box(0.2, 0.38, len), 0xe8d8c4, s * 5.7, 0.1, zc);
+    for (let i = 0; i < len * 1.1; i++) k.add(ball(0.12, 5, 4), MARDI[i % 3], (r() - 0.5) * 10.8, 0.08, -r() * len);
+    return k.build();
+  });
+}
+export function balkonGeo(v = 0) { // yan: renkli evler, dövme demir balkon, sarkan çiçekler ve boncuklar (ön yüzü +x)
+  return once('balkon' + v, () => {
+    const k = new Kit(), W = CAZ_W, C = [0xf08a6a, 0x6ac0b0, 0xf6d070, 0xc88ad0][v % 4], T = [0x2f6a4a, 0x7a3a5a, 0x3a5a8a, 0x2f6a4a][v % 4], D = 0x2a3038;
+    k.add(box(7, 15, W - 0.3), C, -5, 7.5, 0).add(box(8, 1, W), 0xf6ecd8, -5, 15.2, 0).add(box(6.4, 3, W - 1), 0x6a5a64, -5.2, 16.8, 0, 0, 0, 0.12);
+    for (let i = 0; i < 4; i++) { const z = -5.8 + i * 3.9; for (const y of [2.4, 7.6, 12]) { k.add(box(0.1, y < 3 ? 4 : 3, 1.6), (i + v + y) % 2 < 1 ? 0xffe6a0 : 0x4a5a6a, -1.45, y, z); for (const s of [-1, 1]) k.add(box(0.2, y < 3 ? 4 : 3, 0.55), T, -1.4, y, z + s * 1.08); } }
+    for (const y of [5.1, 10.1]) { k.add(box(3, 0.24, W), 0xe8dcc8, 0, y, 0).add(box(0.12, 0.14, W), D, 1.4, y + 1.5, 0); for (let i = 0; i < 20; i++) k.add(box(0.08, 1.4, 0.08), D, 1.4, y + 0.8, -7.8 + i * 0.82); for (let i = 0; i < 5; i++) { k.add(cyl(0.12, 0.12, 5, 5), D, 1.4, y - 2.5, -7.6 + i * 3.8); k.add(tor(0.6, 0.07, 4, 8, Math.PI), D, 1.4, y - 0.7, -5.7 + i * 3.8, 0, Math.PI / 2); } }
+    for (let i = 0; i < 8; i++) { const z = -7 + i * 2; k.add(ball(0.6, 7, 5), i % 2 ? GRN : 0x4ab05a, 1.5, 5.6, z, 0, 0, 0, 0.7, 0.9, 1.1).add(ball(0.24, 5, 4), [PINK, RED, WHITE][i % 3], 1.9, 5.7, z + 0.3).add(ball(0.24, 5, 4), [PINK, RED, WHITE][(i + 1) % 3], 1.9, 5.3, z - 0.4); k.add(tor(0.75, 0.1, 5, 12, Math.PI), MARDI[i % 3], 1.5, 11.4, z, 0, Math.PI / 2, Math.PI); }
+    k.add(box(0.1, 1.5, 3), [MOR, RED, BLUE, YESIL][v % 4], -1.2, 4.2, 1.9).add(tor(0.4, 0.16, 5, 10), BAGEL, -1.1, 4.2, 1.2, 0, Math.PI / 2).add(tor(0.4, 0.16, 5, 10), BAGEL, -1.1, 4.2, 2.6, 0, Math.PI / 2);
+    k.add(cyl(0.12, 0.2, 4.4, 6), D, 2.1, 2.2, 7.6).add(box(0.6, 0.9, 0.6), 0xffe8a8, 2.1, 4.8, 7.6).add(cone(0.55, 0.5, 4), D, 2.1, 5.5, 7.6, 0, Math.PI / 4);
+    return k.build();
+  });
+}
+export function boncukGeo(v = 0) { // yolun üstünde boncuk dizileri (kameranın üstünde)
+  return once('boncuk' + v, () => { const k = new Kit(); for (let j = 0; j < 2; j++) for (let i = 0; i <= 26; i++) { const u = i / 13 - 1; k.add(ball(0.32, 6, 5), MARDI[(i + j + v) % 3], u * 11, 14 + j * 1.9 + u * u * 2.6, j * 0.6); } k.add(cone(1, 1.6, 4), MARDI[v % 3], 0, 13.6, 0, Math.PI, 0, 0, 1, 1, 0.2); return k.build(); });
+}
+export function cazGateGeo() { // kapı: iki yanda dev saksofon, üstte dev maske
+  return once('cazGate', () => {
+    const k = new Kit();
+    for (const s of [-1, 1]) { const x = s * 10.2; k.add(box(5, 1.4, 5), MOR, x, 0.7, 0).add(box(5.4, 0.4, 5.4), ALTIN, x, 1.5, 0); for (let i = 0; i < 10; i++) k.add(cyl(1.5 - i * 0.1, 1.6 - i * 0.1, 1.5, 12), i % 3 === 2 ? PIRINC_D : PIRINC, x + s * 1.2, 3.6 + i * 1.4, 0); for (let i = 0; i < 7; i++) { const a = i / 6 * Math.PI; k.add(ball(1.5 - i * 0.05, 9, 7), PIRINC, x + s * 1.2 - s * (1.9 - Math.cos(a) * 1.9), 3.4 - Math.sin(a) * 1.2, 0); } k.add(cone(2.6, 4.6, 14), PIRINC, x - s * 3, 6, 0, Math.PI, 0, s * 0.14).add(cyl(2.6, 2.6, 0.3, 14), PIRINC_D, x - s * 3.3, 8.3, 0, 0, 0, s * 0.14); for (let i = 0; i < 5; i++) k.add(cyl(0.46, 0.46, 0.3, 9), WHITE, x + s * 1.2, 5.6 + i * 1.9, 1.4, Math.PI / 2); k.add(stick(V(x + s * 1.2, 17, 0), V(x - s * 2, 19, 0), 0.5, 7), PIRINC).add(ball(0.8, 8, 6), DARK, x - s * 2.2, 19.1, 0); }
+    k.add(ball(3.4, 14, 10), WHITE, 0, 17.4, 0, 0, 0, 0, 1.5, 0.9, 0.5).add(ball(3.5, 14, 10), MOR, 0, 18, -0.2, 0, 0, 0, 1.55, 0.8, 0.5); for (const s of [-1, 1]) k.add(ball(0.95, 9, 7), DARK, s * 1.9, 17.6, 1.5, 0, 0, s * 0.3, 1.2, 0.7, 0.4).add(tor(1.1, 0.16, 5, 14), ALTIN, s * 1.9, 17.6, 1.6, 0, 0, s * 0.3, 1.2, 0.75, 1); for (let i = 0; i < 9; i++) { const a = (i - 4) * 0.3; k.add(ball(0.7, 7, 5), MARDI[i % 3], Math.sin(a) * 5, 18.4 + Math.cos(a) * 3.4, -0.4, 0, 0, -a, 0.7, 3.2, 0.5); }
+    return k.build();
+  });
+}
+// dev trombon: kolu şeride uzar. +x yanından -x'e uzanır; yerel x=0 kolun ucu, kol +x'e doğru
+export const TROM = { y: 4.4, hd: 0.75, tip: [6.0, 1.55, -1.45], L: 8.4 };
+export function trombonGeo() { // kayan kol: ikiz pirinç boru ve tampon
+  return once('trombon', () => {
+    const k = new Kit(), L = TROM.L; for (const y of [-1.5, 1.5]) k.add(cyl(0.42, 0.42, L, 12), PIRINC, L / 2 + 0.6, y, 0, 0, 0, Math.PI / 2); k.add(tor(1.5, 0.42, 9, 16, Math.PI), PIRINC, 0.9, 0, 0, 0, 0, Math.PI / 2).add(ball(0.5, 8, 6), RED, -0.65, 0, 0); for (let i = 0; i < 4; i++) for (const y of [-1.5, 1.5]) k.add(cyl(0.55, 0.55, 0.3, 12), PIRINC_D, 1.6 + i * 2, y, 0, 0, 0, Math.PI / 2); k.add(cyl(0.16, 0.16, 3, 7), 0xd8dde6, 2.2, 0, 0);
+    return k.build();
+  });
+}
+export function cazciGeo(v = 0) { // trombonu çalan müzisyen (+x yanında durur, yüzü -x'e) ve trombonun çanı
+  return once('cazci' + v, () => {
+    const k = new Kit(), A = [MOR, 0x2a4a8a, 0xa83040][v % 3], S = [0x7a4e32, 0xd8a074, 0x5a3826][v % 3];
+    k.add(cyl(0.9, 1.15, 3.6, 10), 0x24262e, 0, 1.8, 0).add(cyl(1.1, 1.0, 2.8, 10), A, 0, 4.8, 0).add(box(0.1, 2.4, 0.5), WHITE, -1.06, 4.9, 0).add(box(0.14, 0.36, 0.8), RED, -1.1, 5.9, 0).add(ball(0.95, 11, 8), S, 0, 7.1, 0).add(cyl(1.5, 1.5, 0.16, 16), 0x2a2230, 0, 7.8, 0).add(cyl(0.9, 1.0, 1, 14), 0x2a2230, 0, 8.3, 0).add(cyl(1.02, 1.02, 0.3, 14), ALTIN, 0, 8.0, 0);
+    for (const s of [-1, 1]) k.add(ball(0.13, 6, 5), DARK, -0.88, 7.3, s * 0.34).add(ball(0.34, 7, 5), S, -0.7, 6.9, s * 0.62).add(stick(V(0, 5.8, s * 1.1), V(-1.5, 5.2, s * 0.5), 0.3, 7), A);
+    k.add(cone(1.5, 2.6, 16), PIRINC, 0.6, 7.2, 2.2, 0, 0, -Math.PI / 2 + Math.PI).add(cyl(0.34, 0.34, 3.4, 9), PIRINC, 0.2, 5.8, 1.6, 0, 0, Math.PI / 2);
+    return k.build();
+  });
+}
+export const SAKSO = { r: 1.1, h: 7.4 };
+export function saksoGeo(v = 0) { // dikili dev saksofon / kontrbas (engel)
+  return once('sakso' + v, () => {
+    const k = new Kit(); k.add(cyl(1.1, 1.25, 0.5, 14), MARDI[v % 3], 0, 0.25, 0);
+    if (v % 3 === 2) { k.add(ball(1.15, 12, 9), 0xb8642e, 0, 1.7, 0, 0, 0, 0, 1, 1.05, 0.6).add(ball(0.92, 12, 9), 0xb8642e, 0, 3.3, 0, 0, 0, 0, 1, 1, 0.6).add(box(0.34, 3.4, 0.3), 0x3a2418, 0, 5.2, 0.3).add(ball(0.36, 7, 6), 0x7a3e1c, 0, 7.0, 0.2).add(box(0.9, 0.14, 0.2), 0x3a2418, 0, 2.2, 0.75); for (const x of [-0.12, 0, 0.12]) k.add(box(0.03, 5, 0.03), 0xf4efe2, x, 4.4, 0.82, -0.06); for (const s of [-1, 1]) k.add(box(0.1, 0.9, 0.06), 0x3a2418, s * 0.5, 2.6, 0.66); }
+    else { const C = v % 3 ? 0xd8dde6 : PIRINC, D = v % 3 ? 0x9aa4b4 : PIRINC_D; for (let i = 0; i < 6; i++) k.add(cyl(0.62 - i * 0.06, 0.68 - i * 0.06, 0.95, 10), i % 2 ? D : C, 0.45, 1.8 + i * 0.9, 0); for (let i = 0; i < 6; i++) { const a = i / 5 * Math.PI; k.add(ball(0.66, 8, 6), C, -0.1 + Math.cos(a) * 0.55, 1.4 - Math.sin(a) * 0.5, 0); } k.add(cone(1.0, 2.6, 13), C, -0.65, 2.7, 0, Math.PI).add(cyl(1.02, 1.02, 0.16, 13), D, -0.65, 4.0, 0); for (let i = 0; i < 4; i++) k.add(cyl(0.24, 0.24, 0.2, 8), WHITE, 0.45, 2.4 + i * 0.95, 0.62, Math.PI / 2); k.add(stick(V(0.45, 6.8, 0), V(-0.5, 7.3, 0), 0.2, 6), D).add(ball(0.28, 6, 5), DARK, -0.6, 7.3, 0); }
+    return k.build();
+  });
+}
+export function caddeTramGeo(v = 0) { // eski usul tramvay (simit taşır)
+  return once('caddeTram' + v, () => {
+    const k = new Kit(), A = [0x2a7a4e, 0xb83a34, 0x7a3ac0][v % 3]; k.add(box(1.9, 0.9, 4.2), A, 0, 0.9, 0).add(box(1.94, 0.2, 4.26), ALTIN, 0, 1.3, 0).add(box(1.7, 0.7, 3.8), 0xffe6a8, 0, 1.75, 0).add(box(2.0, 0.22, 4.4), 0xf6ecd8, 0, 2.16, 0); for (let i = 0; i < 5; i++) k.add(box(1.8, 0.74, 0.16), A, 0, 1.75, -1.8 + i * 0.9); for (const s of [-1, 1]) for (const z of [-1.2, 1.2]) k.add(cyl(0.36, 0.36, 0.2, 10), DARK, s * 0.8, 0.36, z, 0, 0, Math.PI / 2); k.add(ball(0.24, 7, 5), 0xfff4c4, 0, 1.2, -2.14).add(box(1.3, 0.3, 0.1), WHITE, 0, 1.0, 2.14);
+    return k.build();
+  });
+}
+
+// ---------------- New Orleans: ateş böcekli bataklık ----------------
+export const BAT_HW = 6.8, BAT_W = 16;
+const YOSUN = 0x7aa868, KABUK = 0x7a6450;
+export function bataklikGeo(len = 160) { // yeşil durgun su, yosun adacıkları, ahşap kazıklar
+  len = Math.round(len);
+  return once('bataklik' + len, () => {
+    const k = new Kit(), zc = -len / 2, r = rng(len + 19); k.add(box(14, 0.1, len), 0x3f8a74, 0, -0.05, zc);
+    for (let i = 0; i < len * 0.7; i++) { const x = (r() - 0.5) * 12.4, z = -r() * len, q = 0.4 + r() * 0.8; k.add(cyl(q, q, 0.03, 9), [0x55a86a, 0x6ac070, 0x3f9a60][i % 3], x, 0.01 + (i % 5) * 0.004, z); if (i % 9 === 0) k.add(ball(0.24, 6, 5), i % 2 ? PINK : WHITE, x, 0.16, z, 0, 0, 0, 1, 0.7, 1); }
+    for (let i = 0; i < len * 0.3; i++) k.add(box(1.6 + r() * 2, 0.02, 0.14), 0x7ac8b0, (r() - 0.5) * 11, 0.035, -r() * len);
+    for (const s of [-1, 1]) for (let z = -1; z > -len; z -= 2.6) k.add(ball(1, 7, 5), [0x4a8a4a, 0x5a9a50, 0x3f7a44][Math.floor(r() * 3)], s * (6.5 + r() * 0.5), 0.1, z, 0, r() * 3, 0, 1.1, 0.6, 1.5);
+    return k.build();
+  });
+}
+export function selviGeo(v = 0) { // yan: gövdesi şişkin selviler, dallardan sarkan gri yosun, kazıklı kulübe
+  return once('selvi' + v, () => {
+    const k = new Kit(), r = rng(v * 29 + 7), W = BAT_W;
+    for (let i = 0; i < 4; i++) { const z = -6.2 + i * 4 + (r() - 0.5), x = -1.4 - (i % 2) * 3.6, h = 15 + r() * 5; k.add(cyl(0.55, 1.5, h, 8), [KABUK, 0x8a7460][i % 2], x, h / 2, z); for (let j = 0; j < 4; j++) { const a = j * 1.571 + i; k.add(cone(0.5, 2.2, 5), KABUK, x + Math.cos(a) * 1.5, 0.9, z + Math.sin(a) * 1.5); } for (let j = 0; j < 3; j++) k.add(ball(2.6, 8, 6), [0x4f9a58, 0x6ab060, 0x3f8650][(i + j) % 3], x + (r() - 0.5) * 3, h - 1.5 + j * 1.2, z + (r() - 0.5) * 3, 0, j, 0, 1.2, 0.55, 1.2); for (let j = 0; j < 7; j++) k.add(cone(0.28, 2.4 + r() * 2.2, 5), [YOSUN, 0x9ab88a, 0x8aa87a][j % 3], x + (r() - 0.5) * 4.6, h - 3.6 - r(), z + (r() - 0.5) * 4.6, Math.PI); }
+    for (let i = 0; i < 10; i++) k.add(box(0.09, 2 + r(), 0.09), 0x6ab060, 0.6 + r(), 1, -7.4 + i * 1.6, 0, 0, (r() - 0.5) * 0.2).add(cyl(0.16, 0.16, 0.7, 6), 0x8a5a36, 0.6 + r(), 2.1, -7.4 + i * 1.6);
+    if (v % 2 === 0) { k.add(box(4.6, 3.4, 5), 0xa8744a, -9, 4.2, 1).add(cone(4.4, 2.6, 4), 0x6a4a5a, -9, 7.2, 1, 0, Math.PI / 4).add(box(0.1, 1.3, 1.3), 0xffe08a, -6.66, 4.4, 2).add(box(0.1, 2.2, 1.1), 0x5a3a28, -6.66, 3.7, 0); for (const q of [-1, 1]) for (const s of [-1, 1]) k.add(cyl(0.2, 0.2, 3, 5), KABUK, -9 + q * 2, 1.4, 1 + s * 2.2); }
+    k.add(box(1, 13, W), 0x3a6a58, -12.5, 6.5, 0);
+    return k.build();
+  });
+}
+export function yosunGeo(v = 0) { // yolun üstünde dal ve sarkan yosun (kameranın üstünde)
+  return once('yosun' + v, () => { const k = new Kit(), r = rng(v * 7 + 2); k.add(cyl(0.4, 0.55, 25, 7), KABUK, 0, 17.6, 0, 0, 0, Math.PI / 2 + (v ? 0.05 : -0.05)); for (let i = 0; i < 15; i++) k.add(cone(0.42, 2.6 + r() * 1.2, 5), [YOSUN, 0x9ab88a, 0x6a9a60][i % 3], -10.5 + i * 1.5, 15.8, (r() - 0.5) * 0.8, Math.PI); for (let i = 0; i < 6; i++) k.add(ball(0.26, 6, 5), 0xfff0a0, -8 + i * 3.2, 14 + r(), 0.8); return k.build(); });
+}
+export function batGateGeo() { // kapı: birbirine eğilen iki dev selvi, ortada fener
+  return once('batGate', () => {
+    const k = new Kit(), r = rng(77);
+    for (const s of [-1, 1]) { for (let i = 0; i < 9; i++) { const u = i / 8; k.add(cyl(1.7 - u * 0.9, 2 - u * 0.9, 3, 9), i % 2 ? KABUK : 0x8a7460, s * (11 - u * u * 6.4), 1.4 + i * 2.1, 0, 0, 0, s * u * 0.75); } for (let j = 0; j < 5; j++) k.add(cone(0.8, 3.4, 5), KABUK, s * 11 + Math.cos(j * 1.257) * 2.2, 1.4, Math.sin(j * 1.257) * 2.2); for (let j = 0; j < 6; j++) k.add(ball(3, 9, 7), [0x4f9a58, 0x6ab060, 0x3f8650][j % 3], s * (3 + j * 2), 19.4 + (j % 2) * 1.6, (r() - 0.5) * 3, 0, j, 0, 1.1, 0.6, 1.1); for (let j = 0; j < 8; j++) k.add(cone(0.36, 3.4, 5), [YOSUN, 0x9ab88a][j % 2], s * (1.6 + j * 1.2), 16, 0.6, Math.PI); }
+    k.add(box(0.1, 2, 0.1), DARK, 0, 16.6, 0.8).add(box(1.5, 2, 1.5), 0xffe08a, 0, 14.8, 0.8).add(cone(1.3, 0.9, 4), DARK, 0, 16.2, 0.8, 0, Math.PI / 4).add(box(1.7, 0.2, 1.7), DARK, 0, 13.7, 0.8);
+    return k.build();
+  });
+}
+export const KURB = { r: 1.43, hd: 1.5, h: 5.6 };
+export function kurbagaGeo(v = 0) { // dev kurbağa (burnu +z'de: martıya bakar)
+  return once('kurbaga' + v, () => {
+    const k = new Kit(), C = [0x58c050, 0x3ab0a0, 0xf08a3a][v % 3], D = [0x3a9a3c, 0x24887c, 0xd0682a][v % 3], B = 0xf4f0c0;
+    k.add(ball(1.75, 13, 10), C, 0, 2.5, -0.2, 0.35, 0, 0, 1, 1.05, 1.05).add(ball(1.5, 12, 9), B, 0, 2.2, 0.45, 0.35, 0, 0, 0.9, 1, 0.9).add(ball(1.45, 12, 9), C, 0, 4.1, 0.35, 0, 0, 0, 1.1, 0.8, 0.95).add(ball(1.3, 12, 8), B, 0, 3.8, 0.55, 0, 0, 0, 1.05, 0.55, 0.95);
+    for (const s of [-1, 1]) { k.add(ball(0.6, 10, 8), C, s * 0.8, 5.1, 0.4).add(ball(0.44, 9, 7), WHITE, s * 0.84, 5.2, 0.72).add(ball(0.22, 7, 6), DARK, s * 0.84, 5.2, 1.08).add(ball(1.05, 9, 7), D, s * 1.35, 1.3, -0.6, 0, 0, s * 0.3, 0.75, 1, 1.4).add(ball(0.7, 8, 5), D, s * 1.3, 0.35, 0.7, 0, 0, 0, 0.8, 0.35, 1.5).add(cyl(0.3, 0.36, 1.9, 8), C, s * 0.85, 1.1, 1.1).add(ball(0.5, 8, 5), C, s * 0.95, 0.25, 1.5, 0, 0, 0, 1, 0.4, 1.2); for (let i = 0; i < 3; i++) k.add(ball(0.24, 6, 5), D, s * (0.5 + i * 0.35), 3.6 - i * 0.6, -1.5 + i * 0.1, 0, 0, 0, 1, 1, 0.5); }
+    k.add(tor(0.9, 0.08, 5, 14, Math.PI), 0x8a3a3a, 0, 4.15, 1.62, 0.1, 0, Math.PI, 1, 0.35, 1);
+    return k.build();
+  });
+}
+export const padGeo = () => once('pad', () => { const k = new Kit(); k.add(cyl(1.75, 1.6, 0.3, 16), 0x3f9a50, 0, 0.18, 0).add(cyl(1.5, 1.5, 0.1, 16), 0x6ac868, 0, 0.35, 0); for (let i = 0; i < 6; i++) k.add(box(1.4, 0.04, 0.08), 0x9ae08a, Math.cos(i * 1.047) * 0.75, 0.42, Math.sin(i * 1.047) * 0.75, 0, -i * 1.047); k.add(cone(0.4, 0.9, 6), PINK, 1.3, 0.8, 1.0).add(cone(0.3, 0.8, 6), WHITE, 1.3, 1.0, 1.0); return k.build(); });
+export const KUTUK = { r: 1.1, h: 7.2 };
+export function mantarGeo(v = 0) { // mantarlı selvi kütüğü (engel)
+  return once('mantar' + v, () => {
+    const k = new Kit(), M = [RED, 0xf0a03a, MOR][v % 3]; k.add(cyl(0.7, 1.25, 5.4, 9), [KABUK, 0x8a7460, 0x6a5644][v % 3], 0, 2.7, 0).add(cyl(0.72, 0.72, 0.12, 9), 0xd8b88a, 0, 5.4, 0); for (let j = 0; j < 5; j++) k.add(cone(0.36, 1.5, 5), KABUK, Math.cos(j * 1.257) * 1.05, 0.7, Math.sin(j * 1.257) * 1.05);
+    k.add(cyl(0.24, 0.32, 1.1, 8), B_(), 0, 5.9, 0).add(new THREE.SphereGeometry(0.95, 12, 7, 0, 6.2832, 0, 1.5708), M, 0, 6.35, 0); for (let i = 0; i < 6; i++) k.add(ball(0.14, 5, 4), WHITE, Math.cos(i * 1.047) * 0.62, 6.98, Math.sin(i * 1.047) * 0.62); for (const [y, a] of [[2.6, 0.4], [3.9, 2.6], [1.8, 4.4]]) k.add(ball(0.6, 8, 5), M, Math.cos(a) * 0.9, y, Math.sin(a) * 0.9, 0, 0, 0, 1, 0.34, 1); k.add(cone(0.3, 1.8, 5), YOSUN, 0.6, 4.3, 0.4, Math.PI).add(cone(0.26, 1.4, 5), YOSUN, -0.5, 4.5, 0.5, Math.PI);
+    return k.build();
+  });
+}
+const B_ = () => 0xf6ecd0;
+export function pervaneGeo(v = 0) { // pervaneli bataklık teknesi (simit taşır)
+  return once('pervane' + v, () => {
+    const k = new Kit(), A = [RED, 0x2a66d0, 0xffc83a][v % 3]; k.add(box(1.9, 0.5, 3.6), A, 0, 0.45, 0).add(box(1.7, 0.5, 1), A, 0, 0.62, -2, -0.4).add(box(1.94, 0.14, 3.64), WHITE, 0, 0.72, 0).add(box(0.9, 0.8, 0.7), DARK, 0, 1.1, -0.1).add(tor(0.95, 0.09, 6, 18), 0xd8dde6, 0, 1.8, 1.5).add(ball(0.2, 6, 5), DARK, 0, 1.8, 1.5); for (let i = 0; i < 3; i++) k.add(box(0.2, 0.9, 0.06), 0x8a94a4, Math.sin(i * 2.094) * 0.45, 1.8 + Math.cos(i * 2.094) * 0.45, 1.5, 0, 0, -i * 2.094); for (const s of [-1, 1]) k.add(box(0.1, 1.4, 0.1), 0x8a94a4, s * 0.7, 1.2, 1.6);
+    return k.build();
+  });
+}
+
+// ---------------- New Orleans: karnaval maskeleri (kısa) ----------------
+// mavna üstünde üç dev maske. Gülenin ağzı açıktır: içinden geçilir. Yerel y=0 su; ağzın ortası martının boyunda
+export const MASKE = { r: 1.46, agiz: 5.15 };
+export function maskeGeo(gulen = true, v = 0) {
+  return once('maske' + gulen + v, () => {
+    const k = new Kit(), C = gulen ? ALTIN : [MOR, YESIL, 0x3a66c8][v % 3], D = gulen ? MOR : ALTIN, M = MASKE.agiz;
+    const sh = new THREE.Shape(); sh.absellipse(0, 0.55, 1.5, 3.1, 0, Math.PI * 2, false, 0); if (gulen) { const h = new THREE.Path(); h.absellipse(0, 0, 1.22, 1.5, 0, Math.PI * 2, true, 0); sh.holes.push(h); }
+    k.add(new THREE.ExtrudeGeometry(sh, { depth: 0.7, bevelEnabled: false, curveSegments: 20 }), C, 0, M, -0.35);
+    if (gulen) k.add(tor(1.28, 0.2, 7, 24), RED, 0, M, 0.4, 0, 0, 0, 1, 1.22, 1); else k.add(tor(0.75, 0.2, 6, 14, Math.PI), DARK, 0, M - 1.2, 0.42).add(box(0.3, 0.9, 0.1), 0x8ad8f0, 0.7, M - 0.1, 0.42);
+    const ey = gulen ? M + 2.1 : M + 1.1; for (const s of [-1, 1]) k.add(ball(0.36, 8, 6), DARK, s * 0.62, ey, 0.4, 0, 0, s * (gulen ? -0.3 : 0.3), 1.25, 0.6, 0.4).add(box(0.8, 0.16, 0.1), D, s * 0.64, ey + 0.5, 0.42, 0, 0, s * (gulen ? -0.25 : 0.35)).add(ball(0.26, 7, 5), gulen ? PINK : WHITE, s * 1.15, ey - 0.6, 0.36, 0, 0, 0, 1, 1, 0.3);
+    for (let i = 0; i < 5; i++) { const a = (i - 2) * 0.34; k.add(ball(0.3, 6, 5), MARDI[(i + v) % 3], Math.sin(a) * 1.5, M + 2.7 + Math.cos(a) * 0.7, -0.1, 0, 0, -a, 0.8, 2.4, 0.5); }
+    k.add(cyl(0.3, 0.36, 2.2, 8), WHITE, 0, 1.4, 0).add(cyl(0.34, 0.34, 0.3, 8), ALTIN, 0, 2.3, 0);
+    return k.build();
+  });
+}
+export const sahneMavnaGeo = () => once('sahneMavna', () => { const k = new Kit(); k.add(box(9.6, 0.9, 3.6), MOR, 0, 0.1, 0).add(box(9.8, 0.2, 3.8), ALTIN, 0, 0.6, 0); for (let i = 0; i < 9; i++) k.add(ball(0.26, 6, 5), MARDI[i % 3], -4.4 + i * 1.1, 0.3, 1.9).add(cone(0.4, 0.7, 4), MARDI[(i + 1) % 3], -4.4 + i * 1.1, -0.1, 1.86, Math.PI, 0, 0, 1, 1, 0.2); return k.build(); });
+
+// ---------------- New Orleans: yandan çark (kısa) ----------------
+// nehir gemisinin dev çarkı yüzünü martıya döner: tekerde tek boşluk var, sağda ya da solda durur. Yerel merkez çarkın göbeği, boşluk +x'te
+export const CARK = { r: 4.35, y: 5.1 };
+export function carkGeo() {
+  return once('cark', () => {
+    const k = new Kit(), R = CARK.r, a0 = 0.92, sh = new THREE.Shape(); sh.moveTo(Math.cos(a0) * R, Math.sin(a0) * R); sh.absarc(0, 0, R, a0, Math.PI * 2 - a0, false); sh.lineTo(1.2, -0.9); sh.lineTo(1.2, 0.9); sh.closePath();
+    k.add(new THREE.ExtrudeGeometry(sh, { depth: 0.5, bevelEnabled: false, curveSegments: 22 }), 0xd8443a, 0, 0, -0.25).add(new THREE.TorusGeometry(R - 0.1, 0.22, 6, 30, Math.PI * 2 - a0 * 2), WHITE, 0, 0, 0.3, 0, 0, a0).add(new THREE.TorusGeometry(R * 0.6, 0.14, 5, 26, Math.PI * 2 - a0 * 2.3), WHITE, 0, 0, 0.32, 0, 0, a0 * 1.15);
+    for (let i = 0; i < 7; i++) { const a = a0 + 0.2 + i * (Math.PI * 2 - a0 * 2 - 0.4) / 6; k.add(box(R - 0.8, 0.28, 0.4), WHITE, Math.cos(a) * R * 0.55, Math.sin(a) * R * 0.55, 0.36, 0, 0, a).add(box(0.5, 1.3, 1.4), 0xa8302a, Math.cos(a) * (R - 0.3), Math.sin(a) * (R - 0.3), 0, 0, 0, a); }
+    for (const s of [-1, 1]) k.add(box(R - 1.3, 0.24, 0.5), ALTIN, 2.2, s * 2.0, 0.34, 0, 0, s * 0.82); k.add(cyl(0.95, 0.95, 0.9, 14), ALTIN, 0, 0, 0.2, Math.PI / 2).add(cyl(0.4, 0.4, 1.1, 10), DARK, 0, 0, 0.25, Math.PI / 2);
+    return k.build();
+  });
+}
+export function nehirGemisiGeo(v = 0) { // çarkın yanında duran iki katlı nehir gemisi gövdesi (+x yanı için)
+  return once('nehirGemisi' + v, () => {
+    const k = new Kit(), W = 0xfbf6ea; k.add(box(5, 1.6, 15), v ? 0x2a7a4e : 0xb83a34, 0, 0.5, 0).add(box(5.2, 0.3, 15.2), ALTIN, 0, 1.4, 0); for (const y of [2.8, 5.6]) { k.add(box(4, 2.2, 12.6), W, 0.2, y, 0).add(box(5.2, 0.3, 14.4), W, 0, y + 1.3, 0); for (let i = 0; i < 6; i++) k.add(box(4.1, 1, 1), 0x3a5a7a, 0.2, y, -5 + i * 2).add(cyl(0.09, 0.09, 2.6, 5), W, -2.4, y, -6.4 + i * 2.5); } k.add(box(2.6, 2, 3.4), W, 0.2, 8, -3).add(box(2.7, 0.8, 3.5), 0x3a5a7a, 0.2, 8.2, -3); for (const z of [0, 1.8]) { k.add(cyl(0.42, 0.5, 5, 10), DARK, 0.2, 9.4, z); for (let i = 0; i < 8; i++) k.add(cone(0.18, 0.5, 4), ALTIN, 0.2 + Math.cos(i * 0.785) * 0.46, 12, z + Math.sin(i * 0.785) * 0.46); }
+    return k.build();
+  });
+}
+
 // önceden kurulacak çeşitler (main.js preBuild)
 const R3 = [0, 1, 2], R4 = [0, 1, 2, 3];
 const nyJobs = () => [
@@ -204,6 +371,11 @@ const nyJobs = () => [
   () => santiyeGeo(160), ...R4.map(v => () => iskeletGeo(v)), () => vincGeo(0), () => vincGeo(1), () => sanGateGeo(), () => kirisGeo(), ...R3.map(v => () => depoGeo(v)), ...R3.map(v => () => yukGeo(v)),
   ...R4.map(v => () => sismeGeo(v)), ...R3.map(v => () => cekiciGeo(v)), () => baskulKuleGeo(), () => kanatGeo(BAS.uzun), () => kanatGeo(BAS.kisa),
 ];
-const JOBS = { newyork: nyJobs };
+const noJobs = () => [
+  () => cazGeo(160), ...R4.map(v => () => balkonGeo(v)), ...R3.map(v => () => boncukGeo(v)), () => cazGateGeo(), () => trombonGeo(), ...R3.map(v => () => cazciGeo(v)), ...R3.map(v => () => saksoGeo(v)), ...R3.map(v => () => caddeTramGeo(v)),
+  () => bataklikGeo(160), ...R4.map(v => () => selviGeo(v)), () => yosunGeo(0), () => yosunGeo(1), () => batGateGeo(), ...R3.map(v => () => kurbagaGeo(v)), () => padGeo(), ...R3.map(v => () => mantarGeo(v)), ...R3.map(v => () => pervaneGeo(v)),
+  () => maskeGeo(true), ...R3.map(v => () => maskeGeo(false, v)), () => sahneMavnaGeo(), () => carkGeo(), () => nehirGemisiGeo(0), () => nehirGemisiGeo(1),
+];
+const JOBS = { newyork: nyJobs, neworleans: noJobs };
 export const usaJobs = (id) => (JOBS[id] || nyJobs)();
 export const usaWarm = (vcMat, id) => usaJobs(id).map(j => new THREE.Mesh(j(), vcMat));

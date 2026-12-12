@@ -53,6 +53,13 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'Amerika · 12 Aralık', id: 'neworleans', t: '🎷 New Orleans açıldı (New York’u bitirince)', look: [
+      'Haritada New Orleans. Maket: demir balkonlu evler, dev saksofon, çarklı gemi. Ufuk: üç kuleli katedral, yosunlu selviler, nehir gemisi.',
+      'Karnaval maskeleri: üç maskeden gülenin açık ağzından geç.',
+      'Caz sokağı (1-2,5 km): iki yandan uzayan trombonların arasındaki boşluktan geç. Dev saksofonlar, simitli tramvaylar.',
+      'Yandan çarklı gemi: dönen çarkın boşluğu sağda ya da solda durur, oradan geç.',
+      'Bataklık (3,3-4,9 km): iki dev kurbağa zıplar, boş nilüferin üstünden geç. Mantarlı kütükler, pervaneli tekneler.'],
+    links: [['Harita (hepsi açık)', '/?hepsi&harita&city=neworleans'], ['Caz sokağı', '/?hepsi&city=neworleans&zone=caz'], ['Trombonlar', '/?hepsi&city=neworleans&zone=caz&seg=trombon'], ['Bataklık', '/?hepsi&city=neworleans&zone=bataklik'], ['Kurbağalar', '/?hepsi&city=neworleans&zone=bataklik&seg=kurbaga'], ['Maskeler', '/?hepsi&city=neworleans&eg=maske'], ['Çark', '/?hepsi&city=neworleans&eg=cark'], ['Kilitli New Orleans', '/?city=newyork']] },
   { g: 'Amerika · 12 Aralık', id: 'newyork', t: '🗽 New York açıldı (Salvador’u bitirince)', look: [
       'Haritada Amerika adası ve New York. Maket: gökdelenler, meşaleli heykel, taksi. Ufuk: gökdelen ormanı, taş kuleli köprü, adacığında heykel.',
       'Geçit balonları (ilk 0,5 km): üç balondan yükselenin altından geç.',
