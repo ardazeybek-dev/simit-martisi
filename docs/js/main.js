@@ -5118,7 +5118,7 @@ const gugukSegs = {
       const b = px && Math.random() < 0.65 ? Math.sign(px) : pick([-1, 1]), q = (-z | 0) % 2; let snd = 0;
       zMesh(u, DE.saatGeo(q), 0, US_Y, z, 0); const m = zMesh(u, DE.sarkacGeo(q), 0, US_Y + S.piv, z, 0), xAt = d => b * S.x * Math.cos(Math.PI * clamp(d, -v, v * 4) / v);
       addMover(z, 2, 'sallanan sarkaca', gz => [{ x: xAt(gz - z), z, hw: S.hw, hd: 0.5 }], (bs, d) => {
-        m.rotation.z = Math.asin(bs[0].x / S.L); if (snd < 2 && d > 0 && d < v * (snd ? 0.5 : 1.5) && state === 'play') { snd++; sfx.tick(); }
+        m.rotation.z = Math.asin(bs[0].x / S.L); if (snd < 2 && d > 0 && d < v * (snd ? 0.5 : 1.5) && state === 'play') { snd++; sfx.click(); }
       });
       const x = -b * 3; addSimit((px + x) / 2, FLY_Y, z + gap / 2, false); for (const dz of [5, 1, -3]) addSimit(x, FLY_Y, z + dz, dz === 1 && !!goldRoll(0.2)); px = x;
     }
