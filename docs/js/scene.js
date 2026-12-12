@@ -410,7 +410,7 @@ function* buildIzmir() {
     if (Math.abs(x) % 8 === 2) wall.add(new THREE.BoxGeometry(1.6, 1.4, 2), SANDSTONE, x - 1, y + 4.2, 0); // mazgal
   } yield;
   for (const x of [-34, -12, 14, 34]) { const y = 26 * Math.cos((x / 110) * Math.PI / 2) ** 1.4; wall.add(new THREE.BoxGeometry(5, 8, 4), 0xbf9a6c, x, y + 3.5, 0); } yield;
-  add(wall.build(), mP, kx, 0, kz + 3); yield;
+  add(yield* wall.buildSteps(), mP, kx, 0, kz + 3); yield;
   // kıyı şehri (Konak, Alsancak): arkada yüksek apartmanlar, önde Kordon'un alçak, bazısı kiremitli evleri
   farTown(mP, -402, 6, 16, 0, -600, 600, far, 0, { facades: IZ_FAC, roofs: IZ_ROOF, roofP: 0.2 }); yield;
   farTown(mP, -392, 3, 11, 0, -600, 600, far, 0.05, { facades: IZ_FAC, roofs: IZ_ROOF, roofP: 0.55 }); yield;
@@ -422,7 +422,7 @@ function* buildIzmir() {
   } yield;
   bay.add(new THREE.CylinderGeometry(5.5, 6.5, 70, 10), 0x9cbdd4, 212, 35, 0); yield;
   bay.add(new THREE.CylinderGeometry(0.25, 0.25, 12, 4), 0x9aa0a8, 142, 84, 0); yield; // anten
-  add(bay.build(), mP, 0, 0, -398); yield;
+  add(yield* bay.buildSteps(), mP, 0, 0, -398); yield;
   // Asansör: yokuşta tuğla kule
   add(new THREE.BoxGeometry(5, 24, 5), mP, -120, 12, -386, far, 0xb5694a); yield;
   add(new THREE.BoxGeometry(9, 4, 6), mP, -120, 26, -386, far, 0xa65a3e); yield;
@@ -458,7 +458,7 @@ function* buildIzmir() {
     if (Math.abs(x - tx) < 16) continue;
     palmRow(palms, x, 0, rand(7, 11), rand(-0.12, 0.12));
   } yield;
-  add(palms.build(), mP, 0, 0, -366); yield;
+  add(yield* palms.buildSteps(), mP, 0, 0, -366); yield;
   const glowTex = glow(); yield;
   farLights(200, -560, 560, 1, 9, -390, glowTex); yield;
   farShipsBuild(mP); yield;
@@ -524,7 +524,7 @@ function* buildAntalya() {
   // palmiyeler falez boyunca
   const palms = new Kit(); yield;
   for (let x = -420; x < 460; x += rand(10, 26)) palmRow(palms, x, cliffY(x), rand(6, 9), rand(-0.12, 0.12)); yield;
-  add(palms.build(), mP, 0, 0, -384.5); yield;
+  add(yield* palms.buildSteps(), mP, 0, 0, -384.5); yield;
   const glowTex = glow(); yield;
   farLights(160, -300, 560, 12, 24, -390, glowTex); yield;
   farShipsBuild(mP); yield;
@@ -578,12 +578,12 @@ function* buildMugla() {
   castle.add(new THREE.CylinderGeometry(0.15, 0.15, 6, 4), 0xe8e4da, 2, 31, -3); yield;
   castle.add(new THREE.PlaneGeometry(4, 2.6), 0xe30a17, 4, 33, -2.8); yield; // Türk bayrağı
   castle.add(new THREE.CircleGeometry(0.75, 12), 0xffffff, 3.6, 33, -2.75); yield;
-  add(castle.build(), mP, kx, 0, kz); yield;
+  add(yield* castle.buildSteps(), mP, kx, 0, kz); yield;
   // antik tiyatro: yamaçta yukarı doğru genişleyen taş basamaklar
   const th = new Kit(); yield;
   for (let i = 0; i < 7; i++) th.add(new THREE.BoxGeometry(14 + i * 3, 1.1, 1), i % 2 ? 0xcfc09d : 0xe4d8ba, 0, i * 1.15, -i * 0.3); yield;
   th.add(new THREE.BoxGeometry(12, 3, 1), 0xd9caa6, 0, -1.5, 0.6); yield;
-  add(th.build(), mP, -165, 12, -401); yield;
+  add(yield* th.buildSteps(), mP, -165, 12, -401); yield;
   // yel değirmenleri: sağdaki sırtın üstünde dizi, beyaz gövde, ahşap külah, çapraz kanatlar
   const mills = new Kit(); yield;
   for (let x = 70; x < 240; x += rand(17, 28)) {
@@ -592,7 +592,7 @@ function* buildMugla() {
     mills.add(new THREE.ConeGeometry(2.1, 2.8, 10), 0x6e4b30, x, y + 8.4, 0);
     for (let i = 0; i < 4; i++) { const b = a + i * Math.PI / 2; mills.add(new THREE.BoxGeometry(1, 5, 0.2), 0xf6f1e6, x + Math.sin(b) * 2.6, y + 6.8 + Math.cos(b) * 2.6, 2.3, 0, 0, -b); }
   } yield;
-  add(mills.build(), mP, 0, 0, -405.5); yield;
+  add(yield* mills.buildSteps(), mP, 0, 0, -405.5); yield;
   // marina: suda gulet gövdeleri, ikişer direk
   const marina = new Kit(); yield;
   for (let x = -20; x < 150; x += rand(4, 7)) {
@@ -600,7 +600,7 @@ function* buildMugla() {
     marina.add(new THREE.CylinderGeometry(0.12, 0.12, rand(9, 13), 4), 0x7a5a3c, x - 1.2, 5.5, 0);
     if (Math.random() < 0.7) marina.add(new THREE.CylinderGeometry(0.1, 0.1, rand(6, 9), 4), 0x7a5a3c, x + 1.4, 4, 0);
   } yield;
-  add(marina.build(), mP, 0, 0, -381); yield;
+  add(yield* marina.buildSteps(), mP, 0, 0, -381); yield;
   // kıyıda palmiyeler ve serviler
   const palms = new Kit(); yield;
   for (let x = -420; x < 460; x += rand(14, 32)) { if (Math.abs(x - kx) > 50) palmRow(palms, x, 0, rand(6, 8.5), rand(-0.12, 0.12)); yield; }
@@ -704,17 +704,17 @@ function* buildSamsun() {
   for (const [x, w] of [[-230, 30], [-150, 22], [-85, 26]]) { const m = add(new THREE.CircleGeometry(1, 14), lake, x, 2.15, -399.8); m.scale.set(w, 1.1, 1); m.renderOrder = 1; } yield;
   const reeds = new Kit(); yield;
   for (let x = -360; x < -45; x += rand(3, 7)) reeds.add(new THREE.ConeGeometry(rand(1, 1.8), rand(2.5, 4.5), 4), pick([0x8a9a46, 0xb8ac5a, 0x6f8a3a]), x, 3.2, rand(-1, 1)); yield;
-  add(reeds.build(), mP, 0, 0, -398); yield;
+  add(yield* reeds.buildSteps(), mP, 0, 0, -398); yield;
   // Amisos tepesi: tepede iki üç tümülüs (çimenli yuvarlak höyük), kıyıdan tepeye teleferik hattı, direkler, kırmızı kabinler
   const tum = new Kit(); yield;
   for (const [dx, r] of [[-12, 6], [2, 8], [15, 5]]) tum.add(new THREE.SphereGeometry(r, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), 0x86a45a, amX + dx, hillY(amX + dx) - 1.2, 0, 0, 0, 0, 1, 0.45, 1); yield;
-  add(tum.build(), mP, 0, 0, -409); yield;
+  add(yield* tum.buildSteps(), mP, 0, 0, -409); yield;
   const tel = new Kit(), a = new THREE.Vector3(amX + 55, 4, 0), b = new THREE.Vector3(amX + 4, hillY(amX + 4) + 6, 0); yield;
   { const d = new THREE.Vector3().subVectors(b, a), g = new THREE.CylinderGeometry(0.25, 0.25, d.length(), 4); g.translate(0, d.length() / 2, 0); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.clone().normalize())); g.translate(a.x, a.y, a.z); tel.add(g, 0x3a3f48); } yield;
   for (const u of [0.18, 0.5, 0.8]) { const x = a.x + (b.x - a.x) * u, y = a.y + (b.y - a.y) * u; tel.add(new THREE.BoxGeometry(0.9, y - hillY(x) * 0.6, 0.9), 0x9aa0a6, x, (y + hillY(x) * 0.6) / 2, 0); } yield;
   for (const u of [0.32, 0.66]) tel.add(new THREE.BoxGeometry(2.6, 2.2, 2), 0xd0312d, a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u - 2, 0); yield;
   tel.add(new THREE.BoxGeometry(6, 4, 4), 0xe8e4da, b.x, b.y - 4, 0).add(new THREE.BoxGeometry(6, 3.5, 4), 0xe8e4da, a.x, 1.75, 0); yield;
-  add(tel.build(), mP, 0, 0, -403); yield;
+  add(yield* tel.buildSteps(), mP, 0, 0, -403); yield;
   // geniş modern kent: Amisos'tan limana kadar üç dört sıra orta katlı apartman bloğu (düz damlı, beyaz-krem-pastel), pencere bantları
   const city = new Kit(); yield;
   for (let r = 0; r < 4; r++) for (let x = -35 + rand(0, 8); x < 330;) {
@@ -726,7 +726,7 @@ function* buildSamsun() {
     }
     x += w + rand(0.8, 2.6);
   } yield;
-  add(city.build(), mP, 0, 0, -398); yield;
+  add(yield* city.buildSteps(), mP, 0, 0, -398); yield;
   farTown(mP, -391, 2.5, 6, 0, -40, 330, far, 0.1, { facades: SM_FAC, roofs: SM_ROOF, roofP: 0.35 }); yield;
   // Onur Anıtı: kıyıdaki meydanda yüksek kaide üstünde şaha kalkmış at ve süvari (küçük, sade silüet)
   const mon = new THREE.Group(), BR = 0x4a4038, PED = 0xd8d2c4; mon.position.set(40, 0, -388); mon.scale.setScalar(1.6); far.add(mon); yield; // uzaktan seçilsin diye biraz büyük
@@ -746,7 +746,7 @@ function* buildSamsun() {
     port.add(new THREE.BoxGeometry(9, 1.4, 1.4), RED, x, 26, 0).add(new THREE.BoxGeometry(1.2, 1.2, 28), WHITE, x, 28, 7).add(new THREE.BoxGeometry(4, 3, 3), RED, x, 29, -2);
   } yield;
   for (const [x, c] of [[380, 0x2f4f7a], [490, 0xb8434a]]) port.add(new THREE.BoxGeometry(60, 4.5, 8), c, x, 2.2, 7).add(new THREE.BoxGeometry(7, 9, 7), WHITE, x + 24, 9, 7).add(new THREE.BoxGeometry(1.6, 4, 1.6), 0x2b2d33, x + 25, 15, 7); yield;
-  add(port.build(), mP, 0, 0, -386); yield;
+  add(yield* port.buildSteps(), mP, 0, 0, -386); yield;
   const glowTex = glow(); yield;
   farLights(170, -35, 590, 1, 18, -392, glowTex); yield;
   farShipsBuild(mP); yield;
@@ -794,11 +794,11 @@ function* buildTrabzon() {
     }
     x += w + (Math.random() < 0.25 ? rand(3, 10) : rand(0, 1.5));
   } yield;
-  add(town.build(), mP, 0, 0, -398); yield;
+  add(yield* town.buildSteps(), mP, 0, 0, -398); yield;
   // ormanlık: yamaçlarda koyu yeşil ağaç tepeleri
   const trees = new Kit(); yield;
   for (let x = -600; x < 600; x += rand(6, 14)) { const y = hillY(x) * rand(0.55, 0.95); trees.add(new THREE.SphereGeometry(rand(2.2, 3.6), 6, 4), pick([0x2f6a30, 0x3a7838, 0x2a5e2e]), x, y, rand(-2, 0), 0, 0, 0, 1, 0.8, 0.6); } yield;
-  add(trees.build(), mP, 0, 0, -401); yield;
+  add(yield* trees.buildSteps(), mP, 0, 0, -401); yield;
   // alçak bulut bantları: Boztepe'nin ve dağların önünde yassı, yarı saydam bulutlar
   const lowCloud = basic(PAL.cloud, { transparent: true, opacity: 0.5, depthWrite: false }); yield;
   for (const [x, y] of [[-330, 46], [-60, 52], [150, 40], [380, 48]]) { const c = add(new THREE.CircleGeometry(1, 9), lowCloud, x, y, -410); c.scale.set(rand(60, 110), rand(3, 5), 1); } yield;
@@ -811,7 +811,7 @@ function* buildTrabzon() {
     for (const dx of [-3.5, 3.5]) port.add(new THREE.BoxGeometry(1, 24, 1), (f, y) => (Math.floor(y / 4) % 2 ? RED : WHITE), x + dx, 12, 0);
     port.add(new THREE.BoxGeometry(9, 1.4, 1.4), RED, x, 24, 0).add(new THREE.BoxGeometry(1.2, 1.2, 26), WHITE, x, 26, 6).add(new THREE.BoxGeometry(4, 3, 3), RED, x, 27, -2);
   } yield;
-  add(port.build(), mP, 0, 0, -388); yield;
+  add(yield* port.buildSteps(), mP, 0, 0, -388); yield;
   // Ayasofya: kıyıda alçak sette küçük Bizans kilisesi (haç planlı, ortada kasnaklı kubbe), batısında kare çan kulesi
   const ax = -130, az = -389; yield;
   add(new THREE.BoxGeometry(22, 2, 6), mP, ax, 1, az + 1, far, 0xcbbd9f); yield;
@@ -850,16 +850,16 @@ function* buildKyoto() {
   for (let i = 0; i < 5; i++) { const w = 11 - i * 1.4, y = 4 + i * 8; pk.add(new THREE.BoxGeometry(w * 0.6, 6, w * 0.6), 0x8a3a2a, 0, y + 3, 0).add(new THREE.ConeGeometry(w * 0.85, 2.6, 4), 0x3a3e46, 0, y + 7, 0, 0, Math.PI / 4); }
   pk.add(new THREE.CylinderGeometry(0.4, 0.6, 10, 6), 0xc9a14a, 0, 49, 0); yield;
   for (const [x, w] of [[-150, 30], [-215, 22], [-120, 18]]) pk.add(new THREE.BoxGeometry(w, 7, 12), 0x9a7a58, x - px, 3.5, 6).add(new THREE.ConeGeometry(w * 0.78, 6, 4), 0x3a3e46, x - px, 10, 6, 0, Math.PI / 4, 0, 1, 1, 0.55); yield;
-  add(pk.build(), mP, px, 8, pz); yield;
+  add(yield* pk.buildSteps(), mP, px, 8, pz); yield;
   // Amanohashidate: körfezi boydan boya geçen ince kum dili, üstünde sık çamlar
   const ak = new Kit(); yield;
   ak.add(new THREE.BoxGeometry(520, 1.2, 6), 0xe6d8b0, 60, 0.3, 0);
   for (let x = -195; x < 315; x += rand(3, 6)) { const h = rand(4, 7.5); ak.add(new THREE.CylinderGeometry(0.25, 0.35, h * 0.5, 4), 0x5a4030, x, h * 0.25, rand(-1.5, 1.5)).add(new THREE.ConeGeometry(rand(1.8, 2.8), h * 0.7, 5), pick([0x2f5a34, 0x3a6a3a, 0x284e2e]), x, h * 0.6, rand(-1.5, 1.5), 0, 0, 0, 1, 0.6, 1); } yield;
-  add(ak.build(), mP, 0, 0, -372); yield;
+  add(yield* ak.buildSteps(), mP, 0, 0, -372); yield;
   // kiraz öbekleri kıyıda
   const ck = new Kit(); yield;
   for (let x = -600; x < 600; x += rand(30, 70)) for (let i = 0; i < 3; i++) ck.add(new THREE.IcosahedronGeometry(rand(3, 5), 0), pick([0xf7b8cc, 0xffc8d8, 0xf0a8c0]), x + rand(-6, 6), rand(4, 8), rand(-2, 2), 0, 0, 0, 1, 0.7, 1); yield;
-  add(ck.build(), mP, 0, 0, -389); yield;
+  add(yield* ck.buildSteps(), mP, 0, 0, -389); yield;
   const glowTex = glow(); yield;
   farLights(90, -600, 600, 2, 14, -392, glowTex); yield;
   farShipsBuild(mP); yield;
@@ -897,7 +897,7 @@ function* buildSapporo() {
   // Otaru depoları: kıyıda alçak tuğla sıra, karlı damlar
   const wk = new Kit(); yield;
   for (let i = 0; i < 9; i++) { const x = 180 + i * 16; wk.add(new THREE.BoxGeometry(14, 8, 10), i % 3 ? 0x8a4a34 : 0x9a5a3e, x, 4, 0).add(new THREE.ConeGeometry(10, 4, 4), 0xf2f6fa, x, 10, 0, 0, Math.PI / 4, 0, 1, 1, 0.72); }
-  add(wk.build(), mP, 0, 0, -386); yield;
+  add(yield* wk.buildSteps(), mP, 0, 0, -386); yield;
   const glowTex = glow(); yield;
   farLights(110, -600, 600, 2, 30, -392, glowTex); yield;
   farShipsBuild(mP); yield;
@@ -945,7 +945,7 @@ function* buildVenedik() {
   // kıyıda çizgili gondol direkleri
   const pk = new Kit(); yield;
   for (let x = -560; x <= 560; x += 22 + ((x * 7) % 9)) pk.add(new THREE.BoxGeometry(1.2, 9, 1.2), (x / 22) % 2 ? 0x2a4aa8 : 0xc8352e, x, 4, 0);
-  add(pk.build(), mP, 0, 0, -382); yield;
+  add(yield* pk.buildSteps(), mP, 0, 0, -382); yield;
   const glowTex = glow(); yield;
   farLights(70, -600, 600, 2, 16, -392, glowTex); yield;
   farShipsBuild(mP); yield;
@@ -961,7 +961,7 @@ function* buildRoma() {
   // su kemeri: uzakta tepelerden kente iner
   const aq = new Kit(); yield;
   for (let x = 180; x < 560; x += 9) { const h = 22 + (x - 180) * 0.05; aq.add(new THREE.BoxGeometry(2.4, h, 3), 0xb8784a, x, h / 2, 0).add(new THREE.BoxGeometry(9.2, 3, 3), 0xb8784a, x + 4.5, h + 1.5, 0); }
-  add(aq.build(), mP, 0, 0, -470, far, 0xb8784a); yield;
+  add(yield* aq.buildSteps(), mP, 0, 0, -470, far, 0xb8784a); yield;
   farHaze(-480, 30, 0.6); farHaze(-450, 16); yield;
   farTown(mP, -404, 4, 14, 0, -520, 520, far, 0.12, { facades: RO_FAC, roofs: RO_ROOF, roofP: 0.5 }); yield;
   // Pantheon: sütunlu giriş, silindir gövde, basık kubbe
@@ -987,7 +987,7 @@ function* buildRoma() {
   add(new THREE.BoxGeometry(1300, 1.6, 6), mP, 0, 0.3, -384, far, 0xe8d0a0); yield; // kumsal
   const pk = new Kit(); yield;
   for (let x = -560; x <= 560; x += 34 + ((x * 7) % 19)) { if (Math.abs(x + 40) < 90) continue; pk.add(new THREE.CylinderGeometry(0.8, 1.2, 14, 5), 0x6a4a30, x, 7, 0).add(new THREE.SphereGeometry(9, 8, 5), PN, x, 15, 0, 0, 0, 0, 1.3, 0.4, 1.1); }
-  add(pk.build(), mP, 0, 0, -383); yield;
+  add(yield* pk.buildSteps(), mP, 0, 0, -383); yield;
   const glowTex = glow(); yield;
   farLights(40, -600, 600, 2, 20, -392, glowTex); yield;
   farShipsBuild(mP); yield;
@@ -1021,7 +1021,7 @@ function* buildNapoli() {
   // kıyı boyunca fıstık çamları
   const pk = new Kit(); yield;
   for (let x = -560; x <= 560; x += 34 + ((x * 13) % 17)) { if (Math.abs(x + 300) < 50) continue; pk.add(new THREE.CylinderGeometry(0.8, 1.2, 14, 5), 0x6a4a30, x, 7, 0).add(new THREE.SphereGeometry(9, 8, 5), PN, x, 15, 0, 0, 0, 0, 1.3, 0.4, 1.1); }
-  add(pk.build(), mP, 0, 0, -383); yield;
+  add(yield* pk.buildSteps(), mP, 0, 0, -383); yield;
   const glowTex = glow(); yield;
   farLights(60, -600, 600, 2, 20, -392, glowTex); yield;
   farShipsBuild(mP); yield;
@@ -1040,7 +1040,7 @@ function* buildCinqueterre() {
   // taş duvarlı teraslar (bağ ve zeytin)
   const tk = new Kit(); yield;
   for (const [x, w, h] of [[-210, 150, 76], [40, 170, 104], [290, 150, 82]]) for (let i = 0; i < 6; i++) tk.add(new THREE.BoxGeometry(w * (0.95 - i * 0.12), 1, 2), 0xb8ac84, x + 4, h * (0.24 + i * 0.09), -462);
-  add(tk.build(), mP, 0, 0, 0); yield;
+  add(yield* tk.buildSteps(), mP, 0, 0, 0); yield;
   farHaze(-458, 14, 0.4); yield;
   // köyler: kayanın üstünde basamak basamak renkli evler, birinde çan kulesi
   for (const [vx, n, seed] of [[-350, 8, 1], [-80, 11, 2], [165, 9, 3], [410, 8, 4]]) {
@@ -1052,13 +1052,13 @@ function* buildCinqueterre() {
       for (const q of [-1.8, 1.8]) for (let u = 4; u < h - 2; u += 5) k.add(new THREE.BoxGeometry(1.3, 2.1, 0.3), 0x4a5a62, x + q, y + u, z + 2.1);
     }
     k.add(new THREE.BoxGeometry(6, 34, 5), 0xf2e4c4, vx + 12, 46, -412).add(new THREE.ConeGeometry(5, 9, 4), 0xc8683e, vx + 12, 67, -412, 0, Math.PI / 4); yield;
-    add(k.build(), mP, 0, 0, 0); yield;
+    add(yield* k.buildSteps(), mP, 0, 0, 0); yield;
   }
   // kıyı boyunca tren yolu kemerleri
   const rk = new Kit(); yield;
   for (const [x0, x1] of [[-280, -140], [-20, 110], [225, 350]]) { rk.add(new THREE.BoxGeometry(x1 - x0, 2.4, 4), 0xc8b494, (x0 + x1) / 2, 12, -398); for (let x = x0 + 5; x < x1; x += 13) rk.add(new THREE.BoxGeometry(3, 12, 4), 0xb8a484, x, 5, -398); }
   rk.add(new THREE.CylinderGeometry(3, 4, 30, 10), 0xf4f0e8, 560, 30, -392).add(new THREE.CylinderGeometry(3.1, 3.4, 7, 10), 0xd8352a, 560, 30, -392).add(new THREE.ConeGeometry(3.6, 5, 10), 0xd8352a, 560, 48, -392).add(new THREE.DodecahedronGeometry(22, 0), 0x8a7460, 560, 4, -394, 0, 0, 0, 1.6, 0.6, 0.6);
-  add(rk.build(), mP, 0, 0, 0); yield;
+  add(yield* rk.buildSteps(), mP, 0, 0, 0); yield;
   const glowTex = glow(); yield;
   farLights(50, -400, 460, 8, 40, -390, glowTex); yield;
   farShipsBuild(mP); yield;
@@ -1082,7 +1082,7 @@ function* buildIskenderiye() {
       if (rnd() < 0.22) k.add(new THREE.SphereGeometry(4.4, 10, 6), 0xe0c88c, X, 7 + h, -402, 0, 0, 0, 1, 1.15, 1);
       yield;
     }
-    add(k.build(), mP, 0, 0, 0); yield;
+    add(yield* k.buildSteps(), mP, 0, 0, 0); yield;
   }
   // antik fener: kare, sekizgen, yuvarlak kademeler; tepede ateş
   const f = new Kit(); yield;
@@ -1093,7 +1093,7 @@ function* buildIskenderiye() {
   for (let i = 0; i < 4; i++) f.add(new THREE.CylinderGeometry(0.7, 0.7, 9, 5), LD, -24 + i * 4, 141, -407);
   for (let y = 20; y < 74; y += 11) for (const q of [-9, 0, 9]) f.add(new THREE.BoxGeometry(2.6, 5.4, 0.4), DK, -18 + q, y, -403.8);
   for (let y = 86; y < 112; y += 10) for (const q of [-4, 4]) f.add(new THREE.BoxGeometry(2, 4.4, 0.4), DK, -18 + q, y, -399.8);
-  add(f.build(), mP, 0, 0, 0); yield;
+  add(yield* f.buildSteps(), mP, 0, 0, 0); yield;
   // solda burun: köşeleri kuleli kale
   const c = new Kit(); yield;
   c.add(new THREE.DodecahedronGeometry(40, 0), 0x9a8464, -430, -6, -396, 0, 0.3, 0, 2, 0.5, 0.5).add(new THREE.BoxGeometry(92, 20, 14), LD, -430, 22, -394).add(new THREE.BoxGeometry(44, 38, 14), LI, -430, 44, -400);
@@ -1101,7 +1101,7 @@ function* buildIskenderiye() {
   for (const x of [-453, -407]) c.add(new THREE.CylinderGeometry(6, 6.6, 44, 12), LI, x, 46, -396).add(new THREE.CylinderGeometry(7, 6, 3, 12), LD, x, 69, -396);
   for (let x = -448; x <= -412; x += 6) c.add(new THREE.BoxGeometry(3, 4, 3), LI, x, 65, -396);
   for (const q of [-12, 0, 12]) c.add(new THREE.BoxGeometry(4, 9, 0.4), DK, -430 + q, 46, -392.8);
-  add(c.build(), mP, 0, 0, 0); yield;
+  add(yield* c.buildSteps(), mP, 0, 0, 0); yield;
   // sağda kütüphanenin diski ve saray
   const m = new Kit(); yield;
   m.add(new THREE.CylinderGeometry(34, 34, 10, 30), 0xb8bcb4, 388, 12, -400, 0.5, 0, 0.12).add(new THREE.CylinderGeometry(31, 31, 10.6, 30), 0x7ab4cc, 388, 13, -399, 0.5, 0, 0.12); yield;
@@ -1109,7 +1109,7 @@ function* buildIskenderiye() {
   m.add(new THREE.BoxGeometry(80, 26, 10), 0xf2dcc0, 500, 17, -398).add(new THREE.BoxGeometry(12, 66, 10), 0xd87a5a, 524, 38, -398).add(new THREE.BoxGeometry(15, 4, 12), 0xf6ecd4, 524, 72, -398).add(new THREE.BoxGeometry(8, 14, 8), 0xd87a5a, 524, 80, -398).add(new THREE.ConeGeometry(7, 10, 4), 0xb8543a, 524, 92, -398, 0, Math.PI / 4);
   for (let x = 466; x < 538; x += 9) m.add(new THREE.BoxGeometry(9, 2, 10.4), x % 2 ? 0xd87a5a : 0xf2dcc0, x, 31, -398).add(new THREE.BoxGeometry(3.4, 9, 0.4), 0x7a5a4a, x, 16, -392.8);
   for (const x of [-250, -70, 60, 350, 446, 560]) { m.add(new THREE.CylinderGeometry(0.8, 1.3, 20, 5), 0x8a6a45, x, 16, -388); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; m.add(new THREE.BoxGeometry(11, 1, 2.6), 0x3f8a42, x + Math.cos(a) * 4.6, 25.4, -388 + Math.sin(a) * 4.6, 0, -a, -0.4); } } // hurmalar
-  add(m.build(), mP, 0, 0, 0); yield;
+  add(yield* m.buildSteps(), mP, 0, 0, 0); yield;
   const glowTex = glow(); yield;
   farLights(60, -400, 540, 8, 40, -390, glowTex); yield;
   farShipsBuild(mP); yield;
@@ -1127,7 +1127,7 @@ function* buildKahire() {
     tri(x - w, x, x + w * 0.42, h, z, S); tri(x + w * 0.42, x, x + w, h, z + 0.3, S2); yield;
     const k = new Kit(); for (let i = 1; i < 9; i++) { const u = i / 9, a = x - w * (1 - u), b = x + w * (1 - u); k.add(new THREE.BoxGeometry(b - a, 0.9, 0.5), 0xc08e4c, (a + b) / 2, h * u, z + 0.8); }
     if (cap) k.add(new THREE.ConeGeometry(w * 0.16, h * 0.16, 4), 0xf2e2bc, x, h * 0.93, z + 1, 0, Math.PI / 4, 0, 1, 1, 0.1);
-    add(k.build(), mP, 0, 0, 0); yield;
+    add(yield* k.buildSteps(), mP, 0, 0, 0); yield;
   }
   farHaze(-462, 40, 0.5); yield;
   // eski kent: düz damlı evler, kubbeler, ince kuleler
@@ -1142,7 +1142,7 @@ function* buildKahire() {
       else if (q < 0.34) k.add(new THREE.BoxGeometry(3.6, 24, 3.6), 0xeed8ac, X, 16 + h, -404).add(new THREE.BoxGeometry(5, 1.4, 5), 0xc89a64, X, 27 + h, -404).add(new THREE.CylinderGeometry(1.3, 1.5, 9, 8), 0xeed8ac, X, 32 + h, -404).add(new THREE.SphereGeometry(1.9, 8, 6), 0x5a9a8a, X, 38 + h, -404, 0, 0, 0, 1, 1.4, 1);
       yield;
     }
-    add(k.build(), mP, 0, 0, 0); yield;
+    add(yield* k.buildSteps(), mP, 0, 0, 0); yield;
   }
   // sağda kafes gövdeli kule, solda cam gökdelenler
   const m = new Kit(); yield;
@@ -1150,7 +1150,7 @@ function* buildKahire() {
   for (let y = 10; y < 128; y += 7) m.add(new THREE.TorusGeometry(7.4 - y * 0.012, 0.6, 4, 14), 0xc88a4a, 400, y, -402, Math.PI / 2 + 0.3).add(new THREE.TorusGeometry(7.4 - y * 0.012, 0.6, 4, 14), 0xc88a4a, 400, y, -402, Math.PI / 2 - 0.3);
   for (const [x, w, h, c] of [[-470, 30, 84, 0x9ab0b8], [-432, 24, 108, 0xb8a890], [-398, 28, 70, 0x8a9ca8], [-368, 20, 92, 0xd0bc98]]) { m.add(new THREE.BoxGeometry(w, h, 10), c, x, h / 2 + 3, -404); for (let y = 10; y < h - 4; y += 8) m.add(new THREE.BoxGeometry(w - 4, 3, 0.4), 0x4a6270, x, y + 3, -398.8); }
   for (const x of [-345, -290, -205, -84, 20, 138, 255, 342, 450, 520]) { m.add(new THREE.CylinderGeometry(0.8, 1.3, 19, 5), 0x7a5a3a, x, 15, -386); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; m.add(new THREE.BoxGeometry(10.5, 1, 2.6), 0x4a8a3e, x + Math.cos(a) * 4.4, 24, -386 + Math.sin(a) * 4.4, 0, -a, -0.4); } }
-  add(m.build(), mP, 0, 0, 0); yield;
+  add(yield* m.buildSteps(), mP, 0, 0, 0); yield;
   const glowTex = glow(); yield;
   farLights(90, -440, 440, 8, 44, -390, glowTex); yield;
   farShipsBuild(mP); yield;
@@ -1165,7 +1165,7 @@ function* buildLuksor() {
   // yamaçlar: düz tepeli, dik oluklu
   for (const [pts, z, c] of [[[[-620, 40], [-540, 92], [-470, 98], [-420, 70], [-340, 118], [-270, 124], [-210, 84], [-120, 102], [-40, 138], [30, 142], [90, 96], [170, 108], [250, 90], [330, 116], [420, 76], [520, 90], [620, 40]], -478, 0xd89484], [[[-620, 20], [-500, 52], [-400, 46], [-310, 76], [-220, 50], [-100, 64], [10, 84], [110, 56], [220, 66], [340, 44], [470, 60], [620, 20]], -468, 0xc87c60]]) {
     const p = new THREE.Shape(); p.moveTo(-620, 0); for (const [x, y] of pts) p.lineTo(x, y); p.lineTo(620, 0); add(new THREE.ShapeGeometry(p), mP, 0, 0, z, far, c); yield;
-    const k = new Kit(); for (let i = 1; i < pts.length - 1; i++) { const [x, y] = pts[i]; k.add(new THREE.BoxGeometry(5, y * 0.7, 0.5), z < -470 ? 0xb87468 : 0xa8624a, x + 8, y * 0.42, z + 0.6, 0, 0, 0.1).add(new THREE.BoxGeometry(3, y * 0.5, 0.5), z < -470 ? 0xe8ac98 : 0xd88e70, x - 14, y * 0.36, z + 0.6, 0, 0, -0.08); } add(k.build(), mP, 0, 0, 0); yield;
+    const k = new Kit(); for (let i = 1; i < pts.length - 1; i++) { const [x, y] = pts[i]; k.add(new THREE.BoxGeometry(5, y * 0.7, 0.5), z < -470 ? 0xb87468 : 0xa8624a, x + 8, y * 0.42, z + 0.6, 0, 0, 0.1).add(new THREE.BoxGeometry(3, y * 0.5, 0.5), z < -470 ? 0xe8ac98 : 0xd88e70, x - 14, y * 0.36, z + 0.6, 0, 0, -0.08); } add(yield* k.buildSteps(), mP, 0, 0, 0); yield;
   }
   farHaze(-460, 36, 0.5); yield;
   // tapınak
@@ -1180,13 +1180,13 @@ function* buildLuksor() {
   // köy ve hurmalar
   for (let i = 0; i < 13; i++) { const x = 262 + i * 17, h = 10 + (i * 7) % 9; m.add(new THREE.BoxGeometry(14, h, 7), LUK_FAC[i % 4], x, 4 + h / 2, -400).add(new THREE.BoxGeometry(2.4, 4, 0.4), DK, x - 2, 8, -396); if (i % 4 === 1) m.add(new THREE.SphereGeometry(5.6, 10, 6), 0xf0d8b0, x, 4 + h, -400); }
   for (const x of [-470, -420, -372, -330, -290, -150, 250, 300, 348, 402, 455, 505]) { m.add(new THREE.CylinderGeometry(0.8, 1.3, 20, 5), 0x7a5238, x, 15, -386); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; m.add(new THREE.BoxGeometry(11, 1, 2.6), 0x4a8a4a, x + Math.cos(a) * 4.6, 24.6, -386 + Math.sin(a) * 4.6, 0, -a, -0.4); } }
-  add(m.build(), mP, 0, 0, 0); yield;
+  add(yield* m.buildSteps(), mP, 0, 0, 0); yield;
   // balonlar
   const b = new Kit(); yield;
   for (const [x, y, r, c1, c2] of [[-330, 168, 17, 0xe0442a, 0xf6d04a], [-120, 206, 13, 0x2a7ac0, 0xf6f0e0], [150, 186, 19, 0xf29a2a, 0xb8324a], [286, 150, 12, 0x2a9a6a, 0xf6e07a], [420, 196, 15, 0x8a4ab0, 0xf2b0c0], [-480, 140, 11, 0xf2c030, 0x2a7ac0]]) {
     b.add(new THREE.SphereGeometry(r, 12, 9), (f) => ((f % 24) >> 1) % 4 < 2 ? c1 : c2, x, y, -455, 0, 0, 0, 1, 1.1, 1).add(new THREE.CylinderGeometry(r * 0.62, r * 0.2, r * 0.7, 10), c1, x, y - r * 1.15, -455).add(new THREE.BoxGeometry(r * 0.36, r * 0.3, r * 0.36), 0x6a4430, x, y - r * 1.75, -455); yield;
   }
-  add(b.build(), mP, 0, 0, 0); yield;
+  add(yield* b.buildSteps(), mP, 0, 0, 0); yield;
   const glowTex = glow(); yield;
   farLights(40, -300, 480, 8, 30, -390, glowTex); yield;
   farShipsBuild(mP); yield;
@@ -1216,7 +1216,7 @@ function* buildAsvan() {
   for (const [x, w] of [[-430, 30], [-366, 22], [-236, 34], [-150, 20], [176, 26], [470, 30], [540, 24]]) for (let i = 0; i < 4; i++) m.add(new THREE.DodecahedronGeometry(w * (0.42 - i * 0.05), 0), G[i % 3], x + (i - 1.5) * w * 0.62, 3 + (i % 2) * 5, -388, i, i * 2, 0, 1.2, 0.8, 0.5);
   for (const x of [-452, -400, -250, -222, -120, 182, 300, 372, 440, 505]) { m.add(new THREE.CylinderGeometry(0.8, 1.3, 21, 5), 0x7a5238, x, 18, -386); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; m.add(new THREE.BoxGeometry(11, 1, 2.6), 0x3f8a46, x + Math.cos(a) * 4.6, 28, -386 + Math.sin(a) * 4.6, 0, -a, -0.4); } }
   for (const [x, h] of [[-330, 40], [-196, 48], [-92, 36], [150, 46], [250, 38], [410, 50]]) m.add(new THREE.BoxGeometry(h * 0.5, 3, 4), 0x6a4430, x, 2.6, -378).add(new THREE.ConeGeometry(h * 0.3, h, 3), 0xfffaf0, x + 2, 6 + h / 2, -378, 0, 0.5, -0.16, 1, 1, 0.1);
-  add(m.build(), mP, 0, 0, 0); yield;
+  add(yield* m.buildSteps(), mP, 0, 0, 0); yield;
   const glowTex = glow(); yield;
   farLights(50, 190, 490, 8, 24, -390, glowTex); yield;
   farShipsBuild(mP); yield;
@@ -1246,7 +1246,7 @@ function* buildRio() {
   for (let i = 0; i < 18; i++) { const x = -250 + i * 29, h = 22 + (i * 5) % 7; m.add(new THREE.CylinderGeometry(0.7, 1.2, h, 5), 0x8a6a45, x, 4 + h / 2, -385); for (let q = 0; q < 7; q++) { const a = q / 7 * 6.283; m.add(new THREE.BoxGeometry(10, 1, 2.4), G3, x + Math.cos(a) * 4.2, 4 + h, -385 + Math.sin(a) * 4.2, 0, -a, -0.4); } }
   for (let i = 0; i < 22; i++) m.add(new THREE.ConeGeometry(4, 2.4, 8), [0xf0409a, 0xffc928, 0x18b8b0, 0x2a5cd0][i % 4], -236 + i * 21, 9, -379).add(new THREE.BoxGeometry(0.5, 6, 0.5), 0xffffff, -236 + i * 21, 5.6, -379);
   for (const [x, h, c] of [[-340, 30, 0xfffdf4], [330, 36, 0xfffdf4], [395, 26, 0xffc928], [-420, 24, 0xf0409a]]) m.add(new THREE.BoxGeometry(h * 0.5, 2.6, 4), 0xfbf6ea, x, 2.4, -376).add(new THREE.ConeGeometry(h * 0.3, h, 3), c, x + 2, 5 + h / 2, -376, 0, 0.5, -0.14, 1, 1, 0.1);
-  add(m.build(), mP, 0, 0, 0); yield;
+  add(yield* m.buildSteps(), mP, 0, 0, 0); yield;
   const glowTex = glow(); yield;
   farLights(60, -470, 180, 8, 60, -392, glowTex); yield;
   farShipsBuild(mP); yield;
@@ -1269,7 +1269,7 @@ function* buildManaus() {
   k.add(new THREE.BoxGeometry(330, 2.6, 4), 0xe8e4da, 470, 24, -420); for (let i = 0; i < 7; i++) k.add(new THREE.BoxGeometry(3, 24, 3), 0xd8d2c4, 330 + i * 44, 12, -420); for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(3.4, 80, 4), 0xf4ecd8, 440 + s * 7, 58, -420, 0, 0, s * 0.17); for (let i = 1; i < 9; i++) for (const s of [-1, 1]) { const L = Math.hypot(i * 13, 66 - i * 0.5); k.add(new THREE.BoxGeometry(0.6, L, 0.6), 0xffe9a8, 440 + s * i * 6.5, 25 + 33, -419, 0, 0, s * Math.atan2(i * 13, 66)); } yield;
   // ırmak vapurları: üç katlı, hamaklı
   for (const [x, c, s] of [[-250, 0x2a6ad8, 1], [190, 0x1f9a5a, 1.1], [-60, 0xe23a3a, 0.8]]) k.add(new THREE.BoxGeometry(52 * s, 6 * s, 8), W, x, 3 * s, -380).add(new THREE.BoxGeometry(53 * s, 1.6 * s, 8.4), c, x, 5.6 * s, -380).add(new THREE.BoxGeometry(44 * s, 5 * s, 7), 0xf4e8c8, x, 9 * s, -380).add(new THREE.BoxGeometry(46 * s, 1 * s, 8), c, x, 12 * s, -380).add(new THREE.BoxGeometry(34 * s, 5 * s, 6), W, x, 15 * s, -380).add(new THREE.BoxGeometry(37 * s, 1 * s, 7), c, x, 18 * s, -380);
-  add(k.build(), mP, 0, 0, 0); yield;
+  add(yield* k.buildSteps(), mP, 0, 0, 0); yield;
   farHaze(-470, 34, 0.5); yield;
   const glowTex = glow(); yield;
   farLights(50, -420, 420, 8, 22, -391, glowTex); yield;
@@ -1293,7 +1293,7 @@ function* buildIguacu() {
   for (let i = 0; i < 26; i++) { const x = -420 + i * 34 + r(-6, 6), h = 24 + (i * 7) % 14; k.add(new THREE.IcosahedronGeometry(14, 1), i % 2 ? 0x57b058 : 0x3f9a50, x + 14, 5, -392, 0, i, 0, 1.4, 0.8, 0.4); if (i % 2) continue; k.add(new THREE.CylinderGeometry(0.8, 1.3, h, 5), 0x8a6a45, x, h / 2, -388); for (let q = 0; q < 7; q++) { const a = q / 7 * 6.283; k.add(new THREE.BoxGeometry(11, 1, 2.6), 0x2f8a4a, x + Math.cos(a) * 4.6, h, -388 + Math.sin(a) * 4.6, 0, -a, -0.4); } } yield;
   k.add(new THREE.BoxGeometry(300, 2, 5), 0xb88a5a, 210, 13, -384).add(new THREE.BoxGeometry(300, 0.8, 0.8), 0x8a6238, 210, 18, -382); for (let i = 0; i < 21; i++) k.add(new THREE.BoxGeometry(1.2, 18, 1.2), 0x8a6238, 62 + i * 14.8, 9, -383); // ahşap gezi köprüsü
   k.add(new THREE.BoxGeometry(74, 24, 10), 0xf0a8a0, -330, 18, -398).add(new THREE.BoxGeometry(16, 40, 10), 0xf0a8a0, -330, 26, -397).add(new THREE.ConeGeometry(13, 9, 4), 0xc86a4a, -330, 50, -397, 0, Math.PI / 4, 0, 1, 1, 0.5).add(new THREE.BoxGeometry(78, 3, 12), 0xc86a4a, -330, 31, -398); for (let i = 0; i < 9; i++) k.add(new THREE.BoxGeometry(4, 7, 0.6), 0xfbf6ea, -362 + i * 8, 16, -392.6);
-  add(k.build(), mP, 0, 0, 0); yield;
+  add(yield* k.buildSteps(), mP, 0, 0, 0); yield;
   farHaze(-405, 26, 0.55); yield;
   const glowTex = glow(); yield;
   farLights(40, -330, 80, 10, 30, -391, glowTex); yield;
@@ -1317,7 +1317,7 @@ function* buildSalvador() {
   k.add(new THREE.CylinderGeometry(36, 39, 15, 18), 0xf4e4c0, -300, 7, -376, 0, 0, 0, 1, 1, 0.4).add(new THREE.CylinderGeometry(15, 15, 12, 14), 0xfbf6ea, -300, 20, -376, 0, 0, 0, 1, 1, 0.4); for (let i = 0; i < 9; i++) k.add(new THREE.BoxGeometry(4, 4, 3), 0xe0cca0, -332 + i * 8, 16, -362);
   for (let i = 0; i < 6; i++) k.add(new THREE.CylinderGeometry(10 - i, 11 - i, 14, 14), i % 2 ? 0xfbf6ea : 0x2a2430, 330, 20 + i * 14, -376); k.add(new THREE.CylinderGeometry(7.5, 6, 3, 14), 0x2a2430, 330, 99, -376).add(new THREE.CylinderGeometry(4, 4, 8, 10), 0xfff2a0, 330, 104, -376).add(new THREE.ConeGeometry(6, 6, 10), 0xe83a3a, 330, 111, -376).add(new THREE.BoxGeometry(76, 14, 10), 0xfbf0d8, 330, 7, -378); yield;
   for (const [x, h, c] of [[-190, 30, 0xe83a3a], [-90, 24, 0xffc83a], [140, 34, 0xfbf6ea], [236, 26, 0x2a8ae0]]) k.add(new THREE.BoxGeometry(h * 0.6, 2, 4), 0xb08048, x, 1.6, -370).add(new THREE.ConeGeometry(h * 0.32, h, 3), c, x + 2, 3 + h / 2, -370, 0, 0.5, -0.14, 1, 1, 0.1);
-  add(k.build(), mP, 0, 0, 0); yield;
+  add(yield* k.buildSteps(), mP, 0, 0, 0); yield;
   const glowTex = glow(); yield;
   farLights(90, -420, 430, 8, 84, -386, glowTex); yield;
   farShipsBuild(mP); yield;
@@ -1346,7 +1346,7 @@ function* buildOsaka() {
   ck.add(new THREE.BoxGeometry(36, 12, 30), 0x8a8478, 0, 6, 0);
   for (let i = 0; i < 5; i++) { const w = 22 - i * 3.6, y = 12 + i * 7; ck.add(new THREE.BoxGeometry(w, 5, w * 0.8), WH, 0, y + 2.5, 0).add(new THREE.ConeGeometry(w * 0.78, 3, 4), GR, 0, y + 6, 0, 0, Math.PI / 4, 0, 1, 1, 0.8); }
   ck.add(new THREE.BoxGeometry(2, 2.4, 1.2), GD, -3, 50, 0).add(new THREE.BoxGeometry(2, 2.4, 1.2), GD, 3, 50, 0); yield;
-  add(ck.build(), mP, cx, 10, cz); yield;
+  add(yield* ck.buildSteps(), mP, cx, 10, cz); yield;
   add(new THREE.BoxGeometry(110, 10, 34), mP, cx, 5, cz + 4, far, 0x4f7a48); yield; // kale tepesindeki koru
   // eski gözetleme kulesi: dört ayaklı kafes, üstte sekizgen gözlem katı
   const tx = 250, tz = -396; yield;
@@ -1358,7 +1358,7 @@ function* buildOsaka() {
   wk.add(new THREE.TorusGeometry(R, 0.9, 5, 40), 0xe8e4dc, 0, 0, 0);
   for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; wk.add(new THREE.BoxGeometry(0.5, R, 0.5), 0xd8d4cc, Math.cos(a) * R / 2, Math.sin(a) * R / 2, 0, 0, 0, a - Math.PI / 2).add(new THREE.BoxGeometry(3, 3, 3), [0xff5a5a, 0xffc24a, 0x5ab8ff, 0x7ad87a][i % 4], Math.cos(a) * R, Math.sin(a) * R - 2, 0); }
   wk.add(new THREE.CylinderGeometry(2, 8, R + 4, 4), 0xcac6be, 0, -(R + 4) / 2, -1); yield;
-  add(wk.build(), mP, wx, R + 4, wz); yield;
+  add(yield* wk.buildSteps(), mP, wx, R + 4, wz); yield;
   // liman vinçleri
   for (const x of [330, 370, 410]) { add(new THREE.BoxGeometry(3, 34, 3), mP, x, 17, -385, far, 0xd8452e); add(new THREE.BoxGeometry(40, 3, 3), mP, x - 10, 34, -385, far, 0xd8452e); yield; }
   const glowTex = glow(); yield;
@@ -1442,7 +1442,7 @@ function* buildMersin() {
     const h = rand(7, 10); pk.add(new THREE.CylinderGeometry(0.3, 0.45, h, 5), 0x8a6a48, x, h / 2, 0);
     for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; pk.add(new THREE.BoxGeometry(4.2, 0.25, 0.9), 0x4f8a3e, x + Math.cos(a) * 1.8, h - 0.5, Math.sin(a) * 1.8, 0, -a, -0.35); }
   } yield;
-  add(pk.build(), mP, 0, 0, -384.5); yield;
+  add(yield* pk.buildSteps(), mP, 0, 0, -384.5); yield;
   // Mersin Metropol: ince, yüksek cam kule; tepede taç ve sivri uç
   const mx = 30, mz = -394; yield;
   add(new THREE.CylinderGeometry(5, 5.8, 92, 8), mP, mx, 46, mz, far, (x, y) => (Math.floor((y + 46) / 3) % 2 ? 0x7b9cba : 0xd5dce2)); yield;
@@ -1456,18 +1456,18 @@ function* buildMersin() {
     for (const dz of [-2.5, 2.5]) for (const dx of [-3, 3]) pt.add(new THREE.BoxGeometry(0.8, 26, 0.8), 0xc8352e, x + dx, 14, dz + 3);
     pt.add(new THREE.BoxGeometry(7.6, 1.4, 6.6), 0xf2efe6, x, 26, 3).add(new THREE.BoxGeometry(1.4, 1.4, 40), (f, y) => 0xc8352e, x, 24, -6);
   } yield;
-  add(pt.build(), mP, 0, 0, -379); yield;
+  add(yield* pt.buildSteps(), mP, 0, 0, -379); yield;
   // Soli: sağda kıyıda sütun sırası (kimi tam boy, kimi kırık)
   const sk = new Kit(); yield;
   for (let i = 0; i < 18; i++) { const x = 250 + i * 6.5, full = Math.random() < 0.7, h = full ? 15 : rand(4, 10); sk.add(new THREE.CylinderGeometry(1.1, 1.2, h, 8), 0xe8dcc4, x, h / 2 + 1, 0); if (full) sk.add(new THREE.BoxGeometry(3, 1.2, 3), 0xe8dcc4, x, h + 1.6, 0); } yield;
-  add(sk.build(), mP, 0, 0, -385); yield;
+  add(yield* sk.buildSteps(), mP, 0, 0, -385); yield;
   // Kızkalesi: sağ açıkta kayalık adacıkta sur dörtgeni ve burçlar; kıyıda Korykos kalesinin surları
   const kk = new Kit(), KX = 470; yield;
   kk.add(new THREE.BoxGeometry(46, 2.4, 22), 0x8a8276, KX, 0.2, 0); yield;
   for (const [x, z, w, d] of [[0, 9, 40, 2], [0, -9, 40, 2], [-20, 0, 2, 18], [20, 0, 2, 18]]) kk.add(new THREE.BoxGeometry(w, 9, d), ST, KX + x, 5, z); yield;
   for (const [x, z] of [[-20, 9], [20, 9], [-20, -9], [20, -9], [0, 9]]) kk.add(new THREE.CylinderGeometry(3.4, 3.8, 13, 10), ST2, KX + x, 6.5, z); yield;
   for (let x = -19; x <= 19; x += 2.6) kk.add(new THREE.BoxGeometry(1.4, 1.4, 2), ST, KX + x, 10.2, 9); yield;
-  add(kk.build(), mP, 0, 0, -366); yield;
+  add(yield* kk.buildSteps(), mP, 0, 0, -366); yield;
   add(new THREE.BoxGeometry(60, 7, 3), mP, 420, 4.5, -386, far, ST2); yield;
   for (const x of [392, 420, 448]) add(new THREE.BoxGeometry(6, 11, 4), mP, x, 6.5, -386, far, ST); yield;
   const glowTex = glow(); yield;
@@ -1538,10 +1538,10 @@ function* buildRize() {
     }
     x += w + (Math.random() < 0.2 ? rand(3, 9) : rand(0, 1.4));
   } yield;
-  add(town.build(), mP, 0, 0, -398); yield;
+  add(yield* town.buildSteps(), mP, 0, 0, -398); yield;
   const trees = new Kit(); yield;
   for (let x = -600; x < 600; x += rand(5, 12)) { if (tea(x) && Math.random() < 0.7) continue; const y = hillY(x) * rand(0.6, 0.97); trees.add(new THREE.SphereGeometry(rand(2, 3.4), 6, 4), pick([0x2f6a30, 0x3a7838, 0x2a5e2e]), x, y, rand(-2, 0), 0, 0, 0, 1, 0.8, 0.6); } yield;
-  add(trees.build(), mP, 0, 0, -401); yield;
+  add(yield* trees.buildSteps(), mP, 0, 0, -401); yield;
   // alçak bulut bantları: yağmurlu Rize, sırtların önünde yassı bulutlar
   const lowCloud = basic(PAL.cloud, { transparent: true, opacity: 0.55, depthWrite: false }); yield;
   for (const [x, y] of [[-420, 50], [-200, 58], [-20, 44], [160, 54], [400, 48]]) { const c = add(new THREE.CircleGeometry(1, 9), lowCloud, x, y, -412); c.scale.set(rand(60, 120), rand(3, 5.5), 1); } yield;
@@ -1553,7 +1553,7 @@ function* buildRize() {
   ap.add(new THREE.BoxGeometry(AX1 - AX0 - 20, 0.1, 4), 0x3d4046, (AX0 + AX1) / 2, 1.55, 1); yield;
   for (let x = AX0 + 16; x < AX1 - 12; x += 9) ap.add(new THREE.BoxGeometry(4.5, 0.12, 0.4), 0xf4f4ee, x, 1.62, 1); yield;
   ap.add(new THREE.BoxGeometry(26, 4, 4), 0xe8e6e0, 110, 3.4, -3.5).add(new THREE.BoxGeometry(26.4, 0.6, 4.4), 0x3f6f9a, 110, 5.6, -3.5).add(new THREE.BoxGeometry(24, 1.6, 0.2), 0x4d6684, 110, 3.4, -1.4); yield;
-  add(ap.build(), mP, 0, 0, AZ); yield;
+  add(yield* ap.buildSteps(), mP, 0, 0, AZ); yield;
   // çay bardağı kule: LED dokulu tek gövde (ufukta yağmurda da kırmızı-beyaz parlar), kırmızı tabak
   const TX = 46, TS = 1.9; yield;
   add(new THREE.CylinderGeometry(4.2 * TS / 1.9, 3.6 * TS / 1.9, 0.8, 20), mP, TX, 1.9, AZ - 1, far, 0xc8241c); yield;
@@ -1604,15 +1604,15 @@ function* mergeFar(id) {
     for (const o of list) {
       if (names.some(n => !o.geometry.attributes[n])) continue;
       const g = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(m4.multiplyMatrices(inv, o.matrixWorld));
-      parts.push({ o, g });
+      parts.push({ o, g }); yield; if (farCity !== id) return; // her parçadan sonra durulabilir
     }
     if (parts.length < 2) continue;
     const merged = new THREE.BufferGeometry();
     for (const n of names) {
       const size = parts[0].g.attributes[n].itemSize, arr = new Float32Array(parts.reduce((t, p) => t + p.g.attributes[n].count * size, 0));
       let off = 0;
-      for (const p of parts) { const a = p.g.attributes[n]; for (let i = 0; i < a.count; i++) for (let k = 0; k < size; k++) arr[off++] = a.array[i * size + k]; }
-      merged.setAttribute(n, new THREE.BufferAttribute(arr, size));
+      for (const p of parts) { const a = p.g.attributes[n].array; arr.set(a, off); off += a.length; }
+      merged.setAttribute(n, new THREE.BufferAttribute(arr, size)); yield; if (farCity !== id) return;
     }
     merged.computeBoundingSphere();
     for (const p of parts) { p.g.dispose(); p.o.geometry.dispose(); p.o.removeFromParent(); }
@@ -1851,7 +1851,7 @@ function* buildNewyork() {
   k.add(new THREE.CylinderGeometry(2.6, 3.4, 30, 8), G, sx + 13, 104, -398, 0, 0, -0.26).add(new THREE.CylinderGeometry(4.6, 2.6, 5, 10), G2, sx + 17.4, 121, -398).add(new THREE.ConeGeometry(4, 10, 8), 0xffc21e, sx + 17.4, 128, -398).add(new THREE.BoxGeometry(9, 13, 3), G2, sx - 10, 80, -390, 0, 0.4, 0.2); yield;
   for (let i = 0; i < 26; i++) k.add(new THREE.SphereGeometry(6, 7, 5), [0x6ab05a, 0x4f9a4c, 0xd8944a][i % 3], -222 + i * 18, 4, -386, 0, i, 0, 1.2, 1, 0.6);
   for (const [x, c] of [[-190, 0xff8a2a], [110, 0xff8a2a], [230, 0xfbf6ea]]) k.add(new THREE.BoxGeometry(34, 5, 8), c, x, 3.4, -372).add(new THREE.BoxGeometry(26, 4.4, 7), 0xfbf6ea, x, 8, -372).add(new THREE.BoxGeometry(26.4, 1.4, 7.4), 0x2a3a5a, x, 8, -372).add(new THREE.BoxGeometry(4, 5, 4), c, x, 12, -372);
-  add(k.build(), mP, 0, 0, 0); yield;
+  add(yield* k.buildSteps(), mP, 0, 0, 0); yield;
   const glowTex = glow(); yield;
   farLights(70, -300, 280, 10, 110, -430, glowTex); yield;
   farShipsBuild(mP); yield;
@@ -1874,7 +1874,7 @@ function* buildNeworleans() {
   const sx = 96, W = 0xfbf6ea; k.add(new THREE.BoxGeometry(84, 5, 12), 0xb83a34, sx, 3.4, -374); for (let j = 0; j < 3; j++) { k.add(new THREE.BoxGeometry(74 - j * 10, 6, 10), W, sx - 2, 9 + j * 8, -374).add(new THREE.BoxGeometry(80 - j * 10, 1, 12), 0xd8443a, sx - 2, 12.8 + j * 8, -374); for (let i = 0; i < 12 - j * 2; i++) k.add(new THREE.BoxGeometry(3, 3, 0.5), 0x4a6a8a, sx - 32 + j * 5 + i * 5.6, 9 + j * 8, -368.8); } for (const x of [-16, -8]) k.add(new THREE.CylinderGeometry(1.7, 2, 22, 8), 0x24262e, sx + x, 40, -374).add(new THREE.CylinderGeometry(2.6, 1.8, 3, 8), 0xffc83a, sx + x, 52, -374); k.add(new THREE.CylinderGeometry(13, 13, 9, 16), 0xd8443a, sx + 46, 12, -374, Math.PI / 2).add(new THREE.CylinderGeometry(10, 10, 9.4, 16), 0xfbf6ea, sx + 46, 12, -374, Math.PI / 2).add(new THREE.CylinderGeometry(8.6, 8.6, 9.8, 16), 0xd8443a, sx + 46, 12, -374, Math.PI / 2); for (let i = 0; i < 8; i++) k.add(new THREE.BoxGeometry(25, 1.3, 10.4), 0xfbf6ea, sx + 46, 12, -374, 0, 0, i * 0.393); yield;
   // yosunlu selviler
   for (const [x, h] of [[-250, 66], [-214, 52], [-290, 58], [-180, 44], [196, 50], [270, 62], [304, 48]]) { k.add(new THREE.CylinderGeometry(2.4, 6.4, h, 7), 0x7a6450, x, h / 2, -384); for (let i = 0; i < 4; i++) k.add(new THREE.SphereGeometry(13, 8, 6), [0x4f9a58, 0x6ab060, 0x3f8650][i % 3], x + r(-12, 12), h - 4 + i * 5, -384, 0, i, 0, 1.4, 0.5, 0.6); for (let i = 0; i < 9; i++) k.add(new THREE.ConeGeometry(1.5, r(12, 22), 5), i % 2 ? 0x9ab88a : 0x8aa87a, x - 18 + i * 4.5, h - 14, -380, Math.PI); } yield;
-  add(k.build(), mP, 0, 0, 0); yield;
+  add(yield* k.buildSteps(), mP, 0, 0, 0); yield;
   const glowTex = glow(); yield;
   farLights(90, -330, 330, 8, 60, -396, glowTex); yield;
   farShipsBuild(mP); yield;
@@ -1899,7 +1899,7 @@ function* buildSanfrancisco() {
   for (let i = 0; i < 26; i++) k.add(new THREE.SphereGeometry(r(9, 16), 9, 6), i % 3 ? 0xfaf6f2 : 0xeceaf0, -420 + i * 14 + r(-4, 4), r(8, 22), -394 + r(-3, 3), 0, 0, 0, 1.9, 0.5, 0.6); yield;
   k.add(new THREE.SphereGeometry(1, 12, 7), 0x9a8a70, 60, 0, -378, 0, 0, 0, 40, 13, 10).add(new THREE.BoxGeometry(34, 9, 7), 0xe8dcc0, 56, 15, -378).add(new THREE.BoxGeometry(35, 1.4, 8), 0xb8a888, 56, 20, -378).add(new THREE.CylinderGeometry(2, 2.6, 20, 9), 0xfbf6ea, 82, 18, -378).add(new THREE.CylinderGeometry(2.4, 2.4, 3, 9), 0xffd868, 82, 29, -378).add(new THREE.ConeGeometry(3, 3.4, 9), R, 82, 32, -378); for (let i = 0; i < 7; i++) k.add(new THREE.BoxGeometry(2, 3, 0.5), 0x5a5a68, 43 + i * 4.4, 15, -374.2); yield;
   for (const [x, h, c] of [[-100, 26, 0xfffdf4], [130, 32, 0xfffdf4], [200, 24, 0xffc83a], [-30, 20, 0xfffdf4]]) k.add(new THREE.BoxGeometry(h * 0.5, 2.4, 4), 0x2a4a7a, x, 2.4, -370).add(new THREE.ConeGeometry(h * 0.3, h, 3), c, x + 2, 5 + h / 2, -370, 0, 0.5, -0.12, 1, 1, 0.1);
-  add(k.build(), mP, 0, 0, 0); yield;
+  add(yield* k.buildSteps(), mP, 0, 0, 0); yield;
   const glowTex = glow(); yield;
   farLights(70, -60, 400, 8, 70, -398, glowTex); yield;
   farShipsBuild(mP); yield;
@@ -1924,7 +1924,7 @@ function* buildHawaii() {
   k.add(new THREE.BoxGeometry(880, 4, 24), 0xf4d8a0, 0, 1, -398).add(new THREE.BoxGeometry(880, 1.6, 3), 0xffffff, 0, 1.4, -385); for (let i = 0; i < 10; i++) { const x = -150 + i * 46 + r(-5, 5); k.add(new THREE.BoxGeometry(15, 9, 7), 0xb88a50, x, 7, -398).add(new THREE.ConeGeometry(14, 11, 7), i % 2 ? 0xe0b868 : 0xcc9c4c, x, 16.6, -398, 0, 0.3, 0, 1, 1, 0.7).add(new THREE.BoxGeometry(4, 5, 0.5), 0xffe6a0, x, 6, -394); } yield;
   for (let i = 0; i < 26; i++) { const x = -420 + i * 33 + r(-8, 8), h = r(22, 34), b = r(-0.16, 0.16), tx = x - Math.sin(b) * h * 0.5; k.add(new THREE.CylinderGeometry(0.8, 1.4, h, 6), 0x7a5638, x, h / 2, -390, 0, 0, b); for (let j = 0; j < 7; j++) { const a = j * 0.9; k.add(new THREE.BoxGeometry(11, 0.9, 2.6), j % 2 ? 0x2f8a4a : 0x3fa052, tx + Math.cos(a) * 5, h + Math.sin(a) * 1.6, -389 + Math.sin(a) * 2, 0, 0, Math.cos(a) > 0 ? -0.35 : 0.35); } if (i % 8 === 7) yield; } yield;
   for (const [x, h, c] of [[-60, 28, 0xff7a4a], [110, 34, 0xfff4e0], [250, 26, 0xffc83a]]) k.add(new THREE.BoxGeometry(h * 0.6, 2, 3), 0x7a4a2a, x, 2.2, -372).add(new THREE.BoxGeometry(h * 0.5, 1.4, 2), 0x7a4a2a, x, 1.8, -366).add(new THREE.ConeGeometry(h * 0.34, h, 3), c, x + 2, 4 + h / 2, -372, 0, 0.5, -0.14, 1, 1, 0.1);
-  add(k.build(), mP, 0, 0, 0); yield;
+  add(yield* k.buildSteps(), mP, 0, 0, 0); yield;
   const glowTex = glow(); yield;
   farLights(90, 0, 410, 6, 44, -392, glowTex); yield;
   farShipsBuild(mP); yield;
@@ -1950,7 +1950,7 @@ function* buildParis() {
   for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(13, 34, 12), 0xdccaa8, -128 + s * 15, 17, -398); k.add(new THREE.BoxGeometry(46, 15, 13), 0xdccaa8, -128, 40, -398).add(new THREE.BoxGeometry(50, 3, 14), K[0], -128, 48, -398); yield;
   // rıhtım ve çınarlar
   k.add(new THREE.BoxGeometry(900, 7, 12), 0xd8c8a8, 0, 2, -388); for (let i = 0; i < 40; i++) { const x = -420 + i * 21 + r(-4, 4); k.add(new THREE.CylinderGeometry(0.8, 1, 8, 5), 0x8a7458, x, 9, -386).add(new THREE.SphereGeometry(6.5, 8, 6), [0x6aa858, 0x86b860, 0xc8a850][i % 3], x, 17, -386, 0, 0, 0, 1, 0.9, 0.6); if (i % 14 === 13) yield; } yield;
-  add(k.build(), mP, 0, 0, 0); yield;
+  add(yield* k.buildSteps(), mP, 0, 0, 0); yield;
   const glowTex = glow(); yield;
   farLights(110, 0, 420, 6, 60, -384, glowTex); yield;
   farShipsBuild(mP); yield;
@@ -1975,7 +1975,7 @@ function* buildSaintmichel() {
   for (const [x, h] of [[226, 40], [330, 34], [-110, 30]]) { k.add(new THREE.BoxGeometry(h * 1.1, 6, 5), 0x6a4630, x, 4, -392).add(new THREE.BoxGeometry(h * 1.14, 1.4, 5.2), 0xffc23a, x, 6, -392); for (const q of [-0.32, 0, 0.32]) { k.add(new THREE.CylinderGeometry(0.5, 0.7, h, 5), 0x5a4030, x + q * h, h / 2 + 4, -392); for (const y of [0.45, 0.78]) k.add(new THREE.BoxGeometry(h * 0.27, h * 0.24, 1), 0xfff8e8, x + q * h, h * y + 6, -391); } } yield;
   // ıslak kum: açık şeritler
   k.add(new THREE.BoxGeometry(900, 2.6, 30), 0xe6d2a4, 0, 0.4, -396).add(new THREE.BoxGeometry(900, 1.4, 4), 0xfffaf0, 0, 1, -381); for (let i = 0; i < 22; i++) k.add(new THREE.BoxGeometry(r(14, 34), 0.4, r(2, 4)), 0xc4dce4, -420 + i * 40 + r(-9, 9), 1.9, -394 + r(-8, 8)); yield;
-  add(k.build(), mP, 0, 0, 0); yield;
+  add(yield* k.buildSteps(), mP, 0, 0, 0); yield;
   const glowTex = glow(); yield;
   farLights(80, -90, 400, 8, 80, -404, glowTex); yield;
   farShipsBuild(mP); yield;
@@ -2001,7 +2001,7 @@ function* buildNice() {
   for (const [x, w, h] of [[330, 34, 54], [372, 40, 74], [416, 36, 48]]) k.add(new THREE.DodecahedronGeometry(1, 0), 0xc86a48, x, h * 0.35, -430, 0.2, x, 0, w, h, 14).add(new THREE.SphereGeometry(1, 10, 6), 0x5a8a50, x, h * 1.02, -428, 0, 0, 0, w * 0.5, 8, 8); for (let i = 0; i < 11; i++) { const x = 216 + i * 12, h = 16 + (i % 3) * 7; k.add(new THREE.BoxGeometry(10, 2.6, 4), i % 4 ? 0xfdfaf4 : 0x2a5a9a, x, 3.6, -388).add(new THREE.CylinderGeometry(0.3, 0.4, h, 5), 0xf4f0ea, x, h / 2 + 4, -388); if (i % 2) k.add(new THREE.ConeGeometry(4, h * 0.8, 3), 0xfdfaf4, x + 1.6, h * 0.5 + 5, -388, 0, 0.5, 0, 1, 1, 0.1); } yield;
   // gezinti yolu, palmiyeler, kumsal
   k.add(new THREE.BoxGeometry(900, 6, 10), 0xe8dcc4, 0, 2, -392).add(new THREE.BoxGeometry(900, 2, 12), 0xf0e0bc, 0, 0.6, -383); for (let i = 0; i < 38; i++) { const x = -410 + i * 22 + r(-3, 3); if (x > 206 && x < 350) continue; k.add(new THREE.CylinderGeometry(0.6, 0.9, 16, 5), 0xb08c64, x, 12, -387); for (let j = 0; j < 5; j++) { const a = j * 1.257; k.add(new THREE.SphereGeometry(5, 6, 4), j % 2 ? 0x3a9a50 : 0x4ab060, x + Math.cos(a) * 4, 20, -387 + Math.sin(a) * 2, 0, -a, -0.35, 1, 0.16, 0.4); } k.add(new THREE.ConeGeometry(4, 2.4, 7), [0x2a6ad0, 0xfdfaf4, 0xf4c030][i % 3], x + 10, 5, -380); if (i % 10 === 9) yield; } yield;
-  add(k.build(), mP, 0, 0, 0); yield;
+  add(yield* k.buildSteps(), mP, 0, 0, 0); yield;
   const glowTex = glow(); yield;
   farLights(80, 60, 320, 6, 60, -384, glowTex); yield;
   farShipsBuild(mP); yield;
@@ -2026,7 +2026,7 @@ function* buildLondra() {
   const M = 0x5aa0c8; for (const x of [196, 256]) { k.add(new THREE.BoxGeometry(17, 66, 12), T[0], x, 33, -394).add(new THREE.ConeGeometry(12, 18, 4), C[0], x, 77, -394, 0, Math.PI / 4, 0, 1, 1, 0.7); for (const q of [-1, 1]) k.add(new THREE.ConeGeometry(2.4, 12, 6), C[0], x + q * 8, 72, -388).add(new THREE.BoxGeometry(3, 10, 0.6), 0x4a5a78, x + q * 3.4, 44, -387.6); k.add(new THREE.BoxGeometry(22, 9, 14), 0xb8b0a0, x, 3, -394); } k.add(new THREE.BoxGeometry(180, 4, 8), M, 226, 18, -392).add(new THREE.BoxGeometry(60, 3, 6), M, 226, 54, -392).add(new THREE.BoxGeometry(60, 3, 6), M, 226, 61, -392); for (let i = 0; i < 9; i++) for (const q of [-1, 1]) { const y = 54 - 34 * Math.sin((i + 0.5) / 9 * Math.PI / 2); k.add(new THREE.BoxGeometry(6.6, 2, 3), M, (q < 0 ? 188 : 264) + q * i * 6, y, -391, 0, 0, -q * 0.62 * (1 - i / 10)).add(new THREE.BoxGeometry(0.7, y - 18, 0.7), BEY, (q < 0 ? 188 : 264) + q * i * 6, (y + 18) / 2, -391); } yield;
   // rıhtım, çınarlar, kırmızı otobüsler
   k.add(new THREE.BoxGeometry(900, 7, 12), 0xc8c0b0, 0, 2, -388); for (let i = 0; i < 38; i++) { const x = -420 + i * 22 + r(-4, 4); if (x > 170 && x < 290) continue; k.add(new THREE.CylinderGeometry(0.8, 1, 8, 5), 0x8a7458, x, 9, -385).add(new THREE.SphereGeometry(6, 8, 6), [0x4a9a50, 0x6aa858, 0x3f8a4a][i % 3], x, 16, -385, 0, 0, 0, 1, 0.9, 0.6); if (i % 5 === 2) k.add(new THREE.BoxGeometry(13, 9, 4), 0xd8303a, x + 11, 10.4, -383).add(new THREE.BoxGeometry(12, 2, 4.4), 0x2a3a50, x + 11, 9, -383).add(new THREE.BoxGeometry(12, 2, 4.4), 0x2a3a50, x + 11, 12.6, -383); if (i % 12 === 11) yield; } yield;
-  add(k.build(), mP, 0, 0, 0); yield;
+  add(yield* k.buildSteps(), mP, 0, 0, 0); yield;
   const glowTex = glow(); yield;
   farLights(120, 0, 420, 6, 60, -384, glowTex); yield;
   farShipsBuild(mP); yield;
@@ -2051,7 +2051,7 @@ function* buildBarselona() {
   k.add(new THREE.SphereGeometry(1, 16, 8), 0x7a9a50, 262, 0, -450, 0, 0, 0, 80, 58, 12).add(new THREE.BoxGeometry(62, 14, 10), T[1], 262, 60, -444).add(new THREE.BoxGeometry(12, 26, 10), T[0], 262, 70, -442); for (let i = 0; i < 9; i++) k.add(new THREE.BoxGeometry(4, 4, 3), T[0], 234 + i * 7, 69, -438); yield;
   // kumsal, palmiyeler, şemsiyeler
   k.add(new THREE.BoxGeometry(900, 6, 10), 0xe0ccaa, 0, 2, -392).add(new THREE.BoxGeometry(900, 2, 12), 0xf4e0b4, 0, 0.6, -383); for (let i = 0; i < 40; i++) { const x = -420 + i * 21 + r(-3, 3); k.add(new THREE.CylinderGeometry(0.6, 0.9, 15, 5), 0xb08c64, x, 11, -387); for (let j = 0; j < 5; j++) { const a = j * 1.257; k.add(new THREE.SphereGeometry(5, 6, 4), j % 2 ? 0x3a9a50 : 0x4ab060, x + Math.cos(a) * 4, 19, -387 + Math.sin(a) * 2, 0, -a, -0.35, 1, 0.16, 0.4); } k.add(new THREE.ConeGeometry(4, 2.4, 7), [0xe0362e, 0xffc42e, 0xfdf6e8][i % 3], x + 10, 5, -380); if (i % 10 === 9) yield; } yield;
-  add(k.build(), mP, 0, 0, 0); yield;
+  add(yield* k.buildSteps(), mP, 0, 0, 0); yield;
   const glowTex = glow(); yield;
   farLights(90, 0, 420, 6, 60, -384, glowTex); yield;
   farShipsBuild(mP); yield;
@@ -2077,7 +2077,7 @@ function* buildHamburg() {
   // rıhtım, çamlar, ışıklı büyük Noel ağacı
   k.add(new THREE.BoxGeometry(900, 6, 10), 0xc0c4cc, 0, 2, -392).add(new THREE.BoxGeometry(900, 1.4, 11), 0xf4f8ff, 0, 5.4, -392); for (let i = 0; i < 46; i++) { const x = -424 + i * 18.4 + r(-4, 4), h = r(11, 17); if (x > 200) continue; for (let j = 0; j < 3; j++) k.add(new THREE.ConeGeometry(5 - j * 1.2, h * 0.5, 7), j % 2 ? 0x3f9058 : 0x2f7a4a, x, 8 + h * (0.2 + j * 0.26), -386).add(new THREE.ConeGeometry(3 - j * 0.7, h * 0.22, 7), 0xf4f8ff, x, 8 + h * (0.34 + j * 0.26), -385.8); if (i % 12 === 11) yield; }
   for (let j = 0; j < 6; j++) { k.add(new THREE.ConeGeometry(17 - j * 2.6, 17, 12), j % 2 ? 0x3f9058 : 0x2f7a4a, 74, 14 + j * 9, -384); for (let i = 0; i < 8; i++) k.add(new THREE.SphereGeometry(1.2, 6, 5), [0xd8303a, 0xffc42e, 0x7ac8f0, 0xf08ab0][(i + j) % 4], 74 + Math.sin(i * 0.4 - 1.4) * (15 - j * 2.4), 8 + j * 9, -384 + Math.cos(i * 0.4 - 1.4) * (15 - j * 2.4)); } k.add(new THREE.SphereGeometry(3.4, 10, 8), 0xffd84a, 74, 69, -384); yield;
-  add(k.build(), mP, 0, 0, 0); yield;
+  add(yield* k.buildSteps(), mP, 0, 0, 0); yield;
   const glowTex = glow(); yield;
   farLights(110, 0, 420, 6, 60, -384, glowTex); yield;
   farShipsBuild(mP); yield;

@@ -114,6 +114,11 @@ export class Kit {
     while (!it.next().done);
     return out;
   }
+  *buildSteps(opts) { // build() ile aynı sonuç, adım adım: ufuk kurucuları `yield*` ile çağırır, büyük gövde tek karede takılmaz
+    const out = new THREE.BufferGeometry(), it = this.steps(out, opts);
+    while (!it.next().done) yield;
+    return out;
+  }
   *steps(out, { smooth = false } = {}) { // her parçadan ve her ~1500 köşeden sonra durulabilir
     for (const p of this.parts) if (!p.g) { p.g = partOf(p); yield; } // eskisi gibi parça Kit'te kalır (aynı Kit yeniden build edilebilir)
     let n = 0;
@@ -142,7 +147,17 @@ export class Kit {
     }
     out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     out.setAttribute('color', new THREE.BufferAttribute(col, 3));
-    if (nor) out.setAttribute('normal', new THREE.BufferAttribute(nor, 3)); else out.computeVertexNormals();
+    if (nor) out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    else { // computeVertexNormals ile aynı (dizinsiz gövde: yüz normali), ama parça parça
+      const N = new Float32Array(n * 3);
+      for (let i = 0, e = n * 3; i < e; i += 9) {
+        if (i && i % 18000 === 0) yield;
+        const ax = pos[i + 6] - pos[i + 3], ay = pos[i + 7] - pos[i + 4], az = pos[i + 8] - pos[i + 5], bx = pos[i] - pos[i + 3], by = pos[i + 1] - pos[i + 4], bz = pos[i + 2] - pos[i + 5];
+        const x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx, l = Math.sqrt(x * x + y * y + z * z) || 1;
+        N[i] = N[i + 3] = N[i + 6] = x / l; N[i + 1] = N[i + 4] = N[i + 7] = y / l; N[i + 2] = N[i + 5] = N[i + 8] = z / l;
+      }
+      out.setAttribute('normal', new THREE.BufferAttribute(N, 3)); yield;
+    }
     out.computeBoundingSphere();
   }
 }
