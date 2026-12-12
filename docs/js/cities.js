@@ -15,12 +15,13 @@
 // rivK: özel parçalar açık suyun yerini aldığı için kalan açık suya eklenen rakip olasılığı (yoksa 0)
 // wx: hava çarpanları [açık, yağmur, sis, kar] (yoksa mevsim olasılığı aynen; 0 = o hava bu şehirde hiç çıkmaz)
 // rainK: yağmur yoğunluğu (damla sayısı ve sudaki halkalar; 1 = olağan, en çok 1,5)
-// mult: puan çarpanı (zor şehir biraz daha çok puan). Türkiye'de şehir başına +0,05, Japonya 1,5, İtalya 1,6. Sunucunun denetimi (submit_score) Türkiye ve Japonya'da eski, daha yüksek çarpanlarla böler (daha hoşgörülü); İtalya'yı 1 sayar: 1,6 ile kusursuz uçuş sınırın ~%40'ında kalır
+// mult: puan çarpanı (zor şehir biraz daha çok puan). Türkiye'de şehir başına +0,05, Japonya 1,5, İtalya 1,6, Mısır 1,7. Sunucunun denetimi (submit_score) Türkiye ve Japonya'da eski, daha yüksek çarpanlarla böler (daha hoşgörülü); İtalya'yı 1 sayar: 1,6 ile kusursuz uçuş sınırın ~%40'ında kalır
 // hard: zorluk basamağı (engeller daha erken sıklaşır, geç oyun tavanı yükselir), hunger: simit yemeden kaç saniyede acıkırsın (simit %25, altın %60 doldurur)
 // zones (Japonya): denizin yerini 500-1000 m alan uzun yolculuklar [{ kind, m, len }] (main.js ZONE_KINDS); buz/kar: Sapporo'nun buz heykeli (Truva kalıbı) ve kar fırtınası (imbat kalıbı); yengec/takoyaki: Osaka'nın dev yengeç tabelası (Truva kalıbı) ve takoyaki teknesi (hamsi kalıbı); geyik/sakura: Kyoto'nun Nara geyikleri ve kiraz rüzgârı; gokkusagi/tokyokule: Tokyo'nun Gökkuşağı Köprüsü
 // (1915 Köprüsü kalıbı: tabliyeden halat ve boyacı iskelesi sarkar) ve Tokyo Kulesi (çay bardağı kule kalıbı: ışık halkası tepeye varınca ışık sütunu martıyı kaldırır)
 // lav/grotta: Napoli'nin Vezüv taşları (gölge martıyı izler, kilitlenir, taş oraya düşer) ve Mavi Mağarası (kıvrılan dar su yolu)
 // can/fener: Cinque Terre'nin eğik çan kuleleri (sallanan çan) ve deniz feneri (gece, ışığın durduğu simit)
+// eg: Mısır'ın kısa parçaları (main.js EG_PIECES), sırayla gelir: hortum (su hortumu çeker), zincir (liman zinciri, halkalı simit indirir)
 // opened: bu şehir açılınca çıkan tebrik, end: son iskeleye varınca yazan cümle, after: kilitliyken menüde yazan cümle, soon: henüz hazır değil (seçicide görünür, açılmaz)
 export const CITIES = [
   {
@@ -135,6 +136,13 @@ export const CITIES = [
     stops: [['Riomaggiore', 0, "Riomaggiore'ye", 0], ['Manarola', 550, "Manarola'ya", 105], ['Corniglia', 2700, "Corniglia'ya", 195], ['Vernazza', 3150, "Vernazza'ya", 155],
       ['Monterosso', 5100, "Monterosso'ya", 265], ['Levanto', 6000, "Levanto'ya", 235], ['Moneglia', 7000, "Moneglia'ya", 255],
       ['Sestri Levante', 8300, "Sestri Levante'ye", 340], ['Rapallo', 9700, "Rapallo'ya", 430], ['Portofino', 12000, "Portofino'ya", 610], ['Genova', 18100, "Genova'ya", 2900]],
+  },
+  {
+    id: 'iskenderiye', country: 'eg', name: 'İskenderiye', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.4, 0.5, 0.5, 0], opened: 'Tebrikler! İskenderiye açıldı!', routeKey: 'simit-martisi-route-iskenderiye', bait: 'simit', eg: ['hortum', 'zincir'], end: "İskenderiye kıyısını baştan sona uçtun!", after: "Cinque Terre'yi bitirince açılır",
+    zones: [{ kind: 'kutup', m: 1000, len: 1500 }, { kind: 'batik', m: 3300, len: 1600 }], // kütüphane salonu ve su altındaki batık şehir
+    stops: [['Agami', 0, "Agami'ye", 0], ['El Mex', 550, "El Mex'e", 110], ['Anfushi', 2700, "Anfushi'ye", 200], ['Kaitbay', 3150, "Kaitbay'a", 160],
+      ['Raml', 5100, "Raml'a", 270], ['Stanley', 6000, "Stanley'ye", 240], ['Sidi Gaber', 7000, "Sidi Gaber'e", 260],
+      ['Montaza', 8300, "Montaza'ya", 350], ['Maamoura', 9700, "Maamoura'ya", 440], ['Abu Kir', 12000, "Abu Kir'e", 620], ['Rosetta', 18400, "Rosetta'ya", 3000]],
   },
 ];
 export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];

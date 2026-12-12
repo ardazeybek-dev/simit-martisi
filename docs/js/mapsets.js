@@ -309,6 +309,18 @@ export const DIORAMA = {
     k.add(box(1.6, 0.8, 3.4), 0xe8443a, 5, 1.6, 8.5, 0, 0.9, 0).add(box(1.7, 0.2, 3.5), 0xf4f1ea, 5, 2, 8.5, 0, 0.9, 0);
     return { g: plain([mesh(k.build())]), h: 2.2 };
   },
+  iskenderiye() { // antik İskenderiye Feneri (üç kademe, tepesinde ateş), yanında kütüphanenin eğik diski, önde rıhtım ve yelkenli
+    const k = new Kit(), LI = 0xf2e2bc, LD = 0xd8c090;
+    k.add(cyl(13, 13.4, 1, 28), 0xe6cf8e, 0, 0.5, 0).add(box(25, 0.3, 8), 0x1f9ab8, 0, 1.05, 8);
+    k.add(box(9, 1.6, 9), LD, -2.5, 1.8, -3).add(box(5.6, 10, 5.6), LI, -2.5, 7.4, -3).add(box(6.4, 0.6, 6.4), LD, -2.5, 12.5, -3).add(cyl(2.1, 2.3, 6, 8), LI, -2.5, 15.6, -3).add(cyl(2.6, 2.6, 0.5, 8), LD, -2.5, 18.7, -3).add(cyl(1.3, 1.4, 3, 10), LI, -2.5, 20.3, -3);
+    for (let i = 0; i < 4; i++) k.add(cyl(0.16, 0.16, 1.8, 5), LD, -2.5 + (i % 2 ? 0.9 : -0.9), 22.6, -3 + (i > 1 ? 0.9 : -0.9));
+    k.add(new THREE.SphereGeometry(0.95, 8, 6), 0xff9a2a, -2.5, 22.6, -3).add(new THREE.ConeGeometry(1.6, 1.4, 8), 0xe8b838, -2.5, 24.1, -3);
+    for (let y = 4; y < 12; y += 2.4) for (const x of [-1.2, 1.2]) k.add(box(0.7, 1.1, 0.2), 0x5a4a3a, -2.5 + x, y, -0.15);
+    k.add(cyl(4.2, 4.2, 1.2, 20), 0xc8d4d8, 7, 3.4, -1.5, 0.35, 0, -0.2).add(cyl(3.7, 3.7, 1.3, 20), 0x8ab8c8, 7, 3.5, -1.5, 0.35, 0, -0.2);
+    for (const [x, z, h] of [[-9.6, 1, 3.6], [-8.8, -4, 4.6], [5, -7.6, 4.2], [9, -6.6, 3.4]]) k.add(box(3, h, 3), 0xf0dca8, x, 1 + h / 2, z).add(box(3.3, 0.4, 3.3), 0xc8944e, x, 1.2 + h, z);
+    k.add(box(1.4, 0.7, 3.6), 0x7a4e2c, 5, 1.6, 8.4, 0, 1, 0).add(new THREE.ConeGeometry(1.7, 5.4, 3), 0xfdf8ea, 5, 4.8, 8.4, 0, 0.8, 0, 1, 1, 0.16);
+    return { g: plain([mesh(k.build())]), h: 2.9 };
+  },
   roma() { // oval arena (kemerli duvar, bir yanı yıkık), önde su kemeri, yanda fıstık çamı ve servi
     const k = new Kit(), TR = 0xe8dcc0;
     k.add(cyl(13, 13.4, 1, 28), 0x8aaa5a, 0, 0.5, 0);

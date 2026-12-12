@@ -53,6 +53,14 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'Mısır · 12 Aralık', id: 'iskenderiye', t: '📚 Mısır açıldı: İskenderiye (Cinque Terre’yi bitirince)', look: [
+      'Haritada yeni ada: Mısır. Ortasından Nil geçer, kıyısında hurmalar, boş köşelerde piramitler. İskenderiye kuzey kıyısında, maketi antik fener.',
+      'Ufuk: ortada tepesinde ateş yanan dev fener, krem cepheli kordon, solda burunda kale, sağda kütüphanenin cam diski ve saray. Vapurlar krem-turkuaz, yolcular Mısırlı.',
+      'Su hortumu (ilk 0,5 km): seni kendine çeker, ters yana asıl; çevresinde dönen simitleri topla.',
+      'Büyük kütüphane (1-2,5 km): papirüs raflarının arası. Dev kitabın sayfası bir yandan öbür yana döner, açık yandan geç.',
+      'Liman zinciri: önündeki halkalı simidi kaparsan zincir suya iner; kaçırırsan dubanın yanındaki dar yerden geç.',
+      'Batık şehir (3,3-4,9 km): su altı. Martı hava kabarcığında; ahtapot kollarının arasındaki boşluk kayar, firavun heykelleri, simit taşıyan balık ve kaplumbağalar.'],
+    links: [['Harita (hepsi açık)', '/?hepsi&harita&city=iskenderiye'], ['Kütüphane', '/?hepsi&city=iskenderiye&zone=kutup'], ['Batık şehir', '/?hepsi&city=iskenderiye&zone=batik'], ['Su hortumu', '/?hepsi&city=iskenderiye&eg=hortum'], ['Liman zinciri', '/?hepsi&city=iskenderiye&eg=zincir'], ['Kilitli İskenderiye', '/?city=cinqueterre']] },
   { g: 'İtalya · 12 Aralık', id: 'cinqueterre', t: '🏘️ Cinque Terre açıldı (Roma’yı bitirince), çoğu karada', look: [
       'Haritada Cinque Terre: çizmenin kuzeybatı kıyısında. Maket: kayalıkta üst üste renkli evler, çan kulesi, fener.',
       'Ufuk: denize inen yeşil yamaçlar, taş teraslar, kayalara tırmanan rengârenk köyler, tren yolu kemerleri.',
