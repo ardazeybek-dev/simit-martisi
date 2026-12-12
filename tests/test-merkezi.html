@@ -53,6 +53,13 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'Mısır · 12 Aralık', id: 'luksor', t: '🐊 Luksor açıldı (Kahire’yi bitirince)', look: [
+      'Haritada Luksor: Nil’in batı kıyısı. Maket: tapınak kapısı, iki dikilitaş, balon. Ufuk: gün doğumu, pembe yamaçlar, tapınak, oturan iki dev, renkli sıcak hava balonları.',
+      'Timsahlı sazlık (ilk 0,5 km): sazlık ırmağı ikiye böler, kabarcıklı kolda timsah var, öbür koldan geç.',
+      'Karnak salonu (1-2,5 km): boyalı dev sütunlar. Lahdin kapağı ortaya açılır, mumya el sallar; açılan kapağın ters yanından geç. Kimi lahit şaşırtmaca yapar.',
+      'Dev terazi: simit yediğin yandaki kefe suya iner ve yol açılır, öteki kapanır.',
+      'Krallar Vadisi (3,3-4,9 km): kızıl kaya duvarlar. Dev taş duvardan duvara sekerek sana doğru yuvarlanır; kazı iskeleleri, altın dolu vagonlar.'],
+    links: [['Harita (hepsi açık)', '/?hepsi&harita&city=luksor'], ['Karnak', '/?hepsi&city=luksor&zone=karnak'], ['Lahitler', '/?hepsi&city=luksor&zone=karnak&seg=lahit'], ['Krallar Vadisi', '/?hepsi&city=luksor&zone=vadi'], ['Yuvarlanan taş', '/?hepsi&city=luksor&zone=vadi&seg=top'], ['Sazlık', '/?hepsi&city=luksor&eg=saz'], ['Terazi', '/?hepsi&city=luksor&eg=terazi'], ['Kilitli Luksor', '/?city=kahire']] },
   { g: 'Mısır · 12 Aralık', id: 'kahire', t: '🐪 Kahire açıldı (İskenderiye’yi bitirince)', look: [
       'Haritada Kahire: Nil’in doğu kıyısı. Maket: üç piramit, önde sfenks, kıyıda kule. Ufuk: bal rengi gökte dev piramitler, kubbeli eski kent, sağda ince kule.',
       'Dev kediler (ilk 0,5 km): iki yandaki kedi heykelleri sırayla pati uzatır; son pati yerinde durur, ters yandan geç.',

@@ -462,6 +462,192 @@ export function sahinGeo(part = 0) { // 0 gövde, 1 sağ kanat, 2 sol kanat (kan
   });
 }
 
+// ---------------- Luksor: Karnak salonu ----------------
+// Dev sütunların arasında taş yol: iki yanda boyalı, papirüs başlıklı sütunlar (karSutunGeo) ve koç başlı sfenksler (kocGeo), üstte boyalı kirişler (karKirisGeo)
+export const KAR_HW = 7.0;
+export function karnakGeo(len = 160) {
+  len = Math.round(len);
+  return once('karnak' + len, () => {
+    const k = new Kit(), zc = -len / 2, r = rng(len + 29);
+    k.add(box(34, 0.1, len), 0xd6b07a, 0, -0.05, zc).add(box(9.6, 0.05, len), 0xe6c894, 0, 0.02, zc);
+    for (let z = -2; z > -len; z -= 4) for (let i = -1; i <= 1; i++) if (r() < 0.8) k.add(box(3.0, 0.03, 3.8), r() < 0.5 ? 0xdcbc86 : 0xeed2a0, i * 3.15, 0.05, z);
+    for (const s of [-1, 1]) { k.add(box(0.5, 0.35, len), 0xb88a50, s * 4.9, 0.15, zc); for (let z = -3; z > -len; z -= 6) k.add(box(0.54, 0.2, 2.6), [LAPIS, RED, TURQ][Math.round(-z / 6) % 3], s * 4.9, 0.36, z); }
+    return k.build();
+  });
+}
+export function karSutunGeo(v = 0) { // boyalı dev sütun (yan süs)
+  return once('karSutun' + v, () => {
+    const k = new Kit(), r = rng(v * 13 + 5), S = 0xdcb67e, H = 15, INK = [LAPIS, RED, 0x2f7a4a, GOLD];
+    k.add(cyl(2.5, 2.7, 0.9, 14), 0xb88a50, 0, 0.45, 0).add(cyl(1.8, 2.0, H - 3, 14), S, 0, H / 2 - 0.6, 0).add(cyl(2.9, 1.7, 2.6, 14), v % 2 ? 0x2f9a8a : 0x3a7ab8, 0, H - 1, 0).add(cyl(2.95, 2.95, 0.35, 14), GOLD, 0, H + 0.4, 0).add(box(3.4, 1, 3.4), S, 0, H + 1, 0);
+    for (const y of [2.2, 5.6, 9, 11.4]) k.add(cyl(1.95 - y * 0.008, 1.97 - y * 0.008, 0.3, 14), INK[Math.floor(y) % 4], 0, y, 0);
+    for (let a = 0; a < 8; a++) for (const y of [3.4, 6.9, 10.1]) { const t = a * 0.785, q = Math.floor(r() * 3), c = INK[Math.floor(r() * 4)]; k.add(q ? box(0.5, q > 1 ? 1.3 : 0.6, 0.1) : new THREE.TorusGeometry(0.3, 0.1, 4, 9), c, Math.sin(t) * 1.95, y + 0.6, Math.cos(t) * 1.95, 0, t, 0); }
+    return k.build();
+  });
+}
+export function karKirisGeo() { // sütunları bağlayan boyalı kiriş ve yıldızlı tavan şeridi (üst açık kalır)
+  return once('karKiris', () => { const k = new Kit(); k.add(box(24, 1.6, 3), 0xdcb67e, 0, 17, 0).add(box(24, 0.3, 3.2), LAPIS, 0, 16.1, 0).add(box(24, 0.3, 3.2), GOLD, 0, 17.9, 0); for (let i = 0; i < 15; i++) k.add(i % 2 ? box(0.6, 0.9, 0.1) : new THREE.TorusGeometry(0.34, 0.1, 4, 9), [RED, GOLD, TURQ][i % 3], -10.5 + i * 1.5, 17, 1.55); return k.build(); });
+}
+export function kocGeo() { // koç başlı sfenks (yan süs): yüzü +z
+  return once('koc', () => {
+    const k = new Kit(), S = 0xd8b070;
+    k.add(box(2.4, 1.6, 5.4), 0xb88a50, 0, 0.8, 0).add(box(1.6, 1.4, 3.8), S, 0, 2.3, -0.4).add(ball(0.95, 9, 7), S, 0, 2.5, -2.1);
+    for (const s of [-1, 1]) k.add(box(0.5, 0.6, 2.2), S, s * 0.6, 1.9, 2).add(new THREE.TorusGeometry(0.52, 0.2, 6, 12, 4.6), 0xb88a50, s * 0.8, 3.7, 1.3, 0, Math.PI / 2, 0.6).add(ball(0.1, 5, 4), DARK, s * 0.4, 3.95, 2.0);
+    k.add(ball(0.8, 10, 8), S, 0, 3.7, 1.3).add(ball(0.5, 8, 6), S, 0, 3.4, 2.1, 0, 0, 0, 0.9, 0.8, 1.2).add(box(0.9, 1.4, 0.8), S, 0, 2.9, 1.3);
+    return k.build();
+  });
+}
+export function pilonGeo() { // giriş ve çıkış: iki yanda eğik yüzlü pilon, önünde bayrak direkleri, tepede kanatlı güneş
+  return once('pilon', () => {
+    const k = new Kit(), S = 0xdcb67e;
+    for (const s of [-1, 1]) {
+      k.add(cyl(7.6, 10, 22, 4), S, s * 17.4, 11, 0, 0, Math.PI / 4, 0, 1, 1, 0.34).add(box(11.6, 1, 4.4), 0xb88a50, s * 17.4, 22.4, 0);
+      for (let j = 0; j < 3; j++) k.add(box(1.5, 2.6, 0.2), [LAPIS, RED, TURQ][j], s * (14.4 + j * 2.8), 12, 2.3, -0.06).add(ball(0.75, 8, 6), 0xc8885a, s * (14.4 + j * 2.8), 14.2, 2.2, 0, 0, 0, 1, 1, 0.4).add(cyl(0.12, 0.12, 24, 5), WOOD, s * (12.6 + j * 3.6), 12, 3.4).add(box(1.9, 1, 0.06), [RED, GOLD, LAPIS][j], s * (12.6 + j * 3.6) + 1, 23.4, 3.4);
+    }
+    k.add(box(17, 2.6, 3), S, 0, 16.6, 0).add(box(17.6, 0.5, 3.4), GOLD, 0, 18.1, 0).add(ball(0.95, 12, 8), 0xe8503a, 0, 16.6, 1.5, 0, 0, 0, 1, 1, 0.5);
+    for (const s of [-1, 1]) for (let i = 0; i < 6; i++) k.add(box(0.6, 1.4 - i * 0.15, 0.14), [LAPIS, GOLD, TURQ][i % 3], s * (1.3 + i * 0.64), 16.6, 1.6, 0, 0, -s * 0.14);
+    return k.build();
+  });
+}
+// ayakta lahit (engel): yüzü +z. Kapağı (lahitKapakGeo) iç kenarından menteşeli: yerel x 0..LAHIT.lid, +x yönünde. İçinde el sallayan sevimli mumya (mumyaGeo)
+export const LAHIT = { hw: 0.95, hd: 0.8, lid: 2.1, x: 3.05 };
+export function lahitGeo() {
+  return once('lahit', () => {
+    const k = new Kit();
+    k.add(box(2.1, 0.8, 1.9), 0xb88a50, 0, 0.4, 0).add(box(1.9, 6.0, 1.2), 0x6a4a2a, 0, 3.8, -0.2).add(box(1.55, 5.5, 0.3), 0x1c1a2a, 0, 3.8, 0.32).add(ball(0.95, 10, 7), 0x6a4a2a, 0, 6.7, -0.2, 0, 0, 0, 1, 0.8, 0.65);
+    for (const s of [-1, 1]) k.add(box(0.2, 6, 0.4), GOLD, s * 0.86, 3.8, 0.4);
+    return k.build();
+  });
+}
+export function lahitKapakGeo() {
+  return once('lahitKapak', () => {
+    const k = new Kit(), L = LAHIT.lid, st = (f, y) => (Math.floor((y + 5) / 0.34) % 2 ? LAPIS : GOLD);
+    k.add(box(L, 5.6, 0.3), GOLD, L / 2, 3.8, 0);
+    for (const s of [-1, 1]) { const z = s * 0.2; k.add(ball(0.78, 10, 8), st, L / 2, 5.7, z, 0, 0, 0, 1, 1.15, 0.4).add(ball(0.55, 10, 8), 0xe0a868, L / 2, 5.6, z * 1.9, 0, 0, 0, 0.95, 1.1, 0.45).add(box(L - 0.3, 2.9, 0.1), st, L / 2, 3.2, z * 1.1).add(box(1.5, 0.3, 0.2), RED, L / 2, 4.4, z * 1.5, 0, 0, 0.4).add(box(1.5, 0.3, 0.2), RED, L / 2, 4.4, z * 1.5, 0, 0, -0.4); for (const e of [-1, 1]) k.add(ball(0.09, 5, 4), 0x14141a, L / 2 + e * 0.22, 5.7, z * 3); }
+    return k.build();
+  });
+}
+export function mumyaGeo() {
+  return once('mumya', () => {
+    const k = new Kit(), B = 0xf2ead2, D = 0xd6c8a4;
+    for (let i = 0; i < 11; i++) k.add(cyl(0.5 - Math.abs(i - 6) * 0.02, 0.5 - Math.abs(i - 6) * 0.02, 0.3, 9), i % 2 ? B : D, 0, 1.5 + i * 0.27, 0, 0, 0, (i % 3 - 1) * 0.07);
+    for (let i = 0; i < 4; i++) k.add(cyl(0.46 - Math.abs(i - 1.5) * 0.08, 0.46 - Math.abs(i - 1.5) * 0.08, 0.24, 9), i % 2 ? B : D, 0, 4.7 + i * 0.22, 0, 0, 0, (i % 2 - 0.5) * 0.12);
+    k.add(box(0.7, 0.24, 0.1), 0x2a2430, 0, 5.1, 0.42); for (const s of [-1, 1]) k.add(ball(0.13, 7, 5), 0xfff27a, s * 0.18, 5.1, 0.48).add(stick(V(s * 0.4, 4.1, 0.1), V(s * 0.8, 4.4 + (s > 0 ? 0.9 : -0.6), 0.7), 0.15, 6), B).add(ball(0.2, 6, 5), D, s * 0.82, 4.5 + (s > 0 ? 0.9 : -0.7), 0.75);
+    k.add(box(0.1, 0.8, 0.05), D, 0.4, 4.6, 0.3, 0, 0, 0.5);
+    return k.build();
+  });
+}
+export const PAPSUT = { r: 1.1, h: 7.6 };
+export function papSutunGeo(v = 0) { // kırık papirüs sütunu (engel)
+  return once('papSutun' + v, () => {
+    const k = new Kit(), S = 0xe0bc84, r = rng(v + 31);
+    k.add(cyl(1.15, 1.25, 0.8, 12), 0xb88a50, 0, 0.4, 0); for (let i = 0; i < 7; i++) { const a = i * 0.898; k.add(cyl(0.34, 0.36, 5.2, 6), i % 2 ? S : 0xd0a86c, Math.cos(a) * 0.62, 3.4, Math.sin(a) * 0.62); }
+    for (const y of [1.6, 4.9]) k.add(cyl(1.06, 1.06, 0.34, 12), [LAPIS, RED, TURQ][(v + (y > 3 ? 1 : 0)) % 3], 0, y, 0);
+    if (v % 3 === 2) k.add(cyl(0.6, 1.0, 1, 7), S, 0.1, 6.3, 0, 0.2, 0, 0.2); else k.add(cyl(1.2, 0.85, 1.3, 12), v % 3 ? 0x3a8a5a : 0x3a7ab8, 0, 6.6, 0).add(cyl(1.24, 1.24, 0.24, 12), GOLD, 0, 7.3, 0);
+    for (let i = 0; i < 3; i++) k.add(rock(0.3 + r() * 0.2), 0xc8a064, (r() - 0.5) * 2, 0.2, (r() - 0.5) * 2, r(), r(), 0);
+    return k.build();
+  });
+}
+export function kizakGeo(v = 0) { // adak kızağı (simit taşır): ekmek sepeti, küpler, renkli sandık
+  return once('kizak' + v, () => {
+    const k = new Kit(); for (const s of [-1, 1]) k.add(box(0.2, 0.3, 3.6), WOOD_D, s * 0.7, 0.25, 0).add(cyl(0.1, 0.12, 0.8, 5), WOOD_D, s * 0.7, 0.5, -1.95, -0.8, 0, 0);
+    k.add(box(1.7, 0.16, 3.2), 0x9a6a3c, 0, 0.5, 0);
+    if (v % 3 === 0) { k.add(box(1.4, 1.2, 1.8), LAPIS, 0, 1.2, 0.2).add(box(1.5, 0.2, 1.9), GOLD, 0, 1.9, 0.2).add(box(0.4, 0.5, 0.1), GOLD, 0, 1.3, 1.15).add(ball(0.5, 8, 6), 0xc8a064, 0, 2.2, 0.2, 0, 0, 0, 1.2, 0.7, 1.4); }
+    else if (v % 3 === 1) { k.add(cyl(0.85, 0.65, 0.9, 10), 0xc8a064, 0, 1.0, 0.3); for (let i = 0; i < 7; i++) k.add(ball(0.32, 7, 5), i % 2 ? 0xd8944a : 0xe8b060, Math.cos(i * 0.9) * 0.45, 1.6 + (i % 3) * 0.2, 0.3 + Math.sin(i * 0.9) * 0.45, 0, i, 0, 1.4, 0.7, 0.8); k.add(cyl(0.3, 0.2, 1, 8), 0xc8603a, 0, 1.1, -1.1); }
+    else for (let i = 0; i < 4; i++) { const x = i % 2 ? 0.42 : -0.42, z = i < 2 ? -0.7 : 0.7; k.add(cyl(0.34, 0.22, 1.1, 9), [0xc8603a, 0x2a8a7a, 0xe0b058, 0x2f6ab0][i], x, 1.1, z).add(cyl(0.22, 0.3, 0.3, 9), [0xc8603a, 0x2a8a7a, 0xe0b058, 0x2f6ab0][i], x, 1.75, z).add(cyl(0.26, 0.26, 0.1, 9), 0xf2e6c8, x, 1.92, z); }
+    return k.build();
+  });
+}
+
+// ---------------- Luksor: Krallar Vadisi ----------------
+// İki yanda katmanlı kızıl kaya duvarlar (vadiGeo), aralarında kum yol; duvarda mezar kapıları. Yuvarlanan dev taş (TOP) duvardan duvara seker
+export const VADI_HW = 5.6, TOP = { r: 1.65, wall: 3.7, k: 1.52 }; // k: taşın ekrandaki büyütmesi (martı boyunu aşsın); kutu r: martı boyundaki kesit yarıçapı
+export function vadiGeo(len = 160) {
+  len = Math.round(len);
+  return once('vadi' + len, () => {
+    const k = new Kit(), zc = -len / 2, r = rng(len + 53), C = [0xd89a5c, 0xc8844a, 0xe0ac70, 0xb87440, 0xe8bc84];
+    k.add(box(16, 0.1, len), 0xe2bc80, 0, -0.05, zc);
+    for (let z = -2; z > -len; z -= 3) k.add(box(3 + r() * 5, 0.04, 0.4), r() < 0.5 ? 0xf0d09a : 0xcca266, (r() - 0.5) * 8, 0.02, z, 0, (r() - 0.5) * 0.5);
+    for (const s of [-1, 1]) for (let z = -4; z > -len; z -= 8) { let x = VADI_HW + 0.4 + r() * 0.6; for (let j = 0; j < 6; j++) { const h = 2.1 + r() * 1.3, w = 8; k.add(box(w, h, 8.6), C[(j + Math.floor(r() * 2)) % 5], s * (x + w / 2), 1.1 + j * 2.6, z, 0, (r() - 0.5) * 0.09, 0); x += 0.35 + r() * 0.85; } if (r() < 0.5) k.add(rock(0.6 + r() * 0.5), C[3], s * (VADI_HW - 0.1), 0.3, z + 2, r(), r(), 0); }
+    for (const s of [-1, 1]) for (let z = s > 0 ? -30 : -70; z > -len + 10; z -= 80) k.add(box(1.2, 5.4, 4.6), LIME, s * (VADI_HW + 0.6), 2.7, z).add(box(1.3, 3.8, 2.6), 0x241c20, s * (VADI_HW + 0.5), 1.9, z).add(box(1.5, 0.7, 5.2), GOLD, s * (VADI_HW + 0.5), 5.6, z).add(ball(0.5, 8, 6), 0xe8503a, s * (VADI_HW - 0.1), 4.7, z).add(box(0.3, 0.3, 2.8), LAPIS, s * (VADI_HW - 0.1), 4.6, z); // mezar kapısı
+    return k.build();
+  });
+}
+export function tasTopGeo() { // yuvarlanan dev taş: merkezi yerel 0, kabartma çizgileri dönüşü gösterir
+  return once('tasTop', () => { const k = new Kit(); k.add(new THREE.IcosahedronGeometry(TOP.r, 2), (f) => [0xb88a58, 0xa87a4a, 0xc89a66][f % 3]); for (let i = 0; i < 3; i++) k.add(new THREE.TorusGeometry(TOP.r + 0.02, 0.1, 4, 22), [GOLD, LAPIS, GOLD][i], 0, 0, 0, i === 1 ? Math.PI / 2 : 0, i === 2 ? Math.PI / 2 : 0, 0); for (const s of [-1, 1]) k.add(cyl(0.6, 0.6, 0.1, 12), RED, s * TOP.r, 0, 0, 0, 0, Math.PI / 2); return k.build(); });
+}
+export const VADITAS = { r: 1.1, h: 7 };
+export function vadiTasGeo(v = 0) { // vadi engeli: 0 kazı iskelesi, 1 denge taşı, 2 kızıl kaya sütunu
+  return once('vadiTas' + v, () => {
+    const k = new Kit(), r = rng(v + 77), C = [0xd89a5c, 0xc8844a, 0xe0ac70, 0xb87440];
+    if (v % 3 === 0) { for (const x of [-0.85, 0.85]) for (const z of [-0.85, 0.85]) k.add(cyl(0.12, 0.14, 7, 6), WOOD, x, 3.5, z); for (const y of [2, 4.4, 6.8]) k.add(box(2.1, 0.16, 2.1), 0xb88a50, 0, y, 0); k.add(stick(V(-0.85, 0, 0.9), V(0.85, 4.4, 0.9), 0.08, 5), WOOD).add(cyl(0.36, 0.26, 0.6, 9), 0xc8603a, 0.3, 7.2, 0).add(box(1.9, 0.9, 0.06), 0xf2ead2, 0, 5.4, 0.95).add(cyl(0.3, 0.3, 0.5, 8), 0x6a5a4a, -0.4, 2.4, 0.3); }
+    else if (v % 3 === 1) { let y = 0; for (let i = 0; i < 5; i++) { const s = 1.15 - i * 0.12; k.add(rock(s), C[i % 4], (r() - 0.5) * 0.25, y + s * 0.8, 0, r(), r() * 3, r() * 0.3, 1, 0.9, 1); y += s * 1.5; } }
+    else for (let i = 0; i < 5; i++) k.add(cyl(0.8 + r() * 0.3, 0.9 + r() * 0.25, 1.5, 8), C[i % 4], (r() - 0.5) * 0.2, 0.75 + i * 1.45, 0, 0, r(), 0);
+    return k.build();
+  });
+}
+export function kazArabaGeo(v = 0) { // kazı vagonu (simit taşır): altın eşyalar
+  return once('kazAraba' + v, () => {
+    const k = new Kit(); for (const x of [-0.7, 0.7]) for (const z of [-0.9, 0.9]) k.add(cyl(0.34, 0.34, 0.18, 10), 0x4a4a52, x, 0.34, z, 0, 0, Math.PI / 2);
+    k.add(cyl(1.15, 0.8, 1.1, 4), [0x6a7078, 0x8a5a34, 0x4a6a8a][v % 3], 0, 1.15, 0, 0, Math.PI / 4, 0, 1, 1, 1.45);
+    if (v % 3 === 0) for (let i = 0; i < 12; i++) k.add(cyl(0.22, 0.22, 0.08, 8), GOLD, Math.cos(i * 2.1) * 0.45, 1.75 + (i % 4) * 0.1, Math.sin(i * 2.1) * 0.75, 0.3 * (i % 3), 0, 0.2);
+    else if (v % 3 === 1) k.add(cyl(0.3, 0.22, 1.1, 8), GOLD, -0.35, 2.0, 0.4, 0.3).add(ball(0.4, 8, 6), LAPIS, 0.35, 2.0, 0.3).add(box(0.5, 0.7, 0.4), GOLD, 0.1, 2, -0.6, 0.3, 0.5, 0);
+    else k.add(rock(0.6), 0xc8844a, -0.2, 1.9, 0.4).add(rock(0.5), 0xe0ac70, 0.3, 1.9, -0.4).add(box(0.1, 1.5, 0.1), WOOD, 0.5, 2.1, 0.3, 0.6, 0, 0.3);
+    return k.build();
+  });
+}
+export function vadiGateGeo() { // vadi ağzı: iki yanda oturan dev heykel, üstünde doğal kaya kemeri
+  return once('vadiGate', () => {
+    const k = new Kit(), r = rng(21), S = 0xd8a468;
+    for (const s of [-1, 1]) {
+      for (let i = 0; i < 4; i++) k.add(rock(5), [0xd89a5c, 0xc8844a, 0xb87440][i % 3], s * (17 + i * 4), 4 + (i % 2) * 5, -4, r(), r(), 0, 1, 2, 1);
+      k.add(box(5, 7, 5), S, s * 10.4, 3.5, 0).add(box(4.4, 5, 3), S, s * 10.4, 9, -0.6).add(box(1.5, 5.6, 1.5), 0xc8904e, s * 9.3, 3.6, 2.9).add(box(1.5, 5.6, 1.5), 0xc8904e, s * 11.5, 3.6, 2.9).add(box(1.4, 0.8, 4), S, s * 9.2, 7.2, 1.4).add(box(1.4, 0.8, 4), S, s * 11.6, 7.2, 1.4);
+      k.add(ball(1.5, 10, 8), 0xe2b47c, s * 10.4, 13, 0.2).add(ball(1.95, 10, 8), (f, y) => (Math.floor((y + 5) / 0.42) % 2 ? LAPIS : GOLD), s * 10.4, 13.4, -0.4, 0, 0, 0, 1, 1.05, 0.85); for (const e of [-1, 1]) k.add(ball(0.2, 6, 4), DARK, s * 10.4 + e * 0.5, 13.2, 1.55);
+    }
+    for (let i = 0; i < 9; i++) k.add(rock(2.6 + r() * 0.6), [0xd89a5c, 0xc8844a, 0xe0ac70][i % 3], -11 + i * 2.75, 18 + Math.sin(i / 8 * Math.PI) * 2.4, -1 + (r() - 0.5) * 2, r(), r(), 0);
+    return k.build();
+  });
+}
+
+// ---------------- Luksor kısa parçaları: terazi, timsahlı sazlık ----------------
+// teraziAyakGeo: ortadaki sütun; teraziKolGeo: yatay kol (ortası 0, uçları ±TERAZI.x); kefeGeo: kol ucundan sarkan kefe, dolu taş yüküyle martı boyunda (asıldığı yer yerel y=0)
+export const TERAZI = { x: 2.9, y: 6.4, hang: 3.6, hw: 1.5, hd: 1.2 };
+export function teraziAyakGeo() { return once('teraziAyak', () => { const k = new Kit(); k.add(cyl(1.5, 1.9, 1.2, 12), LIME, 0, 0.3, 0).add(cyl(0.9, 1.2, 0.5, 12), GOLD, 0, 1.1, 0).add(cyl(0.3, 0.42, 5.4, 10), LAPIS, 0, 3.8, 0); for (const y of [2.2, 3.8, 5.4]) k.add(cyl(0.48, 0.48, 0.3, 10), GOLD, 0, y, 0); k.add(ball(0.55, 10, 8), GOLD, 0, TERAZI.y + 0.3, 0); return k.build(); }); }
+export function teraziKolGeo() { return once('teraziKol', () => { const k = new Kit(); k.add(box(TERAZI.x * 2 + 0.6, 0.3, 0.4), GOLD, 0, 0, 0).add(box(TERAZI.x * 2, 0.14, 0.44), RED, 0, 0.1, 0); for (const s of [-1, 1]) k.add(ball(0.3, 8, 6), LAPIS, s * TERAZI.x, 0, 0); return k.build(); }); }
+export function kefeGeo() {
+  return once('kefe', () => {
+    const k = new Kit(), H = TERAZI.hang; for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.785; k.add(stick(V(0, 0, 0), V(Math.cos(a) * 1.3, -H, Math.sin(a) * 1.0), 0.04, 4), 0xb89030); }
+    k.add(cyl(1.5, 1.1, 0.5, 14), GOLD, 0, -H - 0.1, 0, 0, 0, 0, 1, 1, 0.8).add(cyl(1.56, 1.56, 0.14, 14), 0xf6d860, 0, -H + 0.14, 0, 0, 0, 0, 1, 1, 0.8);
+    k.add(box(1.5, 1.1, 1.1), 0xb88a50, 0, -H + 0.75, 0, 0, 0.2, 0).add(box(1.1, 0.8, 0.9), 0xd0a468, 0.1, -H + 1.65, 0, 0, -0.3, 0).add(cyl(0.3, 0.3, 0.3, 10), RED, 0, -H + 0.8, 0.6, Math.PI / 2, 0, 0);
+    return k.build();
+  });
+}
+// saz adası: ırmağı ikiye bölen uzun sazlık (z 0 → −SAZ.len), yarı genişliği SAZ.hw
+export const SAZ = { len: 46, hw: 0.95 };
+export function sazAdaGeo() {
+  return once('sazAda', () => {
+    const k = new Kit(), r = rng(12); for (let z = -1; z > -SAZ.len; z -= 3) k.add(ball(1, 8, 4), r() < 0.5 ? 0x8a7a4a : 0x7a6a40, 0, 0, z, 0, r(), 0, 1.25, 0.6, 2.2);
+    for (let i = 0; i < 120; i++) { const z = -0.6 - r() * (SAZ.len - 1.2), x = (r() - 0.5) * 1.5, h = 5 + r() * 1.7, c = [0x4a9a42, 0x3a8a3a, 0x6ab04a][Math.floor(r() * 3)]; k.add(cyl(0.05, 0.08, h, 4), c, x, h / 2, z, (r() - 0.5) * 0.1, 0, (r() - 0.5) * 0.12); if (i % 2) for (let j = 0; j < 4; j++) k.add(box(0.75, 0.05, 0.09), 0x8ac05a, x, h, z, 0, j * 0.785, 0.2); else k.add(cyl(0.12, 0.12, 0.7, 6), 0x7a4a2a, x, h - 0.2, z); } // papirüs şemsiyeleri ve sazlar
+    for (let i = 0; i < 5; i++) { const z = -5 - i * 9; k.add(cyl(0.75, 0.75, 0.06, 10), 0x3a9a5a, (i % 2 ? 1 : -1) * 1.7, 0.5, z).add(new THREE.ConeGeometry(0.34, 0.5, 6), 0xf28ac0, (i % 2 ? 1 : -1) * 1.7, 0.8, z, Math.PI); } // nilüfer
+    return k.build();
+  });
+}
+// timsah: ağzı açık, burnu yukarı; gövdesi suda. timsahGeo 0 alt gövde ve alt çene, 1 üst çene (menteşe yerel 0, main.js açıp kapar). Yüzü +z (martıya)
+export const TIMSAH = { hw: 1.35, hd: 1.7 };
+export function timsahGeo(part = 0) {
+  return once('timsah' + part, () => {
+    const k = new Kit(), G = 0x5a8a3a, D = 0x3f6a2c, Y = 0xe8e0a0;
+    if (!part) {
+      k.add(ball(1.5, 10, 7), G, 0, 0.6, -2.4, 0, 0, 0, 0.95, 0.75, 2.1); for (let i = 0; i < 6; i++) k.add(new THREE.ConeGeometry(0.28, 0.6, 4), D, 0, 1.75 - Math.abs(i - 2) * 0.12, -4.6 + i * 0.75);
+      k.add(box(1.9, 0.6, 3.6), G, 0, 3.4, 0.5, -0.35).add(box(1.6, 0.2, 3.2), 0xe0707a, 0, 3.75, 0.5, -0.35).add(cyl(1.1, 1.5, 4, 8), G, 0, 1.8, -0.9, -0.25);
+      for (const s of [-1, 1]) for (let i = 0; i < 5; i++) k.add(new THREE.ConeGeometry(0.15, 0.5, 4), 0xfdfdf0, s * 0.85, 4.15 + i * 0.22, -0.6 + i * 0.62);
+      return k.build();
+    }
+    k.add(box(1.9, 0.6, 3.8), G, 0, 0.3, 1.8).add(box(1.6, 0.1, 3.4), 0xe0707a, 0, -0.03, 1.8).add(box(1.2, 0.3, 0.7), D, 0, 0.65, 3.3);
+    for (const s of [-1, 1]) { k.add(ball(0.48, 9, 7), Y, s * 0.6, 0.95, 0.4).add(ball(0.2, 6, 5), 0x14141a, s * 0.62, 1.05, 0.82, 0, 0, 0, 0.6, 1.3, 0.6).add(ball(0.5, 8, 5), D, s * 0.6, 1.15, 0.25, 0, 0, 0, 1, 0.7, 1).add(ball(0.12, 5, 4), 0x2a3a20, s * 0.3, 0.8, 3.5); for (let i = 0; i < 6; i++) k.add(new THREE.ConeGeometry(0.15, 0.5, 4), 0xfdfdf0, s * 0.85, -0.2, 0.6 + i * 0.56, Math.PI); }
+    return k.build();
+  });
+}
+
 // önceden kurulacak çeşitler (main.js preBuild) ve ilk çizim ısıtması
 const R4 = [0, 1, 2, 3], R3 = [0, 1, 2], R6 = [0, 1, 2, 3, 4, 5];
 const iskenderJobs = () => [
@@ -474,6 +660,11 @@ const kahireJobs = () => [
   () => colGeo(160), ...R3.map(v => () => piramitGeo(v)), () => sfenksGeo(), ...R3.map(v => () => bilmeceLevhaGeo(v)), ...[[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]].map(p => () => bilmeceDuvarGeo(...p)), ...R3.map(v => () => perdeGeo(v)), () => kapiTasGeo(), ...R3.map(v => () => colTasGeo(v)), ...R3.map(v => () => deveGeo(v)),
   ...[0, 1].flatMap(v => [() => kediGeo(v), () => patiGeo(v)]), () => dikiliGeo(), ...R3.map(v => () => sahinGeo(v)),
 ];
-const JOBS = { iskenderiye: iskenderJobs, kahire: kahireJobs };
+const luksorJobs = () => [
+  () => karnakGeo(160), ...R4.map(v => () => karSutunGeo(v)), () => karKirisGeo(), () => kocGeo(), () => pilonGeo(), () => lahitGeo(), () => lahitKapakGeo(), () => mumyaGeo(), ...R3.map(v => () => papSutunGeo(v)), ...R3.map(v => () => kizakGeo(v)),
+  () => vadiGeo(160), () => tasTopGeo(), ...R3.map(v => () => vadiTasGeo(v)), ...R3.map(v => () => kazArabaGeo(v)), () => vadiGateGeo(),
+  () => teraziAyakGeo(), () => teraziKolGeo(), () => kefeGeo(), () => sazAdaGeo(), () => timsahGeo(0), () => timsahGeo(1),
+];
+const JOBS = { iskenderiye: iskenderJobs, kahire: kahireJobs, luksor: luksorJobs };
 export const egyptJobs = (id) => (JOBS[id] || iskenderJobs)();
 export const egyptWarm = (vcMat, id) => egyptJobs(id).map(j => new THREE.Mesh(j(), vcMat));

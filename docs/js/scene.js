@@ -1156,6 +1156,42 @@ function* buildKahire() {
   farShipsBuild(mP); yield;
 }
 
+// Luksor: gün doğumu. Arkada pembe-kızıl Teb yamaçları, ortada tapınak: pilon, dikilitaşlar, sıra sütunlar; solda oturan iki dev, sağda hurmalık köy; gökte renkli sıcak hava balonları
+const LUK_FAC = [0xe0b888, 0xd0a070, 0xf0d0a0, 0xc08a60], LUK_ROOF = [0xa87850, 0x8a6040];
+function* buildLuksor() {
+  const mP = paint(), S = 0xe8bc88, D = 0xb8845a, DK = 0x6a4438; yield;
+  farClouds(); yield;
+  farRidges(mP, mP, mP, [20, 8, 4, 2], { far: 0xd8a090, near: 0xc88a68 }, { facades: LUK_FAC, roofs: LUK_ROOF, roofP: 0.1 }); yield;
+  // yamaçlar: düz tepeli, dik oluklu
+  for (const [pts, z, c] of [[[[-620, 40], [-540, 92], [-470, 98], [-420, 70], [-340, 118], [-270, 124], [-210, 84], [-120, 102], [-40, 138], [30, 142], [90, 96], [170, 108], [250, 90], [330, 116], [420, 76], [520, 90], [620, 40]], -478, 0xd89484], [[[-620, 20], [-500, 52], [-400, 46], [-310, 76], [-220, 50], [-100, 64], [10, 84], [110, 56], [220, 66], [340, 44], [470, 60], [620, 20]], -468, 0xc87c60]]) {
+    const p = new THREE.Shape(); p.moveTo(-620, 0); for (const [x, y] of pts) p.lineTo(x, y); p.lineTo(620, 0); add(new THREE.ShapeGeometry(p), mP, 0, 0, z, far, c); yield;
+    const k = new Kit(); for (let i = 1; i < pts.length - 1; i++) { const [x, y] = pts[i]; k.add(new THREE.BoxGeometry(5, y * 0.7, 0.5), z < -470 ? 0xb87468 : 0xa8624a, x + 8, y * 0.42, z + 0.6, 0, 0, 0.1).add(new THREE.BoxGeometry(3, y * 0.5, 0.5), z < -470 ? 0xe8ac98 : 0xd88e70, x - 14, y * 0.36, z + 0.6, 0, 0, -0.08); } add(k.build(), mP, 0, 0, 0); yield;
+  }
+  farHaze(-460, 36, 0.5); yield;
+  // tapınak
+  const m = new Kit(); yield;
+  m.add(new THREE.BoxGeometry(330, 7, 14), D, 30, 2, -402);
+  for (const x of [-52, 28]) m.add(new THREE.CylinderGeometry(27, 36, 72, 4), S, x, 41, -408, 0, Math.PI / 4, 0, 1, 1, 0.3).add(new THREE.BoxGeometry(44, 4, 12), D, x, 79, -406).add(new THREE.BoxGeometry(8, 22, 1), 0x2a62a8, x - 9, 42, -398, -0.05).add(new THREE.BoxGeometry(8, 22, 1), 0xb8442e, x + 9, 42, -398, -0.05);
+  m.add(new THREE.BoxGeometry(24, 9, 10), S, -12, 54, -406).add(new THREE.BoxGeometry(27, 3, 12), 0xe0b048, -12, 60, -406); yield;
+  for (const x of [-84, 60]) m.add(new THREE.CylinderGeometry(3.2, 5, 76, 4), 0xf2cc9c, x, 42, -396, 0, Math.PI / 4).add(new THREE.ConeGeometry(3.2, 7, 4), 0xe8b838, x, 83, -396, 0, Math.PI / 4);
+  for (let i = 0; i < 9; i++) { const x = 86 + i * 13; m.add(new THREE.CylinderGeometry(3.4, 3.8, 36, 8), i % 2 ? S : 0xdcae7c, x, 24, -402).add(new THREE.CylinderGeometry(5.4, 3.2, 6, 8), 0x4a9a8a, x, 44, -402); } m.add(new THREE.BoxGeometry(120, 5, 9), S, 138, 49, -402); yield;
+  // oturan iki dev
+  for (const x of [-250, -206]) m.add(new THREE.BoxGeometry(26, 22, 12), D, x, 14, -398).add(new THREE.BoxGeometry(22, 30, 9), S, x, 36, -401).add(new THREE.SphereGeometry(7, 10, 8), S, x, 58, -398).add(new THREE.SphereGeometry(8.6, 10, 7), 0xd09a68, x, 60, -400, 0, 0, 0, 1, 1.05, 0.8).add(new THREE.BoxGeometry(8, 20, 5), S, x - 6.4, 13, -390).add(new THREE.BoxGeometry(8, 20, 5), S, x + 6.4, 13, -390);
+  // köy ve hurmalar
+  for (let i = 0; i < 13; i++) { const x = 262 + i * 17, h = 10 + (i * 7) % 9; m.add(new THREE.BoxGeometry(14, h, 7), LUK_FAC[i % 4], x, 4 + h / 2, -400).add(new THREE.BoxGeometry(2.4, 4, 0.4), DK, x - 2, 8, -396); if (i % 4 === 1) m.add(new THREE.SphereGeometry(5.6, 10, 6), 0xf0d8b0, x, 4 + h, -400); }
+  for (const x of [-470, -420, -372, -330, -290, -150, 250, 300, 348, 402, 455, 505]) { m.add(new THREE.CylinderGeometry(0.8, 1.3, 20, 5), 0x7a5238, x, 15, -386); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283; m.add(new THREE.BoxGeometry(11, 1, 2.6), 0x4a8a4a, x + Math.cos(a) * 4.6, 24.6, -386 + Math.sin(a) * 4.6, 0, -a, -0.4); } }
+  add(m.build(), mP, 0, 0, 0); yield;
+  // balonlar
+  const b = new Kit(); yield;
+  for (const [x, y, r, c1, c2] of [[-330, 168, 17, 0xe0442a, 0xf6d04a], [-120, 206, 13, 0x2a7ac0, 0xf6f0e0], [150, 186, 19, 0xf29a2a, 0xb8324a], [286, 150, 12, 0x2a9a6a, 0xf6e07a], [420, 196, 15, 0x8a4ab0, 0xf2b0c0], [-480, 140, 11, 0xf2c030, 0x2a7ac0]]) {
+    b.add(new THREE.SphereGeometry(r, 12, 9), (f) => ((f % 24) >> 1) % 4 < 2 ? c1 : c2, x, y, -455, 0, 0, 0, 1, 1.1, 1).add(new THREE.CylinderGeometry(r * 0.62, r * 0.2, r * 0.7, 10), c1, x, y - r * 1.15, -455).add(new THREE.BoxGeometry(r * 0.36, r * 0.3, r * 0.36), 0x6a4430, x, y - r * 1.75, -455); yield;
+  }
+  add(b.build(), mP, 0, 0, 0); yield;
+  const glowTex = glow(); yield;
+  farLights(40, -300, 480, 8, 30, -390, glowTex); yield;
+  farShipsBuild(mP); yield;
+}
+
 // Osaka Körfezi: altın akşamüstü. Ortada sık gökdelenler (en uzunu ince, kademeli), solda tepede beyaz duvarlı, yeşil çatılı Osaka Kalesi,
 // sağda kafes gövdeli eski gözetleme kulesi, kıyıda dev dönme dolap ve liman vinçleri; bol pencere ışığı
 const OS_FAC = [0x9a8e88, 0xb8aca0, 0x8a96a8, 0xd2c8bc, 0x7a8294, 0xe0d4c4], OS_ROOF = [0x5a5a62];
@@ -1505,6 +1541,12 @@ const CITY_PAL = {
     hillFar: 0x6a8a76, hillNear: 0x4f7a48, city: 0x8a8278, cityFar: 0xa8a49a, bridge: 0xe0452a, tower: 0x8a3a2a,
     cloud: 0xffffff, cloud2: 0xf4e8ee, hemiSky: 0xf2f6ff, hemiGround: 0x3f7a6a, sunLight: 0xfff0e2,
   },
+  luksor: { // Nil'de gün doğumu: mavi-eflatun gök, pembe-turuncu ufuk, gül rengi yamaçlar, duru yeşil-mavi ırmak
+    skyTop: 0x5a86c8, skyMid: 0xb8b4d8, skyLow: 0xf8c8b4, horizon: 0xffd0a0, fog: 0xf2d2bc, sun: 0xfff0d0,
+    seaDeep: 0x1a5a78, seaShallow: 0x3aa09a, seaSky: 0xf0d8d0, seaFar: 0xc0a8a4,
+    hillFar: 0xd8a090, hillNear: 0xc88a68, city: 0xd0a070, cityFar: 0xf0d0a0, bridge: 0xb8845a, tower: 0xe8bc88,
+    cloud: 0xfff0ea, cloud2: 0xf8d0c0, hemiSky: 0xfaf0f4, hemiGround: 0x9a745a, sunLight: 0xffe4c4,
+  },
   kahire: { // Nil üstünde geç ikindi: bal rengi gök, şeftali ufuk, yeşil-mavi ırmak, altın kum
     skyTop: 0x4a7ab8, skyMid: 0xd0b89a, skyLow: 0xf8cf88, horizon: 0xffc068, fog: 0xf0cf98, sun: 0xffe6a8,
     seaDeep: 0x15596a, seaShallow: 0x3a9a88, seaSky: 0xecd8b0, seaFar: 0xc0ac84,
@@ -1566,7 +1608,7 @@ const CITY_PAL = {
     cloud: 0xffffff, cloud2: 0xe8f0f6, hemiSky: 0xeef6ff, hemiGround: 0x3f8a80, sunLight: 0xfff2d8,
   },
 };
-const FAR = { kahire: buildKahire, iskenderiye: buildIskenderiye, cinqueterre: buildCinqueterre, venedik: buildVenedik, napoli: buildNapoli, roma: buildRoma, istanbul: buildIstanbul, izmir: buildIzmir, antalya: buildAntalya, mugla: buildMugla, canakkale: buildCanakkale, trabzon: buildTrabzon, samsun: buildSamsun, rize: buildRize, mersin: buildMersin, tokyo: buildTokyo, kyoto: buildKyoto, osaka: buildOsaka, sapporo: buildSapporo };
+const FAR = { luksor: buildLuksor, kahire: buildKahire, iskenderiye: buildIskenderiye, cinqueterre: buildCinqueterre, venedik: buildVenedik, napoli: buildNapoli, roma: buildRoma, istanbul: buildIstanbul, izmir: buildIzmir, antalya: buildAntalya, mugla: buildMugla, canakkale: buildCanakkale, trabzon: buildTrabzon, samsun: buildSamsun, rize: buildRize, mersin: buildMersin, tokyo: buildTokyo, kyoto: buildKyoto, osaka: buildOsaka, sapporo: buildSapporo };
 let farCity = null;
 // lazy: ufuk silüeti adım adım kurulur (dönen işi main.js kuyruğa koyar), bitene dek gizli; araya başka şehir girerse yarım iş bırakılır.
 // Haritada şehre dokununca tek seferde kurmak telefonda yarım saniyeyi geçiyor, müzik kesiliyordu.

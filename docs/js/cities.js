@@ -151,6 +151,13 @@ export const CITIES = [
       ['Giza', 5100, "Giza'ya", 270], ['Maadi', 6000, "Maadi'ye", 240], ['Tura', 7000, "Tura'ya", 260],
       ['Helwan', 8300, "Helwan'a", 350], ['Memfis', 9700, "Memfis'e", 440], ['Dahşur', 12000, "Dahşur'a", 620], ['Fayyum', 18500, "Fayyum'a", 3050]],
   },
+  {
+    id: 'luksor', country: 'eg', name: 'Luksor', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.9, 0, 0.4, 0], opened: 'Tebrikler! Luksor açıldı!', routeKey: 'simit-martisi-route-luksor', bait: 'simit', eg: ['saz', 'terazi'], end: "Luksor'da Nil'i baştan sona uçtun!", after: "Kahire'yi bitirince açılır",
+    zones: [{ kind: 'karnak', m: 1000, len: 1500 }, { kind: 'vadi', m: 3300, len: 1600 }], // Karnak salonu ve Krallar Vadisi
+    stops: [['Dendera', 0, "Dendera'ya", 0], ['Kena', 550, "Kena'ya", 110], ['Karnak', 2700, "Karnak'a", 200], ['Luksor', 3150, "Luksor'a", 160],
+      ['Gurna', 5100, "Gurna'ya", 270], ['Armant', 6000, "Armant'a", 240], ['Tod', 7000, "Tod'a", 260],
+      ['Esna', 8300, "Esna'ya", 350], ['El Kab', 9700, "El Kab'a", 440], ['Edfu', 12000, "Edfu'ya", 620], ['Silsila', 18600, "Silsila'ya", 3100]],
+  },
 ];
 export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];
 // Japonya iskelelerinin Japonca adı: tabelada büyük yazılır, altında Latin harfli adı (9 Aralık, Arda: Japonya'da olduğumuz belli olsun)
