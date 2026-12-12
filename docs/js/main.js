@@ -289,6 +289,7 @@ function planTurns(limit) {
     let z0 = turnZ - (ess ? rand(14, 22) : last ? rand(...TURN_GAP) : rand(150, 190));
     const len = rand(...TURN_LEN), ang = rand(...TURN_ANG);
     for (let k = 0; k < 3; k++) {
+      if (city.fener && z0 - len < -1190 && z0 > -1850) z0 = -1850; // ilk fenerin yeri (600-925 m) virajsız: viraj araya girince fener 5 km'ye kalıyordu
       for (const u of zones) if (z0 - len < u.z0 + ZONE_LEAD && z0 > u.z1 - ZONE_LEAD) z0 = u.z1 - ZONE_LEAD; // uzun yolculuğun içi ve önündeki dolgu virajsız
       for (const s of STOPS) { const sz = -2 * s.m; if (s.m && z0 + PIER_HALF + 20 > sz && z0 - len - PIER_HALF - 150 < sz) z0 = sz - PIER_HALF - 25; } // virajı iskelenin ötesine at: iskele önündeki 130 m düz dolgu da virajsız (dolgu virajı görmez, üretim geri sarıp vapuru dolgunun yelkenlisine basıyordu)
     }
