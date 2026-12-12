@@ -2429,6 +2429,15 @@ export const COSTUMES = [
   { id: 'snorkel', name: 'Dalgıç maskesi', slot: 'eyes', price: 1180 },
   { id: 'medal', name: 'Altın madalya', slot: 'neck', price: 1995 },
   { id: 'cini', name: 'Çini martı', slot: 'body', price: 3270 },
+  // ülke kostümleri: Japonya, İtalya, Mısır, Brezilya
+  { id: 'samuray', name: 'Samuray miğferi', slot: 'head', price: 3290 },
+  { id: 'can', name: 'Şans kedisi çanı', slot: 'neck', price: 1540 },
+  { id: 'gondol', name: 'Gondolcu şapkası', slot: 'head', price: 1725 },
+  { id: 'maske', name: 'Venedik maskesi', slot: 'eyes', price: 2085 },
+  { id: 'firavun', name: 'Firavun başlığı', slot: 'head', price: 3990 },
+  { id: 'yaka', name: 'Altın yaka', slot: 'neck', price: 1905 },
+  { id: 'tuytac', name: 'Karnaval tacı', slot: 'head', price: 3085 },
+  { id: 'cicekk', name: 'Çiçek kolye', slot: 'neck', price: 1265 },
   // Martı Yolu'ndan açılır (lv), satılmaz
   { id: 'fisher', name: 'Balıkçı şapkası', slot: 'head', price: 0, lv: 5 },
   { id: 'buoy', name: 'Can simidi', slot: 'neck', price: 0, lv: 15 },
@@ -2447,7 +2456,7 @@ function heartGeo(r) {
 // gözlük camının merkezi ve açısı: kafa yüzeyine teğet (normal yatayda −z'den 0.9 rad dışa), merkezden 0.36 uzakta
 const EYE_X = 0.27, EYE_Y = 0.31, EYE_Z = -0.93, EYE_RY = 0.9;
 // kostümler abartılı: martının kendi ölçüsüne göre büyütülür (dönme noktası yuvasına göre: şapka kafa tepesi, gözlük göz hizası...)
-const COS_GROW = { fes: 1.95, captain: 1.75, crown: 1.95, beanie: 1.45, tray: 1.45, chef: 1.65, tophat: 1.15, simitcrown: 1.4, glasses: 1.6, hearts: 1.8, bigglasses: 1.15, mustache: 1.85, pacifier: 1.35, scarf: 1.45, bowtie: 2.1, nazar: 1.8, fisher: 1.45, buoy: 1.25, pirate: 1.3, ari: 1.3, snorkel: 1.5, medal: 1.7,
+const COS_GROW = { samuray: 1.45, can: 1.6, gondol: 1.55, maske: 1.6, firavun: 1.4, yaka: 1.4, tuytac: 1.45, cicekk: 1.4, fes: 1.95, captain: 1.75, crown: 1.95, beanie: 1.45, tray: 1.45, chef: 1.65, tophat: 1.15, simitcrown: 1.4, glasses: 1.6, hearts: 1.8, bigglasses: 1.15, mustache: 1.85, pacifier: 1.35, scarf: 1.45, bowtie: 2.1, nazar: 1.8, fisher: 1.45, buoy: 1.25, pirate: 1.3, ari: 1.3, snorkel: 1.5, medal: 1.7,
   pink: 1.2, night: 1.2, golden: 1.2, sunset: 1.2, mint: 1.2, ice: 1.2, cini: 1.2 }; // tüy süsleri sırtın ortasından büyür
 const COS_PIVOT = { head: [0, 0.5, -0.72], eyes: [0, 0.3, -0.95], face: [0, 0.13, -1.05], neck: [0, -0.05, -0.6], body: [0, 0.25, 0.4] };
 function costumeGeo(id) {
@@ -2689,6 +2698,37 @@ function costumeGeo_(id) {
     k.add(new THREE.SphereGeometry(0.075, 14, 10), 0xf6f0e4, 0, 0.67, -0.8, 0, 0, 0, 1, 1, 0.4); // kurukafa
     for (const x of [-0.026, 0.026]) k.add(new THREE.SphereGeometry(0.016, 6, 4), 0x111111, x, 0.675, -0.832);
     for (const r of [-0.6, 0.6]) k.add(new THREE.BoxGeometry(0.22, 0.032, 0.02), 0xf6f0e4, 0, 0.6, -0.8, 0, 0, r);
+  } else if (id === 'samuray') { // samuray miğferi: lacivert kubbe, enseyi saran kırmızı bağcıklı plakalar, önde altın hilal
+    k.add(new THREE.SphereGeometry(0.31, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2), (f) => ((f < 28 ? f : (f - 28) >> 1) % 7 ? 0x24305a : 0xe8b838), 0, 0.4, -0.72, 0, 0, 0, 1, 0.95, 1.05).add(new THREE.SphereGeometry(0.05, 10, 8), 0xffc23a, 0, 0.71, -0.72);
+    for (let j = 0; j < 3; j++) k.add(new THREE.CylinderGeometry(0.33 + j * 0.06, 0.37 + j * 0.06, 0.09, 24, 1, true, -1.95, 3.9), j % 2 ? 0xc8262f : 0x24305a, 0, 0.4 - j * 0.085, -0.7).add(new THREE.TorusGeometry(0.37 + j * 0.06, 0.016, 5, 24, 3.9), 0xffc23a, 0, 0.356 - j * 0.085, -0.7, Math.PI / 2, 0, -0.38);
+    k.add(new THREE.BoxGeometry(0.4, 0.05, 0.14), 0x1b2444, 0, 0.42, -1.04, 0.2).add(new THREE.TorusGeometry(0.27, 0.035, 8, 26, Math.PI * 0.86), 0xffc23a, 0, 0.86, -1.04, 0, 0, Math.PI * 1.07).add(new THREE.CylinderGeometry(0.075, 0.075, 0.04, 20), 0xe5484d, 0, 0.59, -1.06, Math.PI / 2);
+  } else if (id === 'can') { // şans kedisi çanı: kırmızı tasma, önde kocaman altın çan
+    k.add(new THREE.TorusGeometry(0.31, 0.05, 10, 36), 0xd8352a, 0, 0.07, -0.5, 0, 0, 0, 1, 0.9, 1);
+    k.add(new THREE.SphereGeometry(0.135, 20, 14), 0xffc23a, 0, -0.27, -0.6).add(new THREE.TorusGeometry(0.137, 0.016, 6, 28), 0xe09a1a, 0, -0.27, -0.6, Math.PI / 2).add(new THREE.SphereGeometry(0.035, 10, 8), 0x3a2410, 0, -0.32, -0.715).add(new THREE.BoxGeometry(0.02, 0.09, 0.02), 0x3a2410, 0, -0.37, -0.69, 0.5).add(new THREE.TorusGeometry(0.04, 0.014, 6, 14), 0xe09a1a, 0, -0.12, -0.6);
+    for (const s of [-1, 1]) k.add(new THREE.SphereGeometry(0.06, 12, 8), 0xf6f0e4, s * 0.14, -0.13, -0.58, 0, 0, s * 0.5, 1.2, 0.7, 0.5);
+  } else if (id === 'gondol') { // gondolcu şapkası: düz hasır, kırmızı kurdele, arkadan sarkan uçları
+    k.add(new THREE.CylinderGeometry(0.48, 0.48, 0.035, 40), (f) => (f % 4 < 2 ? 0xf6e2a4 : 0xecd48c), 0, 0.5, -0.72).add(new THREE.TorusGeometry(0.48, 0.02, 6, 40), 0xd9b968, 0, 0.5, -0.72, Math.PI / 2);
+    k.add(new THREE.CylinderGeometry(0.28, 0.28, 0.2, 32), 0xf6e2a4, 0, 0.61, -0.72).add(new THREE.CylinderGeometry(0.286, 0.286, 0.09, 32), 0xd8352a, 0, 0.565, -0.72).add(new THREE.CylinderGeometry(0.275, 0.275, 0.012, 32), 0xecd48c, 0, 0.715, -0.72);
+    for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(0.09, 0.018, 0.46), 0xd8352a, s * 0.08, 0.5, -0.2, -0.22, s * 0.22, 0);
+  } else if (id === 'maske') { // Venedik maskesi: mor altın göz maskesi, yanlarda tüyler
+    for (const s of [-1, 1]) {
+      k.add(new THREE.SphereGeometry(0.15, 18, 12), 0x7a3ac0, s * EYE_X, EYE_Y, EYE_Z + 0.02, 0, -s * EYE_RY, 0, 1.05, 0.72, 0.28).add(new THREE.TorusGeometry(0.085, 0.018, 8, 24), 0xffc23a, s * (EYE_X + 0.02), EYE_Y, EYE_Z - 0.03, 0, -s * EYE_RY, 0, 1.15, 0.75, 1).add(new THREE.SphereGeometry(0.06, 12, 8), 0x14161c, s * (EYE_X + 0.018), EYE_Y, EYE_Z - 0.022, 0, -s * EYE_RY, 0, 1.2, 0.7, 0.3);
+      for (let i = 0; i < 3; i++) k.add(new THREE.ConeGeometry(0.055, 0.42 - i * 0.06, 8), [0xff5aa8, 0xffc23a, 0x2ac0b8][i], s * (0.4 + i * 0.05), 0.5 - i * 0.07, -0.74 + i * 0.05, 0.25, 0, -s * (0.35 + i * 0.4), 1, 1, 0.35);
+      k.add(new THREE.BoxGeometry(0.02, 0.03, 0.3), 0xffc23a, s * 0.335, 0.31, -0.74);
+    }
+    k.add(new THREE.BoxGeometry(0.2, 0.07, 0.04), 0x7a3ac0, 0, EYE_Y + 0.02, -1.02).add(new THREE.OctahedronGeometry(0.05), 0xff3a6a, 0, EYE_Y + 0.1, -1.03);
+  } else if (id === 'firavun') { // firavun başlığı: altın mavi çizgili örtü, omuza inen iki kanat, alında kobra
+    const C2 = [0xffc23a, 0x2a5cc8], st = (f) => C2[(f < 30 ? 0 : 1 + Math.floor((f - 30) / 60)) % 2], sb = (f) => { const i = f >> 1; return C2[(i < 16 ? i : i < 18 ? 0 : i - 18) % 8 % 2]; }; k.add(new THREE.SphereGeometry(0.34, 30, 14, 0, Math.PI * 2, 0, Math.PI * 0.52), st, 0, 0.32, -0.68, 0, 0, 0, 1.04, 1, 1).add(new THREE.TorusGeometry(0.32, 0.035, 8, 30, Math.PI), 0xffd868, 0, 0.42, -0.73, -Math.PI / 2 + 0.1, 0, 0);
+    for (const s of [-1, 1]) k.add(new THREE.BoxGeometry(0.17, 0.56, 0.1, 1, 8, 1), sb, s * 0.38, 0.1, -0.6, 0.05, 0, s * 0.16).add(new THREE.BoxGeometry(0.18, 0.05, 0.11), 0xffd868, s * 0.425, -0.18, -0.585, 0.05, 0, s * 0.16);
+    k.add(new THREE.CapsuleGeometry(0.1, 0.36, 6, 12), 0xffc23a, 0, 0.1, -0.3, 0.5).add(new THREE.CapsuleGeometry(0.028, 0.18, 6, 10), 0xffc23a, 0, 0.56, -1.07, 0.15).add(new THREE.SphereGeometry(0.06, 12, 8), 0xffc23a, 0, 0.68, -1.08, 0, 0, 0, 1.2, 1, 0.6).add(new THREE.SphereGeometry(0.024, 8, 6), 0xe5484d, 0, 0.69, -1.12);
+  } else if (id === 'yaka') { // altın yaka: boynu saran altın, turkuaz ve kırmızı boncuk halkaları
+    [[0.3, 0.032, 0xffc23a], [0.355, 0.03, 0x1fb0a8], [0.41, 0.03, 0xffc23a], [0.465, 0.03, 0xd8352a]].forEach(([R, q, c], i) => k.add(new THREE.TorusGeometry(R, q, 8, 40), c, 0, 0.05 - i * 0.012, -0.56 + i * 0.05, 0, 0, 0, 1, 0.9, 1)); for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2; k.add(new THREE.SphereGeometry(0.034, 8, 6), i % 2 ? 0xffd868 : 0x2a5cc8, Math.cos(a) * 0.52, 0.01 + Math.sin(a) * 0.47, -0.37); }
+  } else if (id === 'tuytac') { // karnaval tacı: altın bant, önde taş, arkadan yelpaze gibi açılan renkli tüyler
+    k.add(new THREE.TorusGeometry(0.29, 0.045, 10, 36), 0xffc23a, 0, 0.44, -0.72, Math.PI / 2 - 0.12).add(new THREE.OctahedronGeometry(0.075), 0x18c8c0, 0, 0.52, -1.02, 0, 0, 0, 1, 1.4, 0.6);
+    for (let i = 0; i < 9; i++) { const a = (i - 4) * 0.3, L = 0.78 - Math.abs(i - 4) * 0.05, c = [0xf0409a, 0xffc928, 0x18b8b0, 0xff7a28, 0x8a3ac8][(i + 1) % 5]; k.add(new THREE.SphereGeometry(0.085, 10, 8), c, Math.sin(a) * L * 0.62, 0.48 + Math.cos(a) * L * 0.62, -0.64, 0.12, 0, -a, 1, L * 5.6, 0.45).add(new THREE.SphereGeometry(0.05, 8, 6), i % 2 ? 0xffc928 : 0x2a5cd0, Math.sin(a) * L * 1.06, 0.48 + Math.cos(a) * L * 1.06, -0.67, 0, 0, 0, 1, 1, 0.5); }
+    for (let i = 0; i < 7; i++) { const a = (i - 3) * 0.42; k.add(new THREE.SphereGeometry(0.035, 8, 6), i % 2 ? 0xff5a8a : 0xffffff, Math.sin(a) * 0.3, 0.46, -0.72 - Math.cos(a) * 0.3); }
+  } else if (id === 'cicekk') { // çiçek kolye: boynu saran on üç çiçek
+    k.add(new THREE.TorusGeometry(0.34, 0.04, 8, 36), 0x3fae4a, 0, 0.05, -0.5, 0, 0, 0, 1, 0.92, 1); for (let i = 0; i < 13; i++) { const a = (i / 13) * Math.PI * 2 + Math.PI / 2, x = Math.cos(a) * 0.35, y = 0.05 + Math.sin(a) * 0.33, c = [0xff5aa8, 0xffc928, 0xffffff, 0xff7a3a][i % 4]; for (let j = 0; j < 5; j++) k.add(new THREE.SphereGeometry(0.046, 8, 6), c, x + Math.cos(j * 1.257) * 0.058, y + Math.sin(j * 1.257) * 0.058, -0.555, 0, 0, 0, 1, 1, 0.6); k.add(new THREE.SphereGeometry(0.034, 8, 6), c === 0xffc928 ? 0xd8582a : 0xffc928, x, y, -0.585); }
   } else if (id === 'scarf') {
     const ring = new THREE.TorusGeometry(0.3, 0.075, 10, 32);
     k.add(ring, (f) => (f % 8 < 4 ? 0xd23a33 : 0xf6f0e4), 0, 0.07, -0.5, 0, 0, 0, 1, 0.9, 1);
@@ -2709,6 +2749,14 @@ export function dressGull(gull) {
   return out;
 }
 export const COSTUME_SVG = {
+  samuray: '<svg viewBox="0 0 48 48"><path d="M6 36q2-8 6-10h24q4 2 6 10z" fill="#c8262f"/><path d="M11 28a13 13 0 0 1 26 0z" fill="#24305a"/><path d="M9 28h30v4H9z" fill="#1b2444"/><path d="M12 4q0 15 12 15T36 4q-3 10-12 10T12 4z" fill="#ffc23a"/><circle cx="24" cy="22" r="3.4" fill="#e5484d"/></svg>',
+  can: '<svg viewBox="0 0 48 48"><path d="M6 8q18 14 36 0" fill="none" stroke="#d8352a" stroke-width="6"/><circle cx="24" cy="29" r="13" fill="#ffc23a"/><path d="M11 27h26" stroke="#e09a1a" stroke-width="3"/><circle cx="24" cy="33" r="3" fill="#3a2410"/><path d="M24 34v8" stroke="#3a2410" stroke-width="2.4"/></svg>',
+  gondol: '<svg viewBox="0 0 48 48"><ellipse cx="24" cy="31" rx="21" ry="6.5" fill="#ecd48c"/><path d="M13 30V17q11-4 22 0v13q-11 4-22 0z" fill="#f6e2a4"/><path d="M13 30v-7q11 4 22 0v7q-11 4-22 0z" fill="#d8352a"/><path d="M33 30l9 12-6-1-2 4-5-13z" fill="#d8352a"/></svg>',
+  maske: '<svg viewBox="0 0 48 48"><path d="M6 20L2 5l9 9zM42 20l4-15-9 9z" fill="#ff5aa8"/><path d="M9 18l1-14 6 12zM39 18L38 4l-6 12z" fill="#2ac0b8"/><path d="M4 22q10-7 20-1 10-6 20 1 0 14-12 13-5 0-8-6-3 6-8 6Q4 36 4 22z" fill="#7a3ac0" stroke="#ffc23a" stroke-width="2"/><ellipse cx="14" cy="26" rx="5" ry="3.4" fill="#14161c"/><ellipse cx="34" cy="26" rx="5" ry="3.4" fill="#14161c"/></svg>',
+  firavun: '<svg viewBox="0 0 48 48"><path d="M24 6q13 0 14 14l5 22H32l-2-17H18l-2 17H5l5-22Q11 6 24 6z" fill="#ffc23a"/><path d="M9 26l-1 5h9l.6-5zM39 26l1 5h-9l-.6-5zM7 35l-1 5h10l.6-5zM41 35l1 5H32l-.6-5zM13 13q11-5 22 0l2 5q-13-5-26 0z" fill="#2a5cc8"/><path d="M24 4v9" stroke="#e09a1a" stroke-width="3.4" stroke-linecap="round"/><circle cx="24" cy="5" r="2" fill="#e5484d"/></svg>',
+  yaka: '<svg viewBox="0 0 48 48"><path d="M5 10q19 44 38 0" fill="none" stroke="#d8352a" stroke-width="7"/><path d="M10 9q14 33 28 0" fill="none" stroke="#ffc23a" stroke-width="5"/><path d="M14 8q10 24 20 0" fill="none" stroke="#1fb0a8" stroke-width="5"/><g fill="#ffd868"><circle cx="8" cy="20" r="2.4"/><circle cx="14" cy="30" r="2.4"/><circle cx="24" cy="35" r="2.4"/><circle cx="34" cy="30" r="2.4"/><circle cx="40" cy="20" r="2.4"/></g></svg>',
+  tuytac: '<svg viewBox="0 0 48 48"><path d="M24 34Q18 14 24 3q6 11 0 31z" fill="#ff7a28"/><path d="M22 34Q8 20 10 7q10 8 12 27zM26 34Q40 20 38 7 28 15 26 34z" fill="#f0409a"/><path d="M20 35Q4 30 2 17q13 3 18 18zM28 35q16-5 18-18-13 3-18 18z" fill="#18b8b0"/><path d="M10 34q14 7 28 0v7q-14 6-28 0z" fill="#ffc23a"/><path d="M24 33l4 5-4 5-4-5z" fill="#2a5cd0"/></svg>',
+  cicekk: '<svg viewBox="0 0 48 48"><path d="M7 9q17 46 34 0" fill="none" stroke="#3fae4a" stroke-width="4"/><g fill="#ff5aa8"><circle cx="8" cy="14" r="5.4"/><circle cx="24" cy="35" r="5.8"/><circle cx="40" cy="14" r="5.4"/></g><g fill="#ffc928"><circle cx="13" cy="26" r="5.4"/><circle cx="35" cy="26" r="5.4"/></g><g fill="#fff"><circle cx="8" cy="14" r="2"/><circle cx="24" cy="35" r="2.2"/><circle cx="40" cy="14" r="2"/><circle cx="13" cy="26" r="2"/><circle cx="35" cy="26" r="2"/></g></svg>',
   ari: '<svg viewBox="0 0 48 48"><path d="M5 27h38" stroke="#e6dcbc" stroke-width="4" stroke-linecap="round"/><path d="M15 26q0-12 9-12t9 12z" fill="#f7f1de"/><rect x="15" y="22" width="18" height="4" fill="#c9a64a"/><path d="M8 29v12M13 29v13M18 29v13M23 29v13M28 29v13M33 29v13M38 29v12" stroke="#3a3f36" stroke-width="1.6"/><ellipse cx="24" cy="10" rx="5" ry="3.6" fill="#ffc21e"/><path d="M22 7v6M26 7v6" stroke="#15151a" stroke-width="1.6"/><ellipse cx="21" cy="5.5" rx="2.6" ry="1.6" fill="#e9f6ff"/><ellipse cx="27" cy="5.5" rx="2.6" ry="1.6" fill="#e9f6ff"/></svg>',
   snorkel: '<svg viewBox="0 0 48 48"><path d="M3 24h42" stroke="#15151a" stroke-width="3"/><rect x="5" y="17" width="17" height="14" rx="4" fill="#ffc21e"/><rect x="26" y="17" width="17" height="14" rx="4" fill="#ffc21e"/><rect x="8" y="20" width="11" height="8" rx="2.5" fill="#9fe3ff"/><rect x="29" y="20" width="11" height="8" rx="2.5" fill="#9fe3ff"/><path d="M10 22h4M31 22h4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><path d="M44 30V7" stroke="#ffc21e" stroke-width="4" stroke-linecap="round"/><rect x="41.5" y="3" width="5" height="4" rx="1" fill="#ff6a2a"/></svg>',
   medal: '<svg viewBox="0 0 48 48"><path d="M12 3l9 20h6l9-20h-7l-5 11-5-11z" fill="#d8352a"/><path d="M15.5 3l7 17M32.5 3l-7 17" stroke="#fff" stroke-width="2"/><circle cx="24" cy="32" r="12" fill="#ffc23a"/><circle cx="24" cy="32" r="9.5" fill="none" stroke="#e09a1a" stroke-width="2"/><path d="M24 25.5l2 4.4 4.7.5-3.5 3.2 1 4.7-4.2-2.4-4.2 2.4 1-4.7-3.5-3.2 4.7-.5z" fill="#fff1b0"/></svg>',

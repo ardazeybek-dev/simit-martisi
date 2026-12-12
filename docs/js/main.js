@@ -232,7 +232,8 @@ const dayLeft = id => Math.max(0, DAY_RUNS - dayRun(id).runs);
 const PERKS = { crown: 'Altın simit %20 daha sık çıkar', simitcrown: 'Simit kapma alanı %6 daha geniş', tophat: 'Güçlendirmeler +%8 süre', nazar: 'Kalkan daha sık çıkar', scarf: 'Karda %30 yavaş üşür', golden: 'Yakaladığın simitler cüzdana +%12', kurye: 'Görev ödülleri +%10', taksi: 'Kıl payı puanı x2',
   fes: 'Simit puanı +%4', beanie: 'Karda %15 yavaş üşür', chef: 'Çay molası +%12 süre', captain: 'Mıknatıs +%12 süre', tray: 'Görev ödülleri +%12', glasses: 'Kalkan +%10 süre', hearts: 'Kombo süresi +%8', bigglasses: 'Kıl payı alanı %15 daha geniş', mustache: 'Kıl payı puanı +%20', pacifier: 'Dirilince kalkan +%20 süre', bowtie: 'Yunus bonusu +%40', pink: 'Simit puanı +%5', night: 'Yağmurda rüzgâr %15 az iter', mint: 'Baca dumanı öksürtmez', sunset: 'Mesafeden cüzdana +%10', ice: 'Karda %50 yavaş üşür', durum: 'Açlık %18 yavaş bastırır',
   fisher: 'Balık yakalama şansı +%25', buoy: 'Açlık %20 yavaş bastırır', pirate: 'Altın simitler %33 daha değerli',
-  ari: 'Mıknatıs daha sık çıkar', snorkel: 'Dirilmek yarı balık ister', medal: 'Rekorda cüzdan bonusu +%25', cini: '2x Puan +%12 süre' };
+  ari: 'Mıknatıs daha sık çıkar', snorkel: 'Dirilmek yarı balık ister', medal: 'Rekorda cüzdan bonusu +%25', cini: '2x Puan +%12 süre',
+  samuray: 'Simit kapma alanı %5 daha geniş', can: 'Altın simit %10 daha sık çıkar', gondol: 'Yağmurda rüzgâr %10 az iter', maske: 'Dirilince kalkan +%15 süre', firavun: 'Mesafeden cüzdana +%8', yaka: 'Rekorda cüzdan bonusu +%15', tuytac: 'Kombo süresi +%6', cicekk: 'Açlık %12 yavaş bastırır' };
 // aynı şeyi iyileştiren parçalar (açlık, üşüme, görev ödülü) toplanmaz: giyililerin en güçlüsü işler
 // kostüm setleri: üç parçası birlikte giyilince set bonusu işler (perk yoksa simit puanı +%10; aynı işi yapan parça bonusuyla toplanmaz, set geçer). Her sette bir şapka var: aynı anda tek set tamamlanır
 const SETS = [
@@ -247,6 +248,10 @@ const SETS = [
   { name: 'Sevgili seti', ids: ['simitcrown', 'hearts', 'pink'], k: 'love', perk: 'Kombo süresi +%15' },
   { name: 'Korsan seti', ids: ['pirate', 'bigglasses', 'night'], k: 'pirate', perk: 'Altın simit %20 daha sık çıkar' },
   { name: 'Balıkçı seti', ids: ['fisher', 'scarf', 'sunset'], k: 'fisher', perk: 'Balık yakalama şansı +%40' },
+  { name: 'Japonya seti', ids: ['samuray', 'can', 'pink'], k: 'jp', perk: 'Altın simit %20 daha sık çıkar' },
+  { name: 'İtalya seti', ids: ['gondol', 'maske', 'mustache'], k: 'it', perk: 'Simit kapma alanı %10 daha geniş' },
+  { name: 'Mısır seti', ids: ['firavun', 'yaka', 'sunset'], k: 'eg', perk: 'Mesafeden cüzdana +%20' },
+  { name: 'Brezilya seti', ids: ['tuytac', 'cicekk', 'mint'], k: 'br', perk: 'Kombo süresi +%15' },
 ];
 const SET_PERK = 'Simit puanı +%10';
 const setOf = ids => SETS.find(st => st.ids.every(id => ids.includes(id)));
@@ -256,7 +261,7 @@ const setIs = k => SETS.find(st => st.k === k).ids.every(perk);
 const misK = () => (setIs('tray') ? 1.2 : perk('tray') ? 1.12 : perk('kurye') ? 1.1 : 1); // görev ödülü çarpanı
 const fishK = () => (setIs('fisher') ? 1.4 : perk('fisher') ? 1.25 : 1);
 const perk = id => { try { return look.on.includes(id); } catch (e) { return false; } };
-const comboT0 = () => COMBO_T * (setIs('love') ? 1.15 : perk('hearts') ? 1.08 : 1); // Kalpli gözlük: kombo süresi +%8
+const comboT0 = () => COMBO_T * (setIs('love') || setIs('br') ? 1.15 : perk('hearts') ? 1.08 : perk('tuytac') ? 1.06 : 1); // Kalpli gözlük: kombo süresi +%8
 const PW_PERK = { magnet: 'captain', tea: 'chef', shield: 'glasses', double: 'cini' }; // bu kostümler o gücü +%12 uzatır (Güneş gözlüğü kalkanı +%10) // açılışta look henüz yoksa (dünya üretimi) özellik yok
 // mod boyları: Tombul martı iri ve hantal, Hıçkıran martı hıçkırınca bir an şişer
 const gullBase = () => (ruleOn('chubby') ? 1.2 : 0.95);
@@ -265,7 +270,7 @@ function gullSize(puff = 0) {
   gull.scale.setScalar(gullBase() * (1 + puff * 0.18));
   const fat = ruleOn('chubby'); // tombul: kanatlar aynı, gövde (ve üstündeki kostümler) şişko
   if (fat !== gull.userData.fat) { gull.userData.fat = fat; for (const m of [gull.userData.body, ...Object.values(outfit)]) m.scale.set(fat ? 1.45 : 1, fat ? 1.35 : 1, fat ? 1.15 : 1); }
-  catchK = (ruleOn('chubby') ? 1.35 : ruleOn('giant') ? 1.3 : 1) * (perk('simitcrown') ? 1.06 : 1); nearK = perk('bigglasses') ? 1.15 : 1; obsK = HIT.obs + (ruleOn('chubby') ? 0.25 : 0);
+  catchK = (ruleOn('chubby') ? 1.35 : ruleOn('giant') ? 1.3 : 1) * (setIs('it') ? 1.1 : perk('simitcrown') ? 1.06 : perk('samuray') ? 1.05 : 1); nearK = perk('bigglasses') ? 1.15 : 1; obsK = HIT.obs + (ruleOn('chubby') ? 0.25 : 0);
 }
 
 // ---------------- virajlar ----------------
@@ -383,7 +388,7 @@ const wakeMat = new THREE.MeshBasicMaterial({
 const WAKE = new THREE.PlaneGeometry(6.5, 26);
 
 // altın simit nadir: rastgele altın çıkan her yer bu oranla çarpılır (iskele kapısı ve şelale tepesi her zaman altın)
-const GOLD_RATE = 0.35, goldRoll = p => Math.random() < p * GOLD_RATE * (ruleOn('gold') ? 2 : 1) * (perk('crown') || setIs('pirate') ? 1.2 : 1); // Altın taç: +%20
+const GOLD_RATE = 0.35, goldRoll = p => Math.random() < p * GOLD_RATE * (ruleOn('gold') ? 2 : 1) * (perk('crown') || setIs('pirate') || setIs('jp') ? 1.2 : perk('can') ? 1.1 : 1); // Altın taç: +%20
 let genLog = null; // deneme: __game.genLog(true) → üretilen simit/rakip konumları
 function addSimit(x, y, z, gold, piece = false) {
   if (genLog) genLog.push(`s${x.toFixed(2)},${z.toFixed(1)}${gold ? 'g' : ''}`);
@@ -5630,7 +5635,7 @@ function showOver() {
   checkMissions(); for (const m of missions) m.v = misProgress(m); // menüye dönünce uçuş sayaçları sıfırlanır: panel bu uçuşun ilerlemesini buradan dolar
   store.set(KEY_MIS, missions); bank();
   // rekor bonusu: rekor kıran, bu uçuşta cüzdana kazandığı kadar bir daha alır (yeniden doğuşla ikinci rekorda yalnız yeni kısmı)
-  const recNew = isBest ? Math.max(0, banked - recBase) : 0, recGain = Math.round(recNew * (perk('medal') ? 1.25 : 1)); // Altın madalya: +%25
+  const recNew = isBest ? Math.max(0, banked - recBase) : 0, recGain = Math.round(recNew * (perk('medal') ? 1.25 : perk('yaka') ? 1.15 : 1)); // Altın madalya: +%25
   if (recGain) { recBase += recNew; recPaid += recGain; wallet += recGain; store.set(KEY_WALLET, wallet); }
   { const xp = Math.max(0, runXp() - xpGot), f0 = rank.xp / xpNeed(rank.lv); xpGot += xp; renderXp(xp, f0, addXp(xp)); }
   { // sıradaki kostüm: en ucuz alınmamış parçaya ne kadar kaldı
@@ -5879,7 +5884,7 @@ function saveName(inp = $('nameInput'), err = $('nameErr')) {
 
 // ---------------- cüzdan ve kostümler ----------------
 function bank() {
-  const units = carry0 + (simitCount + goldCount * (perk('pirate') ? 4 : 3)) * (perk('golden') ? 1.12 : 1) + dist / WALLET_M * WALLET_RATE * (perk('sunset') ? 1.1 : 1); // Gün batımı: mesafeden +%10 // Altın martı: +%12; mesafe de kazandırır
+  const units = carry0 + (simitCount + goldCount * (perk('pirate') ? 4 : 3)) * (perk('golden') ? 1.12 : 1) + dist / WALLET_M * WALLET_RATE * (setIs('eg') ? 1.2 : perk('sunset') ? 1.1 : perk('firavun') ? 1.08 : 1); // Gün batımı: mesafeden +%10 // Altın martı: +%12; mesafe de kazandırır
   const earned = Math.floor(units / WALLET_RATE), gain = earned - banked;
   if (gain > 0) { banked = earned; wallet += gain; store.set(KEY_WALLET, wallet); }
   store.set(KEY_CARRY, Math.round((units - earned * WALLET_RATE) * 100) / 100); // artan kısım sonraki uçuşa
@@ -6810,7 +6815,7 @@ function revive() {
   }
   tx = gull.position.x; vx = 0; windW0 = 0; crashT = 0; vy = 0; splashed = false; hitStop = 0; timeScale = 1; trauma = 0;
   combo = 0; comboT = 0;
-  pw.shield = dur('shield') * (perk('pacifier') ? 1.2 : 1); invuln = 0.35; // kalkan bir sonraki gerçek çarpmada kırılır
+  pw.shield = dur('shield') * (perk('pacifier') ? 1.2 : perk('maske') ? 1.15 : 1); invuln = 0.35; // kalkan bir sonraki gerçek çarpmada kırılır
   for (const o of obstacles) if (Math.abs(o.z - gull.position.z) < o.hd + 6) o.ghost = true; // çarptığı engelin içinden çıkarken kalkan harcanmasın
   for (const r of rivals) if (Math.abs(r.mesh.position.z - gull.position.z) < 6) { r.hit = true; r.spin = r.mesh.position.x > gull.position.x ? 1 : -1; } // yanındaki rakip savrulup gider
   for (const k of kites) if (Math.abs(k.z - gull.position.z) < 6) k.ghost = true;
@@ -7627,7 +7632,7 @@ function frame() {
     let W;
     if (salonIn) { W = windW0; tx = clamp(tx, inLo - W, inHi - W); padV = clamp(tx, -EDGE, EDGE); }
     else {
-      W = state === 'play' ? imbatW + fallsW + egW + wind * (MOBILE ? 0.16 : 0.32) * (perk('night') ? 0.85 : 1) : 0;
+      W = state === 'play' ? imbatW + fallsW + egW + wind * (MOBILE ? 0.16 : 0.32) * (perk('night') ? 0.85 : perk('gondol') ? 0.9 : 1) : 0;
       if (state === 'play') { const keep = Math.sign(W) === Math.sign(windW0) ? (Math.abs(W) < Math.abs(windW0) ? windW0 - W : 0) : windW0; if (keep) { tx = clamp(tx + keep, -txl, txl); padV = clamp(tx, -EDGE, EDGE); } }
       windW0 = W;
     }
@@ -8175,7 +8180,7 @@ function judgeTurn(u) {
 function hungerTick(dt) {
   if (weather === 'snow' || tutorialPending) { if (shownFull >= 0) { show('hungry', false); shownFull = -1; } return; }
   const was = full;
-  if (dist >= 50) full = Math.max(0, full - dt / (city.hunger || 8) * (setIs('chef') ? 0.7 : perk('buoy') ? 0.8 : perk('durum') ? 0.82 : 1)); // Can simidi %20, Dürüm martı %18 yavaş acıkır (en güçlüsü işler)
+  if (dist >= 50) full = Math.max(0, full - dt / (city.hunger || 8) * (setIs('chef') ? 0.7 : perk('buoy') ? 0.8 : perk('durum') ? 0.82 : perk('cicekk') ? 0.88 : 1)); // Can simidi %20, Dürüm martı %18 yavaş acıkır (en güçlüsü işler)
   if (was >= 0.25 && full < 0.25) { sfx.shiver(); vibrate(20); } // titreme başladı: 2 sn sonra düşer
   starve = full < 0.25; // son çeyrek (8 sn'lik barda son 2 sn): martı titrer, başı düşer
   if (full <= 0) { crash('açlıktan'); if (state === 'play') full = 0.35; } // açlıktan düşer (kalkan yutarsa biraz doyar)
