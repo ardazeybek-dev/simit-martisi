@@ -244,6 +244,13 @@ export const CITIES = [
       ['Antibes', 5100, "Antibes'e", 270], ['Cannes', 6000, "Cannes'a", 240], ['Saint-Raphaël', 7000, "Saint-Raphaël'e", 260],
       ['Saint-Tropez', 8300, "Saint-Tropez'ye", 350], ['Toulon', 9700, "Toulon'a", 440], ['Cassis', 12000, "Cassis'ye", 620], ['Marsilya', 19800, "Marsilya'ya", 3300]],
   },
+  {
+    id: 'londra', country: 'gb', name: 'Londra', mult: 1.8, hard: 5.4, hunger: 3.6, rivK: 0.4, wx: [1, 1.4, 1.2, 0], opened: 'Tebrikler! Londra açıldı!', routeKey: 'simit-martisi-route-londra', bait: 'simit', eg: ['acilir', 'fincan'], end: "Londra'yı baştan sona uçtun!", after: "Nice'i bitirince açılır",
+    zones: [{ kind: 'satranc', m: 1000, len: 1500 }, { kind: 'metro', m: 3300, len: 1600 }], // satranç bahçesi ve metro
+    stops: [['Greenwich', 0, "Greenwich'e", 0], ['Canary Wharf', 550, "Canary Wharf'a", 110], ['Tower Bridge', 2700, "Tower Bridge'e", 200], ['Southwark', 3150, "Southwark'a", 160],
+      ['Westminster', 5100, "Westminster'a", 270], ['Vauxhall', 6000, "Vauxhall'a", 240], ['Chelsea', 7000, "Chelsea'ye", 260],
+      ['Battersea', 8300, "Battersea'ye", 350], ['Putney', 9700, "Putney'e", 440], ['Richmond', 12000, "Richmond'a", 620], ['Windsor', 19900, "Windsor'a", 3300]],
+  },
 ];
 export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];
 // Japonya iskelelerinin Japonca adı: tabelada büyük yazılır, altında Latin harfli adı (9 Aralık, Arda: Japonya'da olduğumuz belli olsun)

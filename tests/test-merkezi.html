@@ -53,6 +53,13 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'İngiltere · 12 Aralık', id: 'londra', t: '🎡 Londra açıldı (Nice’i bitirince)', look: [
+      'Haritada Fransa’nın kuzeyinde İngiltere adası. Ufukta saat kulesi, dönme dolap, kubbe, cam kuleler.',
+      'Satranç bahçesi: at L hamlesiyle zıplar, kalktığı kare (yeşil halka) boştur. Atın indiği yere dikkat.',
+      'Metro: kırmızı ışıklı iki raydan tren gelir, yeşil raydan geç.',
+      'Açılan köprü: kalkan kanadın yanından geç. Fincanlar: batan fincanın üstünden geç.',
+    ],
+    links: [['Harita (hepsi açık)', '/?hepsi&harita&city=londra'], ['Satranç', '/?hepsi&city=londra&zone=satranc'], ['Metro', '/?hepsi&city=londra&zone=metro'], ['Köprü', '/?hepsi&city=londra&eg=acilir'], ['Fincanlar', '/?hepsi&city=londra&eg=fincan']] },
   { g: 'Fransa · 12 Aralık', id: 'nice', t: '🦩 Nice açıldı (Saint-Michel’i bitirince)', look: [
       'Ufukta pembe kubbeli otel, renkli eski şehir, kuleli tepe, lavanta yamaçları.',
       'Lavanta tarlası: kenardan atılan çelik top üç toptan birini uçurur, o ayağın üstünden geç.',

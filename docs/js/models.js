@@ -2119,6 +2119,8 @@ const FERRY_STYLE = {
   us_tur: { base: 'motor', bottom: [0.95, 0x2a66d0], stripe: 0xe2453a, win: 0x1e2a3a },
   fr_hat: { base: 'hat', bottom: [0.95, 0x2a3f80], body: 0xfbf6ea, stripe: 0x2a4fa0, stripeH: 0.42, win: 0x24303c },
   fr_bot: { base: 'motor', bottom: [0.95, 0x2f7a4a], stripe: 0xe2453a, win: 0x1e2a3a },
+  gb_hat: { base: 'hat', bottom: [0.95, 0x24468a], body: 0xfbf6ea, stripe: 0xd8303a, stripeH: 0.42, win: 0x24303c },
+  gb_bot: { base: 'motor', bottom: [0.95, 0xd8303a], stripe: 0xfbf6ea, win: 0x1e2a3a },
   eg_hat: { base: 'hat', bottom: [0.95, 0x12686a], body: 0xf6ead0, stripe: 0xd8a028, stripeH: 0.42, win: 0x2a3a44 },
   eg_bus: { base: 'motor', bottom: [0.95, 0x1c3f8a], stripe: 0xf2b824, win: 0x1e2a3a },
   // Japonya: kırmızı altlı büyük feribot, mavi şerit; lacivert altlı kıyı feribotu, kırmızı şerit
@@ -2278,7 +2280,14 @@ const FR_FERRIES = [
       .add(new THREE.BoxGeometry(1.3, 1.5, 2.0), 0xf2e4c8, 0, 0.75, 0).add(new THREE.BoxGeometry(1.34, 0.55, 2.04), 0x24303c, 0, 1.0, 0).add(new THREE.BoxGeometry(0.5, 0.2, 2.3), 0xe2453a, -0.5, 1.6, 0).add(new THREE.BoxGeometry(0.5, 0.2, 2.3), 0xfbf6ea, 0, 1.6, 0).add(new THREE.BoxGeometry(0.5, 0.2, 2.3), 0x2a4fa0, 0.5, 1.6, 0)
       .add(new THREE.ConeGeometry(0.42, 0.9, 4), 0x8a6a50, 0, 2.1, 0, 0, Math.PI / 4).add(new THREE.ConeGeometry(0.2, 1.3, 4), 0x8a6a50, 0, 2.9, 0, 0, Math.PI / 4).build() },
 ];
-const FERRY_SETS = { fr: FR_FERRIES, us: US_FERRIES, it: IT_FERRIES, jp: JP_FERRIES, eg: EG_FERRIES, br: BR_FERRIES };
+const GB_FERRIES = [
+  { id: 'gb_hat', base: 'hat', w: 0.6, lengths: [44, 49, 54, 58], chim: chimKit(0xd8303a, 0x24468a, 0xfbf6ea), hw: 0.95, hd: 0.95, top: 4.7, salon: true },
+  { id: 'gb_bot', base: 'motor', w: 0.4, lengths: [34, 38], hw: 0.75, hd: 1.15, top: 3.6, salon: false,
+    chim: new Kit() // gezi teknesi: baca yerine iki katlı kırmızı otobüs köşkü (aynı kutu)
+      .add(new THREE.BoxGeometry(1.3, 2.5, 2.1), 0xd8303a, 0, 1.35, 0).add(new THREE.BoxGeometry(1.34, 0.5, 1.9), 0x2a3a50, 0, 1.0, 0).add(new THREE.BoxGeometry(1.34, 0.5, 1.9), 0x2a3a50, 0, 2.05, 0).add(new THREE.BoxGeometry(1.34, 0.12, 2.12), 0xfbf6ea, 0, 1.5, 0).add(new THREE.BoxGeometry(1.2, 0.14, 2.0), 0xfbf6ea, 0, 2.66, 0)
+      .add(new THREE.CylinderGeometry(0.2, 0.2, 0.9, 8), 0x24303c, 0, 3.1, 0.4).build() },
+];
+const FERRY_SETS = { gb: GB_FERRIES, fr: FR_FERRIES, us: US_FERRIES, it: IT_FERRIES, jp: JP_FERRIES, eg: EG_FERRIES, br: BR_FERRIES };
 export const ferryTypesFor = (country) => FERRY_SETS[country] || FERRY_TYPES;
 export function pickFerryType(country) { const ts = ferryTypesFor(country); let r = Math.random(); for (const t of ts) if ((r -= t.w) < 0) return t; return ts[0]; }
 export const MAST = new Kit().add(new THREE.CylinderGeometry(0.1, 0.14, 6.8, 6), 0xf3efe6, 0, 3.4, 0).add(new THREE.SphereGeometry(0.16, 6, 4), 0xffd34d, 0, 6.85, 0).build();
