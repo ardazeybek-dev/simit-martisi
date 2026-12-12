@@ -3935,7 +3935,7 @@ const ZONE_KINDS = {
   },
   // Hawaii ateş dansı gecesi: hasır serili kumsal yolu, hulacılar, meşaleler. Parçalar: ateş topu çeviren dansçılar, tiki heykelleri, simitli ananas arabaları
   luau: {
-    groundY: US_Y, light: () => 0.95, title: 'Ateş dansı gecesi',
+    groundY: US_Y, light: () => 0.93, title: 'Ateş dansı gecesi',
     ground(u) {
       const { g, add, L } = egGround(u, 240, US_Y, luauGroundMat), n = Math.ceil(L / 160), tl = L / n, W = US.LUAU_W; for (let i = 0; i < n; i++) tile(add(US.luauYolGeo(160), 0, u.z0 - i * tl), tl);
       for (const sd of [-1, 1]) for (let i = 0, z = u.z0 - W / 2 - 3; z > u.z1 + W / 2; i++, z -= W) add(US.luauYanGeo((i * 3 + (sd > 0 ? 1 : 0)) % 4), sd * (US.LAV_HW + 1.6), z, sd > 0 ? Math.PI : 0);
