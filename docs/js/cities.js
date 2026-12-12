@@ -223,6 +223,13 @@ export const CITIES = [
       ['Kaneohe', 5100, "Kaneohe'ye", 270], ['Laie', 6000, "Laie'ye", 240], ['Haleiwa', 7000, "Haleiwa'ya", 260],
       ['Lahaina', 8300, "Lahaina'ya", 350], ['Kihei', 9700, "Kihei'ye", 440], ['Hana', 12000, "Hana'ya", 620], ['Hilo', 19500, "Hilo'ya", 3300]],
   },
+  {
+    id: 'paris', country: 'fr', name: 'Paris', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1, 0.6, 0.5, 0], opened: 'Tebrikler! Paris açıldı!', routeKey: 'simit-martisi-route-paris', bait: 'simit', eg: ['makaron', 'kilit'], end: "Paris'i baştan sona uçtun!", after: "Hawaii'yi bitirince açılır",
+    zones: [{ kind: 'ressam', m: 1000, len: 1500 }, { kind: 'yaris', m: 3300, len: 1600 }], // ressamlar yokuşu ve bisiklet yarışı
+    stops: [['Bercy', 0, "Bercy'ye", 0], ['Austerlitz', 550, "Austerlitz'e", 110], ['Saint-Louis', 2700, "Saint-Louis'ye", 200], ['Châtelet', 3150, "Châtelet'ye", 160],
+      ['Concorde', 5100, "Concorde'a", 270], ['Alma', 6000, "Alma'ya", 240], ['Passy', 7000, "Passy'ye", 260],
+      ['Javel', 8300, "Javel'e", 350], ['Boulogne', 9700, "Boulogne'a", 440], ['Saint-Cloud', 12000, "Saint-Cloud'ya", 620], ['Suresnes', 19600, "Suresnes'e", 3300]],
+  },
 ];
 export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];
 // Japonya iskelelerinin Japonca adı: tabelada büyük yazılır, altında Latin harfli adı (9 Aralık, Arda: Japonya'da olduğumuz belli olsun)

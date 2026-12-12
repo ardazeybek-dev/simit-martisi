@@ -53,6 +53,13 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'Fransa · 12 Aralık', id: 'paris', t: '🗼 Paris açıldı (Hawaii’yi bitirince)', look: [
+      'Haritada Fransa adası ve Paris. Maket: demir kule, zafer takı, kafeli evler, kruvasan. Ufuk: demir kule, beyaz kubbeler, yel değirmeni, altın kubbe.',
+      'Ressamlar yokuşu: dev fırça önden yolu boyar, izin dışı tablolarla dolu. İzi takip et.',
+      'Bisiklet yarışı: bisikletliler aynı yöne gider, biri şerit değiştirir, boşalan şeritten solla.',
+      'Makaron kulesi: kule bir yana yatar, ters yanından geç. Aşk kilitleri: açılan kilit suya düşer, yerinden geç.',
+    ],
+    links: [['Harita (hepsi açık)', '/?hepsi&harita&city=paris'], ['Ressamlar', '/?hepsi&city=paris&zone=ressam'], ['Bisiklet yarışı', '/?hepsi&city=paris&zone=yaris'], ['Makaron kulesi', '/?hepsi&city=paris&eg=makaron'], ['Aşk kilitleri', '/?hepsi&city=paris&eg=kilit']] },
   { g: 'Amerika · 12 Aralık', id: 'hawaii', t: '🌋 Hawaii açıldı (San Francisco’yu bitirince)', look: [
       'Haritada Hawaii. Maket: lavlı yanardağ, palmiyeler, tiki, dalgadaki sörfçü. Ufuk: gün batımında tüten dev yanardağ, krater, oteller, saz kulübeler.',
       'Yanardağ yolu: üç lav ağzı sırayla söner, vardığında sönük olanın üstünden geçilir. Yanlarda lav akar, tepede simitli taş kapı.',

@@ -185,7 +185,12 @@ export const US_AT = [-12.4, -4.6], US_ZC = -4.6;
 const US_SHAPE = new THREE.CatmullRomCurve3([[-3.7, 1.6], [-2.2, 2.4], [-0.6, 2.2], [0.8, 2.6], [2.2, 2.5], [3.3, 1.9], [3.0, 0.8], [2.5, -0.2], [2.7, -1.5], [1.9, -2.5], [1.4, -1.9], [0.2, -2.1], [-1.2, -2.4], [-2.6, -1.8], [-3.6, -0.6], [-4.0, 0.6]].map(([x, y]) => new THREE.Vector3(x, y, 0)), true).getPoints(72).slice(0, -1).map(p => [p.x, p.y]);
 const US = new Set(['newyork', 'neworleans', 'sanfrancisco', 'hawaii']);
 const usIsland = addIsland(US_SHAPE, US_AT[0], US_AT[1], 0x86c95e);
-const ISLES = { jp: { at: JP_AT, zc: JP_ZC, shape: JP_SHAPE, ids: JP, hills: JP_HILLS, mesh: jpIsland }, it: { at: IT_AT, zc: IT_ZC, shape: IT_SHAPE, ids: IT, hills: IT_HILLS, mesh: itIsland }, eg: { at: EG_AT, zc: EG_ZC, shape: EG_SHAPE, ids: EG, hills: [], mesh: egIsland }, br: { at: BR_AT, zc: BR_ZC, shape: BR_SHAPE, ids: BR, hills: [], mesh: brIsland }, us: { at: US_AT, zc: US_ZC, shape: US_SHAPE, ids: US, hills: [], mesh: usIsland } };
+// Fransa: Amerika'nın kuzeydoğusunda altıgene yakın ada
+export const FR_AT = [-6.9, -13.6], FR_ZC = -13.6;
+const FR_SHAPE = new THREE.CatmullRomCurve3([[-1.9, 1.0], [-0.9, 1.4], [0.1, 2.1], [1.1, 1.6], [1.9, 0.9], [1.7, -0.2], [1.8, -1.3], [0.8, -1.8], [-0.4, -1.7], [-1.4, -1.9], [-1.5, -0.6]].map(([x, y]) => new THREE.Vector3(x, y, 0)), true).getPoints(64).slice(0, -1).map(p => [p.x, p.y]);
+const FR = new Set(['paris']);
+const frIsland = addIsland(FR_SHAPE, FR_AT[0], FR_AT[1], 0x92cc62);
+const ISLES = { jp: { at: JP_AT, zc: JP_ZC, shape: JP_SHAPE, ids: JP, hills: JP_HILLS, mesh: jpIsland }, it: { at: IT_AT, zc: IT_ZC, shape: IT_SHAPE, ids: IT, hills: IT_HILLS, mesh: itIsland }, eg: { at: EG_AT, zc: EG_ZC, shape: EG_SHAPE, ids: EG, hills: [], mesh: egIsland }, br: { at: BR_AT, zc: BR_ZC, shape: BR_SHAPE, ids: BR, hills: [], mesh: brIsland }, us: { at: US_AT, zc: US_ZC, shape: US_SHAPE, ids: US, hills: [], mesh: usIsland }, fr: { at: FR_AT, zc: FR_ZC, shape: FR_SHAPE, ids: FR, hills: [], mesh: frIsland } };
 const isleOf = id => Object.keys(ISLES).find(k => ISLES[k].ids.has(id)) || 'tr';
 function onIsle(is, x, z, m = 0) { // çimenin içinde mi (kıyıdan m kadar içeride)
   const sh = is.shape, px = x - is.at[0], py = -(z - is.at[1]); let inside = false;
@@ -214,7 +219,8 @@ export const CITY_POS = { istanbul: [-2.0, 4.2], izmir: [1.9, 3.2], antalya: [-1
   tokyo: [11.6, -15.4], kyoto: [9.4, -14.6], osaka: [8.8, -12.6], sapporo: [11.4, -18.6], // Japonya adası
   venedik: [-9.4, 0.5], napoli: [-9.3, 4.4], roma: [-10.3, 2.5], cinqueterre: [-11.2, 0.9], // İtalya adası
   iskenderiye: [-2.9, 10.5], kahire: [-0.5, 11.6], luksor: [-2.6, 13.2], asvan: [-0.5, 14.8], rio: [-12.0, 15.5], salvador: [-11.7, 13.3], manaus: [-14.2, 12.6], iguacu: [-13.9, 16.5],
-  newyork: [-10.1, -5.4], neworleans: [-10.9, -3.1], sanfrancisco: [-14.9, -4.9], hawaii: [-13.7, -3.2] }; // Mısır adası
+  newyork: [-10.1, -5.4], neworleans: [-10.9, -3.1], sanfrancisco: [-14.9, -4.9], hawaii: [-13.7, -3.2],
+  paris: [-6.9, -13.9] }; // Mısır adası
 const PAD_R = 0.82;
 const padGeo = (() => { const k = new Kit(); k.add(new THREE.CylinderGeometry(PAD_R, PAD_R * 1.06, 0.14, 28), 0xfff1c9, 0, 0.07, 0); k.add(new THREE.CylinderGeometry(PAD_R * 1.07, PAD_R * 1.1, 0.06, 28), 0xd9b98a, 0, 0.0, 0); return k.build(); })();
 const hitMat = new THREE.MeshBasicMaterial({ visible: false });
@@ -248,6 +254,7 @@ export function buildCities(list, el) {
   }
   scene.add(islandDecor(2.7, 3.9, av, 19, BR_ZC, { xc: BR_AT[0], hills: [], fuji: true, inside: (x, z) => onIsle(ISLES.br, x, z, 0.3), n: 260, cols: [0x2f8a3e, 0x3c9b48, 0x1f7a3a, 0x5ab04a] })); // yağmur ormanı
   scene.add(islandDecor(3.9, 2.6, av, 23, US_ZC, { xc: US_AT[0], hills: [], fuji: true, inside: (x, z) => onIsle(ISLES.us, x, z, 0.3), n: 200, cols: [0x4f9e4a, 0x6bb35a, 0x3d8a4c, 0xd8944a] }));
+  scene.add(islandDecor(1.8, 1.8, av, 31, FR_ZC, { xc: FR_AT[0], hills: [], fuji: true, inside: (x, z) => onIsle(ISLES.fr, x, z, 0.25), n: 80, cols: [0x5aa850, 0x7abf62, 0x8a6ac8, 0x4a9a48] })); // lavanta morları
   scene.add(islandDecor(2.6, 4.4, av, 11, IT_ZC, { xc: IT_AT[0], hills: IT_HILLS, fuji: true, inside: (x, z) => onIsle(ISLES.it, x, z, 0.3), n: 160, cols: [0x5a8a3a, 0x4a7a32, 0x7a9a4a, 0x8aa858] })); // zeytin ve servi
 }
 // seçili şehrin kaidesinde nabız gibi atan altın halka (uzun maketler ekranda komşusunun üstüne biner: işaret kaidede durur, karışmaz)
@@ -321,14 +328,14 @@ function buildPath(avoid) {
   }
   stoneMesh = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.1, 0.12, 0.05, 8), new THREE.MeshLambertMaterial({ color: 0xffffff }), stones.length);
   const m = new THREE.Matrix4(), c0 = new THREE.Color(0xfff4d6);
-  const ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0); trIsland.updateMatrixWorld(true); jpIsland.updateMatrixWorld(true); itIsland.updateMatrixWorld(true); egIsland.updateMatrixWorld(true); brIsland.updateMatrixWorld(true); usIsland.updateMatrixWorld(true);
-  const groundAt = (x, z) => { ray.set(new THREE.Vector3(x, 5, z), down); const h = ray.intersectObjects([trIsland, jpIsland, itIsland, egIsland, brIsland, usIsland], true)[0]; return h ? h.point.y : 0.06; }; // çimenin kavisli üstü; denizde su yüzü
+  const ray = new THREE.Raycaster(), down = new THREE.Vector3(0, -1, 0); trIsland.updateMatrixWorld(true); jpIsland.updateMatrixWorld(true); itIsland.updateMatrixWorld(true); egIsland.updateMatrixWorld(true); brIsland.updateMatrixWorld(true); usIsland.updateMatrixWorld(true); frIsland.updateMatrixWorld(true);
+  const groundAt = (x, z) => { ray.set(new THREE.Vector3(x, 5, z), down); const h = ray.intersectObjects([trIsland, jpIsland, itIsland, egIsland, brIsland, usIsland, frIsland], true)[0]; return h ? h.point.y : 0.06; }; // çimenin kavisli üstü; denizde su yüzü
   stones.forEach((s, i) => { m.makeRotationY(i * 1.7); m.setPosition(s.x, groundAt(s.x, s.z) + 0.01, s.z); stoneMesh.setMatrixAt(i, m); stoneMesh.setColorAt(i, c0); });
   stoneMesh.receiveShadow = true; scene.add(stoneMesh);
 }
 // adalar arası deniz yolu (Mersin → Tokyo): güneydoğudan dolanan kavis (Azerbaycan ve Çin adalarına değmez), noktalar seyrek: kesik çizgi
 function seaRoute(a, b, seg) {
-  const toUs = b.x < -9 && b.z < -1, toBr = b.x < -9 && b.z > 8, toEg = !toBr && b.z > 8, toIt = !toUs && !toBr && !toEg && b.x < -5, cx = toUs ? -27 : toBr ? -6 : toEg ? -15 : toIt ? 0 : 13, cz = toUs ? 4 : toBr ? 19.5 : toEg ? 11 : toIt ? 16 : -9, n = toUs ? 84 : toBr ? 40 : toEg ? 52 : toIt ? 90 : 46; // İtalya'ya: Türkiye'nin güneyinden dolanan uzun kavis; Mısır'a: çizmenin güneyinden doğuya
+  const toFr = b.z < -9 && b.x < -3, toUs = !toFr && b.x < -9 && b.z < -1, toBr = b.x < -9 && b.z > 8, toEg = !toBr && b.z > 8, toIt = !toFr && !toUs && !toBr && !toEg && b.x < -5, cx = toFr ? -22 : toUs ? -27 : toBr ? -6 : toEg ? -15 : toIt ? 0 : 13, cz = toFr ? -12.5 : toUs ? 4 : toBr ? 19.5 : toEg ? 11 : toIt ? 16 : -9, n = toFr ? 48 : toUs ? 84 : toBr ? 40 : toEg ? 52 : toIt ? 90 : 46; // İtalya'ya: Türkiye'nin güneyinden dolanan uzun kavis; Mısır'a: çizmenin güneyinden doğuya
   for (let j = 0; j <= n; j++) {
     const u = j / n, x = (1 - u) * (1 - u) * a.x + 2 * u * (1 - u) * cx + u * u * b.x, z = (1 - u) * (1 - u) * a.z + 2 * u * (1 - u) * cz + u * u * b.z;
     if (cities.some(c => Math.hypot(x - c.g.position.x, z - c.g.position.z) < PAD_R + 0.22) || HILLS.concat(JP_HILLS, IT_HILLS).some(([hx, hz, hr]) => Math.hypot(hx - x, hz - z) < hr * 1.05)) continue; // kaideye, tepeye girmez
@@ -423,7 +430,6 @@ export const FAR = [
   { id: 'argentina', at: [-13, 22.5, 1.8, 3.2, 0x9cc46a] },
   { id: 'uk', at: [-7.5, -19.5, 1.3, 2.0, 0x79c46a] },
   { id: 'spain', at: [-11.5, -10.2, 1.7, 1.3, 0xc4c070] },
-  { id: 'france', at: [-7.2, -13.2, 1.7, 1.6, 0x86c95e] },
   { id: 'germany', at: [-3.4, -16.4, 1.6, 1.6, 0x7cc265] },
   { id: 'italy', at: [-7, 4.2, 1.0, 2.4, 0x9cc46a] },
   { id: 'greece', at: [-7.2, 12.6, 1.1, 1.0, 0xb5c46a] },
@@ -468,7 +474,7 @@ function mergeGeos(parts) {
 }
 export function buildFar(items) { // items: [{ id, name, sub }]: adlar main.js'ten çevrilmiş gelir
   let s = 12345; const rnd = () => ((s = (s * 16807 + 11) % 2147483647) / 2147483647);
-  const foam = [], sand = [], top = [], ck = new Kit(), tk = new Kit(), blobs = [[JP_AT[0], JP_ZC, 4.4], [IT_AT[0], IT_ZC, 4.8], [EG_AT[0], EG_ZC, 3.9], [BR_AT[0], BR_ZC, 4.1], [US_AT[0], US_ZC, 4.5]]; // Japonya artık şehirli ada: adacıklar ve gemiler ona değmez
+  const foam = [], sand = [], top = [], ck = new Kit(), tk = new Kit(), blobs = [[JP_AT[0], JP_ZC, 4.4], [IT_AT[0], IT_ZC, 4.8], [EG_AT[0], EG_ZC, 3.9], [BR_AT[0], BR_ZC, 4.1], [US_AT[0], US_ZC, 4.5], [FR_AT[0], FR_ZC, 2.5]]; // Japonya artık şehirli ada: adacıklar ve gemiler ona değmez
   const island = (x, z, rx, rz, grass) => {
     const pts = blobShape(rx, rz, x * 0.7 + z);
     foam.push({ g: islandGeo(pts.map(([a, b]) => [a * 1.08 + (a > 0 ? 0.12 : -0.12), b * 1.06 + (b > 0 ? 0.12 : -0.12)]), 0.05), x, y: 0.02, z });
