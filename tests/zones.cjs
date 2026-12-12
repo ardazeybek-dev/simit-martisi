@@ -4,7 +4,7 @@
 const path = require('path'), NPM = path.join(process.env.APPDATA || '', 'npm/node_modules');
 let pw; for (const p of [path.join(NPM, '@playwright/cli/node_modules/playwright'), path.join(NPM, 'playwright'), 'playwright']) { try { pw = require(p); break; } catch (e) {} }
 const PORT = +process.env.PORT || 8778, fails = [], ok = (c, m) => { console.log((c ? '  ok  ' : 'FAIL  ') + m); if (!c) fails.push(m); };
-const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2026-11-09': '1', 'simit-martisi-tut': 'true', 'simit-martisi-daily-auto': '"x"', 'simit-martisi-route-mersin': '99', 'simit-martisi-route-tokyo': '99', 'simit-martisi-route-kyoto': '99', 'simit-martisi-route-osaka': '99', 'simit-martisi-route-sapporo': '99', 'simit-martisi-route-venedik': '99', 'simit-martisi-route-napoli': '99' };
+const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2026-11-09': '1', 'simit-martisi-tut': 'true', 'simit-martisi-daily-auto': '"x"', 'simit-martisi-route-mersin': '99', 'simit-martisi-route-tokyo': '99', 'simit-martisi-route-kyoto': '99', 'simit-martisi-route-osaka': '99', 'simit-martisi-route-sapporo': '99', 'simit-martisi-route-venedik': '99', 'simit-martisi-route-napoli': '99', 'simit-martisi-route-roma': '99', 'simit-martisi-route-cinqueterre': '99' };
 (async () => {
   const b = await pw.chromium.launch({ args: ['--mute-audio', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
   const ctx = await b.newContext({ viewport: { width: 360, height: 780 }, isMobile: true, hasTouch: true, locale: 'tr-TR' }); await ctx.route(/supabase/, r => r.abort());
@@ -179,8 +179,28 @@ const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2
     ok(r.fo.length >= 3 && (r.fo[0][0] < 1000 || r.fo[0][0] < zs[0].m1 + 600) && r.fo.every(([a, b]) => !inZone(a, b)), `roma seed ${s}: fountain squares at ${r.fo.map(f => f[0]).join(', ')} m, outside the journeys`);
     ok(r.aq.length >= 3 && r.aq.every(m => !inZone(m - 8, m + 8)), `roma seed ${s}: aqueduct at ${r.aq.join(', ')} m, outside the journeys`);
   }
+  // 1k) Cinque Terre is mostly land: cliff village 1000-2500 m, olive grove 3300-4900 m; bell towers and lighthouse come early and never share ground with journeys, piers or turns
+  for (let s = 0; s < 3; s++) {
+    const r = await g(() => {
+      __game.setCity('cinqueterre'); __game.startGame(); __game.setGod(true);
+      const ca = new Set(), fe = new Set(); let safe = 0, rows = 0;
+      for (let z = -400; z > -2 * 14000; z -= 200) {
+        __game.genTo(z); for (const c of __game.cans) ca.add(Math.round(-c.z0 / 2) + '/' + Math.round(-c.z1 / 2));
+        for (const f of __game.feners) { const k = Math.round(-f.z0 / 2) + '/' + Math.round(-f.z1 / 2); if (fe.has(k)) continue; fe.add(k); for (const w of f.rows) { rows++; if (!__game.obsAll.some(o => Math.abs(o.z - w.z) < 2 && Math.abs(o.x - w.x) < o.hw + 0.5)) safe++; } }
+      }
+      const p = q => [...q].map(t => t.split('/').map(Number)); return { city: __game.city, zones: __game.zones, stops: __game.stops, turnsAll: __game.turnsPlanned, ca: p(ca), fe: p(fe), safe, rows };
+    });
+    const zs = r.zones, inZone = (a, b) => zs.some(z => b > z.m0 - 20 && a < z.m1 + 20);
+    ok(r.city === 'cinqueterre', `cinqueterre seed ${s}: city opened (${r.city})`);
+    ok(zs[0] && zs[0].kind === 'borgo' && Math.abs(zs[0].m0 - 1000) < 1 && zs[0].m1 - zs[0].m0 > 1400 && zs[1].kind === 'uliveto' && Math.abs(zs[1].m0 - 3300) < 1, `cinqueterre seed ${s}: fixed spots ${zs.slice(0, 2).map(z => z.kind + '@' + z.m0 + '-' + z.m1).join(', ')}`);
+    ok(zs.every(z => r.stops.every(m => m + 18 < z.m0 || m - 18 > z.m1)), `cinqueterre seed ${s}: no pier inside a zone`);
+    const clearOf = l => l.every(([a, b]) => !inZone(a, b) && r.stops.every(m => b < m - 12 || a > m + 12) && !r.turnsAll.some(([c, e]) => e > a && c < b));
+    ok(r.ca.length >= 3 && r.ca[0][0] < zs[0].m0 && clearOf(r.ca), `cinqueterre seed ${s}: bell towers at ${r.ca.map(q => q.join('-')).join(', ')} m, clear of journeys, piers and turns`);
+    ok(r.fe.length >= 3 && r.fe[0][0] < zs[1].m0 && clearOf(r.fe), `cinqueterre seed ${s}: lighthouse at ${r.fe.map(q => q.join('-')).join(', ')} m, clear of journeys, piers and turns`);
+    ok(r.rows > 0 && r.safe === r.rows, `cinqueterre seed ${s}: the light always stops on a clear lane (${r.safe}/${r.rows})`);
+  }
   // 1i) every journey is at least 1 km long (Arda: 500 m felt too short)
-  for (const id of ['tokyo', 'kyoto', 'osaka', 'sapporo', 'venedik', 'napoli', 'roma']) {
+  for (const id of ['tokyo', 'kyoto', 'osaka', 'sapporo', 'venedik', 'napoli', 'roma', 'cinqueterre']) {
     const zs = await g(id => { __game.setCity(id); __game.startGame(); return __game.zones; }, id);
     ok(zs.slice(0, 2).every(z => z.m1 - z.m0 >= 1000), `${id}: journeys at least 1 km (${zs.slice(0, 2).map(z => z.m1 - z.m0).join(', ')} m)`);
   }
@@ -266,6 +286,9 @@ const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2
     ok(m.picks.includes('roma'), 'map: Rome is on the map (Italy island)');
     await g(() => __game.mapTap('roma')); await page.waitForTimeout(150);
     ok(!(await g(() => document.getElementById('mapGoal').textContent)).includes('🔒'), 'map: Rome is open after Naples');
+    ok(m.picks.includes('cinqueterre'), 'map: Cinque Terre is on the map (Italy island)');
+    await g(() => __game.mapTap('cinqueterre')); await page.waitForTimeout(150);
+    ok(!(await g(() => document.getElementById('mapGoal').textContent)).includes('🔒'), 'map: Cinque Terre is open after Rome');
     await g(() => { localStorage.removeItem('simit-martisi-route-mersin'); localStorage.removeItem('simit-martisi-route-tokyo'); localStorage.removeItem('simit-martisi-route-kyoto'); localStorage.removeItem('simit-martisi-route-osaka'); localStorage.removeItem('simit-martisi-city'); });
     await page.goto(`http://localhost:${PORT}/?q=0`); await ready(); await mapOpen();
     ok(await g(() => __game.mapView.tx < 3), 'map: opens on Turkey while Tokyo is locked');

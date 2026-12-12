@@ -7,7 +7,7 @@ const NPM = path.join(process.env.APPDATA || '', 'npm/node_modules');
 let playwright;
 for (const p of [path.join(NPM, '@playwright/cli/node_modules/playwright'), path.join(NPM, 'playwright'), 'playwright']) { try { playwright = require(p); break; } catch (e) {} }
 const { chromium } = playwright;
-const RUNS = +process.argv[2] || 3, KM = +process.argv[3] || 25, CITIES = (process.argv[4] || 'istanbul,izmir,antalya,mugla,canakkale,trabzon,samsun,rize,mersin,tokyo,kyoto,osaka,sapporo,venedik,napoli,roma').split(',');
+const RUNS = +process.argv[2] || 3, KM = +process.argv[3] || 25, CITIES = (process.argv[4] || 'istanbul,izmir,antalya,mugla,canakkale,trabzon,samsun,rize,mersin,tokyo,kyoto,osaka,sapporo,venedik,napoli,roma,cinqueterre').split(',');
 // iri araçlar (Tokyo otobüsü, tren): yan yana iki aracın arasındaki 0,5 birimlik çatlak kodda geçilir ama ekranda duvardır (kanat açıklığı ~2). Bunlarda payı büyüt.
 // Araç kutularının z boyu main.js obsAll'dan martının gözündeki boyla gelir (aynı yöne giden araç hd / (1 - r) uzun görünür)
 const WIDE = { 'otobüse': 0.6, 'trene': 0.6, 'tekneye': 0.6 };
@@ -23,7 +23,7 @@ const spdAt = m => Math.min(SPD_CEIL, SPD[clamp(Math.round(m / 100), 0, SPD.leng
 
 function solve(w) {
   const NX = Math.round(2 * EDGE / DX) + 1, X = i => -EDGE + i * DX;
-  const stat = w.obs.filter(o => o.top > FLY_Y && (o.kind !== 'yelkene' || o.fix) && o.kind !== 'korsana' && o.kind !== 'gulete' && o.kind !== 'feribota' && o.kind !== 'mavnaya' && o.kind !== 'sütuna' && o.kind !== 'dalgaya' && o.kind !== 'paraşüt ipine' && o.kind !== 'teleferiğe' && o.kind !== 'vince' && o.kind !== 'lav taşına'); // gulet, feribot, çay mavnası ve dalga korsan gibi kayar (movAll); yarış yelkenlisi (fix) yerinde durur; paraşüt ipi, teleferik sepet ipi ve vinç halatı kayar ve incedir, kapatamaz; lav taşı (Napoli) martıya nişan alır, sırada tek taş: şeridin üçte ikisi hep boş
+  const stat = w.obs.filter(o => o.top > FLY_Y && !o.mv && (o.kind !== 'yelkene' || o.fix) && o.kind !== 'korsana' && o.kind !== 'gulete' && o.kind !== 'feribota' && o.kind !== 'mavnaya' && o.kind !== 'sütuna' && o.kind !== 'dalgaya' && o.kind !== 'paraşüt ipine' && o.kind !== 'teleferiğe' && o.kind !== 'vince' && o.kind !== 'lav taşına'); // gulet, feribot, çay mavnası ve dalga korsan gibi kayar (movAll); yarış yelkenlisi (fix) yerinde durur; paraşüt ipi, teleferik sepet ipi ve vinç halatı kayar ve incedir, kapatamaz; lav taşı (Napoli) martıya nişan alır, sırada tek taş: şeridin üçte ikisi hep boş
   // z'ye göre sıralı statik engeller: tarama penceresi
   stat.sort((a, b) => b.z - a.z);
   const tail = w.tempo.filter(t => t.kind === 'tail'), calm = w.tempo.filter(t => t.kind === 'calm');
@@ -47,6 +47,7 @@ function solve(w) {
     for (const c of w.mov.sails) if (Math.abs(z - c.z) < 0.45 + OBSK) { const cx = c.xa + c.side * clamp((z - c.z) * c.k, -6, 9) + c.side * 1.0; boxes.push([cx - 1.21 - OBSK, cx + 1.21 + OBSK, 'yelkene']); }
     for (const p of w.mov.pirates) { const x = p.xa + p.side * Math.max(-40, z - p.z) * p.k; for (const q of p.os) if (q.top > FLY_Y && Math.abs(z - q.z) < q.hd + OBSK) boxes.push([x + q.off - q.hw - OBSK, x + q.off + q.hw + OBSK, 'korsana']); }
     for (const c of w.mov.cols || []) if (Math.abs(z - c.z) < c.hd + OBSK) { const q = c.at[clamp(Math.round((z - c.z) / 0.1) + 10, 0, 20)]; if (q) boxes.push([q[0] - OBSK, q[1] + OBSK, 'sütuna']); } // devrilen sütun: x martının z'sine bağlı
+    for (const c of w.mov.gen || []) if (Math.abs(z - c.z) < c.R) for (const q of c.at[clamp(Math.round((z - c.z + c.R) / c.step), 0, c.at.length - 1)]) boxes.push([q[0] - OBSK, q[1] + OBSK, c.kind]); // çan, tren, değirmen taşı: yeri martının z'sine bağlı
     for (const [a, b] of boxes) for (let i = Math.max(0, Math.ceil((a + EDGE) / DX)); i < NX && X(i) < b; i++) nr[i] = 0;
     let any = 0; for (let i = 0; i < NX; i++) any += nr[i];
     if (boxes.length && any * DX < minFree) { minFree = any * DX; minAt = m; }
