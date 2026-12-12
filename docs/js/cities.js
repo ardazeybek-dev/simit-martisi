@@ -144,6 +144,13 @@ export const CITIES = [
       ['Raml', 5100, "Raml'a", 270], ['Stanley', 6000, "Stanley'ye", 240], ['Sidi Gaber', 7000, "Sidi Gaber'e", 260],
       ['Montaza', 8300, "Montaza'ya", 350], ['Maamoura', 9700, "Maamoura'ya", 440], ['Abu Kir', 12000, "Abu Kir'e", 620], ['Rosetta', 18400, "Rosetta'ya", 3000]],
   },
+  {
+    id: 'kahire', country: 'eg', name: 'Kahire', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.7, 0.2, 0.5, 0], opened: 'Tebrikler! Kahire açıldı!', routeKey: 'simit-martisi-route-kahire', bait: 'simit', eg: ['kedi', 'sahin'], end: "Kahire'de Nil'i baştan sona uçtun!", after: "İskenderiye'yi bitirince açılır",
+    zones: [{ kind: 'carsi', m: 1000, len: 1500 }, { kind: 'piramit', m: 3300, len: 1600 }], // Han çarşısı ve piramitler
+    stops: [['Zamalek', 0, "Zamalek'e", 0], ['Gezira', 550, "Gezira'ya", 110], ['Maspero', 2700, "Maspero'ya", 200], ['Rawda', 3150, "Rawda'ya", 160],
+      ['Giza', 5100, "Giza'ya", 270], ['Maadi', 6000, "Maadi'ye", 240], ['Tura', 7000, "Tura'ya", 260],
+      ['Helwan', 8300, "Helwan'a", 350], ['Memfis', 9700, "Memfis'e", 440], ['Dahşur', 12000, "Dahşur'a", 620], ['Fayyum', 18500, "Fayyum'a", 3050]],
+  },
 ];
 export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];
 // Japonya iskelelerinin Japonca adı: tabelada büyük yazılır, altında Latin harfli adı (9 Aralık, Arda: Japonya'da olduğumuz belli olsun)

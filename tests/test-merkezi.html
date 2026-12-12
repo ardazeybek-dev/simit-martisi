@@ -53,6 +53,13 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'Mısır · 12 Aralık', id: 'kahire', t: '🐪 Kahire açıldı (İskenderiye’yi bitirince)', look: [
+      'Haritada Kahire: Nil’in doğu kıyısı. Maket: üç piramit, önde sfenks, kıyıda kule. Ufuk: bal rengi gökte dev piramitler, kubbeli eski kent, sağda ince kule.',
+      'Dev kediler (ilk 0,5 km): iki yandaki kedi heykelleri sırayla pati uzatır; son pati yerinde durur, ters yandan geç.',
+      'Han çarşısı (1-2,5 km): kilimli sokak, renkli tenteler. Uçan halılar yandan yana geçer. Küp oyunu: altın simitli küpü gözünle izle, yerine geçen küp yere iner.',
+      'Şahinin yolu: önde uçan şahin dikilitaşların arasından geçer ve simit bırakır, izinden git.',
+      'Piramitler (3,3-4,9 km): sfenksin bilmecesi. Yol kenarındaki levhanın işaretini aklında tut, aynı işaretli kapıdan geç; yanlış kapılara taş iner. Simitli deve kervanı.'],
+    links: [['Harita (hepsi açık)', '/?hepsi&harita&city=kahire'], ['Han çarşısı', '/?hepsi&city=kahire&zone=carsi'], ['Küp oyunu', '/?hepsi&city=kahire&zone=carsi&seg=kup'], ['Piramitler', '/?hepsi&city=kahire&zone=piramit'], ['Bilmece', '/?hepsi&city=kahire&zone=piramit&seg=bilmece'], ['Dev kediler', '/?hepsi&city=kahire&eg=kedi'], ['Şahin', '/?hepsi&city=kahire&eg=sahin'], ['Kilitli Kahire', '/?city=iskenderiye']] },
   { g: 'Mısır · 12 Aralık', id: 'iskenderiye', t: '📚 Mısır açıldı: İskenderiye (Cinque Terre’yi bitirince)', look: [
       'Haritada yeni ada: Mısır. Ortasından Nil geçer, kıyısında hurmalar, boş köşelerde piramitler. İskenderiye kuzey kıyısında, maketi antik fener.',
       'Ufuk: ortada tepesinde ateş yanan dev fener, krem cepheli kordon, solda burunda kale, sağda kütüphanenin cam diski ve saray. Vapurlar krem-turkuaz, yolcular Mısırlı.',
