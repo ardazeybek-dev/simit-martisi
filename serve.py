@@ -28,4 +28,5 @@ port = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'docs')
 handler = functools.partial(NoCache, directory=root)
 print(f'http://localhost:{port}')
+http.server.ThreadingHTTPServer.request_queue_size = 128  # varsayılan 5: yan yana testlerde bağlantı reddediliyor, sayfa açılmıyordu
 http.server.ThreadingHTTPServer(('', port), handler).serve_forever()

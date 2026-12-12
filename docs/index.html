@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="app-version" content="3.13.68">
+<meta name="app-version" content="3.13.69">
 <title>Simit Martısı</title>
 <meta name="description" content="İstanbul vapurlarının üstünde simit kapan bir martı ol. Tek parmakla oynanan, tarayıcıda ve telefonda çalışan 3D oyun.">
 <meta name="theme-color" content="#1c2456">
@@ -32,6 +32,16 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap">
 <link rel="stylesheet" href="style.css">
+<script>
+  // oyun dosyalarından biri inmezse (kopan mobil ağ) sayfa kendini yeniden dener: 1, 3, 6 sn arayla en çok 3 kez; ağ yoksa gelmesini bekler
+  function simitRetry() {
+    if (simitRetry.on) return; simitRetry.on = true;
+    var K = 'simit-martisi-retry', a = [0, 0], now = Date.now();
+    try { a = JSON.parse(sessionStorage.getItem(K)) || a; if (now - a[1] > 60000) a = [0, 0]; if (a[0] >= 3) return; sessionStorage.setItem(K, JSON.stringify([a[0] + 1, now])); } catch (e) { return; }
+    var go = function () { location.reload(); };
+    if (navigator.onLine === false) addEventListener('online', go, { once: true }); else setTimeout(go, [1000, 3000, 6000][a[0]]);
+  }
+</script>
 <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" crossorigin>
 </head>
@@ -392,9 +402,9 @@
 <div id="countdown" class="hidden"></div>
 <div id="pad" class="hidden" aria-hidden="true"><i id="padKnob"></i></div>
 
-<script src="js/i18n.js"></script>
-<script>I18N.translateDom();</script>
-<script type="module" src="js/main.js"></script>
+<script src="js/i18n.js" onerror="simitRetry()"></script>
+<script>window.I18N && I18N.translateDom();</script>
+<script type="module" src="js/main.js" onerror="simitRetry()"></script>
 <script>
   // modül yüklenemezse (internet yoksa ve önbellek boşsa) kullanıcıya söyle
   setTimeout(function () { var m = document.getElementById('loaderMsg'); if (m && document.getElementById('loader')) m.textContent = I18N.t('Oyun yüklenemedi. Bağlantını kontrol edip sayfayı yenile.'); }, 15000);

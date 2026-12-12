@@ -234,7 +234,7 @@ const PERKS = { crown: 'Altın simit %20 daha sık çıkar', simitcrown: 'Simit 
   fes: 'Simit puanı +%4', beanie: 'Karda %15 yavaş üşür', chef: 'Çay molası +%12 süre', captain: 'Mıknatıs +%12 süre', tray: 'Görev ödülleri +%12', glasses: 'Kalkan +%10 süre', hearts: 'Kombo süresi +%8', bigglasses: 'Kıl payı alanı %15 daha geniş', mustache: 'Kıl payı puanı +%20', pacifier: 'Dirilince kalkan +%20 süre', bowtie: 'Yunus bonusu +%40', pink: 'Simit puanı +%5', night: 'Yağmurda rüzgâr %15 az iter', mint: 'Baca dumanı öksürtmez', sunset: 'Mesafeden cüzdana +%10', ice: 'Karda %50 yavaş üşür', durum: 'Açlık %18 yavaş bastırır',
   fisher: 'Balık yakalama şansı +%25', buoy: 'Açlık %20 yavaş bastırır', pirate: 'Altın simitler %33 daha değerli',
   ari: 'Mıknatıs daha sık çıkar', snorkel: 'Dirilmek yarı balık ister', medal: 'Rekorda cüzdan bonusu +%25', cini: '2x Puan +%12 süre',
-  samuray: 'Simit kapma alanı %5 daha geniş', can: 'Altın simit %10 daha sık çıkar', gondol: 'Yağmurda rüzgâr %10 az iter', maske: 'Dirilince kalkan +%15 süre', firavun: 'Mesafeden cüzdana +%8', yaka: 'Rekorda cüzdan bonusu +%15', tuytac: 'Kombo süresi +%6', cicekk: 'Açlık %12 yavaş bastırır' };
+  samuray: 'Simit kapma alanı %5 daha geniş', can: 'Altın simit %10 daha sık çıkar', gondol: 'Yağmurda rüzgâr %10 az iter', maske: 'Dirilince kalkan +%15 süre', firavun: 'Mesafeden cüzdana +%8', yaka: 'Rekorda cüzdan bonusu +%15', tuytac: 'Kombo süresi +%6', cicekk: 'Açlık %12 yavaş bastırır', kovboy: 'Güçlendirmeler +%5 süre', fular: 'Karda %10 yavaş üşür' };
 // aynı şeyi iyileştiren parçalar (açlık, üşüme, görev ödülü) toplanmaz: giyililerin en güçlüsü işler
 // kostüm setleri: üç parçası birlikte giyilince set bonusu işler (perk yoksa simit puanı +%10; aynı işi yapan parça bonusuyla toplanmaz, set geçer). Her sette bir şapka var: aynı anda tek set tamamlanır
 const SETS = [
@@ -253,6 +253,7 @@ const SETS = [
   { name: 'İtalya seti', ids: ['gondol', 'maske', 'mustache'], k: 'it', perk: 'Simit kapma alanı %10 daha geniş' },
   { name: 'Mısır seti', ids: ['firavun', 'yaka', 'sunset'], k: 'eg', perk: 'Mesafeden cüzdana +%20' },
   { name: 'Brezilya seti', ids: ['tuytac', 'cicekk', 'mint'], k: 'br', perk: 'Kombo süresi +%15' },
+  { name: 'Amerika seti', ids: ['kovboy', 'fular', 'taksi'], k: 'us', perk: 'Güçlendirmeler +%15 süre' },
 ];
 const SET_PERK = 'Simit puanı +%10';
 const setOf = ids => SETS.find(st => st.ids.every(id => ids.includes(id)));
@@ -3923,7 +3924,7 @@ const ZONE_KINDS = {
   },
   // Hawaii yanardağ yolu: koyu taş yol, iki yanda akan lav. Parçalar: sırayla fışkıran lav fıskiyeleri, bazalt sütunlar, simitli cipler
   lavyol: {
-    groundY: US_Y, light: () => 0.98, title: 'Yanardağ yolu',
+    groundY: US_Y, light: () => 0.96, title: 'Yanardağ yolu',
     ground(u) {
       const { g, add, L } = egGround(u, 240, US_Y, lavGroundMat), n = Math.ceil(L / 160), tl = L / n, W = US.LAV_W; for (let i = 0; i < n; i++) tile(add(US.lavYolGeo(160), 0, u.z0 - i * tl), tl);
       for (const sd of [-1, 1]) for (let i = 0, z = u.z0 - W / 2 - 3; z > u.z1 + W / 2; i++, z -= W) add(US.lavYanGeo((i * 2 + (sd > 0 ? 1 : 0)) % 3), sd * (US.LAV_HW + 2), z, sd > 0 ? Math.PI : 0);
@@ -5512,7 +5513,7 @@ let teaK = 1; // Çay Molası: simülasyon bu oranla akar (yumuşak geçiş)
 const UP_COST = [600, 1500, 3000, 5500, 9000, 12000];
 const ups = { magnet: 0, shield: 0, double: 0, tea: 0 };
 { const u = store.get(KEY_UP, {}) || {}; for (const k in ups) ups[k] = clamp(u[k] | 0, 0, UP_COST.length); }
-const dur = (k, lv = ups[k]) => POWER[k].dur * (1 + lv * 0.25) * (perk('tophat') ? 1.08 : 1) * (perk(PW_PERK[k]) ? (k === 'shield' ? 1.1 : 1.12) : 1); // Dev silindir: +%8
+const dur = (k, lv = ups[k]) => POWER[k].dur * (1 + lv * 0.25) * (setIs('us') ? 1.15 : perk('tophat') ? 1.08 : perk('kovboy') ? 1.05 : 1) * (perk(PW_PERK[k]) ? (k === 'shield' ? 1.1 : 1.12) : 1); // Dev silindir: +%8
 let best = +store.get(KEY_BEST, 0) || 0;
 // simit cüzdanı: kapılan on iki simitte (48 parça) bir simit cüzdana girer (altın simit 5 sayılır); banked = bu uçuştan cüzdana geçen
 const WALLET_RATE = 10; // kaç yakalanan simit cüzdana 1 simit eder (15'te 16 bin puanlık uçuş 30 simit getiriyordu, az bulundu)
@@ -8601,7 +8602,7 @@ function weatherTick(dt) {
   if (weather === 'fog') { hornNext -= dt; if (hornNext <= 0) { hornNext = rand(12, 20); sfx.horn(); } }
   if (weather === 'snow' && !tutorialPending) {
     const was = warmth;
-    if (dist >= 50) warmth -= dt / COLD_S * (perk('ice') ? 0.5 : perk('scarf') ? 0.7 : perk('beanie') ? 0.85 : 1); // Buz martısı %50, Atkı %30, Bere %15 yavaş üşür (toplanmaz)
+    if (dist >= 50) warmth -= dt / COLD_S * (perk('ice') ? 0.5 : perk('scarf') ? 0.7 : perk('beanie') ? 0.85 : perk('fular') ? 0.9 : 1); // Buz martısı %50, Atkı %30, Bere %15 yavaş üşür (toplanmaz)
     if (was >= 0.25 && warmth < 0.25) sfx.shiver(); // titreme başladı: 2 sn sonra donar
     warmth = Math.max(0, warmth); starve = warmth < 0.25;
     if (warmth <= 0) { sparkle(gull.position, 30, 0xdff6ff, 4, 0.8, 0.6); crash('soğuktan'); if (state === 'play') warmth = 0.35; } // donup düşer
