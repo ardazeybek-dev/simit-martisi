@@ -237,7 +237,7 @@ const PERKS = { crown: 'Altın simit %20 daha sık çıkar', simitcrown: 'Simit 
   fes: 'Simit puanı +%4', beanie: 'Karda %15 yavaş üşür', chef: 'Çay molası +%12 süre', captain: 'Mıknatıs +%12 süre', tray: 'Görev ödülleri +%12', glasses: 'Kalkan +%10 süre', hearts: 'Kombo süresi +%8', bigglasses: 'Kıl payı alanı %15 daha geniş', mustache: 'Kıl payı puanı +%20', pacifier: 'Dirilince kalkan +%20 süre', bowtie: 'Yunus bonusu +%40', pink: 'Simit puanı +%5', night: 'Yağmurda rüzgâr %15 az iter', mint: 'Baca dumanı öksürtmez', sunset: 'Mesafeden cüzdana +%10', ice: 'Karda %50 yavaş üşür', durum: 'Açlık %18 yavaş bastırır',
   fisher: 'Balık yakalama şansı +%25', buoy: 'Açlık %20 yavaş bastırır', pirate: 'Altın simitler %33 daha değerli',
   ari: 'Mıknatıs daha sık çıkar', snorkel: 'Dirilmek yarı balık ister', medal: 'Rekorda cüzdan bonusu +%25', cini: '2x Puan +%12 süre',
-  samuray: 'Simit kapma alanı %5 daha geniş', can: 'Altın simit %10 daha sık çıkar', gondol: 'Yağmurda rüzgâr %10 az iter', maske: 'Dirilince kalkan +%15 süre', firavun: 'Mesafeden cüzdana +%8', yaka: 'Rekorda cüzdan bonusu +%15', tuytac: 'Kombo süresi +%6', cicekk: 'Açlık %12 yavaş bastırır', kovboy: 'Güçlendirmeler +%5 süre', fular: 'Karda %10 yavaş üşür', ressamb: 'Yakaladığın simitler cüzdana +%5', baget: 'Açlık %8 yavaş bastırır' };
+  samuray: 'Simit kapma alanı %5 daha geniş', can: 'Altın simit %10 daha sık çıkar', gondol: 'Yağmurda rüzgâr %10 az iter', maske: 'Dirilince kalkan +%15 süre', firavun: 'Mesafeden cüzdana +%8', yaka: 'Rekorda cüzdan bonusu +%15', tuytac: 'Kombo süresi +%6', cicekk: 'Açlık %12 yavaş bastırır', kovboy: 'Güçlendirmeler +%5 süre', fular: 'Karda %10 yavaş üşür', ressamb: 'Yakaladığın simitler cüzdana +%5', baget: 'Açlık %8 yavaş bastırır', melon: 'Görev ödülleri +%8', monokl: 'Kıl payı alanı %8 daha geniş', montera: 'Balık yakalama şansı +%15', gul: 'Kombo süresi +%5' };
 // aynı şeyi iyileştiren parçalar (açlık, üşüme, görev ödülü) toplanmaz: giyililerin en güçlüsü işler
 // kostüm setleri: üç parçası birlikte giyilince set bonusu işler (perk yoksa simit puanı +%10; aynı işi yapan parça bonusuyla toplanmaz, set geçer). Her sette bir şapka var: aynı anda tek set tamamlanır
 const SETS = [
@@ -258,16 +258,18 @@ const SETS = [
   { name: 'Brezilya seti', ids: ['tuytac', 'cicekk', 'mint'], k: 'br', perk: 'Kombo süresi +%15' },
   { name: 'Amerika seti', ids: ['kovboy', 'fular', 'taksi'], k: 'us', perk: 'Güçlendirmeler +%15 süre' },
   { name: 'Fransa seti', ids: ['ressamb', 'baget', 'mustache'], k: 'fr', perk: 'Yakaladığın simitler cüzdana +%20' },
+  { name: 'İngiltere seti', ids: ['melon', 'monokl', 'bowtie'], k: 'gb', perk: 'Görev ödülleri +%20' },
+  { name: 'İspanya seti', ids: ['montera', 'gul', 'sunset'], k: 'es', perk: 'Balık yakalama şansı +%40' },
 ];
 const SET_PERK = 'Simit puanı +%10';
 const setOf = ids => SETS.find(st => st.ids.every(id => ids.includes(id)));
 const setOn = () => { try { const st = setOf(look.on); return !!st && !st.k; } catch (e) { return false; } };
 const setPerk = st => st.perk || SET_PERK;
 const setIs = k => SETS.find(st => st.k === k).ids.every(perk);
-const misK = () => (setIs('tray') ? 1.2 : perk('tray') ? 1.12 : perk('kurye') ? 1.1 : 1); // görev ödülü çarpanı
-const fishK = () => (setIs('fisher') ? 1.4 : perk('fisher') ? 1.25 : 1);
+const misK = () => (setIs('tray') || setIs('gb') ? 1.2 : perk('tray') ? 1.12 : perk('kurye') ? 1.1 : perk('melon') ? 1.08 : 1); // görev ödülü çarpanı
+const fishK = () => (setIs('fisher') || setIs('es') ? 1.4 : perk('fisher') ? 1.25 : perk('montera') ? 1.15 : 1);
 const perk = id => { try { return look.on.includes(id); } catch (e) { return false; } };
-const comboT0 = () => COMBO_T * (setIs('love') || setIs('br') ? 1.15 : perk('hearts') ? 1.08 : perk('tuytac') ? 1.06 : 1); // Kalpli gözlük: kombo süresi +%8
+const comboT0 = () => COMBO_T * (setIs('love') || setIs('br') ? 1.15 : perk('hearts') ? 1.08 : perk('tuytac') ? 1.06 : perk('gul') ? 1.05 : 1); // Kalpli gözlük: kombo süresi +%8
 const PW_PERK = { magnet: 'captain', tea: 'chef', shield: 'glasses', double: 'cini' }; // bu kostümler o gücü +%12 uzatır (Güneş gözlüğü kalkanı +%10) // açılışta look henüz yoksa (dünya üretimi) özellik yok
 // mod boyları: Tombul martı iri ve hantal, Hıçkıran martı hıçkırınca bir an şişer
 const gullBase = () => (ruleOn('chubby') ? 1.2 : 0.95);
@@ -276,7 +278,7 @@ function gullSize(puff = 0) {
   gull.scale.setScalar(gullBase() * (1 + puff * 0.18));
   const fat = ruleOn('chubby'); // tombul: kanatlar aynı, gövde (ve üstündeki kostümler) şişko
   if (fat !== gull.userData.fat) { gull.userData.fat = fat; for (const m of [gull.userData.body, ...Object.values(outfit)]) m.scale.set(fat ? 1.45 : 1, fat ? 1.35 : 1, fat ? 1.15 : 1); }
-  catchK = (ruleOn('chubby') ? 1.35 : ruleOn('giant') ? 1.3 : 1) * (setIs('it') ? 1.1 : perk('simitcrown') ? 1.06 : perk('samuray') ? 1.05 : 1); nearK = perk('bigglasses') ? 1.15 : 1; obsK = HIT.obs + (ruleOn('chubby') ? 0.25 : 0);
+  catchK = (ruleOn('chubby') ? 1.35 : ruleOn('giant') ? 1.3 : 1) * (setIs('it') ? 1.1 : perk('simitcrown') ? 1.06 : perk('samuray') ? 1.05 : 1); nearK = perk('bigglasses') ? 1.15 : perk('monokl') ? 1.08 : 1; obsK = HIT.obs + (ruleOn('chubby') ? 0.25 : 0);
 }
 
 // ---------------- virajlar ----------------
