@@ -15,7 +15,7 @@
 // rivK: özel parçalar açık suyun yerini aldığı için kalan açık suya eklenen rakip olasılığı (yoksa 0)
 // wx: hava çarpanları [açık, yağmur, sis, kar] (yoksa mevsim olasılığı aynen; 0 = o hava bu şehirde hiç çıkmaz)
 // rainK: yağmur yoğunluğu (damla sayısı ve sudaki halkalar; 1 = olağan, en çok 1,5)
-// mult: puan çarpanı (zor şehir biraz daha çok puan). Türkiye'de şehir başına +0,05, Japonya 1,5, İtalya 1,6. Sunucunun denetimi (submit_score) eski, daha yüksek çarpanlarla böler: yalnız daha hoşgörülü olur
+// mult: puan çarpanı (zor şehir biraz daha çok puan). Türkiye'de şehir başına +0,05, Japonya 1,5, İtalya 1,6. Sunucunun denetimi (submit_score) Türkiye ve Japonya'da eski, daha yüksek çarpanlarla böler (daha hoşgörülü); İtalya'yı 1 sayar: 1,6 ile kusursuz uçuş sınırın ~%40'ında kalır
 // hard: zorluk basamağı (engeller daha erken sıklaşır, geç oyun tavanı yükselir), hunger: simit yemeden kaç saniyede acıkırsın (simit %25, altın %60 doldurur)
 // zones (Japonya): denizin yerini 500-1000 m alan uzun yolculuklar [{ kind, m, len }] (main.js ZONE_KINDS); buz/kar: Sapporo'nun buz heykeli (Truva kalıbı) ve kar fırtınası (imbat kalıbı); yengec/takoyaki: Osaka'nın dev yengeç tabelası (Truva kalıbı) ve takoyaki teknesi (hamsi kalıbı); geyik/sakura: Kyoto'nun Nara geyikleri ve kiraz rüzgârı; gokkusagi/tokyokule: Tokyo'nun Gökkuşağı Köprüsü
 // (1915 Köprüsü kalıbı: tabliyeden halat ve boyacı iskelesi sarkar) ve Tokyo Kulesi (çay bardağı kule kalıbı: ışık halkası tepeye varınca ışık sütunu martıyı kaldırır)
