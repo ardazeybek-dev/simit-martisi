@@ -173,6 +173,13 @@ export const CITIES = [
       ['Copacabana', 5100, "Copacabana'ya", 270], ['Ipanema', 6000, "Ipanema'ya", 240], ['Leblon', 7000, "Leblon'a", 260],
       ['Barra', 8300, "Barra'ya", 350], ['Grumari', 9700, "Grumari'ye", 440], ['Ilha Grande', 12000, "Ilha Grande'ye", 620], ['Paraty', 18800, "Paraty'ye", 3300]],
   },
+  {
+    id: 'manaus', country: 'br', name: 'Manaus', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1, 1, 0.8, 0], opened: 'Tebrikler! Manaus açıldı!', routeKey: 'simit-martisi-route-manaus', bait: 'simit', eg: ['pirana', 'papagan'], end: "Manaus'ta Amazon'u baştan sona uçtun!", after: "Rio'yu bitirince açılır",
+    zones: [{ kind: 'orman', m: 1000, len: 1500 }, { kind: 'opera', m: 3300, len: 1600 }], // yağmur ormanı ve Amazon operası
+    stops: [['Itacoatiara', 0, "Itacoatiara'ya", 0], ['Careiro', 550, "Careiro'ya", 110], ['Iranduba', 2700, "Iranduba'ya", 200], ['Ponta Negra', 3150, "Ponta Negra'ya", 160],
+      ['Tupé', 5100, "Tupé'ye", 270], ['Manacapuru', 6000, "Manacapuru'ya", 240], ['Novo Airão', 7000, "Novo Airão'ya", 260],
+      ['Anavilhanas', 8300, "Anavilhanas'a", 350], ['Barcelos', 9700, "Barcelos'a", 440], ['Coari', 12000, "Coari'ye", 620], ['Tefé', 18900, "Tefé'ye", 3300]],
+  },
 ];
 export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];
 // Japonya iskelelerinin Japonca adı: tabelada büyük yazılır, altında Latin harfli adı (9 Aralık, Arda: Japonya'da olduğumuz belli olsun)

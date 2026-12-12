@@ -53,6 +53,13 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'Brezilya · 12 Aralık', id: 'manaus', t: '🦜 Manaus açıldı (Rio’yu bitirince)', look: [
+      'Haritada Manaus: adanın kuzeybatısı. Maket: pembe opera, çini kubbe, dev ağaçlar, nilüferler. Ufuk: opera binası, orman, kazıklı renkli evler, ırmak vapurları.',
+      'Pirana akını (ilk 0,5 km): iki şeritten balık fışkırır, nilüfer yaprağının üstünden geç.',
+      'Yağmur ormanı (1-2,5 km): anakonda kütüğün üstünde karşıya kayar, kuyruğunun arkasından geç. Tepesinde maymun, tukan, kurbağa duran gövdeler; simitli kapibaralar.',
+      'Papağan sürüsü: sürüler karşıdan üstüne uçar, boş bıraktıkları yerden geç.',
+      'Amazon operası (3,3-4,9 km): yıldızlı ışık perdede gezer ve durur, perde tam oradan açılır. Kontrbaslar, simitli piyanolar.'],
+    links: [['Harita (hepsi açık)', '/?hepsi&harita&city=manaus'], ['Yağmur ormanı', '/?hepsi&city=manaus&zone=orman'], ['Anakonda', '/?hepsi&city=manaus&zone=orman&seg=yilan'], ['Opera', '/?hepsi&city=manaus&zone=opera'], ['Perde', '/?hepsi&city=manaus&zone=opera&seg=perde'], ['Papağanlar', '/?hepsi&city=manaus&eg=papagan'], ['Piranalar', '/?hepsi&city=manaus&eg=pirana'], ['Kilitli Manaus', '/?city=rio']] },
   { g: 'Brezilya · 12 Aralık', id: 'rio', t: '⚽ Rio açıldı (Asvan’ı bitirince)', look: [
       'Haritada Brezilya adası ve Rio. Maket: şeker somunu tepe, teleferik, plaj. Ufuk: yuvarlak yeşil dağlar, renkli tepe mahallesi, kıyı otelleri.',
       'Havai fişekler (ilk 0,5 km): yan yana üç mavna. Yeşil işaretlinin üstünden geç, ötekiler patlar.',

@@ -318,6 +318,17 @@ export const DIORAMA = {
     k.add(box(1.4, 0.7, 4), 0x7a4e2c, 4, 1.6, 8.4, 0, 1, 0).add(new THREE.ConeGeometry(2.1, 7, 3), 0xffffff, 4, 5.6, 8.4, 0, 0.8, 0, 1, 1, 0.14).add(new THREE.DodecahedronGeometry(1.5, 0), 0xa87468, -2, 1.4, 9).add(new THREE.DodecahedronGeometry(1.0, 0), 0xc08a7a, -0.4, 1.3, 10);
     return { g: plain([mesh(k.build())]), h: 2.4 };
   },
+  manaus() { // pembe opera binası ve çini kubbesi, dev ağaçlar, çay renkli ırmakta tekne ve nilüferler
+    const k = new Kit();
+    k.add(cyl(13, 13.4, 1, 28), 0x5aa84a, 0, 0.5, 0).add(box(23, 0.3, 8), 0x4a8a78, 0, 1.05, 8);
+    k.add(box(11, 5, 6), 0xe89a90, 0.5, 3.5, -3.5).add(box(11.6, 0.6, 6.6), 0xfbf6ea, 0.5, 6.2, -3.5).add(new THREE.ConeGeometry(4, 1.8, 4), 0xf8e8d0, 0.5, 7.4, -1.4, 0, Math.PI / 4, 0, 1.2, 1, 0.5).add(cyl(2.8, 2.9, 1.6, 14), 0xfbf6ea, 0.5, 7.4, -4.4);
+    for (let i = 0; i < 6; i++) k.add(box(0.6, 4, 0.6), 0xfbf6ea, -3.8 + i * 1.72, 3.2, 0);
+    k.add(new THREE.SphereGeometry(3, 12, 8), (f) => [0x1f9a5a, 0xffc928, 0x2a5cd0][f % 3], 0.5, 8.2, -4.4, 0, 0, 0, 1, 1.1, 1).add(new THREE.ConeGeometry(0.3, 1.6, 6), 0xf0c040, 0.5, 12.2, -4.4);
+    for (const [x, z, h] of [[-9, -3, 8], [9.6, -4, 9], [-7, -7, 10], [8.6, 1.6, 5.6], [-10, 1.6, 5]]) k.add(cyl(0.4, 0.7, h, 7), 0x7a4e2c, x, 1 + h / 2, z).add(new THREE.DodecahedronGeometry(2.3, 0), 0x2f8a3e, x, 1.4 + h, z, 0.3, 0, 0, 1.1, 0.8, 1).add(new THREE.DodecahedronGeometry(1.6, 0), 0x58b04a, x + 1.2, h, z + 1);
+    k.add(box(2, 1, 5), 0xfbf6ea, -3.4, 1.7, 8, 0, 1.3, 0).add(box(1.7, 1, 3.6), 0x2a6ad8, -3.4, 2.6, 8, 0, 1.3, 0).add(box(2.1, 0.3, 4.4), 0xffc928, -3.4, 3.3, 8, 0, 1.3, 0);
+    for (const [x, z, s] of [[4, 7.4, 1.3], [7, 9, 1], [1.6, 10, 0.9]]) k.add(cyl(s, s, 0.2, 12), 0x3fae4a, x, 1.3, z).add(new THREE.DodecahedronGeometry(s * 0.4, 0), 0xff70b8, x, 1.6, z);
+    return { g: plain([mesh(k.build())]), h: 2.4 };
+  },
   rio() { // şeker somunu tepe ve teleferiği, dalgalı kaldırımlı plaj, şemsiyeler, futbol topu
     const k = new Kit();
     k.add(cyl(13, 13.4, 1, 28), 0xf2dca0, 0, 0.5, 0).add(box(22, 0.3, 8), 0x22b0c0, 0, 1.05, 8);
