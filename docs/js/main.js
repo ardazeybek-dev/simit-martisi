@@ -2372,6 +2372,42 @@ const EG_PIECES = {
       egDone(q, gz, 25, 0xff8ad0);
     },
   },
+  // gökkuşağı yolu: kıvrılan renkli şeridin üstü boştur, iki kıyısını fırtına bulutları tutar
+  gokkusagi: {
+    len: () => 30 + BR.GOK.len,
+    build(q) {
+      const s = pick([-1, 1]), G = BR.GOK, z0 = q.z0 - 18, r = egMesh(q, BR.gokYolGeo(), 0, 3.3, z0, 0, gokMat); r.scale.x = s; q.bl = [];
+      for (let u = 14, i = 0; u < G.len - 10; u += 8.4, i++) {
+        const c = s * BR.gokX(u); for (const sd of [-1, 1]) { const x = c + sd * (1.72 + BR.BULUT.r); if (Math.abs(x) > EDGE + 1.6) continue; const b = egMesh(q, BR.bulutGeo((i + (sd > 0 ? 1 : 0)) % 3), x, FLY_Y, z0 - u); b.scale.setScalar(1.1); q.bl.push({ b, ph: i + sd }); obstacles.push({ x, z: z0 - u, hw: BR.BULUT.r, hd: 1.0, top: 99, kind: 'buluta', passed: false }); }
+        addSimit(s * BR.gokX(u + 4.2), FLY_Y, z0 - u - 4.2, i % 6 === 5);
+      }
+    },
+    tick(q, dt, gz) { for (const b of q.bl) { b.b.position.y = FLY_Y + Math.sin(t * 2.2 + b.ph) * 0.18; b.b.rotation.z = Math.sin(t * 1.7 + b.ph) * 0.08; } egDone(q, gz, 30, 0xff9ad0); },
+  },
+  // fırtına: yan yana iki kızgın bulut ve bir güneş; bulutların altına yıldırım düşer, güneşin altından geçilir
+  firtina: {
+    len: v => 46 + 3 * clamp(v * 1.35, 40, 62),
+    build(q, v) {
+      const gap = clamp(v * 1.35, 40, 62); q.fs = []; let px = 0, last = 1;
+      for (let i = 0; i < 4; i++) {
+        const z = q.z0 - 30 - i * gap, f = pick([0, 1, 2].filter(l => l !== last)); last = f;
+        OSAKA_X.forEach((x, l) => {
+          const c = egMesh(q, BR.tavanBulutGeo(l === f), x * 1.12, 14.2, z); if (l === f) { const g = egMesh(q, BR.isikGeo(), x, 0.35, z, 0, fisekMat); g.rotation.x = -Math.PI / 2; q.fs.push({ z, x, c, g }); return; }
+          const b = egMesh(q, BR.simsekGeo((i + l) % 2), x, 0.4, z, 0, fisekMat); b.visible = false; obstacles.push({ x, z, hw: BR.SIMSEK.r, hd: 0.9, top: 99, kind: 'yıldırıma', passed: false }); q.fs.push({ z, x, c, b, at: v * 1.1, ph: rand(0, 6) });
+        });
+        addSimit((px + OSAKA_X[f]) / 2, FLY_Y, z + gap / 2, false); for (const dz of [4, 0, -4]) addSimit(OSAKA_X[f], FLY_Y, z + dz, i === 3 && !dz); px = OSAKA_X[f];
+      }
+    },
+    tick(q, dt, gz) {
+      for (const f of q.fs) {
+        const d = gz - f.z; if (d > 190 || d < -30) continue; if (!f.b) { f.c.position.y = 14.4 + Math.sin(t * 2) * 0.2; f.g.rotation.z = t; continue; }
+        const on = d < f.at; f.c.position.x = f.x * 1.12 + (on ? 0 : Math.sin(t * 26 + f.ph) * 0.07); f.c.position.y = 14.2 + Math.sin(t * 2 + f.ph) * 0.15;
+        f.b.visible = (on && d > -2) || (!on && d < f.at * 2.1 && Math.sin(t * 13 + f.ph) > 0.86); const w = on ? 1 + Math.sin(t * 34 + f.ph) * 0.18 : 0.3; f.b.scale.set(w * (Math.sin(t * 17 + f.ph) > 0 ? 1 : -1), 1, on ? 1 : 0.4); // varmadan önce ince çakar, sonra kalın düşer
+        if (on && !f.snd && d > 0 && state === 'play') { f.snd = 1; if (f.x < 1) sfx.stone(); sparkle(tmp2.set(f.x, 1.2, f.z), 10, 0xfff090, 6, 0.8, 0.4); }
+      }
+      egDone(q, gz, 25, 0xfff090);
+    },
+  },
   // papağan sürüsü: sürüler karşıdan üstüne uçar (kendileri de yaklaşır), boş bıraktıkları şeritten geçilir
   papagan: {
     len: v => 40 + 4 * clamp(v * 1.3, 38, 58),
@@ -3060,7 +3096,8 @@ function egGround(u, w, y, mat) { // Mısır yolculuklarının ortak zemini: dü
 const KAR_Y = 0.8, VAD_Y = 0.8, karGroundMat = groundMat(0xcaa268), vadGroundMat = groundMat(0xd6ac6e);
 const ABU_Y = 0.8, NUB_Y = 0.8, abuGroundMat = groundMat(0xcc9c5c), nubGroundMat = groundMat(0xdebc88);
 const fisekMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide }); // kıvılcımlar gölgelenmez, hep parlak
-const ORM_Y = 0.8, OPR_Y = 0.8, ormGroundMat = groundMat(0x4a6a3a), oprGroundMat = groundMat(0x8a4a3a), SAM_Y = 0.8, STD_Y = 0.8, samGroundMat = groundMat(0x8a7a8e), stdGroundMat = groundMat(0x5a9a54);
+const gokMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide, transparent: true, opacity: 0.82, depthWrite: false }); // gökkuşağı şeridi
+const SEL_Y = 0.8, KEL_Y = 0.8, selGroundMat = groundMat(0x5a7a6a), kelGroundMat = groundMat(0x6ab04e), ORM_Y = 0.8, OPR_Y = 0.8, ormGroundMat = groundMat(0x4a6a3a), oprGroundMat = groundMat(0x8a4a3a), SAM_Y = 0.8, STD_Y = 0.8, samGroundMat = groundMat(0x8a7a8e), stdGroundMat = groundMat(0x5a9a54);
 const ZONE_KINDS = {
   test: { // yer tutucu: gri düz zemin, iki yanda duvar; parçaları açık su kalıbı
     groundY: 0.6, light: () => 1,
@@ -3601,6 +3638,30 @@ const ZONE_KINDS = {
     },
     intro: egIntro, seg: (u, left) => egSeg(u, left, oprSegs, { perde: [96, 110, 150], keman: [56, 60, 80], piyano: [60, 70, 95] }),
   },
+  // İguazu şelale vadisi: iki yanda şelaleli kayalık, üstte gökkuşakları. Parçalar: kaya kemerden dökülen su perdesi (bir şeridin suyu kesilir), bazalt sütunlar, simitli şişme botlar
+  selale: {
+    groundY: SEL_Y, light: () => 1.04, title: 'Şelale vadisi',
+    ground(u) {
+      const { g, add, L } = egGround(u, 240, SEL_Y, selGroundMat), n = Math.ceil(L / 160), tl = L / n, W = BR.SEL_W; for (let i = 0; i < n; i++) tile(add(BR.selaleGeo(160), 0, u.z0 - i * tl), tl);
+      for (const sd of [-1, 1]) for (let i = 0, z = u.z0 - W / 2 - 3; z > u.z1 + W / 2; i++, z -= W) add(BR.selaleDuvarGeo((i * 2 + (sd > 0 ? 1 : 0)) % 4), sd * (BR.SEL_HW + 0.9), z, sd > 0 ? Math.PI : 0);
+      for (let z = u.z0 - 30; z > u.z1 + 16; z -= 64) { const q = add(BR.gokKemerGeo(), 0, z); q.material = fisekMat; q.castShadow = q.receiveShadow = false; }
+      add(BR.selaleGateGeo(), 0, u.z0).castShadow = true; add(BR.selaleGateGeo(), 0, u.z1).castShadow = true;
+      return g;
+    },
+    intro: egIntro, seg: (u, left) => egSeg(u, left, selSegs, { su: [100, 110, 150], kaya: [56, 60, 80], bot: [60, 70, 95] }),
+  },
+  // İguazu kelebek bahçesi: dev çiçekli çitler, cam sera kavisleri. Parçalar: yandan yana uçup konan dev kelebek, dev çiçekler, simitli uğur böcekleri
+  kelebek: {
+    groundY: KEL_Y, light: () => 1.04, title: 'Kelebek bahçesi',
+    ground(u) {
+      const { g, add, L } = egGround(u, 240, KEL_Y, kelGroundMat), n = Math.ceil(L / 160), tl = L / n, W = BR.KEL_W; for (let i = 0; i < n; i++) tile(add(BR.bahceGeo(160), 0, u.z0 - i * tl), tl);
+      for (const sd of [-1, 1]) for (let i = 0, z = u.z0 - W / 2 - 3; z > u.z1 + W / 2; i++, z -= W) add(BR.cicekDuvarGeo((i * 2 + (sd > 0 ? 1 : 0)) % 4), sd * (BR.KEL_HW + 0.8), z, sd > 0 ? Math.PI : 0);
+      for (let z = u.z0 - 24; z > u.z1 + 20; z -= 36) add(BR.seraGeo(), 0, z);
+      add(BR.bahceGateGeo(), 0, u.z0).castShadow = true; add(BR.bahceGateGeo(), 0, u.z1).castShadow = true;
+      return g;
+    },
+    intro: egIntro, seg: (u, left) => egSeg(u, left, kelSegs, { kanat: [100, 110, 150], cicek: [56, 60, 80], ugur: [60, 70, 95] }),
+  },
   // Rio stadı: çim saha, dolu tribünler. Parçalar: plonjon yapan kaleci (önündeki topa değersen gol), karton defans oyuncuları, simitli saha arabaları
   stad: {
     groundY: STD_Y, light: () => 1.02, title: 'Büyük stat',
@@ -3955,6 +4016,43 @@ const oprSegs = {
   keman(u, z0, len, d) { blockRows(u, z0, len, d, (x, z) => keman(u, x, z)); },
   piyano(u, z0, len, d) { zRollers(u, z0, len, d, () => BR.piyanoGeo((Math.random() * 3) | 0), OPR_Y, (x, z) => keman(u, x, z)); },
 };
+// şelale vadisi parçaları
+const kaya = (u, x, z) => zPost(u, BR.kayaGeo((Math.random() * 3) | 0), x, SEL_Y, z, BR.KAYA.r, BR.KAYA.h, 'kayalığa', rand(-0.5, 0.5));
+const selSegs = {
+  su(u, z0, len) { // kaya kemerden üç su dökülür; biri kesilir (varmadan ~0,6 sn önce yere inmiş olur), oradan geçilir
+    const v = genV(), gap = clamp(v * 1.6, 46, 70), stop = v * 0.6, fd = v * 0.6; let px = 0, last = 1;
+    for (let z = z0 - 34; z > z0 - len + 8; z -= gap) {
+      const l = pick([0, 1, 2].filter(q => q !== last)), c = OSAKA_X[l], H = BR.CAVLAN, w = OSAKA_X.map(x => { const q = zMesh(u, BR.suGeo(), x, SEL_Y + H.h, z); q.material = suMat; q.castShadow = false; return q; }); last = l; zMesh(u, BR.kemerGeo(), 0, SEL_Y, z); let snd = 0;
+      OSAKA_X.forEach((x, q) => { if (q !== l) obstacles.push({ x, z, hw: H.hw, hd: 0.8, top: 99, kind: 'şelaleye', passed: false }); });
+      addMover(z, 2, 'şelaleye', gz => { const e = clamp((stop + fd - gz + z) / fd, 0, 1); return [{ x: e > 0.72 ? 60 : c, z, hw: H.hw, hd: 0.8, e }]; }, (bs, d, dt) => {
+        const o = (t * 11) % 2.6, e = bs[0].e; w.forEach((q, i) => { q.position.y = SEL_Y + H.h + 1.4 - o - (i === l ? e * e * 17 : 0) - clamp((-1.5 - d) / 6, 0, 1) * 17; }); w[l].visible = e < 0.98; // martı geçince su kesilir: kameranın önünü kapatmaz
+        if (!snd && e > 0.1 && d > 0 && state === 'play') { snd = 1; sfx.splash(); }
+        if (d > -8 && d < 110 && Math.random() < dt * 34) { const q = (Math.random() * 3) | 0; if (q !== l || e < 0.7) steam(OSAKA_X[q] + rand(-1.4, 1.4), SEL_Y + rand(0.1, 0.8), z + rand(0, 1.4), rand(-0.8, 0.8), rand(0.6, 2), rand(0.3, 1.5), rand(0.4, 0.7), rand(0.5, 1), 0xf4ffff); }
+      });
+      addSimit((px + c) / 2, FLY_Y, z + gap / 2, false); for (const dz of [2, -2, -6]) addSimit(c, FLY_Y, z + dz, dz === -2 && !!goldRoll(0.2)); px = c;
+    }
+  },
+  kaya(u, z0, len, d) { blockRows(u, z0, len, d, (x, z) => kaya(u, x, z)); },
+  bot(u, z0, len, d) { zRollers(u, z0, len, d, () => BR.botGeo((Math.random() * 3) | 0), SEL_Y, (x, z) => kaya(u, x, z)); },
+};
+// kelebek bahçesi parçaları
+const cicekDirek = (u, x, z) => zPost(u, BR.cicekDirekGeo((Math.random() * 3) | 0), x, KEL_Y, z, BR.CICEK.r, BR.CICEK.h, 'dev çiçeğe', rand(-0.4, 0.4));
+const kelSegs = {
+  kanat(u, z0, len) { // dev kelebek yandan yana uçar, sonunda bir yanda kalır (varmadan ~0,6 sn önce): kanatları iki şeridi kapatır, öteki yan boştur
+    const v = genV(), gap = clamp(v * 1.7, 48, 74), stop = v * 0.6, beat = v * 0.55; let px = 0;
+    for (let z = z0 - 36; z > z0 - len + 8; z -= gap) {
+      const s = pick([-1, 1]), n = 2 + ((Math.random() * 2) | 0), vr = (Math.random() * 3) | 0, m = zMesh(u, BR.kelebekGeo(vr), 0, FLY_Y, z), ws = [1, -1].map(sd => { const w = new THREE.Mesh(BR.kelebekGeo(vr, true), vcMat); w.scale.x = sd; w.castShadow = true; m.add(w); return w; }), ph = rand(0, 6); let hop = n;
+      addMover(z, 3, 'kelebeğe', gz => { const d = gz - z - stop, k = Math.max(0, d / beat), j = Math.ceil(k), f = j - k, e = clamp((f - 0.3) / 0.7, 0, 1), a = j > n ? (n % 2 ? -s : s) : (j % 2 ? -s : s), q = j < 1 ? s : j > n ? a : a + ((j - 1) % 2 ? -s : s) * 0 + (((j - 1) % 2 ? -s : s) - a) * (e * e * (3 - 2 * e)); return [{ x: q * 1.72, z, hw: BR.KELEB.w, hd: 0.6, e: j < 1 || j > n ? 0 : Math.sin(e * Math.PI) }]; }, (bs, d, dt) => {
+        const b = bs[0], vx = b.x - m.position.x; m.position.x = b.x; m.position.y = FLY_Y + Math.sin(t * 2.4 + ph) * 0.15 + b.e * 0.5; m.rotation.z = clamp(-vx * 0.5, -0.35, 0.35); const fl = 0.22 + Math.sin(t * (b.e > 0.02 ? 15 : 6) + ph) * 0.34; ws.forEach((w, i) => { w.rotation.y = (i ? 1 : -1) * fl; });
+        if (b.e > 0.5 && d > 0 && d < 120 && Math.random() < dt * 14) sparkle(tmp2.set(b.x, FLY_Y, z), 1, [0x7ad4ff, 0xffd850, 0xffb0e0][vr], 2, 0.8, 0.35); hop = b.x;
+      });
+      const x = -s * 2.6; addSimit((px + x) / 2, FLY_Y, z + gap / 2, false); for (const dz of [3, -1, -5]) addSimit(x, FLY_Y, z + dz, dz === -1 && !!goldRoll(0.2)); px = x;
+    }
+  },
+  cicek(u, z0, len, d) { blockRows(u, z0, len, d, (x, z) => cicekDirek(u, x, z)); },
+  ugur(u, z0, len, d) { zRollers(u, z0, len, d, () => BR.ugurGeo((Math.random() * 3) | 0), KEL_Y, (x, z) => cicekDirek(u, x, z)); },
+};
+const suMat = new THREE.MeshBasicMaterial({ vertexColors: true });
 let zAnims = []; // yolculuktaki süs oynatmaları: { z0, z1, tick(dt, gz) }
 // stat parçaları
 const oyuncu = (u, x, z) => zPost(u, BR.oyuncuGeo((Math.random() * 3) | 0), x, STD_Y, z, BR.BARAJ_O.r, BR.BARAJ_O.h, 'defansa', rand(-0.25, 0.25));
@@ -5264,7 +5362,7 @@ function renderRouteLine() {
 }
 function renderRouteMap() {
   const open = cityOpen(city);
-  $('cityName').textContent = city.name; // puan çarpanı adın yanında: rota bitince de cümleye yapışmaz
+  $('cityName').textContent = tr(city.name); // puan çarpanı adın yanında: rota bitince de cümleye yapışmaz
   if (city.mult > 1) $('cityName').insertAdjacentHTML('beforeend', ` <em class="mult-tag">×${city.mult}</em>`);
   $('cityPick').classList.toggle('fresh', mapUnseen().length > 0); // yeni şehir açıldı: harita düğmesi göz kırpar
   $('mapDot').classList.toggle('hidden', !newCities().length); // ve yazısız kırmızı nokta: haritada o şehre dokununca kalkar
@@ -5397,7 +5495,7 @@ function showOver() {
   const final = total();
   const isBest = final > best, prevBest = best, askName = isBest && final > 0 && netOn() && !myName();
   if (isBest) { best = final; store.set(KEY_BEST, best); }
-  const msg = { quit: 'Uçuş bitti', 'rakip martıya': 'Martı kavgası!', 'uçurtmaya': 'Uçurtmaya dolandın!', 'bacaya': 'Bacaya çarptın!', 'otobüse': 'Otobüse çarptın!', 'trene': 'Trene çarptın!', 'çite': 'Çite çarptın!', 'fenere': 'Taş fenere çarptın!', 'bambuya': 'Bambuya çarptın!', 'bıçağa': 'Bıçağa çarptın!', 'wasabiye': 'Wasabiye çarptın!', 'tekneye': 'Tekneye çarptın!', 'kağıt fenere': 'Kâğıt fenere çarptın!', 'köprü ayağına': 'Köprü ayağına çarptın!', 'yengece': 'Dev yengece çarptın!', 'dev kitaba': 'Dev kitaba çarptın!', 'amforaya': 'Amforaya çarptın!', 'ahtapot koluna': 'Ahtapota yakalandın!', 'batık heykele': 'Batık heykele çarptın!', 'hortuma': 'Hortuma kapıldın!', 'zincire': 'Zincire çarptın!', 'uçan halıya': 'Uçan halıya çarptın!', 'küpe': 'Küpe çarptın!', 'yanlış kapıya': 'Yanlış kapıya çarptın!', 'dikilitaşa': 'Dikilitaşa çarptın!', 'dev patiye': 'Kedinin patisine yakalandın!', 'lahde': 'Lahde çarptın!', 'papirüs sütununa': 'Sütuna çarptın!', 'yuvarlanan taşa': 'Yuvarlanan taşa çarptın!', 'kayaya': 'Kayaya çarptın!', 'teraziye': 'Teraziye çarptın!', 'sazlığa': 'Sazlığa çarptın!', 'timsaha': 'Timsaha yakalandın!', 'dev ayağa': 'Dev ayağa çarptın!', 'heykele': 'Heykele çarptın!', 'renkli kapıya': 'Kapalı kapıya çarptın!', 'çömleklere': 'Çömleklere çarptın!', 'baraj kapağına': 'Baraj kapağına çarptın!', 'granite': 'Kayaya çarptın!', 'dansçılara': 'Dansçılara çarptın!', 'davula': 'Davula çarptın!', 'kaleciye': 'Kaleci seni yakaladı!', 'defansa': 'Defansa takıldın!', 'havai fişeğe': 'Havai fişeğe çarptın!', 'dev dalgaya': 'Dalgaya kapıldın!', 'anakondaya': 'Anakondaya çarptın!', 'ağaca': 'Ağaca çarptın!', 'perdeye': 'Perdeye dolandın!', 'kontrbasa': 'Kontrbasa çarptın!', 'papağana': 'Papağana çarptın!', 'piranalara': 'Piranalara çarptın!', 'kardan adama': 'Kardan adama çarptın!', 'buz duvarına': 'Buz duvarına çarptın!', 'bayrağa': 'Bayrağa çarptın!', 'çama': 'Çama çarptın!', 'buz heykeline': 'Buz heykeline çarptın!', 'taş köprüye': 'Taş köprüye çarptın!', 'vaporettoya': 'Vaporettoya çarptın!', 'kazığa': 'Kazığa çarptın!', 'kafe şemsiyesine': 'Kafe şemsiyesine çarptın!', 'güvercinlere': 'Güvercinlere daldın!', 'bayrak direğine': 'Bayrak direğine çarptın!', 'güvenlik ağına': 'Güvenlik ağına takıldın!', 'çamaşıra': 'Çamaşırlara dolandın!', 'pizza fırınına': 'Pizza fırınına çarptın!', 'limon ağacına': 'Limon ağacına çarptın!', 'çardak direğine': 'Çardak direğine çarptın!', 'serviye': 'Serviye çarptın!', 'antik sütuna': 'Antik sütuna çarptın!', 'kemer kalıntısına': 'Yıkık kemere çarptın!', 'yarış arabasına': 'Yarış arabasına çarptın!', 'heykele': 'Heykele çarptın!', 'mangala': 'Mangala çarptın!', 'su kemerine': 'Su kemerine çarptın!', 'lav taşına': 'Lav taşına çarptın!', 'çana': 'Çana çarptın!', 'kayalığa': 'Kayalığa çarptın!', 'renkli eve': 'Renkli eve çarptın!', 'zeytin ağacına': 'Zeytin ağacına çarptın!', 'değirmen taşına': 'Değirmen taşına çarptın!', 'mağara duvarına': 'Mağara duvarına çarptın!', 'fıskiyeye': 'Fıskiyeye çarptın!', 'kirişe': 'Kirişe çarptın!', 'tabelaya': 'Tabelaya çarptın!', 'direğe': 'Direğe çarptın!', 'yelkene': 'Yelkene takıldın!', 'oltaya': 'Oltaya takıldın!', 'cama': 'Cama çarptın!', 'korsana': 'Korsan teknesine çarptın!', 'gulete': 'Gulete çarptın!', 'feribota': 'Feribota çarptın!', 'mavnaya': 'Çay mavnasına çarptın!', 'dalgaya': 'Dalgaya kapıldın!', 'teleferiğe': 'Teleferik halatına takıldın!', 'vapura': 'Bandırma Vapuruna çarptın!', 'vince': 'Vinç halatına takıldın!', 'truvaya': 'Truva Atına çarptın!', 'kaleye': 'Kızkalesi surlarına çarptın!', 'sütuna': 'Devrilen sütuna çarptın!', 'halata': 'Halata takıldın!', 'boyacıya': 'Boyacı iskelesine çarptın!', 'paraşüt ipine': 'Paraşüt ipine takıldın!', 'paraşütçüye': 'Paraşütçüye çarptın!', 'açlıktan': 'Açlıktan düştün!', 'soğuktan': 'Donup düştün!' };
+  const msg = { quit: 'Uçuş bitti', 'rakip martıya': 'Martı kavgası!', 'uçurtmaya': 'Uçurtmaya dolandın!', 'bacaya': 'Bacaya çarptın!', 'otobüse': 'Otobüse çarptın!', 'trene': 'Trene çarptın!', 'çite': 'Çite çarptın!', 'fenere': 'Taş fenere çarptın!', 'bambuya': 'Bambuya çarptın!', 'bıçağa': 'Bıçağa çarptın!', 'wasabiye': 'Wasabiye çarptın!', 'tekneye': 'Tekneye çarptın!', 'kağıt fenere': 'Kâğıt fenere çarptın!', 'köprü ayağına': 'Köprü ayağına çarptın!', 'yengece': 'Dev yengece çarptın!', 'dev kitaba': 'Dev kitaba çarptın!', 'amforaya': 'Amforaya çarptın!', 'ahtapot koluna': 'Ahtapota yakalandın!', 'batık heykele': 'Batık heykele çarptın!', 'hortuma': 'Hortuma kapıldın!', 'zincire': 'Zincire çarptın!', 'uçan halıya': 'Uçan halıya çarptın!', 'küpe': 'Küpe çarptın!', 'yanlış kapıya': 'Yanlış kapıya çarptın!', 'dikilitaşa': 'Dikilitaşa çarptın!', 'dev patiye': 'Kedinin patisine yakalandın!', 'lahde': 'Lahde çarptın!', 'papirüs sütununa': 'Sütuna çarptın!', 'yuvarlanan taşa': 'Yuvarlanan taşa çarptın!', 'kayaya': 'Kayaya çarptın!', 'teraziye': 'Teraziye çarptın!', 'sazlığa': 'Sazlığa çarptın!', 'timsaha': 'Timsaha yakalandın!', 'dev ayağa': 'Dev ayağa çarptın!', 'heykele': 'Heykele çarptın!', 'renkli kapıya': 'Kapalı kapıya çarptın!', 'çömleklere': 'Çömleklere çarptın!', 'baraj kapağına': 'Baraj kapağına çarptın!', 'granite': 'Kayaya çarptın!', 'dansçılara': 'Dansçılara çarptın!', 'davula': 'Davula çarptın!', 'kaleciye': 'Kaleci seni yakaladı!', 'defansa': 'Defansa takıldın!', 'havai fişeğe': 'Havai fişeğe çarptın!', 'dev dalgaya': 'Dalgaya kapıldın!', 'anakondaya': 'Anakondaya çarptın!', 'ağaca': 'Ağaca çarptın!', 'perdeye': 'Perdeye dolandın!', 'kontrbasa': 'Kontrbasa çarptın!', 'papağana': 'Papağana çarptın!', 'piranalara': 'Piranalara çarptın!', 'şelaleye': 'Şelaleye çarptın!', 'kayalığa': 'Kayaya çarptın!', 'kelebeğe': 'Dev kelebeğe çarptın!', 'dev çiçeğe': 'Dev çiçeğe çarptın!', 'buluta': 'Buluta çarptın!', 'yıldırıma': 'Yıldırım çarptı!', 'kardan adama': 'Kardan adama çarptın!', 'buz duvarına': 'Buz duvarına çarptın!', 'bayrağa': 'Bayrağa çarptın!', 'çama': 'Çama çarptın!', 'buz heykeline': 'Buz heykeline çarptın!', 'taş köprüye': 'Taş köprüye çarptın!', 'vaporettoya': 'Vaporettoya çarptın!', 'kazığa': 'Kazığa çarptın!', 'kafe şemsiyesine': 'Kafe şemsiyesine çarptın!', 'güvercinlere': 'Güvercinlere daldın!', 'bayrak direğine': 'Bayrak direğine çarptın!', 'güvenlik ağına': 'Güvenlik ağına takıldın!', 'çamaşıra': 'Çamaşırlara dolandın!', 'pizza fırınına': 'Pizza fırınına çarptın!', 'limon ağacına': 'Limon ağacına çarptın!', 'çardak direğine': 'Çardak direğine çarptın!', 'serviye': 'Serviye çarptın!', 'antik sütuna': 'Antik sütuna çarptın!', 'kemer kalıntısına': 'Yıkık kemere çarptın!', 'yarış arabasına': 'Yarış arabasına çarptın!', 'heykele': 'Heykele çarptın!', 'mangala': 'Mangala çarptın!', 'su kemerine': 'Su kemerine çarptın!', 'lav taşına': 'Lav taşına çarptın!', 'çana': 'Çana çarptın!', 'kayalığa': 'Kayalığa çarptın!', 'renkli eve': 'Renkli eve çarptın!', 'zeytin ağacına': 'Zeytin ağacına çarptın!', 'değirmen taşına': 'Değirmen taşına çarptın!', 'mağara duvarına': 'Mağara duvarına çarptın!', 'fıskiyeye': 'Fıskiyeye çarptın!', 'kirişe': 'Kirişe çarptın!', 'tabelaya': 'Tabelaya çarptın!', 'direğe': 'Direğe çarptın!', 'yelkene': 'Yelkene takıldın!', 'oltaya': 'Oltaya takıldın!', 'cama': 'Cama çarptın!', 'korsana': 'Korsan teknesine çarptın!', 'gulete': 'Gulete çarptın!', 'feribota': 'Feribota çarptın!', 'mavnaya': 'Çay mavnasına çarptın!', 'dalgaya': 'Dalgaya kapıldın!', 'teleferiğe': 'Teleferik halatına takıldın!', 'vapura': 'Bandırma Vapuruna çarptın!', 'vince': 'Vinç halatına takıldın!', 'truvaya': 'Truva Atına çarptın!', 'kaleye': 'Kızkalesi surlarına çarptın!', 'sütuna': 'Devrilen sütuna çarptın!', 'halata': 'Halata takıldın!', 'boyacıya': 'Boyacı iskelesine çarptın!', 'paraşüt ipine': 'Paraşüt ipine takıldın!', 'paraşütçüye': 'Paraşütçüye çarptın!', 'açlıktan': 'Açlıktan düştün!', 'soğuktan': 'Donup düştün!' };
   $('overTitle').textContent = tr(msg[cause] || 'Pat!');
   $('stSimit').textContent = fmt(Math.floor(simitCount));
   $('stDist').textContent = `${fmt(Math.round(dist))} m`;
@@ -5769,7 +5867,7 @@ function mapPick(id, quiet) {
 }
 function renderMapCard() {
   const c = mapSel, open = cityOpen(c), far = routeOf(c), n = c.stops.length, done = far === n - 1, goal = Math.min(far + 1, n - 1);
-  $('mapCity').innerHTML = c.name + (c.mult > 1 ? ` <em class="mult-tag">×${c.mult}</em>` : '');
+  $('mapCity').innerHTML = tr(c.name) + (c.mult > 1 ? ` <em class="mult-tag">×${c.mult}</em>` : '');
   $('mapDots').innerHTML = c.stops.map((s, i) => `<i class="${open && i <= far ? 'got' : open && i === goal && !done ? 'goal' : ''}"></i>`).join('');
   $('mapDots').classList.toggle('locked', !open);
   if (!open) $('mapGoal').textContent = '🔒 ' + tr(c.after);
@@ -6760,8 +6858,8 @@ const HINTS = [
   ['fener', g => feners.some(s => g.z - s.z0 < 34 && g.z > s.z1), () => 'Işığın durduğu simidi kap', 'Deniz feneri'],
   ['borgo', g => (zoneAt(g.z - 30) || {}).kind === 'borgo', () => 'Trenin boşluğundan geç', 'Uçurum köyü'],
   ['uliveto', g => (zoneAt(g.z - 30) || {}).kind === 'uliveto', () => 'Dönen taşın ters yanından geç', 'Zeytinlik'],
-  ...[['kutup', 'Sayfanın açık bıraktığı yandan geç', 'Büyük kütüphane'], ['batik', 'Kolların arasından geç', 'Batık şehir'], ['carsi', 'Uçan halılara dikkat', 'Han çarşısı'], ['piramit', 'Levhadaki işaretin kapısından geç', 'Piramitler'], ['karnak', 'Açılan kapağın ters yanından geç', 'Karnak salonu'], ['vadi', 'Yuvarlanan taştan kaç', 'Krallar Vadisi'], ['abu', 'Dev ayakların boş bıraktığı yerden geç', 'Abu Simbel'], ['nubya', 'Aldığın rengin kapısı açılır', 'Nubya köyü'], ['samba', 'Dansçıların arasından kıvrıl', 'Samba geçidi'], ['stad', 'Kalecinin uçmadığı yandan geç', 'Büyük stat'], ['orman', 'Yılanın kuyruğunun arkasından geç', 'Yağmur ormanı'], ['opera', 'Işığın durduğu yerden geç', 'Amazon operası']].map(([k, s, n]) => [k, g => (zoneAt(g.z - 30) || {}).kind === k, () => s, n]),
-  ...[['hortum', 'Seni çekiyor, ters yana kır', 'Su hortumu'], ['zincir', 'Halkalı simidi kap, zincir insin', 'Liman zinciri'], ['kedi', 'Patinin ters yanından geç', 'Dev kediler'], ['sahin', 'Şahinin izinden git', 'Şahinin yolu'], ['terazi', 'Simit yediğin yan açılır', 'Dev terazi'], ['saz', 'Kabarcıksız koldan geç', 'Timsahlı sazlık'], ['baraj', 'Kayan geçidi izle', 'Asvan barajı'], ['fil', 'Su seni iter, file doğru kır', 'Yıkanan filler'], ['havai', 'Yeşil işaretli mavnadan geç', 'Havai fişekler'], ['dalga', 'Dalganın ters yanından geç', 'Sörf dalgası'], ['papagan', 'Sürünün boş bıraktığı yerden geç', 'Papağan sürüsü'], ['pirana', 'Nilüferin üstünden geç', 'Pirana akını']].map(([k, s, n]) => [k, g => egs.some(q => q.kind === k && g.z - q.z0 < 34 && g.z > q.z1), () => s, n]),
+  ...[['kutup', 'Sayfanın açık bıraktığı yandan geç', 'Büyük kütüphane'], ['batik', 'Kolların arasından geç', 'Batık şehir'], ['carsi', 'Uçan halılara dikkat', 'Han çarşısı'], ['piramit', 'Levhadaki işaretin kapısından geç', 'Piramitler'], ['karnak', 'Açılan kapağın ters yanından geç', 'Karnak salonu'], ['vadi', 'Yuvarlanan taştan kaç', 'Krallar Vadisi'], ['abu', 'Dev ayakların boş bıraktığı yerden geç', 'Abu Simbel'], ['nubya', 'Aldığın rengin kapısı açılır', 'Nubya köyü'], ['samba', 'Dansçıların arasından kıvrıl', 'Samba geçidi'], ['stad', 'Kalecinin uçmadığı yandan geç', 'Büyük stat'], ['orman', 'Yılanın kuyruğunun arkasından geç', 'Yağmur ormanı'], ['opera', 'Işığın durduğu yerden geç', 'Amazon operası'], ['selale', 'Suyun kesildiği yerden geç', 'Şelale vadisi'], ['kelebek', 'Kelebeğin konmadığı yandan geç', 'Kelebek bahçesi']].map(([k, s, n]) => [k, g => (zoneAt(g.z - 30) || {}).kind === k, () => s, n]),
+  ...[['hortum', 'Seni çekiyor, ters yana kır', 'Su hortumu'], ['zincir', 'Halkalı simidi kap, zincir insin', 'Liman zinciri'], ['kedi', 'Patinin ters yanından geç', 'Dev kediler'], ['sahin', 'Şahinin izinden git', 'Şahinin yolu'], ['terazi', 'Simit yediğin yan açılır', 'Dev terazi'], ['saz', 'Kabarcıksız koldan geç', 'Timsahlı sazlık'], ['baraj', 'Kayan geçidi izle', 'Asvan barajı'], ['fil', 'Su seni iter, file doğru kır', 'Yıkanan filler'], ['havai', 'Yeşil işaretli mavnadan geç', 'Havai fişekler'], ['dalga', 'Dalganın ters yanından geç', 'Sörf dalgası'], ['papagan', 'Sürünün boş bıraktığı yerden geç', 'Papağan sürüsü'], ['pirana', 'Nilüferin üstünden geç', 'Pirana akını'], ['gokkusagi', 'Gökkuşağının üstünde kal', 'Gökkuşağı yolu'], ['firtina', 'Güneşin altından geç', 'Fırtına']].map(([k, s, n]) => [k, g => egs.some(q => q.kind === k && g.z - q.z0 < 34 && g.z > q.z1), () => s, n]),
 ];
 const pierLoc = c => (c.country === 'it' || c.country === 'eg' || c.country === 'br' ? 'en' : 'tr'); // iskele adının büyük harfi: Türkçede i → İ, İtalyancada i → I
 const upSign = s => s.split(' ').map(w => w.toLocaleUpperCase(/^(Shinkansen|Torii|Sushi|Dotonbori)$/.test(w) ? 'en' : window.I18N.locale)).join(' '); // Japonca adlar Türkçede de İ olmadan: SUSHI BANDI
@@ -6878,7 +6976,7 @@ onBtn('playBtn', () => { if (state === 'title') playSel(); });
 $('cityPick').addEventListener('click', e => { e.stopPropagation(); sfx.click(); openMap(); }); // şehir adı haritanın düğmesi: şehir seçimi haritadan
 onBtn('mapGo', mapGo); map.onTap = id => mapPick(id); onBtn('mapIn', () => mapZoom(0.75)); onBtn('mapOut', () => mapZoom(1.33));
 bindMapInput($('worldMap'), isUi);
-buildCities(CITIES.map(c => ({ id: c.id, name: c.name })), $('mapLabels'));
+buildCities(CITIES.map(c => ({ id: c.id, name: tr(c.name) })), $('mapLabels'));
 const FAR_NAMES = { canada: 'Kanada', america: 'Amerika', mexico: 'Meksika', argentina: 'Arjantin', uk: 'İngiltere', spain: 'İspanya', france: 'Fransa', germany: 'Almanya', greece: 'Yunanistan', russia: 'Rusya', azerbaijan: 'Azerbaycan', china: 'Çin', korea: 'Kore', india: 'Hindistan', saudi: 'Arabistan', africa: 'Afrika', indonesia: 'Endonezya', australia: 'Avustralya', nz: 'Yeni Zelanda' }; // haritadaki gelecek ülkeler (worldmap.js FAR)
 buildFar(Object.entries(FAR_NAMES).map(([id, n]) => ({ id, name: tr(n), sub: tr('Yakında') }))); // uzaklaşınca görünen, henüz açılmayan ülkeler
 landTag(tr('Japonya')); landTag(tr('İtalya'), 'it'); landTag(tr('Mısır'), 'eg'); landTag(tr('Brezilya'), 'br'); // Japonya şehirli ada: uzaklaşınca şehir adları gizlenir, ülke adı görünür
@@ -7078,7 +7176,7 @@ function scoreCard() {
   g.textAlign = 'center'; g.textBaseline = 'middle';
   txt(tr('Simit'), S / 2, 120, 104, '#fff4e2'); txt(tr('Martısı'), S / 2, 220, 104, '#f0a04b');
   txt(fmt(total()), S / 2, 640, 230, '#fff4e2');
-  txt(`${fmt(Math.floor(simitCount))} ${tr('simit')}  ·  ${fmt(Math.floor(dist))} m  ·  ${city.name}`, S / 2, 790, 50, '#f6dcc0', 700);
+  txt(`${fmt(Math.floor(simitCount))} ${tr('simit')}  ·  ${fmt(Math.floor(dist))} m  ·  ${tr(city.name)}`, S / 2, 790, 50, '#f6dcc0', 700);
   g.fillStyle = '#ffc23a'; const bw = 760, bh = 108; g.beginPath(); g.roundRect((S - bw) / 2, 880, bw, bh, 54); g.fill();
   g.font = '800 52px "Baloo 2", Arial, sans-serif'; g.fillStyle = '#1b1838'; g.fillText(tr(shareWon ? 'Rövanş?' : 'Beni geçebilir misin?'), S / 2, 936);
   return new Promise(r => c.toBlob(r, 'image/png'));

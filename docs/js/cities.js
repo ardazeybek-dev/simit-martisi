@@ -180,6 +180,13 @@ export const CITIES = [
       ['Tupé', 5100, "Tupé'ye", 270], ['Manacapuru', 6000, "Manacapuru'ya", 240], ['Novo Airão', 7000, "Novo Airão'ya", 260],
       ['Anavilhanas', 8300, "Anavilhanas'a", 350], ['Barcelos', 9700, "Barcelos'a", 440], ['Coari', 12000, "Coari'ye", 620], ['Tefé', 18900, "Tefé'ye", 3300]],
   },
+  {
+    id: 'iguacu', country: 'br', name: 'İguazu', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.4, 0.6, 0.6, 0], opened: 'Tebrikler! İguazu açıldı!', routeKey: 'simit-martisi-route-iguacu', bait: 'simit', eg: ['firtina', 'gokkusagi'], end: 'İguazu şelalelerine kadar uçtun!', after: "Manaus'u bitirince açılır",
+    zones: [{ kind: 'kelebek', m: 1000, len: 1500 }, { kind: 'selale', m: 3300, len: 1600 }], // kelebek bahçesi ve şelale vadisi
+    stops: [['Guaíra', 0, "Guaíra'ya", 0], ['Porto Mendes', 550, "Porto Mendes'e", 110], ['Santa Helena', 2700, "Santa Helena'ya", 200], ['Missal', 3150, "Missal'a", 160],
+      ['Itaipulândia', 5100, "Itaipulândia'ya", 270], ['São Miguel', 6000, "São Miguel'e", 240], ['Itaipu', 7000, "Itaipu'ya", 260],
+      ['Três Fronteiras', 8300, "Três Fronteiras'a", 350], ['Foz do Iguaçu', 9700, "Foz do Iguaçu'ya", 440], ['Parque das Aves', 12000, "Parque das Aves'e", 620], ['Garganta do Diabo', 19000, "Garganta do Diabo'ya", 3300]],
+  },
 ];
 export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];
 // Japonya iskelelerinin Japonca adı: tabelada büyük yazılır, altında Latin harfli adı (9 Aralık, Arda: Japonya'da olduğumuz belli olsun)

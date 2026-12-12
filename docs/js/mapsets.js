@@ -318,6 +318,15 @@ export const DIORAMA = {
     k.add(box(1.4, 0.7, 4), 0x7a4e2c, 4, 1.6, 8.4, 0, 1, 0).add(new THREE.ConeGeometry(2.1, 7, 3), 0xffffff, 4, 5.6, 8.4, 0, 0.8, 0, 1, 1, 0.14).add(new THREE.DodecahedronGeometry(1.5, 0), 0xa87468, -2, 1.4, 9).add(new THREE.DodecahedronGeometry(1.0, 0), 0xc08a7a, -0.4, 1.3, 10);
     return { g: plain([mesh(k.build())]), h: 2.4 };
   },
+  iguacu() { // at nalı kayalıktan dökülen şelaleler, üstünde gökkuşağı, önde ahşap yol ve turuncu kelebek
+    const k = new Kit(), R = [0xff4a4a, 0xff9a2e, 0xffdc3a, 0x3ccc5a, 0x3aa0f0, 0x9a5ae8];
+    k.add(cyl(13, 13.4, 1, 28), 0x62b44e, 0, 0.5, 0).add(cyl(8.6, 8.6, 0.4, 24), 0x3cc0d4, 0, 1.0, 4);
+    for (let i = 0; i < 13; i++) { const a = Math.PI * (0.02 + i / 12 * 0.96), x = Math.cos(a) * 9.4, z = 3 - Math.sin(a) * 9.4, h = 6.4 + (i * 5) % 3; k.add(box(3.2, h, 3), [0x5a5048, 0x6a5e52][i % 2], x, 1 + h / 2, z, 0, a + Math.PI / 2, 0).add(new THREE.DodecahedronGeometry(1.5, 0), i % 2 ? 0x4aa850 : 0x6abc54, x * 1.08, 1.4 + h, z - 0.6, i, 0, 0, 1.2, 0.7, 1.1); if (i % 2) k.add(box(2.3, h + 0.2, 0.6), 0xf4ffff, x * 0.82, 1.1 + h / 2, 3 + (z - 3) * 0.82, 0, a + Math.PI / 2, 0).add(box(0.6, h, 0.7), 0xa8e4f0, x * 0.81, 1 + h / 2, 3 + (z - 3) * 0.81, 0, a + Math.PI / 2, 0).add(new THREE.DodecahedronGeometry(1.2, 0), 0xffffff, x * 0.76, 1.3, 3 + (z - 3) * 0.76, 0, 0, 0, 1.2, 0.6, 1); }
+    R.forEach((c, i) => k.add(new THREE.TorusGeometry(8.4 - i * 0.5, 0.28, 5, 24, Math.PI), c, 0, 3, -0.5));
+    k.add(box(12, 0.4, 1.8), 0xb88a5a, 0, 1.9, 9.4); for (let i = 0; i < 5; i++) k.add(box(0.3, 1.6, 0.3), 0x8a6238, -5.6 + i * 2.8, 2, 10.2);
+    for (const s of [-1, 1]) k.add(new THREE.SphereGeometry(1.5, 10, 8), 0xff8a1e, 5 + s * 1.2, 5.6, 8, 0, 0, s * -0.5, 1, 1.2, 0.2).add(new THREE.SphereGeometry(0.9, 10, 8), 0xffd850, 5 + s * 1.2, 5.6, 8.2, 0, 0, s * -0.5, 1, 1.2, 0.2); k.add(new THREE.SphereGeometry(0.4, 8, 6), 0x2a2430, 5, 5.2, 8.1, 0, 0, 0, 1, 3, 1);
+    return { g: plain([mesh(k.build())]), h: 2.6 };
+  },
   manaus() { // pembe opera binası ve çini kubbesi, dev ağaçlar, çay renkli ırmakta tekne ve nilüferler
     const k = new Kit();
     k.add(cyl(13, 13.4, 1, 28), 0x5aa84a, 0, 0.5, 0).add(box(23, 0.3, 8), 0x4a8a78, 0, 1.05, 8);

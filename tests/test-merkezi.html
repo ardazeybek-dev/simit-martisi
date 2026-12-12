@@ -53,6 +53,14 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'Brezilya · 12 Aralık', id: 'iguacu', t: '🌈 İguazu açıldı (Manaus’u bitirince)', look: [
+      'Haritada İguazu: adanın güneyi. Maket: at nalı şelale, gökkuşağı, dev kelebek. Ufuk: baştan başa şelaleler.',
+      'Fırtına (ilk 0,5 km): iki kızgın bulutun altına yıldırım düşer, gülen güneşin altından geç.',
+      'Kelebek bahçesi (1-2,5 km): dev kelebek yandan yana uçar ve bir yanda kalır, öteki yandan geç. Gülen dev çiçekler, simitli uğur böcekleri.',
+      'Gökkuşağı yolu: kıvrılan gökkuşağının üstünde kal, kıyısında asık suratlı bulutlar.',
+      'Şelale vadisi (3,3-4,9 km): kemerden üç su dökülür, biri kesilir, oradan geç. Bazalt sütunlar, simitli şişme botlar.',
+      'Ayrıca: şehir adları artık her dilde kendi adıyla (Venice, Cairo, Asuán). Türkçe değişmedi.'],
+    links: [['Harita (hepsi açık)', '/?hepsi&harita&city=iguacu'], ['Kelebek bahçesi', '/?hepsi&city=iguacu&zone=kelebek'], ['Dev kelebek', '/?hepsi&city=iguacu&zone=kelebek&seg=kanat'], ['Şelale vadisi', '/?hepsi&city=iguacu&zone=selale'], ['Su perdesi', '/?hepsi&city=iguacu&zone=selale&seg=su'], ['Gökkuşağı', '/?hepsi&city=iguacu&eg=gokkusagi'], ['Fırtına', '/?hepsi&city=iguacu&eg=firtina'], ['Kilitli İguazu', '/?city=manaus']] },
   { g: 'Brezilya · 12 Aralık', id: 'manaus', t: '🦜 Manaus açıldı (Rio’yu bitirince)', look: [
       'Haritada Manaus: adanın kuzeybatısı. Maket: pembe opera, çini kubbe, dev ağaçlar, nilüferler. Ufuk: opera binası, orman, kazıklı renkli evler, ırmak vapurları.',
       'Pirana akını (ilk 0,5 km): iki şeritten balık fışkırır, nilüfer yaprağının üstünden geç.',
