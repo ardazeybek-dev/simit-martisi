@@ -1,7 +1,7 @@
 {
-  "version": "3.13.73",
-  "url": "https://github.com/ardazeybek-dev/simit-martisi/releases/download/ota-3.13.73/bundle-3.13.73.zip",
-  "checksum": "347fbd81a44aee412c1bcc19c9aafbc2bdb71d587e7c66c3a44bf9986d684600",
+  "version": "3.13.78",
+  "url": "https://github.com/ardazeybek-dev/simit-martisi/releases/download/ota-3.13.78/bundle-3.13.78.zip",
+  "checksum": "601298ef57c0d651ffa5a0c6ba1ec846b080f8f8e5bdd1dd83acd9806a0bbe94",
   "minNative": 31314,
   "store": {
     "android": "https://play.google.com/store/apps/details?id=com.simitmartisi.game",
