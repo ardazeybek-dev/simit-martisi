@@ -396,6 +396,17 @@ export const DIORAMA = {
     k.add(box(3.6, 0.7, 1.3), W, -3, 1.5, 6.6).add(box(2.4, 0.7, 1), R, -3.1, 2.1, 6.6);
     return { g: plain([mesh(k.build())]), h: 2.5 };
   },
+  hamburg() { // yeşil kuleli kilise, dalga çatılı konser salonu, karkaslı evler, liman vinci, karlı çamlar
+    const k = new Kit(), N = [0xf8ecd4, 0xf4d8a8, 0xf0c8b8], R = [0xb8503c, 0x2f8a58, 0x2a78c0];
+    k.add(cyl(13, 13.4, 1, 28), 0xdfe8ec, 0, 0.5, 0).add(box(23, 0.3, 4.6), 0x2a78b0, 0, 1.05, 7.4);
+    k.add(box(7, 6, 5), 0xb0583e, -3, 4, -4).add(new THREE.ConeGeometry(4, 2.6, 4), 0x4aa088, -3, 8.2, -4, 0, Math.PI / 4).add(box(3.4, 13, 3.4), 0xb0583e, -3, 7.5, -1.6).add(cyl(1.5, 1.8, 2.6, 10), 0x4aa088, -3, 15.2, -1.6).add(new THREE.SphereGeometry(1.6, 12, 8), 0x58b098, -3, 17, -1.6).add(new THREE.ConeGeometry(0.6, 4, 8), 0x4aa088, -3, 20, -1.6).add(cyl(1.2, 1.2, 0.2, 18), 0xfdf6e8, -3, 12, 0.2, Math.PI / 2).add(box(0.16, 0.9, 0.1), 0x2e2a36, -3, 12.3, 0.34);
+    k.add(box(7, 4.4, 5), 0xa04a34, 6.4, 3.2, -2).add(box(7, 5, 5), 0xa8d4e8, 6.4, 7.9, -2); for (let i = 0; i < 4; i++) k.add(box(7.1, 0.16, 5.1), 0xf4fafc, 6.4, 6.2 + i * 1.2, -2); for (let i = 0; i < 5; i++) k.add(new THREE.ConeGeometry(1, 1.6 + (i % 2) * 1.2, 4), 0xf4fafc, 3.6 + i * 1.4, 11 + (i % 2) * 0.5, -2, 0, Math.PI / 4, 0, 1, 1, 2.4);
+    [-9.4, -6.6, 1.6].forEach((x, i) => { const z = i === 2 ? 2 : 2.6; k.add(box(2.6, 3.4, 2.6), N[i], x, 2.7, z).add(new THREE.ConeGeometry(2.2, 2.4, 4), R[i % 2 * 0], x, 5.6, z, 0, Math.PI / 4).add(new THREE.ConeGeometry(1.2, 1.3, 4), 0xf4f8ff, x, 6.2, z, 0, Math.PI / 4); for (const q of [-0.6, 0.6]) k.add(box(0.7, 0.8, 0.1), 0xffe08a, x + q, 3, z + 1.34); for (const q of [-1.2, 0, 1.2]) k.add(box(0.16, 3.4, 0.12), 0x5a3a28, x + q, 2.7, z + 1.32); k.add(box(2.6, 0.16, 0.12), 0x5a3a28, x, 3.9, z + 1.32); });
+    for (const x of [8, 10.4]) k.add(box(0.4, 7, 0.4), 0xe8862e, x, 4.4, 4.4); k.add(box(5.4, 0.5, 0.5), 0xe8862e, 8.6, 7.8, 4.4).add(box(1.3, 1.1, 1.1), 0xd8303a, 7, 4.6, 4.8).add(box(0.1, 2.6, 0.1), 0x2e2a36, 7, 6.4, 4.6);
+    k.add(box(4, 0.8, 1.6), 0xd8303a, -1, 1.7, 7.6).add(box(2, 0.9, 1.2), 0xfdf6e8, -1.2, 2.5, 7.6).add(cyl(0.26, 0.26, 1, 8), 0x1f6a58, -0.6, 3.4, 7.6);
+    for (const [x, z, s] of [[-11, -2, 1], [-8.6, -4.6, 1.3], [11, 1, 1], [1.6, -7, 1.2], [4.6, 3.6, 0.8]]) for (let i = 0; i < 3; i++) k.add(new THREE.ConeGeometry((1.6 - i * 0.4) * s, 2 * s, 8), i % 2 ? 0x3f9058 : 0x2f7a4a, x, 1.8 * s + i * 1.2 * s, z).add(new THREE.ConeGeometry((0.9 - i * 0.24) * s, 0.9 * s, 8), 0xf4f8ff, x, 2.4 * s + i * 1.2 * s, z);
+    return { g: plain([mesh(k.build())]), h: 2.5 };
+  },
   barselona() { // sivri kuleli bazilika, kremalı masal evi, mozaik semender, palmiyeli kumsal
     const k = new Kit(), T = 0xe0bc8c, T2 = 0xc8a070, M = [0x2a8ad0, 0x38b8a8, 0xffc42e, 0xf0704a, 0xe85a8a, 0x7ac050];
     k.add(cyl(13, 13.4, 1, 28), 0xa8b860, 0, 0.5, 0).add(box(22, 0.3, 4), 0xf0dcb0, 0, 1.05, 8).add(box(17, 0.32, 2), 0x3a9ad0, 0, 1.1, 10);

@@ -258,6 +258,13 @@ export const CITIES = [
       ['Sitges', 5100, "Sitges'e", 270], ['Tarragona', 6000, "Tarragona'ya", 240], ['Salou', 7000, "Salou'ya", 260],
       ['Peñíscola', 8300, "Peñíscola'ya", 350], ['Valensiya', 9700, "Valensiya'ya", 440], ['Alicante', 12000, "Alicante'ye", 620], ['Málaga', 20000, "Málaga'ya", 3300]],
   },
+  {
+    id: 'hamburg', country: 'de', name: 'Hamburg', mult: 1.8, hard: 5.4, hunger: 3.6, rivK: 0.4, wx: [1, 0.5, 0.6, 0.2], opened: 'Tebrikler! Hamburg açıldı!', routeKey: 'simit-martisi-route-hamburg', bait: 'simit', eg: ['vinc', 'ordek'], end: "Hamburg'u baştan sona uçtun!", after: "Barselona'yı bitirince açılır",
+    zones: [{ kind: 'noel', m: 1000, len: 1500 }, { kind: 'guguk', m: 3300, len: 1600 }], // Noel pazarı ve guguklu orman
+    stops: [['Landungsbrücken', 0, "Landungsbrücken'e", 0], ['Altona', 550, "Altona'ya", 110], ['Blankenese', 2700, "Blankenese'ye", 200], ['Wedel', 3150, "Wedel'e", 160],
+      ['Cuxhaven', 5100, "Cuxhaven'e", 270], ['Bremerhaven', 6000, "Bremerhaven'e", 240], ['Helgoland', 7000, "Helgoland'a", 260],
+      ['Sylt', 8300, "Sylt'e", 350], ['Kiel', 9700, "Kiel'e", 440], ['Lübeck', 12000, "Lübeck'e", 620], ['Rügen', 20000, "Rügen'e", 3300]],
+  },
 ];
 export const cityOf = id => CITIES.find(c => c.id === id) || CITIES[0];
 // Japonya iskelelerinin Japonca adı: tabelada büyük yazılır, altında Latin harfli adı (9 Aralık, Arda: Japonya'da olduğumuz belli olsun)

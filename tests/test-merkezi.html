@@ -53,6 +53,13 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'Almanya · 12 Aralık', id: 'hamburg', t: '🎄 Hamburg açıldı (Barselona’yı bitirince)', look: [
+      'Haritada Fransa ile İngiltere’nin doğusunda Almanya adası. Ufukta yeşil kuleli kilise, dalga çatılı konser salonu, liman vinçleri.',
+      'Noel pazarı: dönen atlıkarınca durunca atsız yanından geç (yerde altın halka var).',
+      'Guguklu orman: sarkaç hangi yandan ayrıldıysa oradan geç.',
+      'Liman vinçleri: konteynerin boşalttığı yerden geç. Dev ördekler: sıradaki boşluktan geç.',
+    ],
+    links: [['Harita (hepsi açık)', '/?hepsi&harita&city=hamburg'], ['Noel pazarı', '/?hepsi&city=hamburg&zone=noel'], ['Guguklu orman', '/?hepsi&city=hamburg&zone=guguk'], ['Vinçler', '/?hepsi&city=hamburg&eg=vinc'], ['Ördekler', '/?hepsi&city=hamburg&eg=ordek']] },
   { g: 'İspanya · 12 Aralık', id: 'barselona', t: '💃 Barselona açıldı (Londra’yı bitirince)', look: [
       'Haritada Amerika ile Fransa arasında İspanya adası. Ufukta sivri kuleli bazilika, tepede masal sarayı, yelken otel.',
       'Mozaik parkı: kenardaki dev yelpazelerden biri açılır, öteki kenardan geç.',
