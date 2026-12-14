@@ -82,7 +82,7 @@ const LIMIT = +process.env.LIMIT || PH.limit;
     const label = l => g(x => { window.__jl = x; }, l);
     await page.goto(URL);
     await page.waitForFunction(() => window.__game && window.__game.state === 'title', null, { timeout: 120000 });
-    await page.waitForTimeout(3000);
+    await page.waitForTimeout(+process.env.IDLE || 3000); // IDLE=15000: give the title warm-up time before the panels open
     const closeAll = async () => { for (const b of await g(close => Object.entries(close).filter(([p]) => !document.getElementById(p).classList.contains('hidden')).map(([, b]) => b), CLOSE)) await g(i => document.getElementById(i).click(), b); if (await g(() => !document.getElementById('wardrobe').classList.contains('hidden'))) await g(() => document.getElementById('closeWardrobe').click()); await page.waitForTimeout(600); };
     await closeAll();
     for (const id of MENU) {
