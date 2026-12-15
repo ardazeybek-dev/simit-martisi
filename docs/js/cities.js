@@ -89,21 +89,21 @@ export const CITIES = [
       ['Harumi', 8000, "Harumi'ye", 340], ['Tsukiji', 9500, "Tsukiji'ye", 415], ['Kasai', 11900, "Kasai'ye", 520], ['Maihama', 16000, "Maihama'ya", 2200]],
   },
   {
-    id: 'kyoto', country: 'jp', name: 'Kyoto', mult: 1.5, hard: 4.7, hunger: 4.2, rivK: 0.4, wx: [1, 1.2, 0.8, 0.2], opened: 'Tebrikler! Kyoto açıldı!', routeKey: 'simit-martisi-route-kyoto', bait: 'simit', geyik: true, sakura: true, end: "Kyoto kıyısını baştan sona uçtun!", after: "Tokyo'yu bitirince açılır",
+    id: 'kyoto', country: 'jp', name: 'Kyoto', mult: 1.52, hard: 4.7, hunger: 4.2, rivK: 0.4, wx: [1, 1.2, 0.8, 0.2], opened: 'Tebrikler! Kyoto açıldı!', routeKey: 'simit-martisi-route-kyoto', bait: 'simit', geyik: true, sakura: true, end: "Kyoto kıyısını baştan sona uçtun!", after: "Tokyo'yu bitirince açılır",
     zones: [{ kind: 'torii', m: 1420, len: 1100 }, { kind: 'bambu', m: 3160, len: 1100 }],
     stops: [['Higashi-Maizuru', 0, "Higashi-Maizuru'ya", 0], ['Nishi-Maizuru', 600, "Nishi-Maizuru'ya", 75], ['Yura', 1300, "Yura'ya", 100], ['Kurita', 2650, "Kurita'ya", 125],
       ['Miyazu', 3000, "Miyazu'ya", 155], ['Amanohashidate', 4450, "Amanohashidate'ye", 190], ['Ine', 5300, "Ine'ye", 240], ['Kamanyu', 6600, "Kamanyu'ya", 290],
       ['Taiza', 8000, "Taiza'ya", 350], ['Amino', 9500, "Amino'ya", 430], ['Hamazume', 11900, "Hamazume'ye", 540], ['Kumihama', 16300, "Kumihama'ya", 2300]],
   },
   {
-    id: 'osaka', country: 'jp', name: 'Osaka', mult: 1.5, hard: 4.8, hunger: 4.1, rivK: 0.4, wx: [1, 1, 0.7, 0.2], opened: 'Tebrikler! Osaka açıldı!', routeKey: 'simit-martisi-route-osaka', bait: 'simit', yengec: true, takoyaki: true, end: "Osaka Körfezi'ni baştan sona uçtun!", after: "Kyoto'yu bitirince açılır",
+    id: 'osaka', country: 'jp', name: 'Osaka', mult: 1.54, hard: 4.8, hunger: 4.1, rivK: 0.4, wx: [1, 1, 0.7, 0.2], opened: 'Tebrikler! Osaka açıldı!', routeKey: 'simit-martisi-route-osaka', bait: 'simit', yengec: true, takoyaki: true, end: "Osaka Körfezi'ni baştan sona uçtun!", after: "Kyoto'yu bitirince açılır",
     zones: [{ kind: 'sushi', m: 1420, len: 1100 }, { kind: 'dotonbori', m: 3150, len: 1100 }],
     stops: [['Tempozan', 0, "Tempozan'a", 0], ['Sakurajima', 600, "Sakurajima'ya", 80], ['Bentencho', 1300, "Bentencho'ya", 105], ['Kujo', 2650, "Kujo'ya", 130],
       ['Nakanoshima', 3000, "Nakanoshima'ya", 160], ['Namba', 4450, "Namba'ya", 195], ['Shinsekai', 5300, "Shinsekai'ye", 250], ['Sumiyoshi', 6600, "Sumiyoshi'ye", 300],
       ['Sakai', 8000, "Sakai'ye", 360], ['Takaishi', 9500, "Takaishi'ye", 445], ['Kishiwada', 11900, "Kishiwada'ya", 560], ['Rinku', 16600, "Rinku'ya", 2400]],
   },
   {
-    id: 'sapporo', country: 'jp', name: 'Sapporo', mult: 1.5, hard: 4.9, hunger: 4.0, rivK: 0.4, wx: [1, 0.3, 0.6, 0.3], opened: 'Tebrikler! Sapporo açıldı!', routeKey: 'simit-martisi-route-sapporo', bait: 'simit', buz: true, kar: true, end: "Ishikari Körfezi'ni baştan sona uçtun!", after: "Osaka'yı bitirince açılır",
+    id: 'sapporo', country: 'jp', name: 'Sapporo', mult: 1.56, hard: 4.9, hunger: 4.0, rivK: 0.4, wx: [1, 0.3, 0.6, 0.3], opened: 'Tebrikler! Sapporo açıldı!', routeKey: 'simit-martisi-route-sapporo', bait: 'simit', buz: true, kar: true, end: "Ishikari Körfezi'ni baştan sona uçtun!", after: "Osaka'yı bitirince açılır",
     zones: [{ kind: 'snowfest', m: 1450, len: 1100 }, { kind: 'skijump', m: 3250, len: 1100 }],
     stops: [['Shukutsu', 0, "Shukutsu'ya", 0], ['Takashima', 600, "Takashima'ya", 85], ['Temiya', 1300, "Temiya'ya", 110], ['Otaru', 2650, "Otaru'ya", 135],
       ['Asari', 3000, "Asari'ye", 165], ['Zenibako', 4450, "Zenibako'ya", 200], ['Hoshioki', 5300, "Hoshioki'ye", 255], ['Ishikari', 6600, "Ishikari'ye", 310],
@@ -117,21 +117,21 @@ export const CITIES = [
       ['Eraclea', 8000, "Eraclea'ya", 380], ['Caorle', 9500, "Caorle'ye", 465], ['Bibione', 11900, "Bibione'ye", 580], ['Trieste', 17200, "Trieste'ye", 2600]],
   },
   {
-    id: 'napoli', country: 'it', name: 'Napoli', mult: 1.6, hard: 5.1, hunger: 3.8, rivK: 0.4, wx: [1.3, 0.5, 0.5, 0], opened: 'Tebrikler! Napoli açıldı!', routeKey: 'simit-martisi-route-napoli', bait: 'simit', lav: true, grotta: true, end: "Napoli Körfezi'ni baştan sona uçtun!", after: "Venedik'i bitirince açılır",
+    id: 'napoli', country: 'it', name: 'Napoli', mult: 1.62, hard: 5.1, hunger: 3.8, rivK: 0.4, wx: [1.3, 0.5, 0.5, 0], opened: 'Tebrikler! Napoli açıldı!', routeKey: 'simit-martisi-route-napoli', bait: 'simit', lav: true, grotta: true, end: "Napoli Körfezi'ni baştan sona uçtun!", after: "Venedik'i bitirince açılır",
     zones: [{ kind: 'pizza', m: 1450, len: 1100 }, { kind: 'limoni', m: 3250, len: 1100 }],
     stops: [['Beverello', 0, "Beverello'ya", 0], ['Mergellina', 600, "Mergellina'ya", 95], ['Posillipo', 1300, "Posillipo'ya", 120], ['Nisida', 2650, "Nisida'ya", 145],
       ['Pozzuoli', 3000, "Pozzuoli'ye", 175], ['Procida', 4450, "Procida'ya", 210], ['Ischia', 5300, "Ischia'ya", 265], ['Capri', 6600, "Capri'ye", 320],
       ['Sorrento', 8000, "Sorrento'ya", 385], ['Positano', 9500, "Positano'ya", 470], ['Amalfi', 11900, "Amalfi'ye", 590], ['Salerno', 17500, "Salerno'ya", 2700]],
   },
   {
-    id: 'roma', country: 'it', name: 'Roma', mult: 1.6, hard: 5.2, hunger: 3.7, rivK: 0.4, wx: [1.2, 0.7, 0.6, 0], opened: 'Tebrikler! Roma açıldı!', routeKey: 'simit-martisi-route-roma', bait: 'simit', kemer: true, fiskiye: true, end: "Roma kıyısını baştan sona uçtun!", after: "Napoli'yi bitirince açılır",
+    id: 'roma', country: 'it', name: 'Roma', mult: 1.64, hard: 5.2, hunger: 3.7, rivK: 0.4, wx: [1.2, 0.7, 0.6, 0], opened: 'Tebrikler! Roma açıldı!', routeKey: 'simit-martisi-route-roma', bait: 'simit', kemer: true, fiskiye: true, end: "Roma kıyısını baştan sona uçtun!", after: "Napoli'yi bitirince açılır",
     zones: [{ kind: 'via', m: 1000, len: 1500 }, { kind: 'arena', m: 3300, len: 1600 }], // Roma çoğu karada: ilk 5 km'nin ~3 km'si yol ve arena
     stops: [['Fiumicino', 0, "Fiumicino'ya", 0], ['Ostia', 550, "Ostia'ya", 100], ['Castel Fusano', 2700, "Castel Fusano'ya", 190], ['Torvaianica', 3150, "Torvaianica'ya", 150],
       ['Ardea', 5100, "Ardea'ya", 260], ['Anzio', 6000, "Anzio'ya", 230], ['Nettuno', 7000, "Nettuno'ya", 250],
       ['Sabaudia', 8300, "Sabaudia'ya", 330], ['Capocotta', 9700, "Capocotta'ya", 420], ['Terracina', 12000, "Terracina'ya", 600], ['Gaeta', 17800, "Gaeta'ya", 2800]],
   },
   {
-    id: 'cinqueterre', country: 'it', name: 'Cinque Terre', mult: 1.6, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.3, 0.6, 0.5, 0], opened: 'Tebrikler! Cinque Terre açıldı!', routeKey: 'simit-martisi-route-cinqueterre', bait: 'simit', can: true, fener: true, end: "Cinque Terre kıyısını baştan sona uçtun!", after: "Roma'yı bitirince açılır",
+    id: 'cinqueterre', country: 'it', name: 'Cinque Terre', mult: 1.66, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.3, 0.6, 0.5, 0], opened: 'Tebrikler! Cinque Terre açıldı!', routeKey: 'simit-martisi-route-cinqueterre', bait: 'simit', can: true, fener: true, end: "Cinque Terre kıyısını baştan sona uçtun!", after: "Roma'yı bitirince açılır",
     zones: [{ kind: 'borgo', m: 1000, len: 1500 }, { kind: 'uliveto', m: 3300, len: 1600 }], // çoğu karada: uçurum köyü ve zeytinlik
     stops: [['Riomaggiore', 0, "Riomaggiore'ye", 0], ['Manarola', 550, "Manarola'ya", 105], ['Corniglia', 2700, "Corniglia'ya", 195], ['Vernazza', 3150, "Vernazza'ya", 155],
       ['Monterosso', 5100, "Monterosso'ya", 265], ['Levanto', 6000, "Levanto'ya", 235], ['Moneglia', 7000, "Moneglia'ya", 255],
@@ -145,21 +145,21 @@ export const CITIES = [
       ['Montaza', 8300, "Montaza'ya", 350], ['Maamoura', 9700, "Maamoura'ya", 440], ['Abu Kir', 12000, "Abu Kir'e", 620], ['Rosetta', 18400, "Rosetta'ya", 3000]],
   },
   {
-    id: 'kahire', country: 'eg', name: 'Kahire', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.7, 0.2, 0.5, 0], opened: 'Tebrikler! Kahire açıldı!', routeKey: 'simit-martisi-route-kahire', bait: 'simit', eg: ['kedi', 'sahin'], end: "Kahire'de Nil'i baştan sona uçtun!", after: "İskenderiye'yi bitirince açılır",
+    id: 'kahire', country: 'eg', name: 'Kahire', mult: 1.72, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.7, 0.2, 0.5, 0], opened: 'Tebrikler! Kahire açıldı!', routeKey: 'simit-martisi-route-kahire', bait: 'simit', eg: ['kedi', 'sahin'], end: "Kahire'de Nil'i baştan sona uçtun!", after: "İskenderiye'yi bitirince açılır",
     zones: [{ kind: 'carsi', m: 1000, len: 1500 }, { kind: 'piramit', m: 3300, len: 1600 }], // Han çarşısı ve piramitler
     stops: [['Zamalek', 0, "Zamalek'e", 0], ['Gezira', 550, "Gezira'ya", 110], ['Maspero', 2700, "Maspero'ya", 200], ['Rawda', 3150, "Rawda'ya", 160],
       ['Giza', 5100, "Giza'ya", 270], ['Maadi', 6000, "Maadi'ye", 240], ['Tura', 7000, "Tura'ya", 260],
       ['Helwan', 8300, "Helwan'a", 350], ['Memfis', 9700, "Memfis'e", 440], ['Dahşur', 12000, "Dahşur'a", 620], ['Fayyum', 18500, "Fayyum'a", 3050]],
   },
   {
-    id: 'luksor', country: 'eg', name: 'Luksor', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.9, 0, 0.4, 0], opened: 'Tebrikler! Luksor açıldı!', routeKey: 'simit-martisi-route-luksor', bait: 'simit', eg: ['saz', 'terazi'], end: "Luksor'da Nil'i baştan sona uçtun!", after: "Kahire'yi bitirince açılır",
+    id: 'luksor', country: 'eg', name: 'Luksor', mult: 1.74, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.9, 0, 0.4, 0], opened: 'Tebrikler! Luksor açıldı!', routeKey: 'simit-martisi-route-luksor', bait: 'simit', eg: ['saz', 'terazi'], end: "Luksor'da Nil'i baştan sona uçtun!", after: "Kahire'yi bitirince açılır",
     zones: [{ kind: 'karnak', m: 1000, len: 1500 }, { kind: 'vadi', m: 3300, len: 1600 }], // Karnak salonu ve Krallar Vadisi
     stops: [['Dendera', 0, "Dendera'ya", 0], ['Kena', 550, "Kena'ya", 110], ['Karnak', 2700, "Karnak'a", 200], ['Luksor', 3150, "Luksor'a", 160],
       ['Gurna', 5100, "Gurna'ya", 270], ['Armant', 6000, "Armant'a", 240], ['Tod', 7000, "Tod'a", 260],
       ['Esna', 8300, "Esna'ya", 350], ['El Kab', 9700, "El Kab'a", 440], ['Edfu', 12000, "Edfu'ya", 620], ['Silsila', 18600, "Silsila'ya", 3100]],
   },
   {
-    id: 'asvan', country: 'eg', name: 'Asvan', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.9, 0, 0.4, 0], opened: 'Tebrikler! Asvan açıldı!', routeKey: 'simit-martisi-route-asvan', bait: 'simit', eg: ['fil', 'baraj'], end: "Asvan'da Nil'i baştan sona uçtun!", after: "Luksor'u bitirince açılır",
+    id: 'asvan', country: 'eg', name: 'Asvan', mult: 1.76, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.9, 0, 0.4, 0], opened: 'Tebrikler! Asvan açıldı!', routeKey: 'simit-martisi-route-asvan', bait: 'simit', eg: ['fil', 'baraj'], end: "Asvan'da Nil'i baştan sona uçtun!", after: "Luksor'u bitirince açılır",
     zones: [{ kind: 'nubya', m: 1000, len: 1500 }, { kind: 'abu', m: 3300, len: 1600 }], // Nubya köyü ve Abu Simbel
     stops: [['Kom Ombo', 0, "Kom Ombo'ya", 0], ['Daraw', 550, "Daraw'a", 110], ['Elefantin', 2700, "Elefantin'e", 200], ['Asvan', 3150, "Asvan'a", 160],
       ['Seheyl', 5100, "Seheyl'e", 270], ['Philae', 6000, "Philae'ye", 240], ['Kalabşa', 7000, "Kalabşa'ya", 260],
@@ -167,28 +167,28 @@ export const CITIES = [
   },
   // ---- Brezilya: modeller brazil.js, kısa parçalar yine eg listesinde (main.js EG_PIECES) ----
   {
-    id: 'rio', country: 'br', name: 'Rio', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.4, 0.5, 0.4, 0], opened: 'Tebrikler! Rio açıldı!', routeKey: 'simit-martisi-route-rio', bait: 'simit', eg: ['havai', 'dalga'], end: "Rio'nun kıyılarını baştan sona uçtun!", after: "Asvan'ı bitirince açılır",
+    id: 'rio', country: 'br', name: 'Rio', mult: 1.78, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.4, 0.5, 0.4, 0], opened: 'Tebrikler! Rio açıldı!', routeKey: 'simit-martisi-route-rio', bait: 'simit', eg: ['havai', 'dalga'], end: "Rio'nun kıyılarını baştan sona uçtun!", after: "Asvan'ı bitirince açılır",
     zones: [{ kind: 'samba', m: 1000, len: 1500 }, { kind: 'stad', m: 3300, len: 1600 }], // samba geçidi ve büyük stat
     stops: [['Niterói', 0, "Niterói'ye", 0], ['Flamengo', 550, "Flamengo'ya", 110], ['Botafogo', 2700, "Botafogo'ya", 200], ['Urca', 3150, "Urca'ya", 160],
       ['Copacabana', 5100, "Copacabana'ya", 270], ['Ipanema', 6000, "Ipanema'ya", 240], ['Leblon', 7000, "Leblon'a", 260],
       ['Barra', 8300, "Barra'ya", 350], ['Grumari', 9700, "Grumari'ye", 440], ['Ilha Grande', 12000, "Ilha Grande'ye", 620], ['Paraty', 18800, "Paraty'ye", 3300]],
   },
   {
-    id: 'manaus', country: 'br', name: 'Manaus', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1, 1, 0.8, 0], opened: 'Tebrikler! Manaus açıldı!', routeKey: 'simit-martisi-route-manaus', bait: 'simit', eg: ['pirana', 'papagan'], end: "Manaus'ta Amazon'u baştan sona uçtun!", after: "Rio'yu bitirince açılır",
+    id: 'manaus', country: 'br', name: 'Manaus', mult: 1.8, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1, 1, 0.8, 0], opened: 'Tebrikler! Manaus açıldı!', routeKey: 'simit-martisi-route-manaus', bait: 'simit', eg: ['pirana', 'papagan'], end: "Manaus'ta Amazon'u baştan sona uçtun!", after: "Rio'yu bitirince açılır",
     zones: [{ kind: 'orman', m: 1000, len: 1500 }, { kind: 'opera', m: 3300, len: 1600 }], // yağmur ormanı ve Amazon operası
     stops: [['Itacoatiara', 0, "Itacoatiara'ya", 0], ['Careiro', 550, "Careiro'ya", 110], ['Iranduba', 2700, "Iranduba'ya", 200], ['Ponta Negra', 3150, "Ponta Negra'ya", 160],
       ['Tupé', 5100, "Tupé'ye", 270], ['Manacapuru', 6000, "Manacapuru'ya", 240], ['Novo Airão', 7000, "Novo Airão'ya", 260],
       ['Anavilhanas', 8300, "Anavilhanas'a", 350], ['Barcelos', 9700, "Barcelos'a", 440], ['Coari', 12000, "Coari'ye", 620], ['Tefé', 18900, "Tefé'ye", 3300]],
   },
   {
-    id: 'iguacu', country: 'br', name: 'İguazu', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.4, 0.6, 0.6, 0], opened: 'Tebrikler! İguazu açıldı!', routeKey: 'simit-martisi-route-iguacu', bait: 'simit', eg: ['firtina', 'gokkusagi'], end: 'İguazu şelalelerine kadar uçtun!', after: "Manaus'u bitirince açılır",
+    id: 'iguacu', country: 'br', name: 'İguazu', mult: 1.82, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.4, 0.6, 0.6, 0], opened: 'Tebrikler! İguazu açıldı!', routeKey: 'simit-martisi-route-iguacu', bait: 'simit', eg: ['firtina', 'gokkusagi'], end: 'İguazu şelalelerine kadar uçtun!', after: "Manaus'u bitirince açılır",
     zones: [{ kind: 'kelebek', m: 1000, len: 1500 }, { kind: 'selale', m: 3300, len: 1600 }], // kelebek bahçesi ve şelale vadisi
     stops: [['Guaíra', 0, "Guaíra'ya", 0], ['Porto Mendes', 550, "Porto Mendes'e", 110], ['Santa Helena', 2700, "Santa Helena'ya", 200], ['Missal', 3150, "Missal'a", 160],
       ['Itaipulândia', 5100, "Itaipulândia'ya", 270], ['São Miguel', 6000, "São Miguel'e", 240], ['Itaipu', 7000, "Itaipu'ya", 260],
       ['Três Fronteiras', 8300, "Três Fronteiras'a", 350], ['Foz do Iguaçu', 9700, "Foz do Iguaçu'ya", 440], ['Parque das Aves', 12000, "Parque das Aves'e", 620], ['Garganta do Diabo', 19000, "Garganta do Diabo'ya", 3300]],
   },
   {
-    id: 'salvador', country: 'br', name: 'Salvador', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.4, 0.5, 0.3, 0], opened: 'Tebrikler! Salvador açıldı!', routeKey: 'simit-martisi-route-salvador', bait: 'simit', eg: ['balina', 'yelken'], end: "Salvador'un kıyılarını baştan sona uçtun!", after: "İguazu'yu bitirince açılır",
+    id: 'salvador', country: 'br', name: 'Salvador', mult: 1.84, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.4, 0.5, 0.3, 0], opened: 'Tebrikler! Salvador açıldı!', routeKey: 'simit-martisi-route-salvador', bait: 'simit', eg: ['balina', 'yelken'], end: "Salvador'un kıyılarını baştan sona uçtun!", after: "İguazu'yu bitirince açılır",
     zones: [{ kind: 'yokus', m: 1000, len: 1500 }, { kind: 'asansor', m: 3300, len: 1600 }], // renkli yokuş ve asansörlü liman
     stops: [['Praia do Forte', 0, "Praia do Forte'ye", 0], ['Arembepe', 550, "Arembepe'ye", 110], ['Itapuã', 2700, "Itapuã'ya", 200], ['Piatã', 3150, "Piatã'ya", 160],
       ['Pituba', 5100, "Pituba'ya", 270], ['Amaralina', 6000, "Amaralina'ya", 240], ['Rio Vermelho', 7000, "Rio Vermelho'ya", 260],
@@ -196,70 +196,70 @@ export const CITIES = [
   },
   // ---- Amerika: modeller usa.js, kısa parçalar yine eg listesinde ----
   {
-    id: 'newyork', country: 'us', name: 'New York', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.2, 0.6, 0.6, 0], opened: 'Tebrikler! New York açıldı!', routeKey: 'simit-martisi-route-newyork', bait: 'simit', eg: ['sisme', 'baskul'], end: "New York'u baştan sona uçtun!", after: "Salvador'u bitirince açılır",
+    id: 'newyork', country: 'us', name: 'New York', mult: 1.86, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.2, 0.6, 0.6, 0], opened: 'Tebrikler! New York açıldı!', routeKey: 'simit-martisi-route-newyork', bait: 'simit', eg: ['sisme', 'baskul'], end: "New York'u baştan sona uçtun!", after: "Salvador'u bitirince açılır",
     zones: [{ kind: 'cadde', m: 1000, len: 1500 }, { kind: 'santiye', m: 3300, len: 1600 }], // ışıklı cadde ve gökdelen şantiyesi
     stops: [['Coney Island', 0, "Coney Island'a", 0], ['Bay Ridge', 550, "Bay Ridge'e", 110], ['Red Hook', 2700, "Red Hook'a", 200], ['Battery Park', 3150, "Battery Park'a", 160],
       ['Dumbo', 5100, "Dumbo'ya", 270], ['South Street', 6000, "South Street'e", 240], ['Williamsburg', 7000, "Williamsburg'a", 260],
       ['Queens', 8300, "Queens'e", 350], ['Harlem', 9700, "Harlem'e", 440], ['Bronx', 12000, "Bronx'a", 620], ['Liberty Island', 19200, "Liberty Island'a", 3300]],
   },
   {
-    id: 'neworleans', country: 'us', name: 'New Orleans', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.2, 0.8, 0.8, 0], opened: 'Tebrikler! New Orleans açıldı!', routeKey: 'simit-martisi-route-neworleans', bait: 'simit', eg: ['maske', 'cark'], end: "New Orleans'ı baştan sona uçtun!", after: "New York'u bitirince açılır",
+    id: 'neworleans', country: 'us', name: 'New Orleans', mult: 1.88, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.2, 0.8, 0.8, 0], opened: 'Tebrikler! New Orleans açıldı!', routeKey: 'simit-martisi-route-neworleans', bait: 'simit', eg: ['maske', 'cark'], end: "New Orleans'ı baştan sona uçtun!", after: "New York'u bitirince açılır",
     zones: [{ kind: 'caz', m: 1000, len: 1500 }, { kind: 'bataklik', m: 3300, len: 1600 }], // caz sokağı ve bataklık
     stops: [['Grand Isle', 0, "Grand Isle'a", 0], ['Port Sulphur', 550, "Port Sulphur'a", 110], ['Belle Chasse', 2700, "Belle Chasse'a", 200], ['Algiers', 3150, "Algiers'e", 160],
       ['Bywater', 5100, "Bywater'a", 270], ['Marigny', 6000, "Marigny'ye", 240], ['Jackson Square', 7000, "Jackson Square'e", 260],
       ['Canal Street', 8300, "Canal Street'e", 350], ['Garden District', 9700, "Garden District'e", 440], ['Baton Rouge', 12000, "Baton Rouge'a", 620], ['Natchez', 19300, "Natchez'e", 3300]],
   },
   {
-    id: 'sanfrancisco', country: 'us', name: 'San Francisco', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1, 0.4, 1.4, 0], opened: 'Tebrikler! San Francisco açıldı!', routeKey: 'simit-martisi-route-sanfrancisco', bait: 'simit', eg: ['fok', 'ejder'], end: "San Francisco'yu baştan sona uçtun!", after: "New Orleans'ı bitirince açılır",
+    id: 'sanfrancisco', country: 'us', name: 'San Francisco', mult: 1.9, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1, 0.4, 1.4, 0], opened: 'Tebrikler! San Francisco açıldı!', routeKey: 'simit-martisi-route-sanfrancisco', bait: 'simit', eg: ['fok', 'ejder'], end: "San Francisco'yu baştan sona uçtun!", after: "New Orleans'ı bitirince açılır",
     zones: [{ kind: 'kizil', m: 1000, len: 1500 }, { kind: 'tyokus', m: 3300, len: 1600 }], // kızıl köprü ve tramvay yokuşu
     stops: [['Half Moon Bay', 0, "Half Moon Bay'e", 0], ['Pacifica', 550, "Pacifica'ya", 110], ['Ocean Beach', 2700, "Ocean Beach'e", 200], ['Presidio', 3150, "Presidio'ya", 160],
       ['Marina', 5100, "Marina'ya", 270], ['Fort Mason', 6000, "Fort Mason'a", 240], ['Embarcadero', 7000, "Embarcadero'ya", 260],
       ['Oakland', 8300, "Oakland'a", 350], ['Berkeley', 9700, "Berkeley'e", 440], ['Sausalito', 12000, "Sausalito'ya", 620], ['Angel Island', 19400, "Angel Island'a", 3300]],
   },
   {
-    id: 'hawaii', country: 'us', name: 'Hawaii', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.2, 0.4, 0.2, 0], opened: 'Tebrikler! Hawaii açıldı!', routeKey: 'simit-martisi-route-hawaii', bait: 'simit', eg: ['tup', 'kambur'], end: "Hawaii'yi baştan sona uçtun!", after: "San Francisco'yu bitirince açılır",
+    id: 'hawaii', country: 'us', name: 'Hawaii', mult: 1.92, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1.2, 0.4, 0.2, 0], opened: 'Tebrikler! Hawaii açıldı!', routeKey: 'simit-martisi-route-hawaii', bait: 'simit', eg: ['tup', 'kambur'], end: "Hawaii'yi baştan sona uçtun!", after: "San Francisco'yu bitirince açılır",
     zones: [{ kind: 'lavyol', m: 1000, len: 1500 }, { kind: 'luau', m: 3300, len: 1600 }], // yanardağ yolu ve ateş dansı gecesi
     stops: [['Waikiki', 0, "Waikiki'ye", 0], ['Diamond Head', 550, "Diamond Head'e", 110], ['Hanauma', 2700, "Hanauma'ya", 200], ['Kailua', 3150, "Kailua'ya", 160],
       ['Kaneohe', 5100, "Kaneohe'ye", 270], ['Laie', 6000, "Laie'ye", 240], ['Haleiwa', 7000, "Haleiwa'ya", 260],
       ['Lahaina', 8300, "Lahaina'ya", 350], ['Kihei', 9700, "Kihei'ye", 440], ['Hana', 12000, "Hana'ya", 620], ['Hilo', 19500, "Hilo'ya", 3300]],
   },
   {
-    id: 'paris', country: 'fr', name: 'Paris', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1, 0.6, 0.5, 0], opened: 'Tebrikler! Paris açıldı!', routeKey: 'simit-martisi-route-paris', bait: 'simit', eg: ['makaron', 'kilit'], end: "Paris'i baştan sona uçtun!", after: "Hawaii'yi bitirince açılır",
+    id: 'paris', country: 'fr', name: 'Paris', mult: 1.94, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1, 0.6, 0.5, 0], opened: 'Tebrikler! Paris açıldı!', routeKey: 'simit-martisi-route-paris', bait: 'simit', eg: ['makaron', 'kilit'], end: "Paris'i baştan sona uçtun!", after: "Hawaii'yi bitirince açılır",
     zones: [{ kind: 'ressam', m: 1000, len: 1500 }, { kind: 'yaris', m: 3300, len: 1600 }], // ressamlar yokuşu ve bisiklet yarışı
     stops: [['Bercy', 0, "Bercy'ye", 0], ['Austerlitz', 550, "Austerlitz'e", 110], ['Saint-Louis', 2700, "Saint-Louis'ye", 200], ['Châtelet', 3150, "Châtelet'ye", 160],
       ['Concorde', 5100, "Concorde'a", 270], ['Alma', 6000, "Alma'ya", 240], ['Passy', 7000, "Passy'ye", 260],
       ['Javel', 8300, "Javel'e", 350], ['Boulogne', 9700, "Boulogne'a", 440], ['Saint-Cloud', 12000, "Saint-Cloud'ya", 620], ['Suresnes', 19600, "Suresnes'e", 3300]],
   },
   {
-    id: 'saintmichel', country: 'fr', name: 'Saint-Michel', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1, 0.6, 1.0, 0], opened: 'Tebrikler! Saint-Michel açıldı!', routeKey: 'simit-martisi-route-saintmichel', bait: 'simit', eg: ['ucurtma', 'istakoz'], end: "Saint-Michel'i baştan sona uçtun!", after: "Paris'i bitirince açılır",
+    id: 'saintmichel', country: 'fr', name: 'Saint-Michel', mult: 1.96, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1, 0.6, 1.0, 0], opened: 'Tebrikler! Saint-Michel açıldı!', routeKey: 'simit-martisi-route-saintmichel', bait: 'simit', eg: ['ucurtma', 'istakoz'], end: "Saint-Michel'i baştan sona uçtun!", after: "Paris'i bitirince açılır",
     zones: [{ kind: 'gelgit', m: 1000, len: 1500 }, { kind: 'surici', m: 3300, len: 1600 }], // gelgit kumsalı ve kale sokağı
     stops: [['Granville', 0, "Granville'e", 0], ['Carolles', 550, "Carolles'a", 110], ['Genêts', 2700, "Genêts'ye", 200], ['Tombelaine', 3150, "Tombelaine'e", 160],
       ['Cancale', 5100, "Cancale'a", 270], ['Saint-Malo', 6000, "Saint-Malo'ya", 240], ['Dinard', 7000, "Dinard'a", 260],
       ['Cherbourg', 8300, "Cherbourg'a", 350], ['Honfleur', 9700, "Honfleur'e", 440], ['Étretat', 12000, "Étretat'ya", 620], ['Dieppe', 19700, "Dieppe'e", 3300]],
   },
   {
-    id: 'nice', country: 'fr', name: 'Nice', mult: 1.7, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1, 0.4, 0.2, 0], opened: 'Tebrikler! Nice açıldı!', routeKey: 'simit-martisi-route-nice', bait: 'simit', eg: ['flamingo', 'parfum'], end: "Nice'i baştan sona uçtun!", after: "Saint-Michel'i bitirince açılır",
+    id: 'nice', country: 'fr', name: 'Nice', mult: 1.98, hard: 5.3, hunger: 3.6, rivK: 0.4, wx: [1, 0.4, 0.2, 0], opened: 'Tebrikler! Nice açıldı!', routeKey: 'simit-martisi-route-nice', bait: 'simit', eg: ['flamingo', 'parfum'], end: "Nice'i baştan sona uçtun!", after: "Saint-Michel'i bitirince açılır",
     zones: [{ kind: 'lavanta', m: 1000, len: 1500 }, { kind: 'festival', m: 3300, len: 1600 }], // lavanta tarlası ve sinema festivali
     stops: [['Menton', 0, "Menton'a", 0], ['Monako', 550, "Monako'ya", 110], ['Villefranche', 2700, "Villefranche'a", 200], ['Cimiez', 3150, "Cimiez'ye", 160],
       ['Antibes', 5100, "Antibes'e", 270], ['Cannes', 6000, "Cannes'a", 240], ['Saint-Raphaël', 7000, "Saint-Raphaël'e", 260],
       ['Saint-Tropez', 8300, "Saint-Tropez'ye", 350], ['Toulon', 9700, "Toulon'a", 440], ['Cassis', 12000, "Cassis'ye", 620], ['Marsilya', 19800, "Marsilya'ya", 3300]],
   },
   {
-    id: 'londra', country: 'gb', name: 'Londra', mult: 1.8, hard: 5.4, hunger: 3.6, rivK: 0.4, wx: [1, 1.4, 1.2, 0], opened: 'Tebrikler! Londra açıldı!', routeKey: 'simit-martisi-route-londra', bait: 'simit', eg: ['acilir', 'fincan'], end: "Londra'yı baştan sona uçtun!", after: "Nice'i bitirince açılır",
+    id: 'londra', country: 'gb', name: 'Londra', mult: 2, hard: 5.4, hunger: 3.6, rivK: 0.4, wx: [1, 1.4, 1.2, 0], opened: 'Tebrikler! Londra açıldı!', routeKey: 'simit-martisi-route-londra', bait: 'simit', eg: ['acilir', 'fincan'], end: "Londra'yı baştan sona uçtun!", after: "Nice'i bitirince açılır",
     zones: [{ kind: 'satranc', m: 1000, len: 1500 }, { kind: 'metro', m: 3300, len: 1600 }], // satranç bahçesi ve metro
     stops: [['Greenwich', 0, "Greenwich'e", 0], ['Canary Wharf', 550, "Canary Wharf'a", 110], ['Tower Bridge', 2700, "Tower Bridge'e", 200], ['Southwark', 3150, "Southwark'a", 160],
       ['Westminster', 5100, "Westminster'a", 270], ['Vauxhall', 6000, "Vauxhall'a", 240], ['Chelsea', 7000, "Chelsea'ye", 260],
       ['Battersea', 8300, "Battersea'ye", 350], ['Putney', 9700, "Putney'e", 440], ['Richmond', 12000, "Richmond'a", 620], ['Windsor', 19900, "Windsor'a", 3300]],
   },
   {
-    id: 'barselona', country: 'es', name: 'Barselona', mult: 1.8, hard: 5.4, hunger: 3.6, rivK: 0.4, wx: [1, 0.4, 0.2, 0], opened: 'Tebrikler! Barselona açıldı!', routeKey: 'simit-martisi-route-barselona', bait: 'simit', eg: ['dondurma', 'plajtop'], end: "Barselona'yı baştan sona uçtun!", after: "Londra'yı bitirince açılır",
+    id: 'barselona', country: 'es', name: 'Barselona', mult: 2.02, hard: 5.4, hunger: 3.6, rivK: 0.4, wx: [1, 0.4, 0.2, 0], opened: 'Tebrikler! Barselona açıldı!', routeKey: 'simit-martisi-route-barselona', bait: 'simit', eg: ['dondurma', 'plajtop'], end: "Barselona'yı baştan sona uçtun!", after: "Londra'yı bitirince açılır",
     zones: [{ kind: 'mozaik', m: 1000, len: 1500 }, { kind: 'fiesta', m: 3300, len: 1600 }], // mozaik parkı ve fiesta sokağı
     stops: [['Barceloneta', 0, "Barceloneta'ya", 0], ['Poblenou', 550, "Poblenou'ya", 110], ['Gràcia', 2700, "Gràcia'ya", 200], ['Montjuïc', 3150, "Montjuïc'e", 160],
       ['Sitges', 5100, "Sitges'e", 270], ['Tarragona', 6000, "Tarragona'ya", 240], ['Salou', 7000, "Salou'ya", 260],
       ['Peñíscola', 8300, "Peñíscola'ya", 350], ['Valensiya', 9700, "Valensiya'ya", 440], ['Alicante', 12000, "Alicante'ye", 620], ['Málaga', 20000, "Málaga'ya", 3300]],
   },
   {
-    id: 'hamburg', country: 'de', name: 'Hamburg', mult: 1.8, hard: 5.4, hunger: 3.6, rivK: 0.4, wx: [1, 0.5, 0.6, 0.2], opened: 'Tebrikler! Hamburg açıldı!', routeKey: 'simit-martisi-route-hamburg', bait: 'simit', eg: ['vinc', 'ordek'], end: "Hamburg'u baştan sona uçtun!", after: "Barselona'yı bitirince açılır",
+    id: 'hamburg', country: 'de', name: 'Hamburg', mult: 2.04, hard: 5.4, hunger: 3.6, rivK: 0.4, wx: [1, 0.5, 0.6, 0.2], opened: 'Tebrikler! Hamburg açıldı!', routeKey: 'simit-martisi-route-hamburg', bait: 'simit', eg: ['vinc', 'ordek'], end: "Hamburg'u baştan sona uçtun!", after: "Barselona'yı bitirince açılır",
     zones: [{ kind: 'noel', m: 1000, len: 1500 }, { kind: 'guguk', m: 3300, len: 1600 }], // Noel pazarı ve guguklu orman
     stops: [['Landungsbrücken', 0, "Landungsbrücken'e", 0], ['Altona', 550, "Altona'ya", 110], ['Blankenese', 2700, "Blankenese'ye", 200], ['Wedel', 3150, "Wedel'e", 160],
       ['Cuxhaven', 5100, "Cuxhaven'e", 270], ['Bremerhaven', 6000, "Bremerhaven'e", 240], ['Helgoland', 7000, "Helgoland'a", 260],

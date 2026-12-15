@@ -403,10 +403,13 @@ const WAKE = new THREE.PlaneGeometry(6.5, 26);
 // altın simit nadir: rastgele altın çıkan her yer bu oranla çarpılır (iskele kapısı ve şelale tepesi her zaman altın)
 const GOLD_RATE = 0.35, goldRoll = p => Math.random() < p * GOLD_RATE * (ruleOn('gold') ? 2 : 1) * (perk('crown') || setIs('pirate') || setIs('jp') ? 1.2 : perk('can') ? 1.1 : 1); // Altın taç: +%20
 let genLog = null; // deneme: __game.genLog(true) → üretilen simit/rakip konumları
+// 16 Aralık (Arda: yeni şehir aynı mesafede öncekinden az puan veriyordu): yolculuk bölgelerinde km başına simit denizin yarısı kadar (ölçüm: deniz ~270/km).
+// Simit eklemek engel düzenini bozar; onun yerine bölgedeki simit eksik kalan kadar çok puan ve seri sayar. Yeni bölge türü eklenince ölç ve buraya yaz.
+const ZONE_SIM_K = { neon: 1.35, shinkansen: 1.15, torii: 1, bambu: 2.2, sushi: 1.95, dotonbori: 1.45, snowfest: 1.8, skijump: 2.2, canal: 2.15, piazza: 2.45, pizza: 2.35, limoni: 2.15, via: 1.85, arena: 2.2, borgo: 1.3, uliveto: 1.95, kutup: 1.85, batik: 2.25, carsi: 1.7, piramit: 2.3, karnak: 1.8, vadi: 2.2, nubya: 1.85, abu: 2.35, samba: 1.7, stad: 2.8, orman: 2.05, opera: 2.55, kelebek: 2.2, selale: 2.4, yokus: 2.05, asansor: 2.4, cadde: 2.05, santiye: 2.5, caz: 2.15, bataklik: 2.7, kizil: 2.15, tyokus: 2.5, lavyol: 2.05, luau: 2.4, ressam: 2.0, yaris: 2.5, gelgit: 2.15, surici: 2.5, lavanta: 1.9, festival: 2.35, satranc: 2.05, metro: 2.35, mozaik: 1.95, fiesta: 2.35, noel: 2.05, guguk: 2.5 };
 function addSimit(x, y, z, gold, piece = false) {
   if (genLog) genLog.push(`s${x.toFixed(2)},${z.toFixed(1)}${gold ? 'g' : ''}`);
   const m = piece ? makeSimitPiece(gold) : makeSimit(gold); m.position.set(x, y, z); m.rotation.x = 0.25; if (ruleOn('giant')) m.scale.multiplyScalar(2); scene.add(m);
-  const s = { mesh: m, x, y, z, free: true, gold, piece };
+  const u = zones.length ? zoneAt(z) : null, s = { mesh: m, x, y, z, free: true, gold, piece, zk: (u && ZONE_SIM_K[u.kind]) || 1 };
   simits.push(s); return s;
 }
 
@@ -9137,11 +9140,12 @@ function coinFly(gold, sel = '.sub .ico', icon = 'i-simit') {
   setTimeout(() => { el.remove(); bump(ico()); }, 560);
 }
 function takeSimit(s) {
-  combo = comboT > 0 ? combo + 1 : 1; comboT = comboT0(); bestCombo = Math.max(bestCombo, combo);
+  const zk = s.zk || 1, zc = Math.round(zk); // yolculuk bölgesi: seyrek simit daha çok sayar (ZONE_SIM_K)
+  combo = comboT > 0 ? combo + zc : zc; comboT = comboT0(); bestCombo = Math.max(bestCombo, combo);
   if (combo === 18 && perk('durum')) amkBurst({ n: 12, life: 1600, big: '', quiet: true });
   const m = mult() * (pw.double > 0 ? 2 : 1) * (perk('fes') ? 1.04 : 1) * (perk('pink') ? 1.05 : 1) * (setOn() ? 1.1 : 1); // Fes +%4, Pembe tüy +%5, tamam set +%10 simit puanı (mesafe puanına dokunmaz)
   // simit parçası (atılan, çöpten çıkan) çeyrek simittir: puanın ve cüzdana katkısının dörtte biri
-  const q = s.piece && !s.gold ? 0.25 : 1, base = s.gold ? 50 : 10, gain = Math.max(1, Math.round(base * m * q)), qs = q * (ruleOn('giant') ? 2 : 1); // Dev simit: cüzdana iki simit, puan aynı (sıralama adil kalsın)
+  const q = s.piece && !s.gold ? 0.25 : 1, base = s.gold ? 50 : 10, gain = Math.max(1, Math.round(base * m * q * zk)), qs = q * (ruleOn('giant') ? 2 : 1); // Dev simit: cüzdana iki simit, puan aynı (sıralama adil kalsın)
   points += gain; simitCount += qs; countMission('simitTotal', qs);
   if (s.turn) s.turn.got++;
   if (s.reg) s.reg.got++;
@@ -9407,6 +9411,7 @@ window.__game = {
   get tempo() { return { k: +tempoK.toFixed(3), speed: +speed.toFixed(2), list: tempos.map(u => `${u.kind}${(-u.z0 / 2) | 0}-${(-u.z1 / 2) | 0}`) }; },
   get cam() { return camera.position.toArray().map(v => +v.toFixed(2)); }, get pirateZ() { return pirates.map(p => ({ z: p.z, x: +p.g.position.x.toFixed(2) })); }, get crashY() { return +gull.position.y.toFixed(2); }, get deadPose() { return { cam: [...camera.position.toArray(), camera.rotation.z].map(v => +v.toFixed(4)), wing: +gull.userData.wings[0].arm.rotation.z.toFixed(4), y: +gull.position.y.toFixed(3) }; }, get obsAll() { return obstacles.map(o => ({ kind: o.kind, x: +o.x.toFixed(2), z: +o.z.toFixed(2), hd: o.r ? o.hd / (1 - o.r) : o.hd, hw: o.hw, top: o.top, fix: !!o.fix, mv: !!o.mv })); }, get simAll() { return simits.filter(s => !s.person).map(s => ({ x: +(s.th ? s.th.cx : s.x).toFixed(2), y: +s.y.toFixed(2), z: +(s.th ? s.th.cz : s.z).toFixed(2), th: !!s.th })); }, get rivAll() { return rivals.map(r => ({ x: +r.mesh.position.x.toFixed(2), z: +r.mesh.position.z.toFixed(2) })); }, get kiteAll() { return kites.map(k => ({ x: +k.g.position.x.toFixed(2), z: +k.z.toFixed(2) })); }, get ferryAll() { return ferries.map(f => ({ zFront: f.zFront, zBack: f.zBack })); }, get decorIn() { return decor.filter(d => Math.abs(d.mesh.position.x) < 7).length; },
   get obs() { return obstacles.filter(o => o.top < 30 && o.z < gull.position.z && o.z > gull.position.z - 120).map(o => ({ kind: o.kind, x: +o.x.toFixed(2), z: +o.z.toFixed(2), hd: o.hd, hw: o.hw })); },
+  get simK() { return simits.map(s => [+(-s.z / 2).toFixed(0), (s.gold ? 5 : s.piece ? 0.25 : 1) * (s.zk || 1), s.gold ? 5 : s.piece ? 0.25 : 1]); }, // deneme: simit konumu (m) ve bölge değeri (ZONE_SIM_K)
   get city() { return city.id; }, get full() { return +full.toFixed(3); }, get starve() { return starve; }, get warmth() { return +warmth.toFixed(3); }, setFull: v => (full = v), get arriveText() { return $('arriveSub').textContent; }, get lesson() { return { on: lessonOn, dir: lessonDir, k: +lessonK.toFixed(2), rivals: rivals.filter(r => r.lesson).map(r => ({ x: +r.mesh.position.x.toFixed(2), ahead: +(gull.position.z - r.mesh.position.z).toFixed(1), safe: r.lesson, done: !!r.lessonDone })) }; }, get hints() { return hintSeen.slice(); }, get daily() { return daily && { rule: dayRule.id, seed: daySeed }; }, startDaily, openDayRun,
   get layout() { return simits.filter(s => !s.person).slice(0, 400).map(s => `${(s.th ? s.th.cx : s.x).toFixed(2)},${(s.th ? s.th.cz : s.z).toFixed(1)}`).join(' ') + '|' + obstacles.map(o => `${o.kind}${o.z.toFixed(1)}`).join(' '); },
   get imbats() { return { w: +imbatW.toFixed(2), gx: +gull.position.x.toFixed(2), list: imbats.map(b => ({ z0: b.z0, z1: b.z1, dir: b.dir, irmak: !!b.bank, ahead: +(gull.position.z - b.z0).toFixed(1), mills: b.mills.length, gust: b.gust ? +b.gust.k.toFixed(2) : null, zm: b.zm, flipped: b.flipped, xs: b.sims.map(s => +s.x.toFixed(1)), got: b.sims.filter(s => s.taken).length })) }; },
