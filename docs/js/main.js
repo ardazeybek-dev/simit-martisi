@@ -140,7 +140,8 @@ const CITY_SPD = 0.04;
 const RANK_MAX = 16; // Cinque Terre: sonraki ülkelerde hız ve kalabalık artık artmaz, yenilik parçalardan gelir (şehir şehir hızlanınca oyun oynanmaz oluyordu)
 const cityRank = () => Math.min(RANK_MAX, Math.max(0, CITIES.indexOf(city))), cityIdx = () => Math.min(4, cityRank()) + 0.5 * Math.max(0, cityRank() - 4),
   cityBand = m => clamp((m - 500) / 1000, 0, 1) * clamp((14000 - m) / 6000, 0, 1);
-const cityKAt = m => 1 + CITY_SPD * cityIdx() * clamp((m - 500) / 5500, 0, 1); // 6 km'ye yayılır (4 km'de bitince Mersin 2 → 4 km'de 38'den 51'e fırlıyordu) ve söner değil kalır: tavanı SPD_CEIL tutar // şehir hızı 4 km'ye yayılır (2. km'de Samsun İstanbul'un 8. km'si gibiydi); kalabalık (cityBand) 1,5 km'de tam
+const SPD_IDX_MAX = 6.5; // 15 Aralık (Arda, Sapporo 8,7 km): Tokyo'dan sonraki şehirler daha hızlı olmaz (Sapporo ×1,32 → ×1,26); kalabalık (cityG) eskisi gibi büyür
+const cityKAt = m => 1 + CITY_SPD * Math.min(SPD_IDX_MAX, cityIdx()) * clamp((m - 500) / 5500, 0, 1); // 6 km'ye yayılır (4 km'de bitince Mersin 2 → 4 km'de 38'den 51'e fırlıyordu) ve söner değil kalır: tavanı SPD_CEIL tutar // şehir hızı 4 km'ye yayılır (2. km'de Samsun İstanbul'un 8. km'si gibiydi); kalabalık (cityBand) 1,5 km'de tam
 // şehir baskısı: aynı bantta heat'e sıra başına ek (özel bölgeler seyrek kaldığı için İzmir zamanla bakınca İstanbul'dan kolaydı: daha çok rakip, kısa açık su, sık yelkenli)
 const CITY_HEAT = 0.6, cityG = () => CITY_HEAT * cityIdx() * cityBand(-genZ / 2);
 const spdAt = m => SPD_TAB[clamp(Math.round(m / 100), 0, SPD_TAB.length - 1)];
