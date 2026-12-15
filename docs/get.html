@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simit Seagull · Download</title>
+<link rel="icon" href="icons/icon-192.png">
+<script>
+  (function () {
+    var ua = navigator.userAgent || "";
+    var ios = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    if (ios) location.replace("https://apps.apple.com/app/id6838064190");
+    else if (/Android/i.test(ua)) location.replace("https://play.google.com/store/apps/details?id=com.simitmartisi.game");
+  })();
+</script>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; font-family: system-ui, sans-serif;
+         background: linear-gradient(#7cc4f0, #2a6fb0); color: #fff; text-align: center; }
+  main { padding: 24px; }
+  h1 { margin: 0 0 8px; font-size: 2rem; }
+  p { margin: 0 0 24px; opacity: .9; }
+  .stores { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .stores a { background: #111; color: #fff; text-decoration: none; padding: 14px 22px; border-radius: 12px; font-weight: 600; }
+  .web { display: inline-block; margin-top: 20px; color: #fff; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Simit Seagull</h1>
+  <p>Fly the Bosphorus and catch every simit.</p>
+  <div class="stores">
+    <a href="https://apps.apple.com/app/id6838064190">App Store</a>
+    <a href="https://play.google.com/store/apps/details?id=com.simitmartisi.game">Google Play</a>
+  </div>
+  <a class="web" href="./">or play in the browser</a>
+</main>
+</body>
+</html>
