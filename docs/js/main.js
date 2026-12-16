@@ -6530,11 +6530,11 @@ function claimRoad(lv) {
 }
 function renderXp(xp, f0, r) {
   const el = $('overXp'), f1 = clamp(rank.xp / xpNeed(rank.lv), 0, 1);
-  el.innerHTML = `<b>${tr('Sv')} ${fmt(rank.lv)}</b><span class="lvl-bar"><i></i></span><small>+${fmt(xp)} XP</small>`
-    + (r.ups ? `<em>${tr('Seviye atladın!')} ${rankName(rank.lv)}</em>` : '');
+  el.innerHTML = (r.ups ? `<b class="up">${tr('Sv')} ${fmt(rank.lv)} · ${rankName(rank.lv)}</b>` : `<b>${tr('Sv')} ${fmt(rank.lv)}</b>`)
+    + `<span class="lvl-bar"><i></i></span><small>+${fmt(xp)} XP</small>`; // seviye atlayınca ayrı satır yok: aynı satırda altın isim
   const bar = el.querySelector('.lvl-bar i'); bar.style.transition = 'none'; bar.style.transform = `scaleX(${r.ups ? 0 : f0})`;
   requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = ''; bar.style.transform = `scaleX(${f1})`; }));
-  if (r.ups) setTimeout(() => { if (state === 'over') { sfx.record(); vibrate([20, 30, 20]); bump(el.querySelector('em'), 'popin'); } }, 900);
+  if (r.ups) setTimeout(() => { if (state === 'over') { sfx.record(); vibrate([20, 30, 20]); bump(el.querySelector('b.up'), 'popin'); } }, 900);
 }
 const look = { owned: [], on: [], fresh: [] };
 { const l = store.get(KEY_LOOK, {}), ok = id => COSTUMES.some(c => c.id === id);
