@@ -25,6 +25,7 @@ export const audio = {
   duck(low) { if (musicFilter) musicFilter.frequency.setTargetAtTime(low ? 500 : 9000, AC.currentTime, low ? 0.08 : 0.6); },
   tick() { if (AC && musicOn && opts.music) scheduleMusic(); },
   style(id) { setStyle(id || 'tr'); }, // şehir seçilince: ülke kodu (Türkiye boş)
+  get ksCount() { return ksCache.size; }, // deneme: bellekteki tel notası sayısı
   get musicOut() { return musicFilter; }, // deneme: müzik çıkışı (seviye ölçümü)
   get musicInfo() { return { id: ST.id, next: stNext && stNext.id, step, bar: Math.floor(step / ST.spb), total: ST.total, secs: ST.total * ST.spb * ST.step }; },
 };
@@ -246,14 +247,18 @@ function ksBuf(m, T = TIM.saz) {
 let REC = null;
 const warmQ = [];
 function warmStyle(S) {
-  if (!AC || S.warm) return;
-  S.warm = true; REC = new Map();
-  try { const n = S.total * S.spb * 2; for (const hot of [0, 1]) for (let k = 0; k < n; k++) S.play(at(S, k, 0, hot)); } catch (e) {}
-  const list = [...REC.values()].filter(([m, T]) => !ksCache.has(T.id + m)); REC = null;
+  if (!S.keys) { REC = new Map(); try { const n = S.total * S.spb * 2; for (const hot of [0, 1]) for (let k = 0; k < n; k++) S.play(at(S, k, 0, hot)); } catch (e) {} S.keys = REC; REC = null; }
+  if (!AC) return;
   const idle = !warmQ.length;
-  warmQ.push(...list);
+  for (const x of S.keys.values()) if (!ksCache.has(x[1].id + x[0]) && !warmQ.includes(x)) warmQ.push(x);
   const next = () => { const x = warmQ.shift(); if (!x) return; ksBuf(x[0], x[1]); setTimeout(next, 16); };
-  if (idle) setTimeout(next, 50);
+  if (idle && warmQ.length) setTimeout(next, 50);
+}
+// stil değişince önceki ülkenin telleri bellekten çıkar (her biri ~250 KB; bütün ülkeler gezilince 30 MB'ı geçiyordu)
+function keepOnly(S) {
+  if (!S.keys) return;
+  for (const k of [...ksCache.keys()]) if (!S.keys.has(k)) ksCache.delete(k);
+  for (let i = warmQ.length - 1; i >= 0; i--) if (!S.keys.has(warmQ[i][1].id + warmQ[i][0])) warmQ.splice(i, 1);
 }
 function pluck(m, when, vol, dur = 1, pan = 0, T = TIM.saz) {
   if (REC) { REC.set(T.id + m, [m, T]); return; }
@@ -592,14 +597,14 @@ const musicLevel = () => (opts.music && musicOn ? 0.3 * opts.musicVol * opts.mus
 function setStyle(id) {
   const S = STYLES[FORCE || id] || STYLES.tr;
   warmStyle(S);
-  if (!musicOn || !AC) { ST = S; stNext = null; step = 0; return; }
+  if (!musicOn || !AC) { ST = S; stNext = null; step = 0; keepOnly(S); return; }
   stNext = S === ST ? null : S;
 }
 function scheduleMusic() {
   if (nextNote < AC.currentTime) nextNote = AC.currentTime + 0.05;
   while (nextNote < AC.currentTime + AHEAD) {
     if (stNext && step % ST.spb === 0) { // stil değişimi yalnız ölçü başında; müzik bir an kısılıp yeniden açılır
-      ST = stNext; stNext = null; step = 0;
+      ST = stNext; stNext = null; step = 0; keepOnly(ST);
       const lv = musicLevel(), now = AC.currentTime;
       musicBus.gain.setTargetAtTime(lv * 0.15, now, 0.06); musicBus.gain.setTargetAtTime(lv, Math.max(nextNote, now + 0.2), 0.35);
     }
