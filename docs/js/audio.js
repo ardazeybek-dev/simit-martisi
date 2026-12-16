@@ -24,6 +24,9 @@ export const audio = {
   music(on) { musicOn = on; apply(); },
   duck(low) { if (musicFilter) musicFilter.frequency.setTargetAtTime(low ? 500 : 9000, AC.currentTime, low ? 0.08 : 0.6); },
   tick() { if (AC && musicOn && opts.music) scheduleMusic(); },
+  style(id) { setStyle(id || 'tr'); }, // şehir seçilince: ülke kodu (Türkiye boş)
+  get musicOut() { return musicFilter; }, // deneme: müzik çıkışı (seviye ölçümü)
+  get musicInfo() { return { id: ST.id, next: stNext && stNext.id, step, bar: Math.floor(step / ST.spb), total: ST.total, secs: ST.total * ST.spb * ST.step }; },
 };
 function build() {
     try {
@@ -51,7 +54,7 @@ function build() {
       lfo.connect(lfoG); lfoG.connect(seaGain.gain); lfo.start();
       src.connect(seaFilter); seaFilter.connect(seaGain); seaGain.connect(ambBus); src.start();
       apply();
-      warmStrings();
+      warmStyle(ST);
     } catch (e) { AC = null; }
 }
 function apply() {
@@ -69,7 +72,7 @@ function env(g, t, a, peak, dec) {
   g.gain.exponentialRampToValueAtTime(0.0001, t + a + dec);
 }
 function tone(type, f0, dur, vol, { when = 0, f1 = 0, bus = sfxBus, attack = 0.008, filter = 0, detune = 0 } = {}) {
-  if (!AC) return;
+  if (!AC || REC) return;
   const t = AC.currentTime + when, o = AC.createOscillator(), g = AC.createGain();
   o.type = type; o.frequency.setValueAtTime(f0, t); o.detune.value = detune;
   if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + dur);
@@ -79,7 +82,7 @@ function tone(type, f0, dur, vol, { when = 0, f1 = 0, bus = sfxBus, attack = 0.0
   n.connect(g); g.connect(bus); o.start(t); o.stop(t + attack + dur + 0.05);
 }
 function hiss(dur, vol, freq, type = 'bandpass', when = 0, q = 1, bus = sfxBus) {
-  if (!AC) return;
+  if (!AC || REC) return;
   const t = AC.currentTime + when, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
   s.buffer = noiseBuf; f.type = type; f.frequency.value = freq; f.Q.value = q;
   env(g, t, 0.005, vol, dur);
@@ -168,40 +171,65 @@ export const sfx = {
   go() { tone('triangle', 1110, 0.18, 0.1); },
 };
 
-// ---------------- müzik: Hicaz makamında İstanbul havası ----------------
-// Saz (Karplus-Strong tel), uzun notalarda kanun tremolosu, B bölümünde ney, darbukada maksum usulü (düm-tek).
-// Bölümler: A, A' (oktav), B (ney), A, darbuka arası. Hızlandıkça (setSpeed) zil ve ara vuruşlar katılır.
-const BPM = 104, S16 = 60 / BPM / 4;
+// ---------------- müzik: her ülkenin kendi havası ----------------
+// Stil = veri: tempo, ölçüdeki adım sayısı, bölümler (ezgi + ölçü başına akor), form ve çalış biçimi (play).
+// Şehir seçilince audio.style(ülke) çağrılır, geçiş ölçü başında olur. ?muzik=jp gibi bir anahtar stili sabitler (dinleme denemesi).
+// Uzunluk: her formun bir turu 70-125 sn; ikinci turda çalgılar yer değiştirir (pass), birebir tekrar 2,5 dk'dan sonra gelir.
+// Bilinen şarkı alıntısı yok: hepsi o yörenin dizisinde ve ritminde özgün motifler.
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 let intensity = 0;
-// [adım, nota, uzunluk(16'lık)]; Re Hicaz: Re Mi♭ Fa# Sol La Si♭ Do Re
-const A = [
-  [[0, 74, 2], [2, 72, 1], [3, 70, 1], [4, 69, 3], [7, 70, 1], [8, 69, 1], [9, 67, 1], [10, 66, 1], [11, 67, 1], [12, 69, 4]],
-  [[0, 67, 1], [1, 69, 1], [2, 70, 1], [3, 72, 1], [4, 70, 1], [5, 69, 1], [6, 67, 1], [7, 66, 1], [8, 67, 2], [10, 66, 1], [11, 63, 1], [12, 62, 4]],
-  [[0, 62, 1], [1, 66, 1], [2, 69, 1], [3, 74, 1], [4, 72, 2], [6, 70, 1], [7, 69, 1], [8, 70, 1], [9, 72, 1], [10, 74, 1], [11, 75, 1], [12, 74, 4]],
-  [[0, 72, 1], [1, 70, 1], [2, 69, 1], [3, 67, 1], [4, 66, 1], [5, 67, 1], [6, 69, 2], [8, 67, 1], [9, 66, 1], [10, 63, 1], [11, 66, 1], [12, 62, 4]],
-];
-const B = [
-  [[0, 69, 3], [3, 74, 3], [6, 75, 2], [8, 74, 2], [10, 72, 2], [12, 70, 4]],
-  [[0, 69, 1], [1, 70, 1], [2, 72, 2], [4, 70, 1], [5, 69, 1], [6, 67, 2], [8, 69, 8]],
-  [[0, 67, 2], [2, 70, 2], [4, 74, 2], [6, 79, 2], [8, 78, 2], [10, 75, 2], [12, 74, 4]],
-  [[0, 72, 1], [1, 70, 1], [2, 69, 1], [3, 67, 1], [4, 69, 2], [6, 70, 1], [7, 69, 1], [8, 67, 1], [9, 66, 1], [10, 63, 1], [11, 66, 1], [12, 62, 4]],
-];
-const ROOT_A = [38, 43, 38, 45], ROOT_B = [45, 43, 43, 38]; // Re, Sol, Re, La / La, Sol, Sol, Re
-const FORM = [['A', 0], ['A', 12], ['B', 0], ['A', 0], ['brk', 0]]; // [bölüm, oktav kaydırma]
-const BARS = FORM.map(([k]) => (k === 'brk' ? 1 : 4)), TOTAL = BARS.reduce((a, b) => a + b, 0);
-function where(bar) {
-  let b = bar % TOTAL;
-  for (let i = 0; i < FORM.length; i++) { if (b < BARS[i]) return { sec: FORM[i][0], oct: FORM[i][1], i: b }; b -= BARS[i]; }
+const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+const CH = { '': [0, 4, 7], m: [0, 3, 7], 7: [0, 4, 7, 10], m7: [0, 3, 7, 10], M7: [0, 4, 7, 11] };
+// nota adı: D4, Bb4, F#5; 'd' çeyrek ton pes (Ed4 = yarım bemol Mi, Arap makamları); sonundaki ek akor türü (m, 7, m7, M7)
+function nn(tk) {
+  const r = /^([A-G])([#bd]?)(\d)(.*)$/.exec(tk);
+  if (!r) throw new Error('müzik notası: ' + tk);
+  return [12 * (+r[3] + 1) + NOTE[r[1]] + ({ '#': 1, b: -1, d: -0.5 }[r[2]] || 0), r[4]];
 }
-// Karplus-Strong: gürültüyle dolu bir halka, her turda ortalanıp söner → telli çalgı. Nota başına bir kez üretilir.
+// "D5/2 C5/1 r/4 | ..." → ölçü ölçü [adım, nota, uzunluk]; uzunluk yazılmazsa 2
+const mel = str => str.split('|').map(b => {
+  let st = 0; const out = [];
+  for (const tk of b.trim().split(/\s+/)) { if (!tk) continue; const [n, l] = tk.split('/'), len = l ? +l : 2; if (n !== 'r') out.push([st, nn(n)[0], len]); st += len; }
+  out.len = st; return out;
+});
+// "F2M7 G2m7 C27" → ölçü ölçü { r: kök, ch: akorun aralıkları }
+const roots = str => str.trim().split(/\s+/).map(tk => { const [r, q] = nn(tk); return { r, ch: CH[q] || CH[''] }; });
+function mk(id, o) {
+  const S = { id, spb: 16, swing: 0, ...o };
+  S.step = o.step || 60 / o.bpm / 4;
+  for (const k in S.secs) { const x = S.secs[k]; if (typeof x.mel === 'string') x.mel = mel(x.mel); if (typeof x.root === 'string') x.root = roots(x.root); }
+  S.bars = S.form.map(([k]) => S.secs[k].root.length);
+  S.total = S.bars.reduce((a, b) => a + b, 0);
+  return S;
+}
+// n. adımın yeri: hangi bölüm, bölümün kaçıncı ölçüsü, kaçıncı tur. İkinci turda bölümlerin çeşidi (v) yer değiştirir.
+function at(S, n, t, hot) {
+  const bar = Math.floor(n / S.spb), s = n % S.spb, pass = Math.floor(bar / S.total);
+  let b = bar % S.total, k = 0;
+  while (b >= S.bars[k]) { b -= S.bars[k]; k++; }
+  const [sec, v0 = 0] = S.form[k], X = S.secs[sec];
+  return { S, s, bar, pass, sec, i: b, v: pass % 2 ? (v0 ? 0 : 1) : v0, t: t + (S.swing && s % 4 === 2 ? S.swing * S.step : 0), hot, R: X.root[b], notes: (X.mel[b] || []).filter(x => x[0] === s) };
+}
+
+// Karplus-Strong: gürültüyle dolu bir halka, her turda ortalanıp söner → telli çalgı. Nota+tını başına bir kez üretilir.
+// soft: halkayı baştan yumuşatma sayısı (naylon tel, ud, bas daha boğuk); dec: tiz / orta / pes sönme
+const TIM = {
+  saz: { id: 's', soft: 0, dec: [0.988, 0.993, 0.996] },
+  koto: { id: 'k', soft: 0, dec: [0.982, 0.989, 0.994] },
+  mand: { id: 'm', soft: 0, dec: [0.985, 0.99, 0.993] },
+  ud: { id: 'u', soft: 1, dec: [0.988, 0.993, 0.996] },
+  nyl: { id: 'n', soft: 2, dec: [0.99, 0.994, 0.996] },
+  bas: { id: 'b', soft: 3, dec: [0.995, 0.996, 0.997] },
+};
 const ksCache = new Map();
-function ksBuf(m) {
-  if (ksCache.has(m)) return ksCache.get(m);
+function ksBuf(m, T = TIM.saz) {
+  const key = T.id + m;
+  if (ksCache.has(key)) return ksCache.get(key);
   const sr = AC.sampleRate, n = Math.round(sr * 1.3), N = Math.max(2, Math.round(sr / mtof(m) - 0.5));
   const buf = AC.createBuffer(1, n, sr), d = buf.getChannelData(0), ring = new Float32Array(N);
   for (let i = 0; i < N; i++) ring[i] = Math.random() * 2 - 1;
-  const decay = m > 70 ? 0.988 : m > 60 ? 0.993 : 0.996; // tiz teller çabuk söner (uzun çınlama kulağı yoruyordu)
+  for (let k = 0; k < T.soft; k++) { const f0 = ring[0]; for (let i = 0; i < N - 1; i++) ring[i] = (ring[i] + ring[i + 1]) * 0.5; ring[N - 1] = (ring[N - 1] + f0) * 0.5; }
+  const decay = T.dec[m > 70 ? 0 : m > 60 ? 1 : 2]; // tiz teller çabuk söner (uzun çınlama kulağı yoruyordu)
   let idx = 0, peak = 0;
   for (let i = 0; i < n; i++) {
     const a = ring[idx], b = ring[(idx + 1) % N];
@@ -210,77 +238,372 @@ function ksBuf(m) {
     idx = (idx + 1) % N;
   }
   for (let i = 0; i < n; i++) d[i] /= peak;
-  ksCache.set(m, buf);
+  ksCache.set(key, buf);
   return buf;
 }
-// saz telleri çalarken değil, açılışta parça parça üretilir: üretim anında ana iş parçacığı takılıp notalar gecikmesin
-function warmStrings() {
-  const notes = new Set([50]);
-  for (const r of [...ROOT_A, ...ROOT_B]) [0, 7, 12].forEach(d => notes.add(r + d));
-  for (const bar of A) for (const [, m] of bar) { notes.add(m); notes.add(m - 12); }
-  for (const bar of B) for (const [, m] of bar) notes.add(m - 12);
-  const list = [...notes];
-  const next = () => { if (!list.length) return; ksBuf(list.pop()); setTimeout(next, 16); };
-  setTimeout(next, 50);
+// Teller çalarken değil önceden, parça parça üretilir (üretim anında ana iş parçacığı takılıp notalar gecikmesin).
+// Hangi notaların gerekeceğini bulmak için stil sessizce iki tur "çalınır": REC açıkken sesler düğüm kurmaz, yalnız tel notası yazılır.
+let REC = null;
+const warmQ = [];
+function warmStyle(S) {
+  if (!AC || S.warm) return;
+  S.warm = true; REC = new Map();
+  try { const n = S.total * S.spb * 2; for (const hot of [0, 1]) for (let k = 0; k < n; k++) S.play(at(S, k, 0, hot)); } catch (e) {}
+  const list = [...REC.values()].filter(([m, T]) => !ksCache.has(T.id + m)); REC = null;
+  const idle = !warmQ.length;
+  warmQ.push(...list);
+  const next = () => { const x = warmQ.shift(); if (!x) return; ksBuf(x[0], x[1]); setTimeout(next, 16); };
+  if (idle) setTimeout(next, 50);
 }
-function pluck(m, when, vol, dur = 1, pan = 0) {
+function pluck(m, when, vol, dur = 1, pan = 0, T = TIM.saz) {
+  if (REC) { REC.set(T.id + m, [m, T]); return; }
   const t = AC.currentTime + when, s = AC.createBufferSource(), g = AC.createGain();
-  s.buffer = ksBuf(m);
+  s.buffer = ksBuf(m, T);
   g.gain.setValueAtTime(vol, t); g.gain.setTargetAtTime(0.0001, t + dur * 0.5, dur * 0.3);
   let out = g;
   if (pan && !MOBILE && AC.createStereoPanner) { const p = AC.createStereoPanner(); p.pan.value = pan; g.connect(p); out = p; }
   s.connect(g); out.connect(strBus); s.start(t); s.stop(t + dur + 0.4);
 }
-// ney: nefesli, yavaş açılan, sonradan titreyen üfleme
-function ney(m, when, dur, vol) {
+// akoru 18 ms arayla tel tel çalmak (gitar vuruşu) / akorun üst sesleri bir arada (eşlik)
+function strum(R, when, vol, T, up = 12) { [0, ...R.ch.slice(1)].forEach((x, k) => pluck(R.r + up + x, when + k * 0.018, vol, 0.9, 0.1, T)); }
+function comp(R, when, vol, T, dur = 0.35) { for (const x of R.ch.slice(1)) pluck(R.r + 12 + x, when, vol, dur, 0.1, T); }
+// üflemeli: nefesli, yavaş açılan, sonradan titreyen ses. Ney, şakuhaçi, flüt, düdük aynı sesin ayarı.
+const NEY = { vib: 5.2, dep: 0.006, br: 0.35, h2: 0.18 }, SHAKU = { vib: 4.2, dep: 0.009, br: 0.6, h2: 0.12 }, FLUTE = { vib: 5, dep: 0.004, br: 0.22, h2: 0.1 }, WHISTLE = { vib: 6, dep: 0.004, br: 0.18, h2: 0.08 };
+function ney(m, when, dur, vol, P = NEY) {
+  if (REC) return;
   const t = AC.currentTime + when, f = mtof(m), g = AC.createGain(), o = AC.createOscillator(), o2 = AC.createOscillator();
   const vib = AC.createOscillator(), vg = AC.createGain(), lp = AC.createBiquadFilter(), g2 = AC.createGain();
   o.type = 'sine'; o2.type = 'triangle'; o.frequency.value = f; o2.frequency.value = f * 2;
-  vib.frequency.value = 5.2; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * 0.006, t + Math.min(dur, 0.5));
+  vib.frequency.value = P.vib; vg.gain.setValueAtTime(0, t); vg.gain.linearRampToValueAtTime(f * P.dep, t + Math.min(dur, 0.5));
   vib.connect(vg); vg.connect(o.frequency); vg.connect(o2.frequency);
-  lp.type = 'lowpass'; lp.frequency.value = 2400; g2.gain.value = 0.18;
+  lp.type = 'lowpass'; lp.frequency.value = 2400; g2.gain.value = P.h2;
   o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.12);
   g.gain.setValueAtTime(vol, t + dur * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.15);
   g.connect(musicBus);
   for (const x of [o, o2, vib]) { x.start(t); x.stop(t + dur + 0.2); }
-  hiss(Math.min(dur, 0.4), vol * 0.35, f * 2, 'bandpass', when, 2, musicBus); // nefes
+  hiss(Math.min(dur, 0.4), vol * P.br, f * 2, 'bandpass', when, 2, musicBus); // nefes
 }
+// akordeon / armonika: biraz akortsuz iki testere dişi (musette titreşimi), yumuşak süzgeç
+function reed(m, when, dur, vol) {
+  if (REC) return;
+  const t = AC.currentTime + when, f = mtof(m), o = AC.createOscillator(), o2 = AC.createOscillator(), lp = AC.createBiquadFilter(), g = AC.createGain();
+  o.type = o2.type = 'sawtooth'; o.frequency.value = f; o2.frequency.value = f * 1.0045;
+  lp.type = 'lowpass'; lp.frequency.value = Math.min(2200, f * 3.5); lp.Q.value = 0.6;
+  o.connect(lp); o2.connect(lp); lp.connect(g); g.connect(musicBus);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.05);
+  g.gain.setValueAtTime(vol, t + Math.max(0.06, dur - 0.06)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.1);
+  for (const x of [o, o2]) { x.start(t); x.stop(t + dur + 0.15); }
+}
+// elektrik piyano / vibrafon: yumuşak sinüs + çabuk sönen çan tınısı
+function ep(m, when, dur, vol) {
+  if (REC) return;
+  const t = AC.currentTime + when, f = mtof(m), o = AC.createOscillator(), o2 = AC.createOscillator(), g = AC.createGain(), g2 = AC.createGain();
+  o.type = o2.type = 'sine'; o.frequency.value = f; o2.frequency.value = f * 3;
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.setTargetAtTime(0.0001, t + 0.02, Math.max(0.15, dur * 0.45));
+  g2.gain.setValueAtTime(vol * 0.3, t); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+  o.connect(g); o2.connect(g2); g.connect(musicBus); g2.connect(musicBus);
+  o.start(t); o2.start(t); o.stop(t + dur * 2 + 0.3); o2.stop(t + 0.2);
+}
+function pad(c, vol = 0.035) { tone('sine', mtof(c.R.r + 12), c.S.step * (c.S.spb - 1), vol, { when: c.t, attack: 0.4, bus: musicBus }); } // altta sabit dem
 function dum(when, v = 1) { tone('sine', 98, 0.2, 0.32 * v, { when, f1: 52, bus: musicBus, attack: 0.003 }); hiss(0.06, 0.08 * v, 260, 'lowpass', when, 1, musicBus); }
 function tek(when, v = 1) { hiss(0.05, 0.16 * v, 3400, 'bandpass', when, 1.4, musicBus); tone('triangle', 1650, 0.03, 0.035 * v, { when, bus: musicBus, attack: 0.002 }); }
 function zil(when, v = 1) { hiss(0.14, 0.05 * v, 9000, 'highpass', when, 1, musicBus); }
+function taiko(when, v = 1) { tone('sine', 74, 0.45, 0.34 * v, { when, f1: 40, bus: musicBus, attack: 0.003 }); hiss(0.08, 0.09 * v, 220, 'lowpass', when, 1, musicBus); }
+function wood(when, v = 1) { tone('triangle', 1180, 0.04, 0.05 * v, { when, bus: musicBus, attack: 0.001 }); }
+function shaker(when, v = 1) { hiss(0.05, 0.045 * v, 7000, 'highpass', when, 1, musicBus); }
+function kick(when, v = 1) { tone('sine', 110, 0.22, 0.3 * v, { when, f1: 45, bus: musicBus, attack: 0.002 }); }
+function surdo(when, v = 1) { tone('sine', 82, 0.32, 0.26 * v, { when, f1: 55, bus: musicBus, attack: 0.004 }); }
+function brush(when, v = 1) { hiss(0.12, 0.07 * v, 1800, 'bandpass', when, 0.8, musicBus); }
+function clap(when, v = 1) { hiss(0.04, 0.11 * v, 1500, 'bandpass', when, 1.2, musicBus); hiss(0.06, 0.07 * v, 1500, 'bandpass', when + 0.012, 1.2, musicBus); }
+function ride(when, v = 1) { hiss(0.16, 0.03 * v, 8000, 'highpass', when, 1, musicBus); }
+const len = (c, l) => l * c.S.step;
 
+const STYLES = {};
+// Türkiye: Hicaz makamında İstanbul havası. Saz (tel), ney, darbukada maksum (düm . tek . . . tek . düm . . . tek . . .)
+// Re Hicaz: Re Mi♭ Fa# Sol La Si♭ Do Re. A, A' (ney), B (ney), A, ara, C (tizde saz), C' (ney), D (nefes: dem, seyrek darbuka, uzun ney), B, A', ara
+const toR = a => a.map(r => ({ r, ch: CH[''] }));
+STYLES.tr = mk('tr', {
+  bpm: 104,
+  secs: {
+    A: { mel: [
+      [[0, 74, 2], [2, 72, 1], [3, 70, 1], [4, 69, 3], [7, 70, 1], [8, 69, 1], [9, 67, 1], [10, 66, 1], [11, 67, 1], [12, 69, 4]],
+      [[0, 67, 1], [1, 69, 1], [2, 70, 1], [3, 72, 1], [4, 70, 1], [5, 69, 1], [6, 67, 1], [7, 66, 1], [8, 67, 2], [10, 66, 1], [11, 63, 1], [12, 62, 4]],
+      [[0, 62, 1], [1, 66, 1], [2, 69, 1], [3, 74, 1], [4, 72, 2], [6, 70, 1], [7, 69, 1], [8, 70, 1], [9, 72, 1], [10, 74, 1], [11, 75, 1], [12, 74, 4]],
+      [[0, 72, 1], [1, 70, 1], [2, 69, 1], [3, 67, 1], [4, 66, 1], [5, 67, 1], [6, 69, 2], [8, 67, 1], [9, 66, 1], [10, 63, 1], [11, 66, 1], [12, 62, 4]],
+    ], root: toR([38, 43, 38, 45]) },
+    B: { mel: [
+      [[0, 69, 3], [3, 74, 3], [6, 75, 2], [8, 74, 2], [10, 72, 2], [12, 70, 4]],
+      [[0, 69, 1], [1, 70, 1], [2, 72, 2], [4, 70, 1], [5, 69, 1], [6, 67, 2], [8, 69, 8]],
+      [[0, 67, 2], [2, 70, 2], [4, 74, 2], [6, 79, 2], [8, 78, 2], [10, 75, 2], [12, 74, 4]],
+      [[0, 72, 1], [1, 70, 1], [2, 69, 1], [3, 67, 1], [4, 69, 2], [6, 70, 1], [7, 69, 1], [8, 67, 1], [9, 66, 1], [10, 63, 1], [11, 66, 1], [12, 62, 4]],
+    ], root: toR([45, 43, 43, 38]) },
+    C: { mel: 'A4/1 Bb4/1 C5 D5 Eb5 D5/4 C5 Bb4 | A4 G4 F#4 G4 A4/6 r | G4/1 A4/1 Bb4 C5 Bb4 A4 G4 F#4 Eb4 | D4 F#4 G4 A4 D4/8', root: 'G2 D2 C2 D2' },
+    D: { mel: 'D5/8 C5/4 Bb4/4 | A4/12 r/4 | G4/4 A4/4 Bb4/4 C5/4 | D5/12 r/4', root: 'D2 D2 G2 D2' },
+    brk: { mel: '', root: 'D2' },
+  },
+  form: [['A'], ['A', 1], ['B'], ['A'], ['brk'], ['C'], ['C', 1], ['D'], ['B'], ['A', 1], ['brk']],
+  play(c) {
+    const { s, t, hot, sec, bar, R } = c;
+    if (sec === 'D') { if (s === 0) dum(t, 0.8); else if (s === 8 || (s === 12 && hot > 0.3)) tek(t, 0.5); }
+    else {
+      if (s === 0 || s === 8) dum(t, s === 0 ? 1 : 0.8);
+      else if (s === 2 || s === 6 || s === 12) tek(t);
+      else if (sec === 'brk' ? s % 2 === 1 : (s === 14 || s === 15) && (hot > 0.3 || bar % 2 || c.pass % 2)) tek(t, 0.45);
+      else if (hot > 0.55 && s % 2 === 1 && Math.random() < hot * 0.5) tek(t, 0.25);
+      if (hot > 0.35 && (s === 4 || s === 12)) zil(t, 0.6 + hot * 0.4);
+    }
+    if (sec === 'brk') { if (s === 0) pluck(c.pass % 2 ? 45 : 50, t, 0.18, 1.6); return; }
+    // bas (ud gibi): kök, beşli, kök, oktav; altında sabit dem
+    if (s === 0) { pluck(R.r, t, sec === 'D' ? 0.22 : 0.34, 1.1, -0.15); pad(c); }
+    else if (sec !== 'D') {
+      if (s === 6) pluck(R.r + 7, t, 0.2, 0.6, -0.15);
+      else if (s === 8) pluck(R.r, t, 0.26, 0.8, -0.15);
+      else if (s === 12 && hot > 0.2) pluck(R.r + 12, t, 0.18, 0.5, -0.15);
+    }
+    for (const [, m, l] of c.notes) {
+      const d = len(c, l);
+      if (sec === 'D') ney(m, t, d * 0.95, 0.07);
+      else if (sec === 'B') { ney(m, t, d * 0.95, 0.075); if (l >= 2) pluck(m - 12, t, 0.12, 0.5, 0.35); } // saz alttan eşlik
+      else if (c.v) { ney(m, t, d * 0.95, 0.07); if (l >= 2) pluck(m - 12, t, 0.1, 0.5, -0.2); } // ezgiyi ney üfler, saz alttan
+      else pluck(m, t, 0.17, Math.max(0.35, d * 1.4), 0.2); // tremolo yok: aynı notayı 16'lıkta çakmak "zınk zınk" batıyordu
+    }
+  },
+});
+// Japonya: miyako-bushi dizisi (La Si♭ Re Mi Fa), koto, şakuhaçi, taiko ve tahta tokmak
+STYLES.jp = mk('jp', {
+  bpm: 84,
+  secs: {
+    A: { mel: 'A4 Bb4 D5/4 E5 D5 Bb4/4 | A4 D5 E5 F5 E5/4 D5/4 | F5 E5 D5 Bb4 A4/4 E4/4 | F4 E4 F4 Bb4 A4/8', root: 'A2 A2 D2 A2' },
+    B: { mel: 'E5/6 F5 E5/4 D5/4 | Bb4/8 A4/8 | D5/4 E5/4 A5/6 F5 | E5/12 r/4', root: 'D2 A2 D2 E2' },
+    C: { mel: 'A5/1 F5/1 E5 D5 E5 A4 Bb4 D5/4 | E5 F5 A5/4 Bb5 A5 F5/4 | E5 D5 Bb4 D5 E5/4 F5/4 | E5/4 D5 Bb4 A4/8', root: 'A2 F2 D2 A2' },
+    brk: { mel: '', root: 'A2' },
+  },
+  form: [['A'], ['B'], ['A', 1], ['C'], ['brk'], ['B', 1], ['C', 1], ['A'], ['brk']],
+  play(c) {
+    const { s, t, hot, sec, R } = c, odd = c.pass % 2;
+    if (s === 0) taiko(t, 1); else if (s === 10) taiko(t, 0.7); else if (s === 6 && (odd || hot > 0.4)) taiko(t, 0.45);
+    if ((s === 4 || s === 12) && hot > 0.3) wood(t, 0.5 + hot * 0.5);
+    if (s === 14 && hot > 0.6) wood(t, 0.4);
+    if (sec === 'brk') { if (s === 0) pluck(R.r + 12, t, 0.2, 1.6, 0, TIM.koto); else if (s === 8) pluck(R.r + 19, t, 0.14, 1.2, 0, TIM.koto); return; }
+    if (s === 0) { pluck(R.r, t, 0.3, 1.2, -0.15, TIM.koto); pad(c, 0.03); } else if (s === 8) pluck(R.r + 7, t, 0.2, 0.8, -0.15, TIM.koto);
+    for (const [, m, l] of c.notes) {
+      const d = len(c, l);
+      if (sec === 'B' && !c.v) { ney(m, t, d * 0.95, 0.075, SHAKU); if (l >= 4) pluck(m - 12, t, 0.1, 0.6, 0.3, TIM.koto); }
+      else { pluck(m, t, 0.17, Math.max(0.35, d * 1.3), 0.2, TIM.koto); if (c.v && l >= 2) ney(m - 12, t, d * 0.9, 0.05, SHAKU); }
+    }
+  },
+});
+// İtalya: Sol majör serenat, mandolin ezgi, naylon gitarda bom-pa, ikinci seslerde akordeon
+STYLES.it = mk('it', {
+  bpm: 96,
+  secs: {
+    A: { mel: 'D5 B4 G4 B4 D5/4 G5/4 | F#5 E5 D5 C5 B4/4 A4/4 | C5 E5 A5/4 G5 F#5 E5 C5 | B4 A4 G4 F#4 G4/8', root: 'G2 D27 A2m G2' },
+    B: { mel: 'E5/4 G5 F#5 E5 D#5 E5/4 | B4/4 C5 B4 A4 G4 F#4/4 | G4 A4 B4 C5 D5 E5 F#5 G5 | A5/4 F#5/4 D5/8', root: 'E2m B27 C2 D27' },
+    C: { mel: 'G5/1 F#5/1 E5/1 D5/1 E5 G5 D5/1 C5/1 B4/1 A4/1 B4 D5 | C5/1 B4/1 A4/1 G4/1 A4 C5 F#4 A4 D5/4 | E5/1 D5/1 C5/1 B4/1 C5 E5 A5 G5 F#5 E5 | D5 B4 A4 F#4 G4/8', root: 'G2 C2 A2m D27' },
+    brk: { mel: '', root: 'G2' },
+  },
+  form: [['A'], ['A', 1], ['B'], ['C'], ['A'], ['brk'], ['B', 1], ['C', 1], ['A', 1], ['brk']],
+  play(c) {
+    const { s, t, hot, sec, R } = c;
+    if ((s === 4 || s === 12) && (hot > 0.3 || c.pass % 2)) zil(t, 0.4 + hot * 0.4);
+    if (hot > 0.6 && s % 4 === 2) shaker(t, 0.6);
+    if (sec === 'brk') { if (s === 0) { pluck(R.r, t, 0.28, 1, -0.15, TIM.nyl); strum(R, t + 0.02, 0.09, TIM.nyl); } return; }
+    if (s === 0) { pluck(R.r, t, 0.3, 0.9, -0.15, TIM.nyl); pad(c, 0.025); } else if (s === 8) pluck(R.r + 7, t, 0.22, 0.7, -0.15, TIM.nyl);
+    if (s === 4 || s === 12) comp(R, t, 0.08, TIM.nyl);
+    for (const [, m, l] of c.notes) {
+      const d = len(c, l);
+      pluck(m, t, 0.15, Math.max(0.3, d * 1.2), 0.2, TIM.mand);
+      if (c.v && l >= 2) reed(m - 12, t, d * 0.95, 0.035);
+    }
+  },
+});
+// Mısır: Bayati makamı (Re, yarım bemol Mi, Fa, Sol, La, Si♭, Do), ud, ney, riq; saidi ritmi (düm tek . düm düm . tek .)
+STYLES.eg = mk('eg', {
+  bpm: 100,
+  secs: {
+    A: { mel: 'D4 Ed4 F4 G4 A4/4 G4 F4 | Ed4 F4 G4/1 F4/1 Ed4 D4/8 | A4 Bb4 C5 Bb4 A4 G4 A4/4 | G4 F4 Ed4 F4 D4/8', root: 'D2 D2 G2 D2' },
+    B: { mel: 'A4/4 D5/4 C5 Bb4 A4/4 | G4 A4 Bb4/4 A4/8 | F4 G4 A4 C5 Bb4/4 A4/4 | G4/4 F4 Ed4 D4/8', root: 'D2 G2 F2 D2' },
+    C: { mel: 'D5/1 C5/1 Bb4 A4 G4 A4 Bb4/4 A4 | G4/1 F4/1 Ed4 F4 G4 A4/8 | C5 D5 C5 Bb4 A4 Bb4 G4/4 | A4 G4 F4 Ed4 D4/8', root: 'D2 D2 C2 D2' },
+    brk: { mel: '', root: 'D2' },
+  },
+  form: [['A'], ['A', 1], ['B'], ['C'], ['brk'], ['C', 1], ['B', 1], ['A'], ['brk']],
+  play(c) {
+    const { s, t, hot, sec, R } = c;
+    if (s === 0 || s === 8) dum(t, s === 0 ? 1 : 0.85); else if (s === 6) dum(t, 0.7);
+    else if (s === 2 || s === 12) tek(t); else if ((s === 10 || s === 14) && (hot > 0.3 || c.pass % 2)) tek(t, 0.4);
+    if (hot > 0.35 && s % 4 === 2) zil(t, 0.5 + hot * 0.4);
+    if (sec === 'brk') { if (s === 0) pluck(R.r + 12, t, 0.2, 1.6, 0, TIM.ud); else if (s === 8) pluck(R.r + 19, t, 0.14, 1.2, 0, TIM.ud); return; }
+    if (s === 0) { pluck(R.r, t, 0.32, 1.1, -0.15, TIM.ud); pad(c); } else if (s === 8) pluck(R.r, t, 0.22, 0.7, -0.15, TIM.ud); else if (s === 12 && hot > 0.2) pluck(R.r + 12, t, 0.16, 0.5, -0.15, TIM.ud);
+    for (const [, m, l] of c.notes) {
+      const d = len(c, l);
+      if (sec === 'B' && !c.v) { ney(m, t, d * 0.95, 0.075); if (l >= 4) pluck(m - 12, t, 0.11, 0.6, 0.3, TIM.ud); }
+      else { pluck(m, t, 0.18, Math.max(0.35, d * 1.3), 0.2, TIM.ud); if (c.v && l >= 2) ney(m, t, d * 0.9, 0.05); }
+    }
+  },
+});
+// Brezilya: bossa nova. Naylon gitarda senkoplu akor, flüt ezgi (ikinci turda vibrafon), şeyker, surdo, tahta tık
+STYLES.br = mk('br', {
+  bpm: 112,
+  secs: {
+    A: { mel: 'A4/3 G4/1 A4 C5/4 r A4 G4 | F4/3 E4/1 F4 A4/6 r/4 | G4 A4 Bb4 D5/4 C5 Bb4/4 | A4 G4 E4 C4 G4/8', root: 'F2M7 Bb2M7 G2m7 C27' },
+    B: { mel: 'F5/4 E5 D5 C5/4 A4/4 | B4/3 A4/1 G4 F4 B4/8 | E4 G4 B4 D5 E5/8 | C#5/4 E5/4 G5/4 E5/4', root: 'D2m7 G27 C2M7 A27' },
+    C: { mel: 'D5/8 C5/8 | C5/8 A4/8 | Bb4/8 A4/4 G4/4 | E4/12 r/4', root: 'Bb2M7 A2m7 G2m7 C27' },
+    brk: { mel: '', root: 'F2M7' },
+  },
+  form: [['A'], ['A', 1], ['B'], ['A'], ['brk'], ['C'], ['B', 1], ['A', 1], ['C', 1], ['brk']],
+  play(c) {
+    const { s, t, hot, sec, R } = c;
+    if (s % 2 === 0 || hot > 0.45) shaker(t, s % 4 === 0 ? 0.7 : 0.4);
+    if (s === 0) surdo(t, 0.5); else if (s === 8) surdo(t, 1);
+    if ((s === 3 || s === 6 || s === 10 || s === 13) && (hot > 0.25 || c.pass % 2)) wood(t, 0.45);
+    if (sec === 'brk') { if (s === 0 || s === 8) strum(R, t, 0.08, TIM.nyl); if (s === 0) pluck(R.r, t, 0.28, 1, -0.1, TIM.nyl); return; }
+    if (s === 0) { pluck(R.r, t, 0.3, 0.9, -0.1, TIM.nyl); pad(c, 0.022); } else if (s === 8) pluck(R.r + 7, t, 0.22, 0.6, -0.1, TIM.nyl);
+    if (s === 2 || s === 6 || s === 10 || s === 12) comp(R, t, 0.065, TIM.nyl, 0.3);
+    for (const [, m, l] of c.notes) {
+      const d = len(c, l);
+      if ((sec === 'C') === !c.v) ep(m, t, d * 0.9, 0.08); else ney(m, t, d * 0.95, 0.065, FLUTE);
+    }
+  },
+});
+// ABD: 12 ölçü blues (Do), salınımlı. Elektrik piyano, yürüyen bas, fırçalı trampet, ride; son koroda armonika
+STYLES.us = mk('us', {
+  bpm: 92, swing: 0.6,
+  secs: {
+    A: { mel: 'G4 Bb4 C5/4 r/4 Eb5/1 E5/1 C5 | A4/4 r/4 C5 A4 F4/4 | G4 C5 Eb5/1 E5/3 C5/4 r/4 | Bb4 G4 E4/4 r/8 | F4 A4 C5 Eb5 D5/4 C5/4 | A4/4 F4/4 r/8 | E5/4 D5 C5 Bb4 G4 E4/4 | G4/8 r/8 | B4 D5 F5/4 D5 B4 G4/4 | A4 C5 Eb5/4 C5/4 A4/4 | G4 E4 C4/4 Eb4/1 E4/3 G4/4 | F4/4 D4/4 B3/8',
+      root: 'C27 F27 C27 C27 F27 F27 C27 C27 G27 F27 C27 G27' },
+    B: { mel: 'C5/1 Eb5/1 E5 G5/4 E5 C5 G4/4 | F5/4 Eb5 C5 A4/8 | G5 F5 Eb5/1 E5/1 C5 G4/4 r/4 | Bb4 C5 G4/12 | A4/1 C5/1 Eb5 F5/4 Eb5 C5 A4/4 | C5/4 Bb4 A4 F4/8 | G4 Bb4 C5 E5 G5/4 E5/4 | C5/8 r/8 | D5 F5 G5/4 F5 D5 B4/4 | C5 A4 F4/4 Eb5/4 C5/4 | E5 C5 G4/4 Bb4 G4 E4/4 | D4/4 F4/4 G4/8',
+      root: 'C27 F27 C27 C27 F27 F27 C27 C27 G27 F27 C27 G27' },
+    C: { mel: 'G4/8 r/8 | r/16 | E4/8 r/8 | r/16 | A4/8 r/8 | r/16 | G4/8 r/8 | r/16 | B4/8 r/8 | A4/8 r/8 | G4/16 | r/16',
+      root: 'C27 F27 C27 C27 F27 F27 C27 C27 G27 F27 C27 G27' },
+  },
+  form: [['A'], ['B'], ['C'], ['A', 1]],
+  play(c) {
+    const { s, t, hot, sec, R } = c;
+    if (s === 0) kick(t, 0.45); else if (s === 8) kick(t, 0.32);
+    if (s === 4 || s === 12) brush(t, 0.8);
+    if (s % 4 === 0) ride(t, 0.7); else if (s % 4 === 2 && (s === 6 || s === 14 || hot > 0.3)) ride(t, 0.5);
+    if (s % 4 === 0) pluck(R.r + [0, R.ch[1], 7, R.ch[3] || 9][s / 4], t, 0.26, 0.6, -0.1, TIM.bas); // yürüyen bas: kök, üçlü, beşli, yedili
+    if (s === 0 || s === 6) for (const x of [R.ch[1], R.ch[3] || R.ch[2]]) ep(R.r + 12 + x, t, len(c, s ? 2 : 3), 0.035);
+    if (s === 0) pad(c, 0.02);
+    for (const [, m, l] of c.notes) {
+      const d = len(c, l);
+      if (sec === 'C' || c.v) reed(m, t, d * 0.9, 0.04); else ep(m, t, d * 0.9, 0.085);
+    }
+  },
+});
+// Fransa: musette valsi (3/4, sekizlik adım). Akordeon ezgi, manouche gitarda bom-çak-çak, hafif fırça
+STYLES.fr = mk('fr', {
+  step: 0.2, spb: 6,
+  secs: {
+    A: { mel: 'E5/3 D5/1 C5/1 B4/1 | A4/4 C5 | F5/3 E5/1 D5/1 C5/1 | D5/4 A4 | B4 G#4 B4 | E5/3 D5/1 B4 | C5 B4 A4 | A4/6', root: 'A2m A2m D2m D2m E27 E27 A2m A2m' },
+    B: { mel: 'G4 C5 E5 | G5/4 E5 | F5 D5 B4 | D5/4 B4 | A4 C5 F5 | A5/4 F5 | E5 D5 B4 | G#4/6', root: 'C2 C2 G27 G27 F2 F2 E27 E27' },
+    C: { mel: 'A4/1 B4/1 C5/1 E5/1 A5 | G#5/1 A5/1 E5 C5 | F5/1 E5/1 D5/1 F5/1 A5 | G#5/1 A5/1 F5 D5 | B4/1 C5/1 D5/1 E5/1 G#5 | F5/1 E5/1 D5 B4 | C5 E5 B4 | A4/4 r', root: 'A2m A2m D2m D2m E27 E27 A2m A2m' },
+  },
+  form: [['A'], ['A', 1], ['B'], ['A'], ['C'], ['C', 1], ['B', 1], ['A', 1]],
+  play(c) {
+    const { s, t, hot, R, bar } = c;
+    if (s === 0) { pluck(bar % 2 ? R.r + 7 : R.r, t, 0.3, 0.8, -0.15, TIM.nyl); if (bar % 2 === 0) pad(c, 0.02); }
+    else if (s === 2 || s === 4) { comp(R, t, 0.065, TIM.nyl, 0.25); brush(t, 0.35 + hot * 0.3); }
+    if (hot > 0.5 && s % 2 === 1) shaker(t, 0.4);
+    for (const [, m, l] of c.notes) {
+      const d = len(c, l);
+      reed(m, t, d * 0.95, 0.045);
+      if (c.v && l >= 2) pluck(m - 12, t, 0.1, 0.5, 0.25, TIM.nyl);
+    }
+  },
+});
+// İspanya (Barselona): rumba flamenka, Endülüs inişi (La minör, Sol, Fa, Mi). Naylon gitar ezgi ve vuruş, palmas, kastanyet
+STYLES.es = mk('es', {
+  bpm: 100,
+  secs: {
+    A: { mel: 'C5 B4 A4 B4 C5/4 E5/4 | D5 C5 B4 A4 B4/4 G4/4 | A4 G4 F4 G4 A4/4 C5/4 | B4 A4 G#4 F4 E4/8', root: 'A2m G2 F2 E2' },
+    B: { mel: 'E5/1 F5/1 E5/1 D5/1 C5 E5 A5/4 G5/4 | F5/1 G5/1 F5/1 E5/1 D5 B4 G5/8 | E5/1 F5/1 E5/1 D5/1 C5 A4 F5/8 | E5 F5 E5 D5 G#4/4 E4/4', root: 'A2m G2 F2 E2' },
+    C: { mel: 'A4/16 | G4/8 B4/8 | F4/8 A4/8 | G#4/16', root: 'A2m G2 F2 E2' },
+    brk: { mel: '', root: 'E2' },
+  },
+  form: [['A'], ['A', 1], ['B'], ['A'], ['brk'], ['C'], ['B', 1], ['A', 1], ['brk']],
+  play(c) {
+    const { s, t, hot, sec, R } = c;
+    if (s === 4 || s === 12) clap(t, 0.7); else if ((s === 6 || s === 14) && (hot > 0.3 || c.pass % 2)) clap(t, 0.4);
+    if (s === 0) kick(t, 0.45); else if (s === 10) kick(t, 0.3);
+    if (s === 8) brush(t, 0.7);
+    if (hot > 0.5 && s % 2 === 1 && Math.random() < hot * 0.6) hiss(0.03, 0.08, 4500, 'bandpass', t, 3, musicBus); // kastanyet
+    if (sec === 'brk') { if (s % 4 === 0) strum(R, t, 0.09, TIM.nyl); if (s === 0) pluck(R.r, t, 0.28, 1, -0.1, TIM.nyl); return; }
+    if (s === 0) { pluck(R.r, t, 0.3, 0.9, -0.1, TIM.nyl); strum(R, t + 0.03, 0.07, TIM.nyl); pad(c, 0.02); }
+    else if (s === 10) pluck(R.r, t, 0.2, 0.6, -0.1, TIM.nyl);
+    else if (s === 4 || s === 8 || s === 12) comp(R, t, 0.055, TIM.nyl, 0.25);
+    for (const [, m, l] of c.notes) {
+      const d = len(c, l);
+      if (sec === 'C') ney(m, t, d * 0.95, 0.06, FLUTE);
+      else { pluck(m, t, 0.19, Math.max(0.3, d * 1.2), 0.2, TIM.nyl); if (c.v && l >= 2) pluck(m - 12, t, 0.09, 0.5, -0.2, TIM.nyl); }
+    }
+  },
+});
+// İngiltere: kuzey halk havası, 6/8 jig. Düdük (tin whistle) ve konçertina (akordeon), bodhran, gitar
+STYLES.gb = mk('gb', {
+  step: 60 / 116 / 3, spb: 6,
+  secs: {
+    A: { mel: 'F#5 E5/1 D5 E5/1 | F#5/1 A5/1 F#5/1 E5 D5/1 | B4 D5/1 G5 F#5/1 | E5/1 F#5/1 E5/1 C#5 A4/1 | F#5 E5/1 D5 E5/1 | F#5/1 A5/1 B5/1 A5 F#5/1 | E5/1 C#5/1 A4/1 B4/1 C#5/1 E5/1 | D5/4 r', root: 'D2 D2 G2 A2 D2 D2 A2 D2' },
+    B: { mel: 'B5 A5/1 G5 B5/1 | A5 F#5/1 D5 F#5/1 | G5 E5/1 B4 E5/1 | C#5 E5/1 A5/3 | B5 A5/1 G5 F#5/1 | A5 F#5/1 D5 E5/1 | F#5/1 E5/1 D5/1 C#5/1 B4/1 A4/1 | D5/6', root: 'G2 D2 E2m A2 G2 D2 A2 D2' },
+    C: { mel: 'A4/6 | D5/3 F#5/3 | E5/6 | C#5/3 A4/3 | B4/3 D5/3 | A4/6 | G4/3 E4/3 | D4/6', root: 'D2 D2 A2 A2 G2 D2 A2 D2' },
+  },
+  form: [['A'], ['A', 1], ['B'], ['B', 1], ['A'], ['C'], ['B', 1], ['A', 1]],
+  play(c) {
+    const { s, t, hot, sec, R } = c;
+    if (s === 0) dum(t, 0.7); else if (s === 3) dum(t, 0.5); else if (hot > 0.3 || c.pass % 2) tek(t, 0.2);
+    if (s === 0) { pluck(R.r, t, 0.26, 0.7, -0.15, TIM.nyl); pad(c, 0.022); } else if (s === 3) pluck(R.r + 7, t, 0.18, 0.5, -0.15, TIM.nyl);
+    if (s === 1 || s === 4) comp(R, t, 0.05, TIM.nyl, 0.2);
+    for (const [, m, l] of c.notes) {
+      const d = len(c, l);
+      if ((sec === 'B') === !c.v) reed(m, t, d * 0.92, 0.04); else ney(m, t, d * 0.92, 0.06, WHISTLE);
+    }
+  },
+});
+// Almanya (Hamburg): liman türküsü (Mi dorian). Akordeon ezgi, bom-pa akorlar, davul, ikinci seslerde düdük
+STYLES.de = mk('de', {
+  bpm: 96,
+  secs: {
+    A: { mel: 'B4/4 E5 E5 E5/4 F#5 G5 | F#5/4 D5/4 A4/4 D5/4 | E5 F#5 G5 A5 B5/4 G5/4 | F#5 E5 D5 F#5 E5/8', root: 'E2m D2 E2m D2' },
+    B: { mel: 'D5/4 G5/4 G5 F#5 E5/4 | D5/4 A4/4 F#4/4 A4/4 | C#5/4 E5/4 A5/4 G5 F#5 | E5/4 B4/4 E5/8', root: 'G2 D2 A2 E2m' },
+    C: { mel: 'B4/16 | A4/16 | G4/8 B4/8 | F#4/16', root: 'E2m D2 C2 B27' },
+    brk: { mel: '', root: 'E2m' },
+  },
+  form: [['A'], ['A', 1], ['B'], ['A'], ['C'], ['B', 1], ['A', 1], ['brk']],
+  play(c) {
+    const { s, t, hot, sec, R } = c;
+    if (s === 0) kick(t, 0.5); else if (s === 8) kick(t, 0.42);
+    if (s === 4 || s === 12) brush(t, 0.75); else if (s === 14 && (hot > 0.4 || c.pass % 2)) brush(t, 0.35);
+    if (hot > 0.55 && s % 2 === 0) shaker(t, 0.5);
+    if (sec === 'brk') { if (s === 0) { pluck(R.r, t, 0.28, 1, -0.1, TIM.nyl); strum(R, t, 0.08, TIM.nyl); } return; }
+    if (s === 0) { pluck(R.r, t, 0.3, 0.9, -0.15, TIM.bas); pad(c, 0.02); } else if (s === 8) pluck(R.r + 7, t, 0.22, 0.7, -0.15, TIM.bas);
+    if (s === 4 || s === 12) comp(R, t, 0.06, TIM.nyl, 0.25);
+    for (const [, m, l] of c.notes) {
+      const d = len(c, l);
+      if (c.v && sec !== 'C') ney(m, t, d * 0.92, 0.06, WHISTLE); else reed(m, t, d * 0.92, 0.045);
+    }
+  },
+});
+
+// ?muzik=jp: stil şehirden bağımsız sabitlenir (yalnız dinleme denemesi için)
+const FORCE = (() => { try { const q = new URLSearchParams(location.search).get('muzik'); return q && STYLES[q] ? q : ''; } catch (e) { return ''; } })();
+let ST = STYLES[FORCE || 'tr'], stNext = null;
+const musicLevel = () => (opts.music && musicOn ? 0.3 * opts.musicVol * opts.musicVol : 0);
+function setStyle(id) {
+  const S = STYLES[FORCE || id] || STYLES.tr;
+  warmStyle(S);
+  if (!musicOn || !AC) { ST = S; stNext = null; step = 0; return; }
+  stNext = S === ST ? null : S;
+}
 function scheduleMusic() {
   if (nextNote < AC.currentTime) nextNote = AC.currentTime + 0.05;
   while (nextNote < AC.currentTime + AHEAD) {
-    const bar = Math.floor(step / 16), s = step % 16, t = nextNote - AC.currentTime;
-    const w = where(bar), sec = w.sec, hot = intensity;
-    // darbuka: maksum (düm . tek . . . tek . düm . . . tek . . .), arada süslemeler
-    if (s === 0 || s === 8) dum(t, s === 0 ? 1 : 0.8);
-    else if (s === 2 || s === 6 || s === 12) tek(t);
-    else if (sec === 'brk' ? s % 2 === 1 : (s === 14 || s === 15) && (hot > 0.3 || bar % 2)) tek(t, 0.45);
-    else if (hot > 0.55 && s % 2 === 1 && Math.random() < hot * 0.5) tek(t, 0.25);
-    if (hot > 0.35 && (s === 4 || s === 12)) zil(t, 0.6 + hot * 0.4);
-    if (sec === 'brk') { if (s === 0) pluck(50, t, 0.18, 1.6); nextNote += S16; step++; continue; }
-    // bas (ud gibi): kök, beşli, kök, oktav; altında sabit dem
-    const root = (sec === 'B' ? ROOT_B : ROOT_A)[w.i];
-    if (s === 0) pluck(root, t, 0.34, 1.1, -0.15);
-    else if (s === 6) pluck(root + 7, t, 0.2, 0.6, -0.15);
-    else if (s === 8) pluck(root, t, 0.26, 0.8, -0.15);
-    else if (s === 12 && hot > 0.2) pluck(root + 12, t, 0.18, 0.5, -0.15);
-    if (s === 0) tone('sine', mtof(root + 12), S16 * 15, 0.035, { when: t, attack: 0.4, bus: musicBus });
-    // ezgi
-    for (const [st, m0, len] of (sec === 'B' ? B : A)[w.i]) {
-      if (st !== s) continue;
-      const m = m0 + w.oct;
-      if (sec === 'B') {
-        ney(m, t, len * S16 * 0.95, 0.075);
-        if (len >= 2) pluck(m - 12, t, 0.12, 0.5, 0.35); // saz alttan eşlik
-      } else {
-        if (w.oct) { ney(m - 12, t, len * S16 * 0.95, 0.07); if (len >= 2) pluck(m - 24, t, 0.1, 0.5, -0.2); } // ikinci A: ezgiyi ney üfler (eskiden saz bir oktav tizde çalıyordu), saz alttan
-        else pluck(m, t, 0.17, Math.max(0.35, len * S16 * 1.4), 0.2); // kanun tremolosu kaldırıldı: aynı notayı 16'lıkta çakmak "zınk zınk" batıyordu
-      }
+    if (stNext && step % ST.spb === 0) { // stil değişimi yalnız ölçü başında; müzik bir an kısılıp yeniden açılır
+      ST = stNext; stNext = null; step = 0;
+      const lv = musicLevel(), now = AC.currentTime;
+      musicBus.gain.setTargetAtTime(lv * 0.15, now, 0.06); musicBus.gain.setTargetAtTime(lv, Math.max(nextNote, now + 0.2), 0.35);
     }
-    nextNote += S16; step++;
+    ST.play(at(ST, step, nextNote - AC.currentTime, intensity));
+    nextNote += ST.step; step++;
   }
 }
