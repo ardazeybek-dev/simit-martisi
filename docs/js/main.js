@@ -6530,11 +6530,11 @@ function claimRoad(lv) {
 }
 function renderXp(xp, f0, r) {
   const el = $('overXp'), f1 = clamp(rank.xp / xpNeed(rank.lv), 0, 1);
-  el.innerHTML = `<b>${tr('Sv')} ${fmt(rank.lv)}</b><span class="lvl-bar"><i></i></span><small>+${fmt(xp)} XP</small>`
-    + (r.ups ? `<em>${tr('Seviye atladın!')} ${rankName(rank.lv)}</em>` : '');
+  el.innerHTML = (r.ups ? `<b class="up">${tr('Sv')} ${fmt(rank.lv)} · ${rankName(rank.lv)}</b>` : `<b>${tr('Sv')} ${fmt(rank.lv)}</b>`)
+    + `<span class="lvl-bar"><i></i></span><small>+${fmt(xp)} XP</small>`; // seviye atlayınca ayrı satır yok: aynı satırda altın isim
   const bar = el.querySelector('.lvl-bar i'); bar.style.transition = 'none'; bar.style.transform = `scaleX(${r.ups ? 0 : f0})`;
   requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.transition = ''; bar.style.transform = `scaleX(${f1})`; }));
-  if (r.ups) setTimeout(() => { if (state === 'over') { sfx.record(); vibrate([20, 30, 20]); bump(el.querySelector('em'), 'popin'); } }, 900);
+  if (r.ups) setTimeout(() => { if (state === 'over') { sfx.record(); vibrate([20, 30, 20]); bump(el.querySelector('b.up'), 'popin'); } }, 900);
 }
 const look = { owned: [], on: [], fresh: [] };
 { const l = store.get(KEY_LOOK, {}), ok = id => COSTUMES.some(c => c.id === id);
@@ -7917,6 +7917,10 @@ async function claimDaily() {
     if (dayPos(d.streak) === DAILY.length - 1) { setFish(fish + 1); $('titleFish').textContent = fmt(fish); } // haftanın son günü bir balık
     $('titleWallet').textContent = walletTxt(); bump($('titleWallet').parentNode);
     sfx.gold(); vibrate([20, 30, 20]);
+    // panel kapanmaz: ödül "alındı" olur, bugünkü bedava çevirme duruyorsa kısa bir an sonra çark sekmesine geçilir
+    openDaily(); dailyTab('daily'); bump($('dlWallet').parentNode);
+    if (freeSpin()) setTimeout(() => { if (state === 'title' && !$('dailyPanel').classList.contains('hidden') && $('tabDaily').classList.contains('on')) dailyTab('wheel'); }, 700);
+    $('titleFish').textContent = fmt(fish); renderMenuBadges(); return;
   }
   show('dailyPanel', false);
   $('titleWallet').textContent = walletTxt(); $('titleFish').textContent = fmt(fish); renderMenuBadges(); // çark sekmesinde kazanılan da menüye yansısın

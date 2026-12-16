@@ -298,6 +298,13 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 .xp-line small { color: #bfe3ff; font-weight: 800; font-size: 14px; }
 .xp-line em { flex-basis: 100%; font-style: normal; color: var(--gold); display: flex; justify-content: center; align-items: center; gap: 4px; text-align: center; }
 .xp-line em.popin { animation: popin .6s cubic-bezier(.2, 1.8, .4, 1); }
+.xp-line b.up { color: var(--gold); display: inline-block; }
+#over .xp-line { flex-wrap: nowrap; } /* seviye adı uzunsa çubuk daralır, satır bölünmez */
+#over .xp-line .lvl-bar { flex: 0 1 120px; min-width: 36px; }
+#over .xp-line b.up ~ .lvl-bar { display: none; } /* seviye atlandı: yeni çubuk boş, yerini isim alır */
+#over .xp-line b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+#over .xp-line small { white-space: nowrap; flex-shrink: 0; }
+.xp-line b.up.popin { animation: popin .6s cubic-bezier(.2, 1.8, .4, 1); }
 .xp-line .ico, .next-line .ico { width: 17px; height: 17px; }
 .next-line { display: flex; justify-content: center; align-items: center; gap: 8px; flex-wrap: wrap; margin: 2px 0 8px; font-size: 13.5px; font-weight: 700; color: var(--cream-2); }
 .next-line b { color: var(--cream); }
@@ -1389,3 +1396,9 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 /* Kostüm kartları: ekran dışındakiler kaydırılıp görünene dek yerleştirilmez/çizilmez (zayıf telefonda panel açılışı ~0,6 sn yerleşimdi).
    Köşeden taşan "-20%"/"Yeni" etiketi ve seçili gölgesi kesilmesin diye 8 px pay. */
 #costumes .cos { content-visibility: auto; contain-intrinsic-size: auto 118px; overflow-clip-margin: 8px; }
+
+/* Bitiş ekranı: panelin kendi koyu rengi kalır, yalnız üstte ve altta uçak postası şeridi (kırmızı/lacivert verev) */
+#over .card { padding-top: 26px; padding-bottom: 22px;
+  background: repeating-linear-gradient(-45deg, #d8433c 0 10px, transparent 10px 17px, #4f8fd0 17px 27px, transparent 27px 34px) top / 100% 7px no-repeat,
+              repeating-linear-gradient(-45deg, #d8433c 0 10px, transparent 10px 17px, #4f8fd0 17px 27px, transparent 27px 34px) bottom / 100% 7px no-repeat,
+              radial-gradient(rgba(255, 236, 200, .07) 1.2px, transparent 1.6px) 0 0 / 22px 22px, radial-gradient(rgba(255, 236, 200, .05) 1px, transparent 1.4px) 11px 11px / 22px 22px, var(--card-a, #2a2552); }

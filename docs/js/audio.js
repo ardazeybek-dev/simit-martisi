@@ -1,5 +1,5 @@
 // Bütün sesler koddan üretilir: dosya yok, indirme yok.
-let AC = null, master, sfxBus, musicBus, ambBus, musicFilter, noiseBuf, seaGain, seaFilter;
+let AC = null, master, sfxBus, musicBus, strBus, ambBus, musicFilter, noiseBuf, seaGain, seaFilter;
 const opts = { sfx: true, music: true, sfxVol: 1, musicVol: 0.8 };
 let nextNote = 0, step = 0, musicOn = false;
 // telefonda ses iş parçacığı çabuk boğulur: daha büyük tampon, daha uzun planlama payı, daha az düğüm
@@ -36,6 +36,8 @@ function build() {
       sfxBus = AC.createGain(); sfxBus.connect(master);
       musicFilter = AC.createBiquadFilter(); musicFilter.type = 'lowpass'; musicFilter.frequency.value = 9000;
       musicBus = AC.createGain(); musicBus.gain.value = 0; musicBus.connect(musicFilter); musicFilter.connect(master);
+      // teller (saz) tek bir yumuşak süzgeçten geçer: telin sert tizi kırpılır, nota başına düğüm eklenmez
+      { const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; lp.Q.value = 0.5; strBus = AC.createGain(); strBus.connect(lp); lp.connect(musicBus); }
       ambBus = AC.createGain(); ambBus.gain.value = 0.9; ambBus.connect(master);
       noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
       const d = noiseBuf.getChannelData(0);
@@ -199,12 +201,12 @@ function ksBuf(m) {
   const sr = AC.sampleRate, n = Math.round(sr * 1.3), N = Math.max(2, Math.round(sr / mtof(m) - 0.5));
   const buf = AC.createBuffer(1, n, sr), d = buf.getChannelData(0), ring = new Float32Array(N);
   for (let i = 0; i < N; i++) ring[i] = Math.random() * 2 - 1;
-  const decay = m > 70 ? 0.994 : 0.997;
+  const decay = m > 70 ? 0.988 : m > 60 ? 0.993 : 0.996; // tiz teller çabuk söner (uzun çınlama kulağı yoruyordu)
   let idx = 0, peak = 0;
   for (let i = 0; i < n; i++) {
     const a = ring[idx], b = ring[(idx + 1) % N];
     d[i] = a; peak = Math.max(peak, Math.abs(a));
-    ring[idx] = (a * 0.55 + b * 0.45) * decay; // hafif eğik ortalama: saz gibi parlak kalsın
+    ring[idx] = (a + b) * 0.5 * decay; // eşit ortalama: tel yumuşak tınlar (eğik ortalama "zınk" diye batıyordu)
     idx = (idx + 1) % N;
   }
   for (let i = 0; i < n; i++) d[i] /= peak;
@@ -215,7 +217,7 @@ function ksBuf(m) {
 function warmStrings() {
   const notes = new Set([50]);
   for (const r of [...ROOT_A, ...ROOT_B]) [0, 7, 12].forEach(d => notes.add(r + d));
-  for (const bar of A) for (const [, m] of bar) { notes.add(m); notes.add(m + 12); notes.add(m - 12); }
+  for (const bar of A) for (const [, m] of bar) { notes.add(m); notes.add(m - 12); }
   for (const bar of B) for (const [, m] of bar) notes.add(m - 12);
   const list = [...notes];
   const next = () => { if (!list.length) return; ksBuf(list.pop()); setTimeout(next, 16); };
@@ -227,7 +229,7 @@ function pluck(m, when, vol, dur = 1, pan = 0) {
   g.gain.setValueAtTime(vol, t); g.gain.setTargetAtTime(0.0001, t + dur * 0.5, dur * 0.3);
   let out = g;
   if (pan && !MOBILE && AC.createStereoPanner) { const p = AC.createStereoPanner(); p.pan.value = pan; g.connect(p); out = p; }
-  s.connect(g); out.connect(musicBus); s.start(t); s.stop(t + dur + 0.4);
+  s.connect(g); out.connect(strBus); s.start(t); s.stop(t + dur + 0.4);
 }
 // ney: nefesli, yavaş açılan, sonradan titreyen üfleme
 function ney(m, when, dur, vol) {
@@ -275,9 +277,8 @@ function scheduleMusic() {
         ney(m, t, len * S16 * 0.95, 0.075);
         if (len >= 2) pluck(m - 12, t, 0.12, 0.5, 0.35); // saz alttan eşlik
       } else {
-        pluck(m, t, 0.26, Math.max(0.35, len * S16 * 1.6), 0.2);
-        if (len >= 3) for (let k = 1; k < len; k++) pluck(m, t + k * S16, 0.1, 0.25, -0.25); // kanun tremolosu
-        if (w.oct) pluck(m - 12, t + 0.012, 0.12, 0.5, -0.2); // oktavda ikinci saz
+        if (w.oct) { ney(m - 12, t, len * S16 * 0.95, 0.07); if (len >= 2) pluck(m - 24, t, 0.1, 0.5, -0.2); } // ikinci A: ezgiyi ney üfler (eskiden saz bir oktav tizde çalıyordu), saz alttan
+        else pluck(m, t, 0.17, Math.max(0.35, len * S16 * 1.4), 0.2); // kanun tremolosu kaldırıldı: aynı notayı 16'lıkta çakmak "zınk zınk" batıyordu
       }
     }
     nextNote += S16; step++;
