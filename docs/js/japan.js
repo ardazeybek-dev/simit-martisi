@@ -986,7 +986,7 @@ export function skiHillGeo(len = 160) {
     for (const s of [-1, 1]) {
       k.add(new THREE.BoxGeometry(30, 1.0, len), SNOW, s * (PISTE_HW + 15), 0.5, zc)
         .add(new THREE.BoxGeometry(0.2, 1.2, len), 0x2a5aa8, s * (PISTE_HW + 0.3), 0.6, zc).add(new THREE.BoxGeometry(0.24, 0.16, len), 0xf4f8fc, s * (PISTE_HW + 0.3), 1.25, zc); // seyirci panosu
-      for (let z = -2; z > -len; z -= 1.5 + r() * 2) k.add(new THREE.CylinderGeometry(0.24, 0.3, 1.2, 6), COATS[Math.floor(r() * 5)], s * (PISTE_HW + 1.4 + r() * 2.6), 1.6, z).add(new THREE.SphereGeometry(0.22, 6, 5), 0xf0c8a4, s * (PISTE_HW + 1.4 + r() * 0.1), 2.35, z); // seyirciler
+      for (let z = -2; z > -len; z -= 1.5 + r() * 2) { const x = s * (PISTE_HW + 1.4 + r() * 2.6), c = COATS[Math.floor(r() * 5)]; k.add(new THREE.CylinderGeometry(0.24, 0.3, 1.2, 6), c, x, 1.6, z).add(new THREE.SphereGeometry(0.22, 6, 5), 0xf0c8a4, x, 2.4, z).add(new THREE.SphereGeometry(0.235, 6, 3, 0, Math.PI * 2, 0, Math.PI / 2), c, x, 2.45, z); } // seyirciler: gövde, baş ve aynı renk bere tek x'te (baş eskiden ayrı x çekiyordu, gövdeden kopuk yerde top gibi duruyordu)
       for (let z = -4; z > -len; z -= 3.5 + r() * 3) { // karlı çamlar
         const x = s * (PISTE_HW + 7 + r() * 20), h = 6 + r() * 6;
         k.add(new THREE.CylinderGeometry(0.3, 0.4, 1.6, 5), 0x4a3426, x, 1.8, z).add(new THREE.ConeGeometry(h * 0.3, h, 7), 0x2f5a3e, x, 2.4 + h / 2, z).add(new THREE.ConeGeometry(h * 0.2, h * 0.45, 7), SNOW, x, 2.4 + h * 0.8, z);
