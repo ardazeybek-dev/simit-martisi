@@ -1087,46 +1087,100 @@ export function snowIsletGeo(v = 0) {
   });
 }
 
+// ── Japonya yolculuk olayları (her uzun bölgede bir tane) ──
+// Tokyo: festival ejderhası (direklerle taşınır, caddeyi enine geçer). Gövde x boyunca ±DRAGON.hw, orijin cadde zemini, gövde ortası DRAGON.y; baş +x ucunda
+export const DRAGON = { hw: 2.1, y: 2.6 };
+export function dragonGeo() {
+  return once('dragon', () => {
+    const k = new Kit(), n = 6, w = 2 * DRAGON.hw / n;
+    for (let i = 0; i < n; i++) {
+      const x = -DRAGON.hw + w * (i + 0.5), dy = Math.sin(i * 1.1) * 0.22, c = i % 2 ? 0xf2b81a : 0xd8352a;
+      k.add(new THREE.BoxGeometry(w * 0.92, 1.0, 1.0), c, x, DRAGON.y + dy, 0).add(new THREE.BoxGeometry(w * 0.5, 0.3, 0.2), 0xf2b81a, x, DRAGON.y + dy + 0.62, 0) // sırt yelesi
+        .add(new THREE.CylinderGeometry(0.05, 0.05, DRAGON.y + dy - 0.5, 4), 0x6a4a2a, x, (DRAGON.y + dy - 0.5) / 2, 0) // taşıma direği
+        .add(new THREE.CylinderGeometry(0.2, 0.22, 0.75, 6), COATS[i % 5], x, 0.4, 0.15).add(new THREE.SphereGeometry(0.16, 6, 5), 0xf0c8a4, x, 0.92, 0.15); // taşıyıcı
+    }
+    const hx = DRAGON.hw + 0.35;
+    k.add(new THREE.BoxGeometry(0.9, 1.2, 1.2), 0xd8352a, hx, DRAGON.y + 0.1, 0).add(new THREE.BoxGeometry(0.5, 0.35, 0.9), 0xf2b81a, hx + 0.6, DRAGON.y - 0.2, 0) // baş, çene
+      .add(new THREE.SphereGeometry(0.16, 6, 5), 0xffffff, hx + 0.3, DRAGON.y + 0.4, 0.5).add(new THREE.SphereGeometry(0.16, 6, 5), 0xffffff, hx + 0.3, DRAGON.y + 0.4, -0.5) // gözler
+      .add(new THREE.ConeGeometry(0.12, 0.6, 4), 0xf2b81a, hx - 0.1, DRAGON.y + 0.95, 0.35, 0, 0, -0.5).add(new THREE.ConeGeometry(0.12, 0.6, 4), 0xf2b81a, hx - 0.1, DRAGON.y + 0.95, -0.35, 0, 0, -0.5); // boynuzlar
+    return k.build();
+  });
+}
+// Tokyo tüneli: tavandan sarkan sinyal kutusu (ışığı ayrı malzemeyle yanar). Orijin kutunun ortası, yarıçap SIGNAL.r
+export const SIGNAL = { r: 0.6 };
+export function signalBoxGeo() {
+  return once('signalBox', () => new Kit().add(new THREE.BoxGeometry(1.1, 1.3, 0.6), 0x2a2c34, 0, 0, 0).add(new THREE.CylinderGeometry(0.06, 0.06, 5, 4), 0x4a4c54, 0, 3.1, 0).build());
+}
+// Kyoto: küçük torii (zincir kapısı). İç açıklık ±MINI_TORII.in, direk yarıçapı MINI_TORII.r, boy MINI_TORII.h
+export const MINI_TORII = { in: 1.6, r: 0.22, h: 6.4 };
+export function miniToriiGeo() {
+  return once('miniTorii', () => {
+    const k = new Kit(), x = MINI_TORII.in + MINI_TORII.r, H = MINI_TORII.h;
+    for (const s of [-1, 1]) k.add(new THREE.CylinderGeometry(MINI_TORII.r, MINI_TORII.r + 0.04, H, 8), 0xd8352a, s * x, H / 2, 0).add(new THREE.CylinderGeometry(0.3, 0.3, 0.3, 8), 0x2a2a2a, s * x, 0.15, 0);
+    k.add(new THREE.BoxGeometry(2 * x + 1.4, 0.32, 0.42), 0x2a2a2a, 0, H + 0.1, 0).add(new THREE.BoxGeometry(2 * x + 1.0, 0.26, 0.36), 0xd8352a, 0, H - 0.2, 0).add(new THREE.BoxGeometry(2 * x + 0.4, 0.22, 0.26), 0xd8352a, 0, H - 1.0, 0);
+    return k.build();
+  });
+}
+// Osaka: dev soya şişesi (bandın kenarında dikilir, devrilince bandın üstüne yatar). Orijin dip ortası, eksen +y, yarıçap BOTTLE.r, boy BOTTLE.len
+export const BOTTLE = { r: 1.5, len: 6 };
+export function bottleGeo() {
+  return once('bottle', () => new Kit().add(new THREE.CylinderGeometry(BOTTLE.r, BOTTLE.r, 4.4, 10), 0x2a1a14, 0, 2.2, 0).add(new THREE.CylinderGeometry(BOTTLE.r + 0.02, BOTTLE.r + 0.02, 1.4, 10), 0xf4efe2, 0, 2.3, 0) // etiket
+    .add(new THREE.CylinderGeometry(0.7, BOTTLE.r, 0.7, 10), 0x2a1a14, 0, 4.75, 0).add(new THREE.CylinderGeometry(0.62, 0.62, 0.55, 10), 0xd8352a, 0, 5.4, 0).add(new THREE.CylinderGeometry(0.2, 0.2, 0.25, 6), 0xd8352a, 0, 5.8, 0).build());
+}
+// Osaka kanalı: fışkıran su sütunu (boyu y ölçeğiyle büyür, orijin su yüzü, 1 birim boy) ve suyun üstündeki köpük halkası
+export const GEYSER = { r: 0.85 };
+export function geyserGeo() {
+  return once('geyser', () => new Kit().add(new THREE.CylinderGeometry(GEYSER.r * 0.8, GEYSER.r, 1, 9, 1, true), 0x8ad0f0, 0, 0.5, 0).add(new THREE.CylinderGeometry(0.01, GEYSER.r * 0.8, 0.08, 9), 0xf4fbff, 0, 1.04, 0).build());
+}
+export function foamGeo() {
+  return once('foam', () => new Kit().add(new THREE.TorusGeometry(GEYSER.r + 0.3, 0.18, 4, 12), 0xf4fbff, 0, 0.05, 0, Math.PI / 2).add(new THREE.CylinderGeometry(GEYSER.r, GEYSER.r, 0.06, 9), 0xc4ecfa, 0, 0.02, 0).build());
+}
+// Sapporo: dev kartopu (yuvarlanarak karşıdan gelir). Orijin merkez, yarıçap SNOWBALL.r
+export const SNOWBALL = { r: 2.2 };
+export function snowballGeo() {
+  return once('snowball', () => new Kit().add(new THREE.IcosahedronGeometry(SNOWBALL.r, 1), (f) => (f % 7 === 0 ? 0xd6e6f4 : f % 5 === 0 ? 0xe8f0f8 : 0xffffff), 0, 0, 0).build());
+}
+
 // önceden kurulacak çeşitler (main.js preBuild): Tokyo seçilince boşta birer birer
 const tokyoJobs = () => [
   ...TAXI_COLS.map((_, i) => () => taxiGeo(i)), () => busGeo(),
   ...[0, 1, 2, 3, 4, 5].flatMap(s => [() => neonBlockGeo(s), () => neonSignGeo(s)]), () => crowdGeo(16),
   ...[4, 6, 8].map(n => () => shinkansenGeo(n)), ...[4, 6].map(n => () => maxTrainGeo(n)), ...[0, 1, 2].map(i => () => gantryGeo(i)), () => railBedGeo(160), () => catenaryGeo(), () => tunnelGeo(120),
-  () => portalGeo('tunnel'), () => portalGeo('neon'), () => seaWallGeo(160), () => streetGeo(160), () => zebraGeo(), ...[0, 1, 2, 3].map(c => () => hangSignGeo(c)), () => rainbowGeo(), () => towerGeo(),
+  () => portalGeo('tunnel'), () => portalGeo('neon'), () => seaWallGeo(160), () => streetGeo(160), () => zebraGeo(), ...[0, 1, 2, 3].map(c => () => hangSignGeo(c)), () => rainbowGeo(), () => towerGeo(), () => dragonGeo(), () => signalBoxGeo(),
 ];
 // ısınma bloğu için: her maketten bir tane, kendi malzemesiyle
 const tokyoWarm = (vcMat) => [
   ...TAXI_COLS.map((_, i) => taxiGeo(i)), busGeo(), ...[0, 1, 2, 3, 4, 5].map(neonBlockGeo), crowdGeo(16), ...[4, 6, 8].map(shinkansenGeo), ...[4, 6].map(maxTrainGeo), ...[0, 1, 2].map(gantryGeo), railBedGeo(160), catenaryGeo(), tunnelGeo(120),
-  portalGeo('tunnel'), portalGeo('neon'), seaWallGeo(160), streetGeo(160), zebraGeo(),
+  portalGeo('tunnel'), portalGeo('neon'), seaWallGeo(160), streetGeo(160), zebraGeo(), dragonGeo(), signalBoxGeo(),
 ].map(g => new THREE.Mesh(g, vcMat)).concat([0, 1, 2, 3, 4, 5].map(s => new THREE.Mesh(neonSignGeo(s), neonMat)), [0, 1, 2, 3].map(c => new THREE.Mesh(hangSignGeo(c), neonMat)), new THREE.Mesh(rainbowGeo(), vcMat), makeTokyoTower());
 // Kyoto: torii yolu, bambu ormanı, geyikler
 const kyotoJobs = () => [
   () => toriiGeo('path'), () => toriiGeo('grand'), ...[2, 2.5, 4.5, 6.5].map(w => () => fenceGeo(w)), () => stoneLanternGeo(0), () => stoneLanternGeo(1), () => hillPathGeo(160), () => forestPathGeo(160),
-  ...[0, 1, 2, 3, 4, 5].map(s => () => bambooWallGeo(s)), ...[0, 1, 2].map(s => () => bambooClumpGeo(s)), ...[5, 6, 7].map(n => () => bambooPoleGeo(n)), () => rickshawGeo(), () => deerGeo(), () => deerHeadGeo(), () => cherryTreeGeo(0), () => cherryTreeGeo(1),
+  ...[0, 1, 2, 3, 4, 5].map(s => () => bambooWallGeo(s)), ...[0, 1, 2].map(s => () => bambooClumpGeo(s)), ...[5, 6, 7].map(n => () => bambooPoleGeo(n)), () => rickshawGeo(), () => miniToriiGeo(), () => deerGeo(), () => deerHeadGeo(), () => cherryTreeGeo(0), () => cherryTreeGeo(1),
 ];
 const kyotoWarm = (vcMat) => [
-  toriiGeo('path'), toriiGeo('grand'), fenceGeo(2), fenceGeo(4.5), fenceGeo(6.5), stoneLanternGeo(0), stoneLanternGeo(1), hillPathGeo(160), forestPathGeo(160), ...[0, 1, 2, 3, 4, 5].map(bambooWallGeo), ...[0, 1, 2].map(bambooClumpGeo), bambooPoleGeo(7), rickshawGeo(), deerGeo(), deerHeadGeo(), cherryTreeGeo(0), cherryTreeGeo(1),
+  toriiGeo('path'), toriiGeo('grand'), fenceGeo(2), fenceGeo(4.5), fenceGeo(6.5), stoneLanternGeo(0), stoneLanternGeo(1), hillPathGeo(160), forestPathGeo(160), ...[0, 1, 2, 3, 4, 5].map(bambooWallGeo), ...[0, 1, 2].map(bambooClumpGeo), bambooPoleGeo(7), rickshawGeo(), miniToriiGeo(), deerGeo(), deerHeadGeo(), cherryTreeGeo(0), cherryTreeGeo(1),
 ].map(g => new THREE.Mesh(g, vcMat));
 // Osaka: sushi bandı, Dotonbori kanalı (neon bloklar Tokyo'dan), yengeç, takoyaki
 const osakaJobs = () => [
   () => beltGeo(160), ...[0, 1, 2, 3].map(v => () => plateGeo(v)), ...[5, 6, 7].map(n => () => knifeGeo(n)), () => wasabiGeo(0), () => wasabiGeo(1), () => norenGeo(),
   () => canalGeo(160), () => cruiseGeo(false), () => cruiseGeo(true), ...[0, 1, 2].map(v => () => chochinGeo(v)), () => wireGeo(), ...[0, 1, 2].map(v => () => canalBridgeGeo(v)), () => crowdGeo(16),
-  ...[0, 1, 2, 3, 4, 5].flatMap(s => [() => neonBlockGeo(s), () => neonSignGeo(s)]), () => crabGeo(), () => crabClawGeo(), () => takoBoatGeo(), () => takoyakiGeo(),
+  ...[0, 1, 2, 3, 4, 5].flatMap(s => [() => neonBlockGeo(s), () => neonSignGeo(s)]), () => crabGeo(), () => crabClawGeo(), () => takoBoatGeo(), () => takoyakiGeo(), () => bottleGeo(), () => geyserGeo(), () => foamGeo(),
 ];
 const osakaWarm = (vcMat) => [
   beltGeo(160), ...[0, 1, 2, 3].map(plateGeo), knifeGeo(6), wasabiGeo(0), wasabiGeo(1), norenGeo(), canalGeo(160), cruiseGeo(false), cruiseGeo(true), ...[0, 1, 2].map(chochinGeo), wireGeo(),
-  ...[0, 1, 2].map(canalBridgeGeo), crowdGeo(16), ...[0, 1, 2, 3, 4, 5].map(neonBlockGeo), crabGeo(), crabClawGeo(), takoBoatGeo(), takoyakiGeo(),
+  ...[0, 1, 2].map(canalBridgeGeo), crowdGeo(16), ...[0, 1, 2, 3, 4, 5].map(neonBlockGeo), crabGeo(), crabClawGeo(), takoBoatGeo(), takoyakiGeo(), bottleGeo(), geyserGeo(), foamGeo(),
 ].map(g => new THREE.Mesh(g, vcMat)).concat([0, 1, 2, 3, 4, 5].map(s => new THREE.Mesh(neonSignGeo(s), neonMat)));
 // Sapporo: kar festivali, kayak atlama, buz heykeli, kar fırtınası kıyısı
 const sapporoJobs = () => [
   () => snowAveGeo(160), ...[0, 1, 2, 3].map(v => () => snowSculptGeo(v)), ...[0, 1, 2].map(v => () => snowmanGeo(v)), ...[0, 1, 2].map(v => () => sledGeo(v)),
   ...[1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5, 6, 6.5, 7].map(w => () => iceWallGeo(w)), () => snowGateGeo(),
   () => skiHillGeo(160), () => jumpRampGeo(), ...[0, 1, 2, 3, 4].map(v => () => jumperGeo(v)), () => flagPoleGeo(0), () => flagPoleGeo(1), ...[0, 1, 2].map(v => () => snowPineGeo(v)),
-  () => iceArchGeo(), () => snowIsletGeo(0), () => snowIsletGeo(1),
+  () => iceArchGeo(), () => snowIsletGeo(0), () => snowIsletGeo(1), () => snowballGeo(),
 ];
 const sapporoWarm = (vcMat) => [
   snowAveGeo(160), ...[0, 1, 2, 3].map(snowSculptGeo), ...[0, 1, 2].map(snowmanGeo), ...[0, 1, 2].map(sledGeo), iceWallGeo(3), iceWallGeo(5), snowGateGeo(),
-  skiHillGeo(160), jumpRampGeo(), ...[0, 1, 2, 3, 4].map(jumperGeo), flagPoleGeo(0), flagPoleGeo(1), ...[0, 1, 2].map(snowPineGeo), iceArchGeo(), snowIsletGeo(0), snowIsletGeo(1),
+  skiHillGeo(160), jumpRampGeo(), ...[0, 1, 2, 3, 4].map(jumperGeo), flagPoleGeo(0), flagPoleGeo(1), ...[0, 1, 2].map(snowPineGeo), iceArchGeo(), snowIsletGeo(0), snowIsletGeo(1), snowballGeo(),
 ].map(g => new THREE.Mesh(g, vcMat));
 // şehre göre: yalnız o şehrin maketleri kurulur ve ısıtılır
 const JOBS = { tokyo: tokyoJobs, kyoto: kyotoJobs, osaka: osakaJobs, sapporo: sapporoJobs }, WARM = { tokyo: tokyoWarm, kyoto: kyotoWarm, osaka: osakaWarm, sapporo: sapporoWarm };

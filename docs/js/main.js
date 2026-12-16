@@ -5,7 +5,7 @@ import { CITIES, cityOf, JP_NAMES } from './cities.js';
 import { pickWeather, weatherOk, setWeatherFx, updateWeatherFx } from './weather.js';
 import { initShipLights, addShipLights, tickShipLights, tickLamps } from './shiplights.js';
 import { commonGeoJobs, regattaGeo, setHeldSimit, syncBatches, goldMat, makeGull, RIVAL_POP, setKiteGlow, flapGull, makeSimit, makePerson, ferryGeo, FERRY_TYPES, pickFerryType, ferryTypesFor, MAST, FLAG, flagMat, makeKite, BUOY, makeChevron, makeSimitBoat, makeSimitPiece, makeFishingBoat, makeSailboat, makeYacht, makeCruise, cargoGeo, tankerGeo, animCrowd, makeMaiden, BENCH, DOLPHIN, BRIDGE, BRIDGE_Y, bridgeMat, ROD_TIP, FISHERS, FLINE, flineMat, BOBBER, FISH, BIN, BIN_LID, CRATES, ROPE, CAT, SALON_LEN, SALON_GAP, SALON_TOP, salonGeo, glassMat, makePowerUp, makeShieldOrb, POWER, ICON_SVG, DECK, GEO, COSTUMES, COSTUME_SVG, dressGull, paintGull, PIER, LIGHTHOUSE, makeStopGate, warmPeople, setBait, TITLE_SETS, SIMITCI_LOOK, makeSimitCart, makeSimitStand, makePirateShip, PIRATE_GATE, PIRATE_GAP, makeFalls, makeDiveSite, makeWindmill, CUP_JIB, fallsMat, BEACH_COLS, umbrellaGeo, SUNBED, makeBeach, makeRegattaBoat, REGATTA_COLS, REGATTA_BOX, MARK, BALLOONS, BALLOON_COLS, KORDON, MARINA, FLAMINGO, FLAMINGO_FLY, flamingoWing, shoalGeo, SPEEDBOAT, chuteGeo, ROPE_UNIT, ropeMat, PENNANT, makeCarFerry, FERRY_GATE, FERRY_GAP, bridge15Geo, cradleGeo, rope15Geo, BR15_RZ, CRADLE_HW, ROPE15_HW, truvaGeo, TRUVA_LEGS, TRUVA_LEG_R, TRUVA_TOP, WAVE_GATE, WAVE_GAP, makeWave, telLineGeo, cabinGeo, basketGeo, TEL_Y, TEL_SLOPE, TEL_HANG, TEL_PX, BASKET_Y, HORON_LEN, HORON_DECK, horonBoatGeo, horonDancerGeo, MENDIL_ARM, makeHoronThrower, makeKemenceci, KEMENCE, girgirGeo, GIRGIR_RING, hamsiGeo, BANDIRMA_GATE, BANDIRMA_GAP, BANDIRMA_DECK, makeBandirma, deltaBird, reedbedGeo, IRMAK_LEN, riverBankGeo, driftGeo, VINC_PX, VINC_Y, VINC_JIB, CONT_Y, CONT_HOOK, vincGeo, trolleyGeo, containerGeo, CONT_COLS, makeDocker, turtleGeo, TURTLE_FLIP, hivesGeo, HONEY, BEE, gliderGeo, MAVNA_DECK, MAVNA_GATE, MAVNA_GAP, makeMavna, makeKule, KULE_H, KULE_QR, KULE_RING_TEX, KULE_CHASE_TEX, kuleRingMat, kuleLedMat, runwayGeo, RUNWAY_LEN, RUNWAY_X, planeGeo, PLANE_LEN, PLANE_EXH, planeGlowMat, PLANE_GLOW, kaleGeo, kaleFadeMats, KALE_HZ, KALE_FLOOR, KALE_TOP, KALE_MERLON, KALE_GATE, KALE_T, colGeo, colonnadeGeo, COL_FALL, COL_SLOT, COL_SLOTS, COL_X, COL_R, COL_PIV, COL_FL, NAR_COLS, narBoatGeo, crateStackGeo, citrusRingGeo, NAR_LOOKS } from './models.js';
-import { snowAveGeo, snowSculptGeo, snowmanGeo, sledGeo, iceWallGeo, snowGateGeo, skiHillGeo, jumpRampGeo, jumperGeo, flagPoleGeo, snowPineGeo, iceArchGeo, snowIsletGeo, AVE_HW, SNOWMAN, ICE_WALL_H, FLAG_POLE, PINE, ICE_LEGS, ICE_BY, beltGeo, plateGeo, knifeGeo, wasabiGeo, norenGeo, canalGeo, cruiseGeo, chochinGeo, wireGeo, canalBridgeGeo, crabGeo, crabClawGeo, takoBoatGeo, takoyakiGeo, BELT_HW, PLATE, KNIFE_H, WASABI, CRUISE, CHOCHIN, BPIER, BRIDGE_DECK, BRIDGE_PIERS, CRAB_LEGS, CRAB_CLAW, TAKO_PAN, cherryTreeGeo, toriiGeo, fenceGeo, stoneLanternGeo, hillPathGeo, forestPathGeo, bambooWallGeo, bambooClumpGeo, bambooPoleGeo, rickshawGeo, deerGeo, deerHeadGeo, DEER_NECK, PATH_HW, TORII_X, TORII_H, FENCE_H, LANTERN, CLUMP_R, POLE_Y, RICK, rainbowGeo, makeTokyoTower, maxTrainGeo, gantryGeo, GANTRY, SHINK_X, SHINK_W, SHINK_CAR, SHINK_TOP, SHINK_TALL, CAT_MAST_X, neonMat, neonSignGeo, japanJobs, japanWarm, streetGeo, zebraGeo, hangSignGeo, STREET_LANES, BLOCK_X, HANG, TAXI, BUS, TAXI_COLS, neonBlockH, taxiGeo, busGeo, neonBlockGeo, crowdGeo, shinkansenGeo, railBedGeo, catenaryGeo, tunnelGeo, portalGeo, seaWallGeo } from './japan.js';
+import { snowAveGeo, snowSculptGeo, snowmanGeo, sledGeo, iceWallGeo, snowGateGeo, skiHillGeo, jumpRampGeo, jumperGeo, flagPoleGeo, snowPineGeo, iceArchGeo, snowIsletGeo, AVE_HW, SNOWMAN, ICE_WALL_H, FLAG_POLE, PINE, ICE_LEGS, ICE_BY, beltGeo, plateGeo, knifeGeo, wasabiGeo, norenGeo, canalGeo, cruiseGeo, chochinGeo, wireGeo, canalBridgeGeo, crabGeo, crabClawGeo, takoBoatGeo, takoyakiGeo, BELT_HW, PLATE, KNIFE_H, WASABI, CRUISE, CHOCHIN, BPIER, BRIDGE_DECK, BRIDGE_PIERS, CRAB_LEGS, CRAB_CLAW, TAKO_PAN, cherryTreeGeo, toriiGeo, fenceGeo, stoneLanternGeo, hillPathGeo, forestPathGeo, bambooWallGeo, bambooClumpGeo, bambooPoleGeo, rickshawGeo, deerGeo, deerHeadGeo, DEER_NECK, PATH_HW, TORII_X, TORII_H, FENCE_H, LANTERN, CLUMP_R, POLE_Y, RICK, rainbowGeo, makeTokyoTower, maxTrainGeo, gantryGeo, GANTRY, SHINK_X, SHINK_W, SHINK_CAR, SHINK_TOP, SHINK_TALL, CAT_MAST_X, neonMat, neonSignGeo, japanJobs, japanWarm, streetGeo, zebraGeo, hangSignGeo, STREET_LANES, BLOCK_X, HANG, TAXI, BUS, TAXI_COLS, neonBlockH, taxiGeo, busGeo, neonBlockGeo, crowdGeo, shinkansenGeo, railBedGeo, catenaryGeo, tunnelGeo, portalGeo, seaWallGeo, dragonGeo, DRAGON, signalBoxGeo, SIGNAL, miniToriiGeo, MINI_TORII, bottleGeo, BOTTLE, geyserGeo, foamGeo, GEYSER, snowballGeo, SNOWBALL } from './japan.js';
 import { VCANAL_HW, FOND_Y, vCanalGeo, PAL_W, palazzoGeo, gondolaGeo, VAPOR, vaporettoGeo, BRICC, bricolaGeo, canalGateGeo, PIAZZA_HW, piazzaGeo, ARC_W, arcadeGeo, campanileGeo, CAFE, cafeGeo, PIGEONS, pigeonsGeo, MAST3, piazzaMastGeo, maskerGeo, piazzaGateGeo, PONTE_LEGS, ponteGeo, buranoIsletGeo, italyJobs, italyWarm, VICO_HW, VICO_W, vicoGeo, vicoBlockGeo, CLOTHES, laundryLineGeo, clothesGeo, OVEN, ovenGeo, scooterGeo, vicoGateGeo, GROVE_HW, terraceGeo, LTREE, lemonTreeGeo, PERG, pergolaPostGeo, apeGeo, groveGateGeo, ashIsletGeo, LAVA, lavaRockGeo, GROTTA, grottaC, grottaHW, grottaGeo, grottaWaterGeo, VIA_HW, viaGeo, CYP, cypressGeo, OLDCOL, oldColGeo, RUIN, ruinArchGeo, cartGeo, viaGateGeo, ARENA_HW, arenaGeo, CHAR, chariotGeo, STAT, statueGeo, BRAZ, brazierGeo, arenaGateGeo, AQ_STEP, AQ_N, AQ_R, AQ_BY, aqueductGeo, FOUNT_LEN, fountRimGeo, fountMouthGeo, JET, jetGeo, jetCapGeo, BORGO_HW, BORGO_W, borgoGeo, borgoBlockGeo, CUMBA, cumbaGeo, TRENO, trenoGeo, flatcarGeo, crossingGeo, barcaGeo, borgoGateGeo, ULI_L, uliGeo, OLIVE, oliveGeo, RAILO, railX, railoGeo, cremaGeo, MAC, macinaGeo, macinaArmGeo, macinaStoneGeo, uliGateGeo, BELL, torreGeo, bellGeo, STACK, stackGeo, FANALE_Y, fanaleGeo } from './italy.js';
 import * as EG from './egypt.js';
 import * as BR from './brazil.js';
@@ -3557,10 +3557,10 @@ const ZONE_KINDS = {
     intro() { const z0 = genZ; for (let z = z0 - 10; z > z0 - 36; z -= 3.4) addSimit(0, FLY_Y, z, false); genZ = z0 - 40; },
     seg(u, left) {
       const z0 = genZ, d = Math.min(difficulty(), 3) * ZONE_EASE, room = left - 20;
-      const kinds = ['traffic', 'crossing', 'signs'].filter(k => k !== u.last), kind = pick(kinds), need = { traffic: 70, crossing: 56, signs: 60 }[kind];
+      const kind = zPick(u, z0, ['traffic', 'crossing', 'signs'], 'dragon'), need = { traffic: 70, crossing: 56, signs: 60, dragon: 90 }[kind];
       if (room < need) { for (let z = z0 - 6; z > z0 - room + 4; z -= 3.4) addSimit(Math.sin(z * 0.05) * 2, FLY_Y, z, false); genZ = z0 - room; return; }
       u.last = kind;
-      const len = kind === 'crossing' ? 56 : Math.min(room, kind === 'traffic' ? rand(70, 95) : rand(60, 80));
+      const len = kind === 'crossing' ? 56 : Math.min(room, kind === 'dragon' ? rand(110, 150) : kind === 'traffic' ? rand(70, 95) : rand(60, 80));
       neonSegs[kind](u, z0, len, d); genZ = z0 - len;
     },
   },
@@ -3568,7 +3568,7 @@ const ZONE_KINDS = {
   // karşı hattan gelen iki katlı tren martı boyunu aşar (engel, önce düdük), sinyal köprülerinin kirişleri arasında geçit, karanlık tüneller (ortada bir, çıkışta bir)
   shinkansen: {
     groundY: SHINK_Y, title: 'Shinkansen',
-    light: (u, gz) => (u.tunnels.some(([a, b]) => gz < a + 3 && gz > b - 3) ? 0.6 : 1),
+    light: (u, gz) => ((u.dark || []).some(([a, b]) => gz < a && gz > b) ? 0.22 : u.tunnels.some(([a, b]) => gz < a + 3 && gz > b - 3) ? 0.6 : 1), // olay tüneli: ışık söner
     floorAt(x, z) { let y = this.groundY; for (const c of zoneCars) if (c.top && Math.abs(x - c.mesh.position.x) < SHINK_W / 2 && Math.abs(z - c.mesh.position.z) < c.hd) y = Math.max(y, SHINK_Y + c.top); return y; }, // düşen martı tren çatısına düşer
     ground(u) {
       const g = new THREE.Group(), L = u.z0 - u.z1, n = Math.ceil(L / 160), tl = L / n; u.tunnels = [];
@@ -3585,9 +3585,9 @@ const ZONE_KINDS = {
         for (let z = z0 - 6; z > z0 - (room - tl) + 2; z -= RAIL_SIM) addSimit(0, FLY_Y, z, false);
         clearTrainSims(u); genZ = z0 - room; return;
       }
-      const kind = !u.midT && pos > 0.4 ? 'tunnel' : pick(['ride', 'pass', 'gantry'].filter(k => k !== u.last)); if (kind === 'tunnel') u.midT = true;
-      let len = { ride: rand(80, 110), pass: rand(70, 90), gantry: rand(60, 80), tunnel: pick([80, 100, 120, 140]) }[kind];
-      len = Math.min(len, room - 80); if (kind === 'tunnel') len = Math.floor(len / 20) * 20;
+      const kind = !u.midT && pos > 0.4 ? 'tunnel' : zPick(u, z0, ['ride', 'pass', 'gantry'], 'blackout'); if (kind === 'tunnel') u.midT = true;
+      let len = { ride: rand(80, 110), pass: rand(70, 90), gantry: rand(60, 80), tunnel: pick([80, 100, 120, 140]), blackout: pick([120, 140]) }[kind];
+      len = Math.min(len, room - 80); if (kind === 'tunnel' || kind === 'blackout') len = Math.floor(len / 20) * 20;
       u.last = kind; shinkSegs[kind](u, z0, len, d); clearTrainSims(u); genZ = z0 - len;
     },
   },
@@ -3610,10 +3610,10 @@ const ZONE_KINDS = {
     },
     seg(u, left) {
       const z0 = genZ, d = Math.min(difficulty(), 3) * ZONE_EASE, room = left - 20;
-      const kind = pick(['tunnel', 'narrow', 'lanterns'].filter(k => k !== u.last)), need = { tunnel: 60, narrow: 64, lanterns: 56 }[kind];
+      const kind = zPick(u, z0, ['tunnel', 'narrow', 'lanterns'], 'chain'), need = { tunnel: 60, narrow: 64, lanterns: 56, chain: 90 }[kind];
       if (room < need) { toriiSegs.tunnel(u, z0, room, d, true); genZ = z0 - room; return; }
       u.last = kind;
-      const len = Math.min(room, kind === 'tunnel' ? rand(60, 90) : kind === 'narrow' ? rand(64, 90) : rand(56, 80));
+      const len = Math.min(room, kind === 'chain' ? rand(100, 130) : kind === 'tunnel' ? rand(60, 90) : kind === 'narrow' ? rand(64, 90) : rand(56, 80));
       toriiSegs[kind](u, z0, len, d); genZ = z0 - len;
     },
   },
@@ -3637,10 +3637,10 @@ const ZONE_KINDS = {
     },
     seg(u, left) {
       const z0 = genZ, d = Math.min(difficulty(), 3) * ZONE_EASE, room = left - 20;
-      const kind = pick(['grove', 'poles', 'rickshaw'].filter(k => k !== u.last)), need = { grove: 60, poles: 60, rickshaw: 70 }[kind];
+      const kind = zPick(u, z0, ['grove', 'poles', 'rickshaw'], 'gust'), need = { grove: 60, poles: 60, rickshaw: 70, gust: 100 }[kind];
       if (room < need) { for (let z = z0 - 6; z > z0 - room + 4; z -= 3.4) addSimit(Math.sin(z * 0.06) * 2, FLY_Y, z, false); genZ = z0 - room; return; }
       u.last = kind;
-      const len = Math.min(room, kind === 'rickshaw' ? rand(70, 95) : rand(60, 85));
+      const len = Math.min(room, kind === 'gust' ? rand(120, 150) : kind === 'rickshaw' ? rand(70, 95) : rand(60, 85));
       bambuSegs[kind](u, z0, len, d); genZ = z0 - len;
     },
   },
@@ -3659,10 +3659,10 @@ const ZONE_KINDS = {
     intro() { const z0 = genZ; for (let z = z0 - 10; z > z0 - 36; z -= 3.4) addSimit(0, FLY_Y, z, false); genZ = z0 - 40; },
     seg(u, left) {
       const z0 = genZ, d = Math.min(difficulty(), 3) * ZONE_EASE, room = left - 20;
-      const kind = pick(['plates', 'knives', 'wasabi'].filter(k => k !== u.last)), need = { plates: 70, knives: 60, wasabi: 56 }[kind];
+      const kind = zPick(u, z0, ['plates', 'knives', 'wasabi'], 'bottles'), need = { plates: 70, knives: 60, wasabi: 56, bottles: 90 }[kind];
       if (room < need) { for (let z = z0 - 6; z > z0 - room + 4; z -= 3.4) addSimit(Math.sin(z * 0.06) * 2, FLY_Y, z, false); genZ = z0 - room; return; }
       u.last = kind;
-      const len = Math.min(room, kind === 'plates' ? rand(70, 95) : rand(60, 85));
+      const len = Math.min(room, kind === 'bottles' ? rand(100, 130) : kind === 'plates' ? rand(70, 95) : rand(60, 85));
       sushiSegs[kind](u, z0, len, d); genZ = z0 - len;
     },
   },
@@ -3686,10 +3686,10 @@ const ZONE_KINDS = {
     intro() { const z0 = genZ; for (let z = z0 - 10; z > z0 - 36; z -= 3.4) addSimit(0, FLY_Y, z, false); genZ = z0 - 40; },
     seg(u, left) {
       const z0 = genZ, d = Math.min(difficulty(), 3) * ZONE_EASE, room = left - 20;
-      const kind = pick(['cruise', 'lanterns', 'bridge'].filter(k => k !== u.last)), need = { cruise: 70, lanterns: 56, bridge: 44 }[kind];
+      const kind = zPick(u, z0, ['cruise', 'lanterns', 'bridge'], 'geysers'), need = { cruise: 70, lanterns: 56, bridge: 44, geysers: 80 }[kind];
       if (room < need) { for (let z = z0 - 6; z > z0 - room + 4; z -= 3.4) addSimit(Math.sin(z * 0.05) * 2, FLY_Y, z, false); genZ = z0 - room; return; }
       u.last = kind;
-      const len = kind === 'bridge' ? 44 : Math.min(room, kind === 'cruise' ? rand(70, 95) : rand(56, 80));
+      const len = kind === 'bridge' ? 44 : Math.min(room, kind === 'geysers' ? rand(100, 130) : kind === 'cruise' ? rand(70, 95) : rand(56, 80));
       dotSegs[kind](u, z0, len, d); genZ = z0 - len;
     },
   },
@@ -3710,10 +3710,10 @@ const ZONE_KINDS = {
     tick(u, dt, gz) { snowfall(u, dt, gz, 0.06); },
     seg(u, left) {
       const z0 = genZ, d = Math.min(difficulty(), 3) * ZONE_EASE, room = left - 20;
-      const kind = pick(['snowmen', 'sleds', 'icewall'].filter(k => k !== u.last)), need = { snowmen: 56, sleds: 70, icewall: 64 }[kind];
+      const kind = zPick(u, z0, ['snowmen', 'sleds', 'icewall'], 'snowballs'), need = { snowmen: 56, sleds: 70, icewall: 64, snowballs: 100 }[kind];
       if (room < need) { for (let z = z0 - 6; z > z0 - room + 4; z -= 3.4) addSimit(Math.sin(z * 0.06) * 2, FLY_Y, z, false); genZ = z0 - room; return; }
       u.last = kind;
-      const len = Math.min(room, kind === 'sleds' ? rand(70, 95) : rand(60, 85));
+      const len = Math.min(room, kind === 'snowballs' ? rand(120, 150) : kind === 'sleds' ? rand(70, 95) : rand(60, 85));
       snowSegs[kind](u, z0, len, d); genZ = z0 - len;
     },
   },
@@ -3734,10 +3734,10 @@ const ZONE_KINDS = {
     tick(u, dt, gz) { snowfall(u, dt, gz, 0.1); },
     seg(u, left) {
       const z0 = genZ, d = Math.min(difficulty(), 3) * ZONE_EASE, room = left - 20;
-      const kind = pick(['jumpers', 'gates', 'pines'].filter(k => k !== u.last)), need = { jumpers: 70, gates: 64, pines: 56 }[kind];
+      const kind = zPick(u, z0, ['jumpers', 'gates', 'pines'], 'landers'), need = { jumpers: 70, gates: 64, pines: 56, landers: 90 }[kind];
       if (room < need) { for (let z = z0 - 6; z > z0 - room + 4; z -= 3.4) addSimit(Math.sin(z * 0.05) * 2, FLY_Y, z, false); genZ = z0 - room; return; }
       u.last = kind;
-      const len = Math.min(room, kind === 'jumpers' ? rand(70, 95) : rand(60, 85));
+      const len = Math.min(room, kind === 'landers' ? rand(110, 140) : kind === 'jumpers' ? rand(70, 95) : rand(60, 85));
       skiSegs[kind](u, z0, len, d); genZ = z0 - len;
     },
   },
@@ -5846,6 +5846,157 @@ const neonSegs = {
     }
   },
 };
+// ── Japonya yolculuk olayları: her uzun bölgede kendine özgü bir oynanış (Arda, 16 Aralık: "8 uzun yolun hepsinde mekanik aynı").
+// Hepsi martının konumuna bağlı (saat yok): engel kutusu martının vardığı yerde durur, geçilebilirlik testi o anı görür. Hareket yalnız ipucu.
+// Simit az: sırada tek simit, altın yok (Arda: "simite boğmayalım")
+function zPick(u, z0, kinds, ev) { // olay girişten ~150 birim sonra bir kez mutlaka gelir, sonra ara sıra (art arda iki kez değil)
+  const into = u.z0 - z0;
+  if (!u.evN && into > 150) { u.evN = 1; return ev; }
+  if (u.evN && u.last !== ev && into > 500 && Math.random() < 0.22) { u.evN++; return ev; }
+  return pick(kinds.filter(k => k !== u.last));
+}
+const evShadowMat = new THREE.MeshBasicMaterial({ color: 0x0a1020, transparent: true, opacity: 0.3, depthWrite: false }), evShadowGeo = new THREE.CircleGeometry(1.3, 16);
+const lampRedMat = new THREE.MeshBasicMaterial({ color: 0xff3a24, toneMapped: false }), lampGeo = new THREE.SphereGeometry(0.3, 8, 6); // tünel karanlığında da parlak
+// Sapporo kayak: rampadan atlayan kayakçı yukarıdan iner; gölgesi önceden pistte büyür (nereye ineceği belli), martı vardığında tam martı boyundadır
+function lander(u, x, zm) {
+  const m = new THREE.Mesh(jumperGeo((Math.random() * 5) | 0), vcMat); m.scale.setScalar(2); m.rotation.x = -0.25; m.position.set(x, FLY_Y + 9, zm); m.castShadow = true; u.obj.add(m); // iri: uzaktan seçilsin
+  const sh = new THREE.Mesh(evShadowGeo, evShadowMat); sh.rotation.x = -Math.PI / 2; sh.position.set(x, SKI_Y + 0.06, zm); sh.scale.setScalar(0.4); u.obj.add(sh);
+  obstacles.push({ x, z: zm, hw: 0.95, hd: 1.6, top: FLY_Y + 1.0, kind: 'kayakçıya', passed: false });
+  zAnims.push({ z0: zm + 100, z1: zm - 30, tick: (dt, gz) => { const a = gz - zm; m.position.y = Math.max(SKI_Y + 0.2, FLY_Y - 0.75 + (a > 0 ? a * 0.1 : a * 0.2)); sh.scale.setScalar(clamp(1.3 - a / 70, 0.4, 1.3)); } });
+}
+// Sapporo kar festivali: dev kartopu karşıdan yuvarlanır (yan şeritte); öbür yan boş
+function snowball(u, x, zm, r) {
+  const m = new THREE.Mesh(snowballGeo(), vcMat); m.position.set(x, SNOW_Y + SNOWBALL.r, zm); m.castShadow = true; u.obj.add(m);
+  const c = { mesh: m, zm, r, o: { x, z: zm, hw: 1.75, hd: 1.75, top: FLY_Y + 1, kind: 'kartopuna', passed: false, r }, s: null };
+  obstacles.push(c.o); zoneCars.push(c);
+  zAnims.push({ z0: zm + 140, z1: zm - 30, tick: () => { m.rotation.x = (m.position.z - zm) / SNOWBALL.r; } });
+}
+// Tokyo: festival ejderhası kendi yanından caddeye girer, martı varmadan yerine oturur (öbür yan boş)
+function dragon(u, side, zm) {
+  const xf = side * 2.4, m = new THREE.Mesh(dragonGeo(), vcMat); m.rotation.y = side > 0 ? Math.PI : 0; m.position.set(xf + side * 14, NEON_Y, zm); m.castShadow = true; u.obj.add(m);
+  obstacles.push({ x: side * 1.8, z: zm, hw: 2.7, hd: 0.7, top: FLY_Y + 1.2, kind: 'ejderhaya', passed: false });
+  zAnims.push({ z0: zm + 100, z1: zm - 30, tick: (dt, gz) => { const e = clamp((gz - zm - 16) / 45, 0, 1); m.position.x = xf + side * 14 * e * e; m.position.y = NEON_Y + Math.sin(t * 4 + zm) * 0.08; } });
+}
+// Tokyo Shinkansen: tünelde ışık söner, yalnız sinyal kutularının kırmızı lambası görünür
+function signal(u, x, z) {
+  const m = new THREE.Mesh(signalBoxGeo(), vcMat); m.position.set(x, FLY_Y, z); u.obj.add(m);
+  const l = new THREE.Mesh(lampGeo, lampRedMat); l.position.set(x, FLY_Y + 0.25, z + 0.32); u.obj.add(l);
+  obstacles.push({ x, z, hw: SIGNAL.r, hd: 0.4, top: FLY_Y + 0.8, kind: 'sinyal kutusuna', passed: false });
+}
+// Kyoto: küçük torii zinciri (isteğe bağlı): hepsinin içinden geçene puan (simit değil)
+function miniTorii(u, x, z) {
+  const m = new THREE.Mesh(miniToriiGeo(), vcMat); m.position.set(x, TORII_Y, z); m.castShadow = true; u.obj.add(m);
+  for (const s of [-1, 1]) { const px = x + s * (MINI_TORII.in + MINI_TORII.r); if (Math.abs(px) < EDGE + 0.8) obstacles.push({ x: px, z, hw: MINI_TORII.r, hd: MINI_TORII.r, top: 99, kind: 'kapı direğine', passed: false }); }
+}
+// Osaka sushi: dev soya şişesi bandın kenarından devrilir, bandın bir yarısını kapatır
+function bottle(u, side, zm) {
+  const bx = side * (BELT_HW + 1.2), m = new THREE.Mesh(bottleGeo(), vcMat); m.position.set(bx, SUSHI_Y, zm); m.castShadow = true; u.obj.add(m);
+  obstacles.push({ x: bx - side * BOTTLE.len / 2, z: zm, hw: BOTTLE.len / 2, hd: BOTTLE.r, top: SUSHI_Y + 2 * BOTTLE.r + 0.3, kind: 'soya şişesine', passed: false });
+  let thud = false;
+  zAnims.push({ z0: zm + 100, z1: zm - 30, tick: (dt, gz) => { const e = 1 - clamp((gz - zm - 18) / 40, 0, 1), f = e * e; m.rotation.z = side * f * Math.PI / 2; m.position.y = SUSHI_Y + BOTTLE.r * f; if (f > 0.99 && !thud) { thud = true; if (state === 'play') sfx.splash(); } } });
+}
+// Osaka Dotonbori: kanaldan su fışkırır; köpük halkası önceden yerini gösterir
+function geyser(u, x, zm) {
+  const f = new THREE.Mesh(foamGeo(), vcMat); f.position.set(x, CANAL_Y + 0.02, zm); u.obj.add(f);
+  const c = new THREE.Mesh(geyserGeo(), vcMat); c.position.set(x, CANAL_Y, zm); c.scale.y = 0.05; u.obj.add(c);
+  obstacles.push({ x, z: zm, hw: GEYSER.r, hd: GEYSER.r, top: FLY_Y + 1.5, kind: 'su sütununa', passed: false });
+  const H = FLY_Y + 2.2 - CANAL_Y;
+  zAnims.push({ z0: zm + 100, z1: zm - 30, tick: (dt, gz) => {
+    const e = clamp(1 - (gz - zm - 14) / 26, 0, 1); c.scale.y = 0.05 + H * (1 - (1 - e) * (1 - e)) + Math.sin(t * 14 + zm) * 0.18 * e; f.scale.setScalar(1 + Math.sin(t * 9 + zm) * 0.08);
+    if (e > 0.5 && Math.random() < dt * 14) steam(x + rand(-0.5, 0.5), CANAL_Y + c.scale.y, zm + rand(-0.5, 0.5), rand(-1.5, 1.5), rand(1, 3), rand(-1, 1), rand(0.12, 0.2), rand(0.4, 0.8), 0xe8f8ff);
+  } });
+}
+Object.assign(skiSegs, {
+  landers(u, z0, len, d) { // inen kayakçılar: sırada bir ya da iki, simit boş şeritte
+    let z = z0 - 18;
+    while (z > z0 - len + 8) {
+      const xs = rowLanes(u, OSAKA_X, Math.random() < 0.3 + 0.12 * d);
+      for (const x of xs) lander(u, x, z + rand(-1, 1));
+      addSimit(pick(OSAKA_X.filter(x => !xs.includes(x))), FLY_Y, z, false);
+      z -= rowGap(rand(20, 26) - Math.min(d, 2) * 1.2);
+    }
+  },
+});
+Object.assign(snowSegs, {
+  snowballs(u, z0, len, d) { // karşıdan yuvarlanan dev kartopları: bir yanda, yan çoğu kez değişir
+    let z = z0 - 30, side = pick([-1, 1]); const r = -rand(0.5, 0.7);
+    while (z > z0 - len + 10) {
+      snowball(u, side * 2.6, z, r); addSimit(-side * 2.6, FLY_Y, z, false);
+      const flip = Math.random() < 0.7; z -= rowGap((flip ? rand(24, 30) : rand(19, 24)) - Math.min(d, 2) * 1.2, flip ? 0.62 : ROW_T); if (flip) side = -side;
+    }
+  },
+});
+Object.assign(neonSegs, {
+  dragon(u, z0, len, d) { // festival ejderhaları: her biri bir yarıyı kapatır, öbür yarıda simit
+    let z = z0 - 24, side = pick([-1, 1]);
+    while (z > z0 - len + 10) {
+      dragon(u, side, z); addSimit(-side * 2.6, FLY_Y, z, false);
+      const flip = Math.random() < 0.65; z -= rowGap((flip ? rand(28, 34) : rand(22, 26)) - Math.min(d, 2) * 1.2, flip ? 0.62 : ROW_T); if (flip) side = -side;
+    }
+  },
+});
+Object.assign(shinkSegs, {
+  blackout(u, z0, len, d) { // ışığı sönen tünel: yalnız sinyal lambaları yanar
+    const tm = new THREE.Mesh(tunnelGeo(len), vcMat); tm.position.set(0, SHINK_Y, z0); u.obj.add(tm);
+    const p = new THREE.Mesh(portalGeo('tunnel'), vcMat); p.position.set(0, SHINK_Y, z0); u.obj.add(p);
+    u.tunnels.push([z0, z0 - len]); (u.dark ||= []).push([z0 - 12, z0 - len]);
+    let z = z0 - 22;
+    while (z > z0 - len + 10) {
+      const xs = rowLanes(u, LANTERN_X, Math.random() < 0.3 + 0.1 * d);
+      for (const x of xs) signal(u, x, z + rand(-0.5, 0.5));
+      addSimit(pick(LANTERN_X.filter(x => !xs.includes(x))), FLY_Y, z, false);
+      z -= rowGap(rand(17, 22) - Math.min(d, 2) * 1.2);
+    }
+  },
+});
+Object.assign(toriiSegs, {
+  chain(u, z0, len, d) { // küçük torii zinciri: kapılar yılan gibi kıvrılır, her kapının içinde bir simit; hepsinden geçene puan
+    const ph = rand(0, 6), gates = []; let z = z0 - 12, i = 0;
+    while (z > z0 - len + 8) { const x = Math.sin(i * 1.2 + ph) * 2.0; miniTorii(u, x, z); addSimit(x, FLY_Y, z, false); gates.push({ x, z, seen: false }); z -= rowGap(rand(14, 18)); i++; }
+    let miss = false, done = false;
+    zAnims.push({ z0, z1: z0 - len, tick: (dt, gz) => {
+      if (done || state !== 'play') return;
+      for (const g of gates) if (!g.seen && gz < g.z - 0.3) { g.seen = true; if (Math.abs(gull.position.x - g.x) < MINI_TORII.in) { sfx.chime(); sparkle(tmp2.set(g.x, FLY_Y + 1, g.z), 8, 0xffd23f, 3, 0.4); } else miss = true; }
+      if (gates.every(g => g.seen)) { done = true; if (!miss) { points += 30 * mult(); sfx.power(); vibrate(18); flashScore('dolph'); sparkle(tmp2.set(gull.position.x, gull.position.y + 0.5, gull.position.z), 18, 0xff5a4a, 4, 0.6); } }
+    } });
+  },
+});
+Object.assign(bambuSegs, {
+  gust(u, z0, len, d) { // rüzgâr: yapraklar bir yandan akar, martı o yana itilir; öbekler ortada ya da rüzgâraltı kenarda (rüzgâr üstü kenara zor varılır, oraya bel bağlanmaz)
+    const dir = pick([-1, 1]), P = MOBILE ? 1.2 : 1.6, zs = z0 - 8, ze = z0 - len + 8;
+    let z = z0 - 30, mid = Math.random() < 0.5;
+    while (z > z0 - len + 12) {
+      const x = mid ? 0 : dir * 3; clump(u, x, z + rand(-0.5, 0.5));
+      addSimit(mid ? dir * 3 : 0, FLY_Y, z, false);
+      mid = !mid; z -= rowGap(rand(18, 23) - Math.min(d, 2) * 1.2, 0.62);
+    }
+    zAnims.push({ z0, z1: z0 - len, tick: (dt, gz) => {
+      const k = clamp((zs - gz) / 16, 0, 1) * clamp((gz - ze) / 16, 0, 1); if (k <= 0) return;
+      egPull += dir * P * k;
+      if (Math.random() < dt * 30 * k) steam(-dir * rand(5, 10), rand(3, 9), gz - rand(4, 36), dir * rand(6, 9), -rand(0.2, 0.6), 0, rand(0.1, 0.16), rand(1.4, 2.2), pick(BAMBU_LEAVES));
+    } });
+  },
+});
+Object.assign(sushiSegs, {
+  bottles(u, z0, len, d) { // devrilen soya şişeleri: bir yandan bandın yarısına yatar, simit öbür yanda
+    let z = z0 - 18, side = pick([-1, 1]);
+    while (z > z0 - len + 8) {
+      bottle(u, side, z); addSimit(-side * 2.6, FLY_Y, z, false);
+      const flip = Math.random() < 0.7; z -= rowGap((flip ? rand(22, 27) : rand(17, 21)) - Math.min(d, 2) * 1.2, flip ? 0.62 : ROW_T); if (flip) side = -side;
+    }
+  },
+});
+Object.assign(dotSegs, {
+  geysers(u, z0, len, d) { // fışkıran su sütunları: sırada bir ya da iki, köpük halkası yerini önceden gösterir
+    let z = z0 - 16;
+    while (z > z0 - len + 8) {
+      const xs = rowLanes(u, OSAKA_X, Math.random() < 0.3 + 0.12 * d);
+      for (const x of xs) geyser(u, x, z);
+      addSimit(pick(OSAKA_X.filter(x => !xs.includes(x))), FLY_Y, z, false);
+      z -= rowGap(rand(17, 22) - Math.min(d, 2) * 1.2);
+    }
+  },
+});
 // ?japanshow (yalnız yerelde): Japonya maketleri uçuşun ilk 300 birimine dizilir, gözle bakmak için (oyun kuralı yok, çarpmaz)
 function japanShow() {
   if (QS.get('japanshow') === 'sapporo') { // ?japanshow=sapporo: kar caddesi, kayak pisti, buz heykeli, karlı adacık
