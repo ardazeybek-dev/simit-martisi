@@ -155,7 +155,7 @@ const cityOpen = c => { const i = CITIES.indexOf(c); return !c.soon && (i <= 0 |
 const KALE_OFF_ALL = [-2.4, -1.8, 1.8, 2.4]; // Kızkalesi arka kapısının kayması (çeşit başına bir maket)
 let city, STOPS, farStop;
 function useCity(c, lazy = false) { // lazy: haritadan seçim, ufuk silüeti kare kare kurulur (kitStep)
-  city = c; farStop = routeOf(c); audio.style(c.country); // müzik o ülkenin havasına geçer (ölçü başında)
+  city = c; farStop = routeOf(c);
   STOPS = c.stops.map(([name, m, to, gift]) => ({ name, m: Math.round(m * STOP_K), to, gift }));
   const job = setCityLook(c.id, lazy); if (job) kitJob(job);
   setBait(c.bait);
