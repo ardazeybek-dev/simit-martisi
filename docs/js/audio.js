@@ -41,7 +41,7 @@ function build() {
       musicFilter = AC.createBiquadFilter(); musicFilter.type = 'lowpass'; musicFilter.frequency.value = 9000;
       musicBus = AC.createGain(); musicBus.gain.value = 0; musicBus.connect(musicFilter); musicFilter.connect(master);
       // teller (saz) tek bir yumuşak süzgeçten geçer: telin sert tizi kırpılır, nota başına düğüm eklenmez
-      { const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1500; lp.Q.value = 0.5; strBus = AC.createGain(); strBus.connect(lp); lp.connect(musicBus); }
+      { const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; lp.Q.value = 0.5; strBus = AC.createGain(); strBus.connect(lp); lp.connect(musicBus); }
       ambBus = AC.createGain(); ambBus.gain.value = 0.9; ambBus.connect(master);
       noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
       const d = noiseBuf.getChannelData(0);
@@ -215,11 +215,11 @@ function at(S, n, t, hot) {
 // Karplus-Strong: gürültüyle dolu bir halka, her turda ortalanıp söner → telli çalgı. Nota+tını başına bir kez üretilir.
 // soft: halkayı baştan yumuşatma sayısı (naylon tel, ud, bas daha boğuk); dec: tiz / orta / pes sönme
 const TIM = {
-  saz: { id: 's', soft: 2, dec: [0.988, 0.993, 0.996] },
-  koto: { id: 'k', soft: 1, dec: [0.982, 0.989, 0.994] },
-  mand: { id: 'm', soft: 2, dec: [0.985, 0.99, 0.993] },
-  ud: { id: 'u', soft: 2, dec: [0.988, 0.993, 0.996] },
-  nyl: { id: 'n', soft: 3, dec: [0.99, 0.994, 0.996] },
+  saz: { id: 's', soft: 0, dec: [0.988, 0.993, 0.996] },
+  koto: { id: 'k', soft: 0, dec: [0.982, 0.989, 0.994] },
+  mand: { id: 'm', soft: 0, dec: [0.985, 0.99, 0.993] },
+  ud: { id: 'u', soft: 1, dec: [0.988, 0.993, 0.996] },
+  nyl: { id: 'n', soft: 2, dec: [0.99, 0.994, 0.996] },
   bas: { id: 'b', soft: 3, dec: [0.995, 0.996, 0.997] },
 };
 const ksCache = new Map();
@@ -264,7 +264,7 @@ function pluck(m, when, vol, dur = 1, pan = 0, T = TIM.saz) {
   if (REC) { REC.set(T.id + m, [m, T]); return; }
   const t = AC.currentTime + when, s = AC.createBufferSource(), g = AC.createGain();
   s.buffer = ksBuf(m, T);
-  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.014); g.gain.setTargetAtTime(0.0001, t + dur * 0.5, dur * 0.3); // 14 ms yumuşak açılış: tel vuruşunun "zınk" çıtırtısı gider
+  g.gain.setValueAtTime(vol, t); g.gain.setTargetAtTime(0.0001, t + dur * 0.5, dur * 0.3);
   let out = g;
   if (pan && !MOBILE && AC.createStereoPanner) { const p = AC.createStereoPanner(); p.pan.value = pan; g.connect(p); out = p; }
   s.connect(g); out.connect(strBus); s.start(t); s.stop(t + dur + 0.4);
