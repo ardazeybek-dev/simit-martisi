@@ -521,8 +521,8 @@ function hullBands(k, bands, y0, sx = 1, sz = 1) {
 }
 const BOAT = hullBands(new Kit(), [[0.4, 0xf3efe6], [0.22, 0x3a7fc2], [0.13, 0xc8352e]], -0.25)
   .add(new THREE.BoxGeometry(1.75, 0.08, 4), 0x9c6a3e, 0, 0.32, 0)
-  .add(new THREE.BoxGeometry(1.9, 0.1, 0.32), 0xa8774a, 0, 0.45, -1.1)
-  .add(new THREE.BoxGeometry(1.9, 0.1, 0.32), 0xa8774a, 0, 0.45, 1.2)
+  .add(new THREE.BoxGeometry(1.7, 0.1, 0.32), 0xa8774a, 0, 0.48, -1.1) // oturaklar: üstü gövde ağzından (0,50) yüksek (aynı düzlemde titriyordu), eni gövdenin o noktadaki eninden dar (kıçta dışarı taşıyordu)
+  .add(new THREE.BoxGeometry(1.36, 0.1, 0.32), 0xa8774a, 0, 0.48, 1.2)
   .add(new THREE.CylinderGeometry(0.04, 0.04, 2.6, 4), 0x8a5a32, 1.1, 0.55, 0.3, 0.4, 0, 1.35)
   .add(new THREE.CylinderGeometry(0.5, 0.42, 0.08, 10), 0x7a4a26, 0, 0.62, -1.1)
   .build();

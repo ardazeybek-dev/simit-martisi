@@ -147,6 +147,7 @@ const CITY_HEAT = 0.6, cityG = () => CITY_HEAT * cityIdx() * cityBand(-genZ / 2)
 const spdAt = m => SPD_TAB[clamp(Math.round(m / 100), 0, SPD_TAB.length - 1)];
 // ---------------- hat: şehrin iskeleleri (m = uçuşun başından metre). Varmak uçuşu bitirmez, sıradaki durağa devam edilir ----------------
 // Şehirler cities.js'te; sıradaki şehir öncekinin son iskelesine varınca açılır
+const HIZ_MAX = QS.has('hizmax'); // deneme (yalnız yerelde): ?hizmax → uçuş tavan hızla başlar (?at=10000 ile birlikte gerçek tavan)
 const STOP_K = QS.has('stop') ? (+QS.get('stop') || 0.15) : 1; // ?stop → duraklar çok yakın, ?stop=0.02 daha da yakın (deneme için)
 const routeOf = c => clamp(+store.get(c.routeKey, 0) || 0, 0, c.stops.length - 1); // o şehirde şimdiye dek varılan en uzak iskele
 const cityOpen = c => { const i = CITIES.indexOf(c); return !c.soon && (i <= 0 || routeOf(CITIES[i - 1]) === CITIES[i - 1].stops.length - 1); };
@@ -5809,11 +5810,12 @@ const neonSegs = {
   traffic(u, z0, len, d) { // aynı yönde yavaş taksiler (simitli) ve otobüsler; bazen karşı şeritten (x = -3) tek otobüs gelir
     const onc = Math.random() < 0.3 + 0.1 * d, lanes = onc ? [0, 3] : STREET_LANES;
     const r = rand(0.25, 0.45), maxBus = onc ? 1 : d > 1.5 ? 2 : 1; // tek hız: martının gözünde dizilim yalnız uzar, sıralar kayıp üç şeridi birden kapatmaz. Karşıdan otobüs gelecekse sırada tek otobüs
+    const busLane = onc ? pick([0, 3]) : null; // karşıdan otobüs gelecekse aynı yöne gidenler tek iç şeritte: öbür iç şerit parça boyunca otobüssüz kalır (iki otobüs yanında + biri karşıdan = kaçış yok, ekranda delik görünmüyordu)
     let z = z0 - 14;
     while (z > z0 - len + 8) {
       const two = Math.random() < 0.35 + 0.12 * d, ls = rowLanes(u, lanes, two);
       let buses = 0;
-      for (const lx of ls) { const zz = z + rand(-2, 2), bus = buses < maxBus && Math.random() < clamp(0.3 + 0.1 * d, 0, 0.6) && busOk(u, lx, zz, r); if (bus) buses++; addCar(u, bus, lx, zz, r); }
+      for (const lx of ls) { const zz = z + rand(-2, 2), bus = (busLane === null || lx === busLane) && buses < maxBus && Math.random() < clamp(0.3 + 0.1 * d, 0, 0.6) && busOk(u, lx, zz, r); if (bus) buses++; addCar(u, bus, lx, zz, r); }
       const free = STREET_LANES.filter(l => !ls.includes(l) && !(onc && l === -3));
       if (free.length) addSimit(pick(free), FLY_Y, z - 7, false);
       z -= Math.max(rand(14, 20) - Math.min(d, 2) * 1.5, buses ? BUS.len / (1 - r) + 9 : 0); // otobüslü sıradan sonra: martının gözündeki otobüs boyu + pay
@@ -6323,6 +6325,10 @@ function warpTo(m) {
   bridgeZ = far(bridgeZ, 300, 700); imbatZ = far(imbatZ, 300, 600); pirateZ = far(pirateZ, 300, 600); fallsZ = far(fallsZ, 400, 800); beachZ = far(beachZ, 300, 600);
   regattaZ = far(regattaZ, 300, 700); balloonZ = far(balloonZ, 200, 500); flamingoZ = far(flamingoZ, 400, 900); chuteZ = far(chuteZ, 300, 700); horseZ = far(horseZ, 300, 700); hamsiZ = far(hamsiZ, 300, 700); egZ = far(egZ, 120, 300);
   turtleZ = far(turtleZ, 200, 600); gliderZ = far(gliderZ, 300, 700); beeZ = far(beeZ, 300, 700);
+  if (!resuming && AT_M > 0) { // deneme (?at): şehrin uzun bölümleri (Tokyo neon cadde, tren yolu...) rotanın başında kalıp arkada kalıyordu → aynı aralıklarla martının önüne taşınır
+    const list = zoneList();
+    if (list.length) { const k = m + 250 - list[0].m; zones = list.map(d => mkZone(d.kind, d.m + k, d.len)); const e = list[list.length - 1]; zoneRepZ = -2 * (e.m + k + e.len + rand(1800, 2600)); }
+  }
   let t = 0, d = 0; // uçuş süresi: hız formülüyle o mesafeye kaç saniyede varılır
   while (d < m) { d += Math.min(SPD_CEIL, Math.min(spdCap(d), 15 + 14 * (1 - Math.exp(-t / 75)) + Math.min(t, SPD_T) * 0.032) * cityKAt(d)) / 2 / 30; t += 1 / 30; }
   playT = t;
@@ -7321,9 +7327,10 @@ function checkMissions() {
   }
 }
 // fill: oyun sonunda çubuklar uçuştan önceki yerden (m.p0) dolar; bu uçuşta biten görev parlar ve simiti sayılır
-function renderMissions(box, fill = false) {
+const misOpen = m => !m.done && misProgress(m) < m.n; // bu uçuşta tamamlanan da bitmiş sayılır
+function renderMissions(box, fill = false, open = false) { // open: yalnız bitmemiş görevler (duraklatma ekranı)
   box.textContent = '';
-  missions.forEach((m, i) => {
+  (open ? missions.filter(misOpen) : missions).forEach((m, i) => {
     const v = Math.min(m.n, m.done ? m.n : fill && m.v != null ? m.v : misProgress(m)), v0 = fill ? Math.min(v, m.p0 || 0) : v, now = fill && m.done && !m.wasDone;
     const d = document.createElement('div');
     d.className = 'mis' + (m.done && !now ? ' done' : '');
@@ -7979,8 +7986,8 @@ function pause() {
   state = 'paused'; show('pause'); show('countdown', false); $('pauseTime').textContent = clock2(runReal);
   $('pauseWallet').textContent = fmt(Math.floor(wallet)); $('pauseFish').textContent = fmt(fish); // cüzdan: elindeki simit ve balık
   { // kalan görevler: bu uçuşun ilerlemesiyle birlikte
-    $('pauseMis').parentElement.classList.toggle('hidden', !missions.length);
-    renderMissions($('pauseMis')); // bu çağrı yorumun içine kaymıştı: duraklatmada liste boş kalıyordu
+    $('pauseMis').parentElement.classList.toggle('hidden', !missions.some(misOpen)); // biten görev listede durmaz; hepsi bittiyse başlık da gizlenir
+    renderMissions($('pauseMis'), false, true); // bu çağrı yorumun içine kaymıştı: duraklatmada liste boş kalıyordu
   }
   audio.suspend();
 }
@@ -8593,7 +8600,7 @@ function frame() {
       if (tz !== tempoIn) { tempoIn = tz; if (tz && tz.kind === 'tail') gearUp(); } // efekt yalnız gerçek hız sıçramasında
       tempoK = damp(tempoK, tz ? (tz.kind === 'tail' ? 1 + (TEMPO_K.tail - 1) * (1 - 0.6 * Math.min(1, overAt(dist))) : TEMPO_K[tz.kind]) : 1, 0.9, dt); // arka rüzgâr geç oyunda yumuşar (×1,14 → ×1,06) // ~2,5 sn'de oturur
       // başlangıç 18 m/sn (eskiden 15, sıkıcıydı); 11'lik tırmanış (zaman sabiti 75 → 65 sn: başta biraz daha çabuk hızlanır) 2,5 dk'da eski eğriye (15 + 14) oturur: geç oyun hızı ve zorluk aynı
-      const base = Math.min(spdCap(dist) * (ruleOn('fast') ? 1.1 : 1), (18 + 11 * (1 - Math.exp(-playT / 65)) + Math.min(playT, SPD_T) * 0.032) * (ruleOn('fast') ? 1.15 : 1));
+      const pT = HIZ_MAX ? 1e4 : playT, base = Math.min(spdCap(HIZ_MAX ? Math.max(dist, SPD_STOP) : dist) * (ruleOn('fast') ? 1.1 : 1), (18 + 11 * (1 - Math.exp(-pT / 65)) + Math.min(pT, SPD_T) * 0.032) * (ruleOn('fast') ? 1.15 : 1));
       speed = Math.min(SPD_CEIL * (ruleOn('fast') ? 1.1 : 1), base * cityKAt(dist) * (1 + END_SPD * endBm(dist)) * (1 + TIER_SPD * tierAt(dist))) * tempoK; // tavan: 10 km sonrası ve geç şehirler 56'yı aşmaz; arka rüzgâr yine hissedilir
       if (easeT > 0) { easeT = Math.max(0, easeT - dt); speed *= 1 - 0.5 * easeT / EASE_T; } // devamdan sonra yarım hızdan kalkış
       { const tn = Math.floor(tierAt(dist) + 1e-6); if (tn > tierN) { tierN = tn; gearUp(); } } // basamağa girerken vites // virajdan fırlama (slingV) yalnız görüntü: görüş açısı ve hız çizgileri. Gerçek hız eklenince viraj çıkışındaki baca geçilmez oluyordu // Hızlı vapurlar: %15 hızlı
