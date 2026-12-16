@@ -6968,7 +6968,7 @@ function showOver() {
     show('over'); setTimeout(() => state === 'over' && earnFlow(banked + recPaid), 700);
     const t0 = performance.now(), dur = Math.min(1400, 500 + final * 2);
     const step = (now) => {
-      const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      const k = clamp((now - t0) / dur, 0, 1), e = 1 - Math.pow(1 - k, 3);
       el.textContent = fmt(Math.round(final * e));
       if (k < 1) requestAnimationFrame(step);
       else { bump(el); if (isBest) { bump($('newRecord'), 'popin'); sfx.record(); confetti(); vibrate([30, 40, 30]); } if (final % 100 === 18) setTimeout(() => state === 'over' && amkBurst({ big: fmt(final) }), isBest ? 900 : 200); }
@@ -6986,7 +6986,7 @@ function earnFlow(gain) {
   const t0 = performance.now(), d = Math.min(1100, 300 + gain * 6);
   let last = 0;
   const step = now => {
-    const k = Math.min(1, (now - t0) / d), v = Math.round(gain * (1 - Math.pow(1 - k, 2)));
+    const k = clamp((now - t0) / d, 0, 1), v = Math.round(gain * (1 - Math.pow(1 - k, 2))); // rAF zamanı t0'dan önce olabilir: k eksiye düşüp '+-9' yazıyordu
     n.firstChild.nodeValue = `+${fmt(v)} `;
     if (v !== last && v % 3 === 0) sfx.catch(2 + (v / 3) % 6);
     last = v;
@@ -7661,7 +7661,7 @@ function openMissions() {
     const from = wallet - gain, t0 = performance.now(), d = Math.min(1400, 400 + gain * 8);
     let last = from;
     const step = now => {
-      const k = Math.min(1, (now - t0) / d), v = Math.round(from + gain * (1 - Math.pow(1 - k, 2)));
+      const k = clamp((now - t0) / d, 0, 1), v = Math.round(from + gain * (1 - Math.pow(1 - k, 2)));
       if (v !== last) { last = v; $('misWallet').textContent = fmt(v); if (v % 3 === 0) sfx.click(); }
       if (k < 1) requestAnimationFrame(step); else bump($('misWallet').parentNode);
     };
@@ -8009,7 +8009,7 @@ function spinWheel(pay) {
   $('dlWallet').textContent = fmt(wallet - (k === 's' ? v : 0)); $('dlFish').textContent = fmt(fish - (k === 'f' ? v : 0));
   let lastTick = Math.floor(from / seg);
   const step = now => {
-    const u = Math.min(1, (now - t0) / T), e = 1 - Math.pow(1 - u, 3.2);
+    const u = clamp((now - t0) / T, 0, 1), e = 1 - Math.pow(1 - u, 3.2);
     wheelRot = from + (to - from) * e;
     const g = document.getElementById('wheelRot'); if (g) g.setAttribute('transform', `rotate(${wheelRot.toFixed(2)})`);
     const tick = Math.floor(wheelRot / seg); if (tick !== lastTick) { lastTick = tick; sfx.click(); }
