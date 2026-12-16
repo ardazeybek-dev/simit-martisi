@@ -7917,6 +7917,10 @@ async function claimDaily() {
     if (dayPos(d.streak) === DAILY.length - 1) { setFish(fish + 1); $('titleFish').textContent = fmt(fish); } // haftanın son günü bir balık
     $('titleWallet').textContent = walletTxt(); bump($('titleWallet').parentNode);
     sfx.gold(); vibrate([20, 30, 20]);
+    // panel kapanmaz: ödül "alındı" olur, bugünkü bedava çevirme duruyorsa kısa bir an sonra çark sekmesine geçilir
+    openDaily(); dailyTab('daily'); bump($('dlWallet').parentNode);
+    if (freeSpin()) setTimeout(() => { if (state === 'title' && !$('dailyPanel').classList.contains('hidden') && $('tabDaily').classList.contains('on')) dailyTab('wheel'); }, 700);
+    $('titleFish').textContent = fmt(fish); renderMenuBadges(); return;
   }
   show('dailyPanel', false);
   $('titleWallet').textContent = walletTxt(); $('titleFish').textContent = fmt(fish); renderMenuBadges(); // çark sekmesinde kazanılan da menüye yansısın
