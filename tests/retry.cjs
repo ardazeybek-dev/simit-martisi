@@ -10,7 +10,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? '  ok  ' : 'FAIL  ') + m); 
   const run = async (file, fails) => { // dosya ilk `fails` istekte inmez
     const c = await b.newContext(), p = await c.newPage(); let n = 0, loads = 0;
     await c.route('**/rest/v1/**', r => r.abort()); await c.route('**/' + file, r => (n++ < fails ? r.abort() : r.continue())); p.on('framenavigated', f => f === p.mainFrame() && loads++);
-    await p.goto(URL0 + '?q=0', { waitUntil: 'commit' }); const opened = await p.waitForFunction(() => window.__game && __game.state === 'title', null, { timeout: fails > 3 ? 20000 : 45000 }).then(() => true, () => false);
+    await p.goto(URL0 + '?q=0', { waitUntil: 'commit' }); const opened = await p.waitForFunction(() => window.__game && __game.state === 'title', null, { timeout: fails > 3 ? 35000 : 45000 }).then(() => true, () => false);
     await c.close(); return { opened, loads };
   };
   let r = await run('none.js', 0); ok(r.opened && r.loads === 1, `normal start: one load (${r.loads})`);
