@@ -6882,7 +6882,7 @@ function saveName(inp = $('nameInput'), err = $('nameErr')) {
 
 // ---------------- cüzdan ve kostümler ----------------
 function bank() {
-  const units = carry0 + (simitCount + goldCount * (perk('pirate') ? 4 : 3)) * (setIs('fr') ? 1.2 : perk('golden') ? 1.12 : perk('ressamb') ? 1.05 : 1) + dist / WALLET_M * WALLET_RATE * (setIs('eg') ? 1.2 : perk('sunset') ? 1.1 : perk('firavun') ? 1.08 : 1); // Gün batımı: mesafeden +%10 // Altın martı: +%12; mesafe de kazandırır
+  const units = carry0 + (simitCount + goldCount * (perk('pirate') ? 4 : 3)) * (setIs('fr') ? 1.2 : perk('golden') ? 1.12 : perk('ressamb') ? 1.05 : 1) + Math.max(0, dist - AT_M) / WALLET_M * WALLET_RATE * (setIs('eg') ? 1.2 : perk('sunset') ? 1.1 : perk('firavun') ? 1.08 : 1); // Gün batımı: mesafeden +%10 // Altın martı: +%12; mesafe de kazandırır
   const earned = Math.floor(units / WALLET_RATE), gain = earned - banked;
   if (gain > 0) { banked = earned; wallet += gain; store.set(KEY_WALLET, wallet); }
   store.set(KEY_CARRY, Math.round((units - earned * WALLET_RATE) * 100) / 100); // artan kısım sonraki uçuşa
