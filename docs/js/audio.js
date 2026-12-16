@@ -248,7 +248,7 @@ let REC = null;
 const warmQ = [];
 function warmStyle(S) {
   if (!S.keys) { REC = new Map(); try { const n = S.total * S.spb * 2; for (const hot of [0, 1]) for (let k = 0; k < n; k++) S.play(at(S, k, 0, hot)); } catch (e) {} S.keys = REC; REC = null; }
-  if (!AC) return;
+  if (!AC || SOFT_DEC) return; // yumuşak tonda tampon yok
   const idle = !warmQ.length;
   for (const x of S.keys.values()) if (!ksCache.has(x[1].id + x[0]) && !warmQ.includes(x)) warmQ.push(x);
   const next = () => { const x = warmQ.shift(); if (!x) return; ksBuf(x[0], x[1]); setTimeout(next, 16); };
@@ -260,14 +260,18 @@ function keepOnly(S) {
   for (const k of [...ksCache.keys()]) if (!S.keys.has(k)) ksCache.delete(k);
   for (let i = warmQ.length - 1; i >= 0; i--) if (!S.keys.has(warmQ[i][1].id + warmQ[i][0])) warmQ.splice(i, 1);
 }
+// Tel sesi (Karplus-Strong) Arda'ya "zınk zınk" batıyordu, yumuşatmak da yetmedi: teller artık vuruşsuz, yavaş açılıp sönen yumuşak bir ton.
+// T yalnız sönme süresini seçer (koto/mandolin kısa, bas/naylon uzun). Tampon üretimi yok → ısıtma da yok.
+const SOFT_DEC = { s: 0.32, k: 0.25, m: 0.22, u: 0.32, n: 0.36, b: 0.45 };
 function pluck(m, when, vol, dur = 1, pan = 0, T = TIM.saz) {
   if (REC) { REC.set(T.id + m, [m, T]); return; }
-  const t = AC.currentTime + when, s = AC.createBufferSource(), g = AC.createGain();
-  s.buffer = ksBuf(m, T);
-  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.014); g.gain.setTargetAtTime(0.0001, t + dur * 0.5, dur * 0.3); // 14 ms yumuşak açılış: tel vuruşunun "zınk" çıtırtısı gider
+  const t = AC.currentTime + when, f = mtof(m), o = AC.createOscillator(), g = AC.createGain();
+  o.type = 'sine'; o.frequency.value = f;
+  const v = vol * (f < 200 ? 0.6 : 0.42);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.035); g.gain.setTargetAtTime(0.0001, t + 0.05, Math.min(dur, 1) * SOFT_DEC[T.id]);
   let out = g;
   if (pan && !MOBILE && AC.createStereoPanner) { const p = AC.createStereoPanner(); p.pan.value = pan; g.connect(p); out = p; }
-  s.connect(g); out.connect(strBus); s.start(t); s.stop(t + dur + 0.4);
+  o.connect(g); out.connect(strBus); o.start(t); o.stop(t + dur + 0.6);
 }
 // akoru 18 ms arayla tel tel çalmak (gitar vuruşu) / akorun üst sesleri bir arada (eşlik)
 function strum(R, when, vol, T, up = 12) { [0, ...R.ch.slice(1)].forEach((x, k) => pluck(R.r + up + x, when + k * 0.018, vol, 0.9, 0.1, T)); }
