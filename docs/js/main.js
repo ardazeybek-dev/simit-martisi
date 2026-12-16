@@ -80,7 +80,7 @@ blob.rotation.x = -Math.PI / 2; blob.renderOrder = 2; scene.add(blob);
 // deneme adresleri (?city ?stop ?rule ?turn ...) yalnız bilgisayardaki sunucuda çalışır: canlıda kilitli şehir ya da kısa hat açılmasın
 const QS = new URLSearchParams(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? location.search : '');
 // menüdeki cüzdan: 100 binden sonra kısa yazılır (123,5 B · 1,2 Mn; dilin kendi kısaltması), rekor ortada kalsın. Tam sayı mağazada görünür
-const walletTxt = () => (wallet >= 1e5 ? new Intl.NumberFormat(window.I18N.locale, { notation: 'compact', maximumFractionDigits: 1 }).format(wallet) : fmt(wallet));
+const walletTxt = () => (wallet >= 1e6 ? new Intl.NumberFormat(window.I18N.locale, { notation: 'compact', maximumFractionDigits: 1 }).format(wallet) : fmt(wallet));
 // v3.3: hatlar uzadı, araya iskele girdi. Kayıtlı sıra numarası eski adla eşleşip yeni sıraya taşınır (bir kez, önce yedeklenir)
 if (!store.get('simit-martisi-route-v2', false)) {
   const bk = 'simit-martisi-route-backup-v2';
