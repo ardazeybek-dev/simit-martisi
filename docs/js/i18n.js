@@ -1176,6 +1176,9 @@
   Object.assign(DE, {"Aşçı seti": "Koch-Set", "Simitçi seti": "Simitverkäufer-Set", "Sevgili seti": "Liebes-Set", "Korsan seti": "Piraten-Set", "Balıkçı seti": "Fischer-Set", "Setler": "Sets", "Sıradaki uçuşta": "Nächster Flug", "Açlık %30 yavaş bastırır": "Hunger kommt 30% langsamer", "Görev ödülleri +%20": "Missionsbelohnungen +20 %", "Kombo süresi +%15": "Combo-Zeit +15 %", "Balık yakalama şansı +%40": "Fangchance für Fische +40 %"});
   Object.assign(ES, {"Aşçı seti": "Conjunto de chef", "Simitçi seti": "Conjunto de vendedor de simit", "Sevgili seti": "Conjunto de enamorados", "Korsan seti": "Conjunto pirata", "Balıkçı seti": "Conjunto de pescador", "Setler": "Conjuntos", "Sıradaki uçuşta": "Próximo vuelo", "Açlık %30 yavaş bastırır": "El hambre llega un 30% más lento", "Görev ödülleri +%20": "Premios de misión +20 %", "Kombo süresi +%15": "Tiempo de combo +15 %", "Balık yakalama şansı +%40": "Probabilidad de pescar +40 %"});
   Object.assign(EN, {"Üç parçayı birlikte giy, bonusu kazan!": "Wear all three pieces together to get the bonus!"});
+  Object.assign(EN, {"Türkiye": "Türkiye", "Bu ülkedeki bütün şehirleri baştan sona uç": "Fly every city in this country from start to finish"}); // ülke rozetleri
+  Object.assign(DE, {"Türkiye": "Türkei", "Bu ülkedeki bütün şehirleri baştan sona uç": "Fliege jede Stadt dieses Landes von Anfang bis Ende"}); // ülke rozetleri
+  Object.assign(ES, {"Türkiye": "Turquía", "Bu ülkedeki bütün şehirleri baştan sona uç": "Vuela todas las ciudades de este país de principio a fin"}); // ülke rozetleri
   Object.assign(DE, {"Üç parçayı birlikte giy, bonusu kazan!": "Trag alle drei Teile zusammen und hol dir den Bonus!"});
   Object.assign(ES, {"Üç parçayı birlikte giy, bonusu kazan!": "¡Lleva las tres piezas juntas y consigue el bono!"});
   var TABLES = { en: EN, de: DE, es: ES };

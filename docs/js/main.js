@@ -7729,13 +7729,18 @@ function countVisit() { // bugünün girişi: dün de girildiyse seri uzar, yoks
 }
 const kLab = n => (n >= 1e6 ? `${n / 1e6}M` : n >= 1000 ? `${n / 1000}k` : `${n}`);
 const fam = (f, icon, list, text, v, lab = kLab) => list.map(([n, name]) => ({ id: f + n, fam: f, icon, n, name, text, v, lab: lab(n) }));
+const COUNTRY_NAME = { '': 'Türkiye', jp: 'Japonya', it: 'İtalya', eg: 'Mısır', br: 'Brezilya', us: 'Amerika', fr: 'Fransa', gb: 'İngiltere', es: 'İspanya', de: 'Almanya' };
 const BADGES = [
   ...fam('km', 'i-pin', [[1000, 'Kanat açtı'], [2500, 'Uzun yol'], [5000, 'Boğaz aşığı'], [10000, 'Kıtalar arası'], [25000, 'Efsane kanat']], 'Toplam {n} km uç', () => (ach.st.distTot || 0) / 1000, n => `${kLab(n)} km`),
   ...fam('day', 'i-gift', [[3, 'Üç gün'], [7, 'Bir hafta'], [30, 'Bir ay'], [80, 'Vazgeçmez'], [365, 'Bir yıl']], '{n} gün art arda gir', () => visit.best, n => `${n} ${tr('gün')}`),
   ...fam('run', 'i-play', [[1000, 'Bin uçuş'], [10000, 'On bin uçuş']], '{n} kez uç', () => ach.st.runs || 0),
   ...fam('fish', 'i-fish', [[100, 'Balıkçı'], [1000, 'Balık reisi']], 'Toplam {n} balık yakala', () => ach.st.fish || 0),
   ...fam('sim', 'i-simit', [[100000, 'Simit sevdalısı'], [1000000, 'Simit sarayı']], 'Toplam {n} simit kap', () => ach.st.simit || 0),
-  ...CITIES.filter(c => !c.soon).map(c => ({ id: 'city-' + c.id, fam: 'city', icon: 'i-trophy', n: 1, name: c.name, text: c.end, lab: c.name, v: () => (routeOf(c) === c.stops.length - 1 ? 1 : 0) })),
+  // ülke rozetleri (16 Aralık, Arda: şehir şehir değil "Türkiye'yi uç, Japonya'yı uç"): ülkenin bütün şehirleri bitince kazanılır, bilgi satırında 3/9 gibi ilerleme
+  ...[...new Set(CITIES.filter(c => !c.soon).map(c => c.country || ''))].map(k => {
+    const list = CITIES.filter(c => !c.soon && (c.country || '') === k), name = COUNTRY_NAME[k];
+    return { id: 'land-' + (k || 'tr'), fam: 'city', icon: 'i-trophy', n: list.length, name, text: 'Bu ülkedeki bütün şehirleri baştan sona uç', get lab() { return tr(name); }, v: () => list.filter(c => routeOf(c) === c.stops.length - 1).length };
+  }),
   ...fam('nefes', 'i-trophy', [[1, 'Tek nefes'], [3, 'Güçlü kanat'], [9, 'Türkiye turu']], '{n} farklı şehri, her birini kendi uçuşunda ölmeden ve ikinci şanssız baştan sona uç', () => (ach.st.oneRun || []).length, n => `${n} ${tr('şehir')}`),
   { id: 'fun-perhiz', fam: 'fun', icon: 'i-simit', n: 90, name: 'Perhizkâr', text: 'Simit yemeden {n} m uç', lab: '90 m', v: () => ach.st.fast || 0 },
   { id: 'fun-kil', fam: 'fun', icon: 'i-near', n: 105, name: 'Kıl payı ustası', text: 'Bir uçuşta {n} kez kıl payı geç', lab: '105', v: () => ach.st.nearRun || 0 },
