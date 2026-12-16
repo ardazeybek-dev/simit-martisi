@@ -3139,7 +3139,7 @@ function spawnFerry() {
   }
   // bacalar arası en az ~0,3 sn uçuş (hızla büyür): bir yandan öbür yana kıvrılacak zaman kalsın. Sığmayan baca konmaz;
   // rastgele kaydırma bu payı yemez (eskiden ±3 m kayınca bacalar 0,1 sn arayla, hatta üst üste geliyordu)
-  const gapMin = Math.max(8, spdAt(-genZ / 2) * (ruleOn('fast') ? 1.15 : 1) * (1 + END_SPD * endB()) * (1 + TIER_SPD * tierG()) * 0.3), span = L - 15;
+  const gm = -genZ / 2, gapMin = Math.max(8, Math.min(SPD_CEIL * (ruleOn('fast') ? 1.1 : 1), spdAt(gm) * cityKAt(gm) * (ruleOn('fast') ? 1.15 : 1) * (1 + END_SPD * endB()) * (1 + TIER_SPD * tierG())) * 0.3), span = L - 15; // şehir hızı (cityKAt) dahil: Tokyo'da bacalar 0,26 sn'ye sıkışıyordu
   const nCh = Math.min(1 + Math.floor(span / gapMin), 1 + (d > 1 ? 1 : 0) + (d > 2.5 ? 1 : 0) + (L >= 44 && heat() > 1 && Math.random() < 0.15 + heat() * 0.12 ? 1 : 0)); // uzun vapurda geç oyunda dördüncü baca
   const step = nCh > 1 ? span / (nCh - 1) : 0, jit = nCh > 1 ? clamp((step - gapMin) / 2, 0, 3) : 3;
   const chims = [];
@@ -9726,7 +9726,7 @@ window.__game = {
   get hamsi() { return hamsiSets.map(s => ({ z: s.z, side: s.side, n: s.n, total: s.total, rolled: s.rolled, up: fishes.filter(f => f.hamsi === s && f.u >= 0).length, xs: fishes.filter(f => f.hamsi === s).map(f => [+f.ax.toFixed(2), +f.z.toFixed(1), f.done ? 1 : 0]), ahead: +(gull.position.z - s.z0).toFixed(1) })); },
   get fishes() { return fishes.filter(f => !f.hamsi).map(f => ({ u: +f.u.toFixed(2), done: f.done, ahead: +(gull.position.z - f.z).toFixed(1), ax: +f.ax.toFixed(2) })); },
   addFish: (ahead = 40, x = 0) => { const dir = 1, mm = new THREE.Mesh(FISH, vcMat); mm.visible = false; scene.add(mm); fishes.push({ mesh: mm, dir, ax: x, z: gull.position.z - ahead, w: 3.2, T: 0.85, lag: 0, u: -1, done: false, spin: 0, splT: 0 }); },
-  setTx: v => (tx = v), autopilot, startGame, showTitle, crash: (why = 'bacaya') => { const s = pw.shield, i = invuln, gd = god; pw.shield = 0; invuln = 0; god = false; crash(why); god = gd; if (state === 'play') { pw.shield = s; invuln = i; } },
+  setTx: v => (tx = v), setWeather: w => { weather = w; setWeatherFx(w, city.rainK); }, get wind() { return wind; }, get windW() { return windW0; }, get tx() { return tx; }, autopilot, startGame, showTitle, crash: (why = 'bacaya') => { const s = pw.shield, i = invuln, gd = god; pw.shield = 0; invuln = 0; god = false; crash(why); god = gd; if (state === 'play') { pw.shield = s; invuln = i; } },
   get rivals() { return rivals.map(r => r.kind); }, addRival: (kind, ahead = 30, x = 0, sw = 2) => addRival(gull.position.z - ahead, x, sw, kind), addKite: (ahead = 30, x = 0, sw = 1.5) => addKite(x, gull.position.z - ahead, sw), get weather() { return weather; }, get ferries() { return ferries.map(f => ({ zFront: f.zFront, zBack: f.zBack, x: f.x })); },
   get farStop() { return farStop; }, reloadKeep, get busy() { return dressing || mapping || ['missionsPanel', 'achPanel', 'dailyPanel', 'upPanel', 'boardPanel', 'profilePanel', 'settings', 'dayRunPanel', 'roadPanel', 'shopPanel', 'giftPanel', 'flightPanel'].some(id => !$(id).classList.contains('hidden')); }, get pws() { return powerups.map(p => p.kind); }, get thrown() { return { ...thrownStat }; },
   get tempo() { return { k: +tempoK.toFixed(3), speed: +speed.toFixed(2), list: tempos.map(u => `${u.kind}${(-u.z0 / 2) | 0}-${(-u.z1 / 2) | 0}`) }; },
