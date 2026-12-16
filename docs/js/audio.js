@@ -1,5 +1,5 @@
 // Bütün sesler koddan üretilir: dosya yok, indirme yok.
-let AC = null, master, sfxBus, musicBus, strBus, ambBus, musicFilter, noiseBuf, seaGain, seaFilter;
+let AC = null, master, sfxBus, musicBus, ambBus, musicFilter, noiseBuf, seaGain, seaFilter;
 const opts = { sfx: true, music: true, sfxVol: 1, musicVol: 0.8 };
 let nextNote = 0, step = 0, musicOn = false;
 // telefonda ses iş parçacığı çabuk boğulur: daha büyük tampon, daha uzun planlama payı, daha az düğüm
@@ -37,7 +37,6 @@ function build() {
       musicFilter = AC.createBiquadFilter(); musicFilter.type = 'lowpass'; musicFilter.frequency.value = 9000;
       musicBus = AC.createGain(); musicBus.gain.value = 0; musicBus.connect(musicFilter); musicFilter.connect(master);
       // teller (saz) tek bir yumuşak süzgeçten geçer: telin sert tizi kırpılır, nota başına düğüm eklenmez
-      { const lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; lp.Q.value = 0.5; strBus = AC.createGain(); strBus.connect(lp); lp.connect(musicBus); }
       ambBus = AC.createGain(); ambBus.gain.value = 0.9; ambBus.connect(master);
       noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
       const d = noiseBuf.getChannelData(0);
@@ -51,7 +50,6 @@ function build() {
       lfo.connect(lfoG); lfoG.connect(seaGain.gain); lfo.start();
       src.connect(seaFilter); seaFilter.connect(seaGain); seaGain.connect(ambBus); src.start();
       apply();
-      warmStrings();
     } catch (e) { AC = null; }
 }
 function apply() {
@@ -169,7 +167,7 @@ export const sfx = {
 };
 
 // ---------------- müzik: Hicaz makamında İstanbul havası ----------------
-// Saz (Karplus-Strong tel), uzun notalarda kanun tremolosu, B bölümünde ney, darbukada maksum usulü (düm-tek).
+// Ezgiyi ney üfler, altında yumuşak bas ve dem, darbukada maksum usulü (düm-tek).
 // Bölümler: A, A' (oktav), B (ney), A, darbuka arası. Hızlandıkça (setSpeed) zil ve ara vuruşlar katılır.
 const BPM = 104, S16 = 60 / BPM / 4;
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -194,43 +192,8 @@ function where(bar) {
   let b = bar % TOTAL;
   for (let i = 0; i < FORM.length; i++) { if (b < BARS[i]) return { sec: FORM[i][0], oct: FORM[i][1], i: b }; b -= BARS[i]; }
 }
-// Karplus-Strong: gürültüyle dolu bir halka, her turda ortalanıp söner → telli çalgı. Nota başına bir kez üretilir.
-const ksCache = new Map();
-function ksBuf(m) {
-  if (ksCache.has(m)) return ksCache.get(m);
-  const sr = AC.sampleRate, n = Math.round(sr * 1.3), N = Math.max(2, Math.round(sr / mtof(m) - 0.5));
-  const buf = AC.createBuffer(1, n, sr), d = buf.getChannelData(0), ring = new Float32Array(N);
-  for (let i = 0; i < N; i++) ring[i] = Math.random() * 2 - 1;
-  const decay = m > 70 ? 0.988 : m > 60 ? 0.993 : 0.996; // tiz teller çabuk söner (uzun çınlama kulağı yoruyordu)
-  let idx = 0, peak = 0;
-  for (let i = 0; i < n; i++) {
-    const a = ring[idx], b = ring[(idx + 1) % N];
-    d[i] = a; peak = Math.max(peak, Math.abs(a));
-    ring[idx] = (a + b) * 0.5 * decay; // eşit ortalama: tel yumuşak tınlar (eğik ortalama "zınk" diye batıyordu)
-    idx = (idx + 1) % N;
-  }
-  for (let i = 0; i < n; i++) d[i] /= peak;
-  ksCache.set(m, buf);
-  return buf;
-}
-// saz telleri çalarken değil, açılışta parça parça üretilir: üretim anında ana iş parçacığı takılıp notalar gecikmesin
-function warmStrings() {
-  const notes = new Set([50]);
-  for (const r of [...ROOT_A, ...ROOT_B]) [0, 7, 12].forEach(d => notes.add(r + d));
-  for (const bar of A) for (const [, m] of bar) { notes.add(m); notes.add(m - 12); }
-  for (const bar of B) for (const [, m] of bar) notes.add(m - 12);
-  const list = [...notes];
-  const next = () => { if (!list.length) return; ksBuf(list.pop()); setTimeout(next, 16); };
-  setTimeout(next, 50);
-}
-function pluck(m, when, vol, dur = 1, pan = 0) {
-  const t = AC.currentTime + when, s = AC.createBufferSource(), g = AC.createGain();
-  s.buffer = ksBuf(m);
-  g.gain.setValueAtTime(vol, t); g.gain.setTargetAtTime(0.0001, t + dur * 0.5, dur * 0.3);
-  let out = g;
-  if (pan && !MOBILE && AC.createStereoPanner) { const p = AC.createStereoPanner(); p.pan.value = pan; g.connect(p); out = p; }
-  s.connect(g); out.connect(strBus); s.start(t); s.stop(t + dur + 0.4);
-}
+// saz (Karplus-Strong tel) silindi: en yüksek ve en yorucu sesti. Bas artık yumuşak, kısık bir ton.
+function bas(m, when, vol, dur) { tone('sine', mtof(m), dur, vol, { when, bus: musicBus, attack: 0.02, filter: 500 }); }
 // ney: nefesli, yavaş açılan, sonradan titreyen üfleme
 function ney(m, when, dur, vol) {
   const t = AC.currentTime + when, f = mtof(m), g = AC.createGain(), o = AC.createOscillator(), o2 = AC.createOscillator();
@@ -261,13 +224,11 @@ function scheduleMusic() {
     else if (sec === 'brk' ? s % 2 === 1 : (s === 14 || s === 15) && (hot > 0.3 || bar % 2)) tek(t, 0.45);
     else if (hot > 0.55 && s % 2 === 1 && Math.random() < hot * 0.5) tek(t, 0.25);
     if (hot > 0.35 && (s === 4 || s === 12)) zil(t, 0.6 + hot * 0.4);
-    if (sec === 'brk') { if (s === 0) pluck(50, t, 0.18, 1.6); nextNote += S16; step++; continue; }
-    // bas (ud gibi): kök, beşli, kök, oktav; altında sabit dem
+    if (sec === 'brk') { if (s === 0) bas(50, t, 0.1, 1.2); nextNote += S16; step++; continue; }
+    // bas: yumuşak kök notası (vuruş 1 ve 3), altında sabit dem
     const root = (sec === 'B' ? ROOT_B : ROOT_A)[w.i];
-    if (s === 0) pluck(root, t, 0.34, 1.1, -0.15);
-    else if (s === 6) pluck(root + 7, t, 0.2, 0.6, -0.15);
-    else if (s === 8) pluck(root, t, 0.26, 0.8, -0.15);
-    else if (s === 12 && hot > 0.2) pluck(root + 12, t, 0.18, 0.5, -0.15);
+    if (s === 0) bas(root, t, 0.13, 0.9);
+    else if (s === 8) bas(root, t, 0.1, 0.6);
     if (s === 0) tone('sine', mtof(root + 12), S16 * 15, 0.035, { when: t, attack: 0.4, bus: musicBus });
     // ezgi
     for (const [st, m0, len] of (sec === 'B' ? B : A)[w.i]) {
@@ -275,10 +236,8 @@ function scheduleMusic() {
       const m = m0 + w.oct;
       if (sec === 'B') {
         ney(m, t, len * S16 * 0.95, 0.075);
-        if (len >= 2) pluck(m - 12, t, 0.12, 0.5, 0.35); // saz alttan eşlik
       } else {
-        if (w.oct) { ney(m - 12, t, len * S16 * 0.95, 0.07); if (len >= 2) pluck(m - 24, t, 0.1, 0.5, -0.2); } // ikinci A: ezgiyi ney üfler (eskiden saz bir oktav tizde çalıyordu), saz alttan
-        else pluck(m, t, 0.17, Math.max(0.35, len * S16 * 1.4), 0.2); // kanun tremolosu kaldırıldı: aynı notayı 16'lıkta çakmak "zınk zınk" batıyordu
+        ney(m0, t, len * S16 * 0.95, 0.07); // A bölümünü de ney üfler (saz silindi)
       }
     }
     nextNote += S16; step++;
