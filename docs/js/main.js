@@ -6971,7 +6971,7 @@ function showOver() {
       const k = clamp((now - t0) / dur, 0, 1), e = 1 - Math.pow(1 - k, 3);
       el.textContent = fmt(Math.round(final * e));
       if (k < 1) requestAnimationFrame(step);
-      else { bump(el); if (isBest) { bump($('newRecord'), 'popin'); sfx.record(); confetti(); vibrate([30, 40, 30]); } if (final % 100 === 18) setTimeout(() => state === 'over' && amkBurst({ big: fmt(final) }), isBest ? 900 : 200); }
+      else { bump(el); if (isBest) { bump($('newRecord'), 'popin'); sfx.record(); confetti(); vibrate([30, 40, 30]); } }
     };
     el.textContent = '0';
     requestAnimationFrame(step);
@@ -7430,8 +7430,8 @@ function eggTap(id) {
   if (eggN < 18) return;
   eggN = 0; amkBurst();
 }
-// 18 sürprizleri (hepsi Dürüm / Ar.Me.Ka teması): skor …18 ile biterse bitiş ekranında, uçuşta 18.118 m'de çiğ köfte yağmuru + 18 simit,
-// saat 18:18'de menüde (Dürüm giyiliyse günde bir 18 simit), Dürüm giyiliyken kombo 18'de kısa parlama
+// Ar.Me.Ka sürprizi yalnız üç yerde: Dürüm kartına 18 dokunuş, uçuşta 18.118 m'de çiğ köfte yağmuru + 18 simit (uçuşta bir kez),
+// saat 18:18'de menüde (günde bir kez; Dürüm giyiliyse +18 simit). Başka tetik yok.
 function amkBurst(o = {}) {
   const n = o.n || 34, txt = o.txt || 'Ar.Me.Ka', life = o.life || 3200;
   const box = document.createElement('div'); box.id = 'amkEgg'; box.className = 'amk-egg' + (o.rain ? ' rain' : '');
@@ -9467,7 +9467,6 @@ function coinFly(gold, sel = '.sub .ico', icon = 'i-simit') {
 function takeSimit(s) {
   const zk = s.zk || 1, zc = Math.round(zk); // yolculuk bölgesi: seyrek simit daha çok sayar (ZONE_SIM_K)
   combo = comboT > 0 ? combo + zc : zc; comboT = comboT0(); bestCombo = Math.max(bestCombo, combo);
-  if (combo === 18 && perk('durum')) amkBurst({ n: 12, life: 1600, big: '', quiet: true });
   const m = mult() * (pw.double > 0 ? 2 : 1) * (perk('fes') ? 1.04 : 1) * (perk('pink') ? 1.05 : 1) * (setOn() ? 1.1 : 1); // Fes +%4, Pembe tüy +%5, tamam set +%10 simit puanı (mesafe puanına dokunmaz)
   // simit parçası (atılan, çöpten çıkan) çeyrek simittir: puanın ve cüzdana katkısının dörtte biri
   const q = s.piece && !s.gold ? 0.25 : 1, base = s.gold ? 50 : 10, gain = Math.max(1, Math.round(base * m * q * zk * (CITY_SIM_V[city.id] || 1))), qs = q * (ruleOn('giant') ? 2 : 1); // Dev simit: cüzdana iki simit, puan aynı (sıralama adil kalsın)
