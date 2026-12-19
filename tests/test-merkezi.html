@@ -53,6 +53,14 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'Davet · 20 Aralık', id: 'davet', t: '🤝 Arkadaşını davet et: kod ve link, 500 m uçunca ikinize de ödül', look: [
+      'Ayarlar → Profil: “Arkadaşını davet et” kutusunda 6 harfli kodun ve “Davet et” düğmesi var. Kod internete bağlanınca görünür.',
+      'Davet et: paylaşım açılır, metinde kodun ve link yazar (Android’den Play linki + kod).',
+      'Arkadaş linkle açarsa kod kendiliğinden saklanır. Play’den indirdiyse Profil → “Davet kodun var mı?” kısmına yazar.',
+      'Arkadaş bir uçuşta 500 m geçince: ona “Davet ödülü” 500 simit, sana menüye dönünce 1000 simit + 2 balık. Profil’de “Davetinle katılan: 1”.',
+      'Kendi kodun, ikinci kod, 14 günden eski hesap kabul edilmez (Profil’de sebebi yazar).',
+    ],
+    links: [['Davet eden ekranı', '/?davetodul=Ayşe'], ['Kod kullanan ekranı', '/?davetodul=*'], ['Oyun', '/']] },
   { g: 'Sıralama · 20 Aralık', id: 'sira-odul-2x', t: '🏆 Haftalık sıralama ödülleri iki katı', look: [
       'Sıralama → Haftalık → (?) tablosu: 1. 6000 simit + 5 balık, 2. 4000 + 3, 3. 3000 + 2, 4-10. 1500, diğerleri 250.',
       'Yeni ödül ilk kez 27 Aralık pazar gecesi (TR 03:00) dağıtılır. Pazartesi cüzdana bak.',
