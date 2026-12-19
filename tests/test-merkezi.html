@@ -53,6 +53,12 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'Ödüller · 20 Aralık', id: 'odul-artis', t: '🎁 Günlük ödüller arttı, çarkın tekrar dilimi +30 simit verip kendisi yeniden dönüyor', look: [
+      'Günlük ödül: 25, 35, 50, 70, 90, 120, 200 simit (7. gün +1 balık da). Eskisi 10-80 idi.',
+      'Şans çarkı: mor “+30” dilimine gelince cüzdana 30 simit girer, yazı “+30 simit · +1 Bedava çevir” olur, 1 sn sonra çark kendisi bir daha döner.',
+      'Çark dönerken paneli kapatırsan kazanılan çevirme “Bedava çevir” düğmesinde bekler.',
+    ],
+    links: [['7. gün hazır', '/?seri=6'], ['Oyun', '/']] },
   { g: 'Almanya · 12 Aralık', id: 'hamburg', t: '🎄 Hamburg açıldı (Barselona’yı bitirince)', look: [
       'Haritada Fransa ile İngiltere’nin doğusunda Almanya adası. Ufukta yeşil kuleli kilise, dalga çatılı konser salonu, liman vinçleri.',
       'Noel pazarı: dönen atlıkarınca durunca atsız yanından geç (yerde altın halka var).',

@@ -7819,7 +7819,7 @@ function openAch() { if (state !== 'title') return; renderAch(); achTab('ach'); 
 
 // ---------------- günlük ödül ----------------
 // Her gün bir kez; üst üste gelinen günler ödülü büyütür, bir gün kaçarsa seri baştan başlar.
-const DAILY = [10, 15, 20, 30, 40, 50, 80];
+const DAILY = [25, 35, 50, 70, 90, 120, 200];
 // seri sayısı 7'den sonra da büyür (8, 9, 15…); ödül haftalık döner: n. günün ödülü DAILY[(n-1)%7], 7., 14., 21. gün balık
 const dayPos = n => (Math.max(1, n) - 1) % DAILY.length; // 0..6
 const dayKey = (d = new Date(nowMs())) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
@@ -7928,9 +7928,9 @@ async function claimDaily() {
 
 // ---------------- şans çarkı (günlük ödül panelinin ikinci sekmesi) ----------------
 // Balıkla ya da simitle çevrilir; ödül çevirir çevirmez cüzdana yazılır (panel kapansa da kaybolmaz), çark durunca gösterilir.
-// Ayar: WHEEL (tür s=simit / f=balık / p=güç çantasına bu güç / r=bedava bir çevirme daha, değer, ağırlık %), SPIN_FISH, SPIN_SIMIT. Bedava ve ücretli çevirme aynı çark.
+// Ayar: WHEEL (tür s=simit / f=balık / p=güç çantasına bu güç / r=değer kadar simit + çark kendiliğinden bir daha döner, değer, ağırlık %), SPIN_FISH, SPIN_SIMIT. Bedava ve ücretli çevirme aynı çark.
 // Kumar kazandırmaz: ortalama dönüş simitle çevirmede ~%79, balıkla ~%88 (balık 253, güç 40 simit sayılır). Değiştirince node tests/wheel.cjs
-const WHEEL = [['s', 150, 20], ['f', 1, 7], ['s', 200, 17], ['p', 'magnet', 8], ['s', 500, 6], ['s', 250, 15], ['r', 1, 6.8], ['s', 1000, 1], ['s', 300, 12], ['p', 'double', 7], ['s', 3000, 0.2]];
+const WHEEL = [['s', 150, 20], ['f', 1, 7], ['s', 200, 17], ['p', 'magnet', 8], ['s', 500, 6], ['s', 250, 15], ['r', 30, 6.8], ['s', 1000, 1], ['s', 300, 12], ['p', 'double', 7], ['s', 3000, 0.2]];
 const KEY_EXTRA = 'simit-martisi-extraspin', KEY_STARTPW = 'simit-martisi-startpw'; // çarktan kazanılan ek çevirme sayısı; güç çantası (dizi, bkz. renderBag)
 let hideExtra = 0; // çark dönerken kazanılan ek çevirme henüz görünmesin
 const extraSpins = () => Math.max(0, (+store.get(KEY_EXTRA, 0) | 0) - hideExtra);
@@ -7954,7 +7954,7 @@ function buildWheel() {
   WHEEL.forEach(([k, v], i) => {
     const t0 = i * a, t1 = t0 + a, mid = ((t0 + a / 2) * 180) / Math.PI, dark = WHEEL_COL[i] !== '#fff4e2' && WHEEL_COL[i] !== '#ffc23a';
     h += `<path d="M0 0 L${pt(94, t0)} A94 94 0 0 1 ${pt(94, t1)} Z" fill="${WHEEL_COL[i]}" stroke="#2a2552" stroke-width="1.5"/>`;
-    const lbl = k === 'r' ? '+1' : k === 'p' ? '' : fmt(v), col = dark ? '#fff4e2' : '#2a1503';
+    const lbl = k === 'r' ? '+' + fmt(v) : k === 'p' ? '' : fmt(v), col = dark ? '#fff4e2' : '#2a1503';
     h += `<g transform="rotate(${mid})">${k === 'p' ? `<g color="${POWER[v].color}"><circle cy="-70" r="15" fill="#fff" stroke="#2a2552" stroke-width="1"/>${ICON_SVG[v].replace('<svg ', '<svg x="-11" y="-81" width="22" height="22" ')}</g>`
       : k === 'r' ? `<path d="M6.5 -81.5 A8 8 0 1 0 8 -75" fill="none" stroke="${col}" stroke-width="3"/><path d="M10.5 -86 L9.5 -77 L2.5 -81 Z" fill="${col}"/>` : `<use href="#${k === 'f' ? 'i-fish' : 'i-simit'}" x="-9" y="-88" width="18" height="18"/>`}`
       + `<text y="-56" text-anchor="middle" font-size="${lbl.length > 4 ? 11.5 : 14.5}" fill="${col}">${lbl}</text></g>`;
@@ -8003,14 +8003,14 @@ function spinWheel(pay) {
   let x = Math.random() * WHEEL.reduce((s, w) => s + w[2], 0), i = 0;
   while ((x -= WHEEL[i][2]) > 0) i++;
   const [k, v] = WHEEL[i];
-  if (k === 'f') setFish(fish + v); else if (k === 's') wallet += v;
-  else if (k === 'r') { store.set(KEY_EXTRA, extraSpins() + 1); hideExtra = 1; } else store.set(KEY_STARTPW, startPws().concat(v));
+  if (k === 'f') setFish(fish + v); else if (k === 's' || k === 'r') wallet += v;
+  if (k === 'r') { store.set(KEY_EXTRA, extraSpins() + 1); hideExtra = 1; } else store.set(KEY_STARTPW, startPws().concat(v));
   store.set(KEY_WALLET, wallet);
   // dilim i'nin ortası iğneye (tepeye) gelsin: birkaç tam tur + dilim içinde küçük sapma
   const seg = 360 / WHEEL.length, c = i * seg + seg / 2 + rand(-seg * 0.32, seg * 0.32);
   const from = wheelRot, to = from + 360 * 5 + ((((-c - from) % 360) + 360) % 360), T = 4200, t0 = performance.now();
   spinning = true; renderWheelUi(tr('Dönüyor…'));
-  $('dlWallet').textContent = fmt(wallet - (k === 's' ? v : 0)); $('dlFish').textContent = fmt(fish - (k === 'f' ? v : 0));
+  $('dlWallet').textContent = fmt(wallet - (k === 's' || k === 'r' ? v : 0)); $('dlFish').textContent = fmt(fish - (k === 'f' ? v : 0));
   let lastTick = Math.floor(from / seg);
   const step = now => {
     const u = clamp((now - t0) / T, 0, 1), e = 1 - Math.pow(1 - u, 3.2);
@@ -8021,9 +8021,11 @@ function spinWheel(pay) {
     wheelRot %= 360; spinning = false; hideExtra = 0; $('spinFree').dataset.on = '';
     const big = k === 's' && v >= 2500;
     sfx.gold(); vibrate(big ? [40, 40, 40, 40, 80] : [20, 30, 20]);
-    const what = k === 'p' ? `${tr('Çantana girdi')}: <b>${esc(tr(POWER[v].name))} ×${startPws().filter(x => x === v).length}</b><br>${esc(tr('Uçuşta düğmesine bas, istediğin an kullan'))}` : k === 'r' ? `<b>+1</b> ${tr('Bedava çevir')}` : k === 'f' ? `<b>+${fmt(v)}</b> ${tr('balık')}` : `<b>+${fmt(v)}</b> ${tr('simit')}`;
+    const what = k === 'p' ? `${tr('Çantana girdi')}: <b>${esc(tr(POWER[v].name))} ×${startPws().filter(x => x === v).length}</b><br>${esc(tr('Uçuşta düğmesine bas, istediğin an kullan'))}` : k === 'r' ? `<b>+${fmt(v)}</b> ${tr('simit')} · <b>+1</b> ${tr('Bedava çevir')}` : k === 'f' ? `<b>+${fmt(v)}</b> ${tr('balık')}` : `<b>+${fmt(v)}</b> ${tr('simit')}`;
     renderWheelUi((big ? `${tr('Harika!')} ` : '') + what);
     $('titleWallet').textContent = walletTxt(); $('titleFish').textContent = fmt(fish);
+    // tekrar dilimi: çark açık kaldıysa kazanılan çevirmeyi kendisi kullanır (kapatıldıysa düğmede bekler)
+    if (k === 'r') setTimeout(() => { if (!spinning && state === 'title' && !$('dailyPanel').classList.contains('hidden') && $('tabWheel').classList.contains('on') && extraSpins() > 0) spinWheel('free'); }, 1200);
   };
   requestAnimationFrame(step);
 }

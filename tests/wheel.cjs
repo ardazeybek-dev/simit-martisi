@@ -10,7 +10,7 @@ const main = fs.readFileSync(path.join(JS, 'main.js'), 'utf8'), fail = [], ok = 
 const WHEEL = eval(main.match(/const WHEEL = (\[\[.*?\]\]);/)[1]), COL = eval(main.match(/WHEEL_COL = (\[.*?\]);/)[1]);
 const SIMIT = +main.match(/SPIN_SIMIT = (\d+)/)[1], SELL = +main.match(/SHOP_SELL = \[(\d+)/)[1], POWER = 40;
 const sum = WHEEL.reduce((s, w) => s + w[2], 0), again = WHEEL.filter(w => w[0] === 'r').reduce((s, w) => s + w[2] / sum, 0);
-const ev = f => WHEEL.reduce((s, [k, v, w]) => s + w / sum * (k === 's' ? v : k === 'f' ? v * f : k === 'p' ? POWER : 0), 0) / (1 - again);
+const ev = f => WHEEL.reduce((s, [k, v, w]) => s + w / sum * (k === 's' || k === 'r' ? v : k === 'f' ? v * f : k === 'p' ? POWER : 0), 0) / (1 - again);
 console.log(`simit spin returns ${(100 * ev(281) / SIMIT).toFixed(1)}% at most, fish spin ${(100 * ev(SELL) / SELL).toFixed(1)}%, at least the cost back: ${WHEEL.filter(([k, v]) => k === 'f' || (k === 's' && v >= SIMIT)).reduce((s, w) => s + w[2], 0).toFixed(1)}%`);
 ok(Math.abs(sum - 100) < 1e-9, 'weights add up to 100'); ok(COL.length === WHEEL.length, 'one colour per slice');
 ok(ev(281) < SIMIT * 0.92 && ev(SELL) < SELL * 0.92, 'the wheel does not pay');
@@ -33,12 +33,14 @@ const up = () => new Promise(res => { const r = http.get(`http://localhost:${POR
     const at = i => (WHEEL.slice(0, i).reduce((s, w) => s + w[2], 0) + WHEEL[i][2] / 2) / sum;
     const spin = async (id, i) => { await g(([x, id]) => { const r = Math.random; Math.random = () => { Math.random = r; return x; }; document.getElementById(id).click(); Math.random = r; }, [at(i), id]); }; // one step: a frame in between would use up the number
     const shown = id => g(i => !document.getElementById(i).classList.contains('hidden'), id), idx = k => WHEEL.findIndex(w => w[0] === k);
-    await spin('spinFree', idx('r')); ok(await ls('extraspin') === 1, 'extra spin is saved as soon as the wheel turns'); await page.waitForTimeout(4800);
+    const w0 = await g(() => __game.wallet), rv = WHEEL[idx('r')][1];
+    await spin('spinFree', idx('r')); ok(await ls('extraspin') === 1 && await g(() => __game.wallet) === w0 + rv, `again slice: extra spin and +${rv} simit saved as soon as the wheel turns`); await page.waitForTimeout(4600);
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'wheel.png') });
-    ok(await shown('spinFree'), 'the won spin is offered');
-    await spin('spinFree', idx('p')); ok(await ls('extraspin') === 0 && (await ls('startpw'))[0] === 'magnet', 'a free spin can win a power-up, kept for the next flight'); await page.waitForTimeout(4800);
+    ok(new RegExp('\\+' + rv).test(await g(() => document.getElementById('wheelNote').textContent)), 'the note shows the simits of the again slice');
+    await g(p => { window.__r0 = Math.random; Math.random = () => p; }, at(idx('p'))); await page.waitForFunction(() => localStorage.getItem('simit-martisi-extraspin') === '0', null, { timeout: 5000 }).catch(() => {}); await g(() => { Math.random = window.__r0; }); // the wheel spins again by itself
+    ok(await ls('extraspin') === 0 && (await ls('startpw'))[0] === 'magnet', 'the wheel spun again by itself with the won spin (power-up kept for the next flight)'); await page.waitForTimeout(4800);
     ok(!(await shown('spinFree')), 'no free spin left'); console.log('      note: ' + await g(() => document.getElementById('wheelNote').textContent));
-    await click('spinSimit'); await spin('spinSimit', WHEEL.findIndex(w => w[1] === 500)); ok(await g(() => __game.wallet) === 1000 - SIMIT + 500, 'paid spin: cost taken, 500 paid'); await page.waitForTimeout(4800);
+    const w1 = await g(() => __game.wallet); await click('spinSimit'); await spin('spinSimit', WHEEL.findIndex(w => w[1] === 500)); ok(await g(() => __game.wallet) === w1 - SIMIT + 500, 'paid spin: cost taken, 500 paid'); await page.waitForTimeout(4800);
     const note = () => g(() => document.getElementById('wheelNote').textContent);
     await g(() => { __game.setFish(3); }); await click('spinFish'); ok((await note()).startsWith('Simit yerine balık mı? Hadi ama!'), 'first fish spin of the day has its own line: ' + await note());
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'fishwarn.png') });
