@@ -1265,6 +1265,15 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 #profilePanel .move-box .btn.ghost.move-go { width: auto; flex: none; padding: 8px 18px; }
 #profilePanel .move-box .name-input { font: 800 20px/1.2 ui-monospace, Consolas, monospace; letter-spacing: .1em; text-transform: uppercase; }
 #profilePanel .move-box .name-input::placeholder { letter-spacing: .1em; }
+/* arkadaş daveti: kâğıt bilet; kod kesik çizgili kutuda, yanında Davet et */
+#profilePanel #saveName + .prof-h { margin-top: 16px; }
+#profilePanel .prof-h + .inv-box { margin: 0 -2px 2px; padding: 4px 14px 14px; border-radius: 0 0 10px 10px; background: #eaf3e6; color: #1f2d25; text-align: left; text-shadow: none; }
+#profilePanel .inv-txt { margin: 2px 0 10px; font-size: 14px; font-weight: 700; line-height: 1.35; }
+#profilePanel .inv-row { display: flex; gap: 10px; align-items: stretch; }
+#profilePanel .inv-code { flex: 1; min-width: 0; display: grid; place-items: center; padding: 6px 8px; border: 2px dashed rgba(43, 63, 52, .45); border-radius: 10px; background: #fff8e8; font: 800 22px/1.1 ui-monospace, Consolas, monospace; letter-spacing: .14em; color: #1f2d25; user-select: all; -webkit-user-select: all; }
+#profilePanel .inv-go { width: auto; flex: none; padding: 10px 16px 8px; font-size: 17px; border-radius: 14px; box-shadow: 0 4px 0 var(--simit-d); }
+#profilePanel .inv-go:active { box-shadow: 0 1px 0 var(--simit-d); }
+#profilePanel .inv-n { margin: 8px 0 0; font-size: 13px; font-weight: 800; color: #3f6b48; }
 #profilePanel .move-code { margin: 8px 0 2px; font: 800 28px/1.2 ui-monospace, Consolas, monospace; letter-spacing: .12em; text-align: center; user-select: all; -webkit-user-select: all; }
 #profilePanel .move-code small { display: block; margin-top: 4px; font-family: var(--font, inherit); font-size: 12.5px; font-weight: 600; line-height: 1.35; letter-spacing: 0; opacity: .7; user-select: none; }
 #profilePanel .move-note { margin: 8px 0 0; font-size: 12.5px; line-height: 1.35; opacity: .75; }

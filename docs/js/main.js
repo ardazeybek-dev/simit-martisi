@@ -19,7 +19,7 @@ import { chunks, flats, sparkle, sparkPts, puff, updateSpeedLines, updateFx, cle
 import { audio, sfx } from './audio.js';
 import { map, bindMapInput, mapDraw, mapHome, mapZoom, buildCities, mapSelect, mapState, mapReveal, mapNew, buildFar, landTag } from './worldmap.js';
 import { flag, recordRun, COUNTRIES } from './board.js';
-import { netOn, myName, shownName, setName, setCountry, validName, rudeName, oddName, ccOf, onGift, sync, startRun, resumeRun, runTicket, markRun, submitScore, stashScore, fetchBoard, dailyRpc, fishDayRpc, nowMs, makeMoveCode, claimMoveCode, fmtCode, deleteAccount } from './net.js';
+import { netOn, myName, shownName, setName, setCountry, validName, rudeName, oddName, ccOf, onGift, sync, startRun, resumeRun, runTicket, markRun, submitScore, stashScore, fetchBoard, dailyRpc, fishDayRpc, nowMs, makeMoveCode, claimMoveCode, fmtCode, deleteAccount, setInvite, pendingInvite, inviteInfo, useInvite, cleanInvite, profile } from './net.js';
 
 const $ = id => document.getElementById(id);
 // çeviri: js/i18n.js (window.I18N); portal kopyasında reklam köprüsü window.PF ayrıca gelir
@@ -79,6 +79,8 @@ blob.rotation.x = -Math.PI / 2; blob.renderOrder = 2; scene.add(blob);
 // ---------------- dünya ----------------
 // deneme adresleri (?city ?stop ?rule ?turn ...) yalnız bilgisayardaki sunucuda çalışır: canlıda kilitli şehir ya da kısa hat açılmasın
 const QS = new URLSearchParams(/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) ? location.search : '');
+// arkadaş daveti linki (?davet=KOD): canlıda da okunur. Kod saklanır, ilk 400 m'lik uçuştan sonra kullanılır (net.js); adres temizlenir
+try { const dv = new URLSearchParams(location.search).get('davet'); if (dv) { setInvite(dv); history.replaceState(null, '', location.pathname + location.hash); } } catch (e) {}
 // menüdeki cüzdan: 100 binden sonra kısa yazılır (123,5 B · 1,2 Mn; dilin kendi kısaltması), rekor ortada kalsın. Tam sayı mağazada görünür
 const walletTxt = () => (wallet >= 1e6 ? new Intl.NumberFormat(window.I18N.locale, { notation: 'compact', maximumFractionDigits: 1 }).format(wallet) : fmt(wallet));
 // v3.3: hatlar uzadı, araya iskele girdi. Kayıtlı sıra numarası eski adla eşleşip yeni sıraya taşınır (bir kez, önce yedeklenir)
@@ -94,6 +96,7 @@ if (!store.get('simit-martisi-route-v2', false)) {
 }
 if (QS.has('hepsi')) for (const c of CITIES) store.set(c.routeKey, c.stops.length - 1); // deneme (yalnız yerelde, test merkezi): ?hepsi → bütün şehirler açık (cüzdana dokunmaz)
 if (QS.has('hediye')) { store.set('simit-martisi-gift', 3000); store.set('simit-martisi-gift-fish', 3); store.set('simit-martisi-gift-week', 1); } // deneme (yalnız yerelde): ?hediye → ödül toplama ekranı (1. sıra örneği)
+if (QS.has('davetodul')) { store.set('simit-martisi-gift', 1000); store.set('simit-martisi-gift-fish', 2); store.set('simit-martisi-gift-inv', QS.get('davetodul') || 'Penguu'); } // deneme (yalnız yerelde): ?davetodul=Ad → davet eden ekranı (?davetodul=* kod kullanan)
 if (QS.has('seri') || QS.has('kopuk')) { const k = QS.has('kopuk'), d = new Date(); d.setDate(d.getDate() - (k ? 3 : 1)); store.set(KEY_DAILY, { last: `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`, streak: Math.max(1, +QS.get(k ? 'kopuk' : 'seri') || 1) }); } // deneme (yalnız yerelde): ?seri=13 → dün 13. gün alınmış; ?kopuk=9 → 9 günlük seri 2 gün önce kopmuş
 const REC_TEST = QS.has('rekor'); // deneme (yalnız yerelde): ?rekor → her uçuş sonunda rekor ekranı çıkar, gerçek rekora dokunmaz
 const AT_M = Math.max(0, +QS.get('at') || 0); // deneme: ?at=10000 → uçuş o metreden başlar (warpTo; tekrar uçunca yine oradan)
@@ -7167,7 +7170,7 @@ function fillCountries() {
 function openProfile() {
   backTo.profilePanel = null;
   const inp = $('nameInput');
-  inp.value = myName(); inp.placeholder = tr('Adını yaz'); show('nameErr', false); fillCountries(); moveReset(); delReset();
+  inp.value = myName(); inp.placeholder = tr('Adını yaz'); show('nameErr', false); fillCountries(); moveReset(); delReset(); invReset();
   show('profilePanel');
   setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
 }
@@ -8557,13 +8560,56 @@ onBtn('overNameSave', () => saveName($('overNameInput'), $('overNameErr')));
 // Android uygulamasından paylaşılan link Google Play sayfası (arkadaş basınca indirsin); iOS'ta (App Store linki gelene kadar) site
 const appOS = () => (window.Capacitor?.isNativePlatform?.() ? window.Capacitor.getPlatform() : '');
 const shareBase = () => (appOS() === 'android' ? 'https://play.google.com/store/apps/details?id=com.simitmartisi.game' : appOS() ? 'https://ardazeybek-dev.github.io/simit-martisi/' : location.href.split('#')[0].split('?')[0]);
-onBtn('inviteBtn', async () => {
-  const text = tr('Simit Martısı sıralamasında benimle yarış!'), url = shareBase();
+// ---------------- arkadaş daveti ----------------
+// Paylaşılan link sitede ?davet=KOD: açan kişinin kodu kendiliğinden saklanır. Android'den Play linki gider (Play adres parametresini
+// oyuna taşımaz): kod metinde yazar, arkadaş Profil → "Davet kodun var mı?"a yazar. Ödülü sunucu verir (invite_claim)
+const SITE = 'https://ardazeybek-dev.github.io/simit-martisi/';
+let invCode = profile().ref || '', invBusy = false;
+async function shareInvite(id) {
+  if (!invCode) { const r = await inviteInfo(); if (r !== 'net') invCode = r.code; }
+  const text = tr('Simit Martısı sıralamasında benimle yarış!') + (invCode ? ' ' + tr('Davet kodum: {c} · 500 m uç, 500 simit kazan!').replace('{c}', invCode) : '');
+  const url = appOS() === 'android' || !invCode ? shareBase() : `${SITE}?davet=${invCode}`;
   try {
     if (navigator.share) await navigator.share({ title: document.title, text, url });
-    else { await navigator.clipboard.writeText(`${text} ${url}`); const b = $('inviteBtn'), l = b.textContent; b.textContent = tr('Kopyalandı'); setTimeout(() => (b.textContent = l), 1800); }
+    else { await navigator.clipboard.writeText(`${text} ${url}`); const b = $(id), l = b.textContent; b.textContent = tr('Kopyalandı'); setTimeout(() => (b.textContent = l), 1800); }
   } catch (e) {}
-});
+}
+onBtn('inviteBtn', () => shareInvite('inviteBtn'));
+onBtn('invShare', () => shareInvite('invShare'));
+const INV_NOTE = {
+  ok: 'Kod kullanıldı! Ödülün geliyor.', fly: 'Kod kaydedildi. Bir uçuşta 500 m uçunca ikiniz de ödülü alırsınız.',
+  bad: 'Böyle bir kod yok. Harfleri kontrol et.', self: 'Kendi kodunu kullanamazsın.', used: 'Zaten bir davet kodu kullandın.',
+  old: 'Davet kodu yalnız yeni oyuncular için.', net: 'Bağlantı yok, biraz sonra yeniden dene.',
+};
+function invNote(k) { const n = $('invNote'); n.textContent = k ? tr(INV_NOTE[k] || INV_NOTE.net) : ''; n.classList.toggle('err', !!k && k !== 'ok' && k !== 'fly'); }
+function invShow(r) {
+  $('invCode').textContent = invCode || '······';
+  const n = r && r !== 'net' ? r.n : 0;
+  $('invN').textContent = n ? tr('Davetinle katılan: {n}').replace('{n}', fmt(n)) : r === 'net' && !invCode ? tr('İnternete bağlanınca kodun burada görünür.') : '';
+  show('invN', !!$('invN').textContent);
+  const used = !!profile().refUsed;
+  show('invOpen', !used); if (used) show('invBox', false);
+}
+function invReset() {
+  const pend = pendingInvite();
+  show('invBox', !!pend); $('invInput').value = pend; $('invInput').placeholder = 'XXXXXX'; invNote(pend ? 'fly' : '');
+  invShow(null);
+  inviteInfo().then(r => { if (r !== 'net') invCode = r.code; invShow(r); });
+}
+onBtn('invOpen', () => show('invBox', $('invBox').classList.contains('hidden')));
+async function invGo() {
+  const v = cleanInvite($('invInput').value);
+  if (v.length !== 6) { invNote('bad'); vibrate(40); return; }
+  if (invBusy) return;
+  invBusy = true; $('invGo').disabled = true;
+  const r = await useInvite(v);
+  invBusy = false; $('invGo').disabled = false;
+  invNote(r);
+  if (r === 'ok' || r === 'fly') sfx.gold(); else vibrate(40);
+  if (r === 'ok' || r === 'used') invShow(null);
+}
+onBtn('invGo', () => invGo());
+$('invInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); invGo(); } });
 onBtn('claimBtn', () => claimDaily());
 onBtn('tabDaily', () => dailyTab('daily'));
 onBtn('tabWheel', () => dailyTab('wheel'));
@@ -9652,14 +9698,16 @@ if (QS.has('go')) setTimeout(() => { if (state === 'title') startGame(); }, 400)
 if (netOn()) refreshBoard();
 // hediye / haftalık ödül: sunucudan gelince cüzdana kendiliğinden eklenmez, bekler (simit-martisi-gift*). Menüde başka pencere yokken
 // ödül toplama ekranı açılır; "Topla" ile cüzdana geçer. Uçuş sırasında gelirse menüye dönünce açılır
-const giftWait = () => ({ n: Math.max(0, Math.floor(+store.get('simit-martisi-gift', 0) || 0)), f: Math.max(0, Math.floor(+store.get('simit-martisi-gift-fish', 0) || 0)), wk: +store.get('simit-martisi-gift-week', 0) || 0, msg: String(store.get('simit-martisi-gift-msg', '') || '') });
+const giftWait = () => ({ n: Math.max(0, Math.floor(+store.get('simit-martisi-gift', 0) || 0)), f: Math.max(0, Math.floor(+store.get('simit-martisi-gift-fish', 0) || 0)), wk: +store.get('simit-martisi-gift-week', 0) || 0, msg: String(store.get('simit-martisi-gift-msg', '') || ''), inv: String(store.get('simit-martisi-gift-inv', '') || '') });
 function giftOffer() {
   const g = giftWait();
   if ((!g.n && !g.f) || state !== 'title' || mapping || dressing || document.querySelector('.screen.modal:not(.hidden)')) return; // harita/gardırop modal değil: hediye kartı altında kalıp basılamıyordu
   const sim = '<svg class="ico"><use href="#i-simit"/></svg>', fi = '<svg class="ico"><use href="#i-fish"/></svg>';
-  $('giftIco').textContent = g.wk ? '🏆' : '🎁';
-  $('giftTitle').textContent = tr(g.wk ? 'Haftalık ödül' : 'Hediye');
-  $('giftText').textContent = g.wk ? tr('Haftalık sıralamada {r}. oldun!').replace('{r}', fmt(g.wk)) + (g.msg ? ' · ' + g.msg : '') : g.msg || tr('Sana hediye geldi!');
+  // davet: '*' = kod kullanan (hoş geldin), başka değer = davetle katılan arkadaşın adı
+  const inv = g.inv ? (g.inv === '*' ? tr('Arkadaşının davetiyle katıldın. Hoş geldin!') : tr('{a} senin davetinle katıldı!').replace('{a}', g.inv)) : '';
+  $('giftIco').textContent = g.wk ? '🏆' : inv ? '🤝' : '🎁';
+  $('giftTitle').textContent = tr(g.wk ? 'Haftalık ödül' : inv ? 'Davet ödülü' : 'Hediye');
+  $('giftText').textContent = g.wk ? tr('Haftalık sıralamada {r}. oldun!').replace('{r}', fmt(g.wk)) + (g.msg ? ' · ' + g.msg : '') : inv || g.msg || tr('Sana hediye geldi!');
   $('giftAmt').innerHTML = (g.n ? `<span>${sim}<b id="giftN">${fmt(g.n)}</b></span>` : '') + (g.f ? `<span>${fi}<b id="giftF">${fmt(g.f)}</b></span>` : '');
   $('giftTake').disabled = false;
   show('giftPanel'); sfx.record();
@@ -9669,7 +9717,7 @@ function giftTake() {
   const g = giftWait(), w0 = wallet, f0 = fish;
   if ($('giftTake').disabled) return;
   $('giftTake').disabled = true;
-  store.set('simit-martisi-gift', 0); store.set('simit-martisi-gift-fish', 0); store.set('simit-martisi-gift-week', 0); store.set('simit-martisi-gift-msg', '');
+  store.set('simit-martisi-gift', 0); store.set('simit-martisi-gift-fish', 0); store.set('simit-martisi-gift-week', 0); store.set('simit-martisi-gift-msg', ''); store.set('simit-martisi-gift-inv', '');
   wallet += g.n; store.set(KEY_WALLET, wallet); if (g.f) setFish(fish + g.f);
   show('giftPanel', false);
   $('titleWallet').textContent = fmt(w0); $('titleFish').textContent = fmt(f0);

@@ -233,6 +233,17 @@
     <p class="prof-h">Ülken</p>
     <select id="ccSelect" class="name-input cc-select" aria-label="Ülken"></select>
     <button class="btn primary" id="saveName">Kaydet</button>
+    <p class="prof-h">Arkadaşını davet et</p>
+    <div class="inv-box">
+      <p class="inv-txt">Arkadaşın 500 m uçunca sen 1000 simit ve 2 balık, o 500 simit kazanır.</p>
+      <div class="inv-row"><span class="inv-code" id="invCode">······</span><button class="btn primary inv-go" id="invShare">Davet et</button></div>
+      <p class="inv-n hidden" id="invN"></p>
+    </div>
+    <button class="prof-btn" id="invOpen">Davet kodun var mı?</button>
+    <div class="move-box hidden" id="invBox">
+      <div class="name-row"><input id="invInput" class="name-input" type="text" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go"><button class="btn ghost move-go" id="invGo">Kullan</button></div>
+      <p class="move-note" id="invNote"></p>
+    </div>
     <button class="prof-btn" id="moveOpen">Hesabını başka cihaza taşı</button>
     <div class="move-box hidden" id="moveBox">
       <div id="moveOld"><button class="btn ghost" id="moveMake">Taşıma kodu al</button><p class="move-code hidden" id="moveCode"></p></div>

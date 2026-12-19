@@ -658,3 +658,49 @@ begin
 end $$;
 revoke all on function claim_gifts4(uuid, uuid) from public;
 grant execute on function claim_gifts4(uuid, uuid) to anon, authenticated;
+
+-- arkadaş daveti: her oyuncunun 6 haneli kodu (ref) olur. Yeni oyuncu (hesabı 14 günden genç) bir uçuşta 400 m kontrol noktasını
+-- geçince kodu bir kez kullanabilir: kendisi 500 simit ('inv:in'), davet eden 1000 simit + 2 balık ('inv:out:<ad>') alır.
+-- Davet edenin ödülü en fazla 20 davet; karşılıklı davet ve kendi kodu olmaz. Hesap silinince ref_by boşalır.
+alter table players add column if not exists ref text unique;
+alter table players add column if not exists ref_by uuid references players on delete set null;
+create index if not exists players_ref_by on players (ref_by);
+create or replace function invite_code(p_id uuid, p_secret uuid) returns json
+language plpgsql security definer set search_path = public as $$
+declare c text; i int;
+begin
+  select ref into c from players where id = p_id and secret = p_secret;
+  if not found then raise exception 'unknown player'; end if;
+  while c is null loop
+    c := '';
+    for i in 1..6 loop c := c || substr('ABCDEFGHJKLMNPQRSTUVWXYZ23456789', 1 + floor(random() * 32)::int, 1); end loop;
+    begin update players set ref = c where id = p_id; exception when unique_violation then c := null; end;
+  end loop;
+  return json_build_object('code', c, 'n', (select count(*) from players where ref_by = p_id), 'used', (select ref_by is not null from players where id = p_id));
+end $$;
+revoke all on function invite_code(uuid, uuid) from public;
+grant execute on function invite_code(uuid, uuid) to anon, authenticated;
+-- sonuç: ok | bad (kod yok) | self (kendi/karşılıklı) | used (zaten kullandı) | old (hesap eski) | fly (henüz 400 m uçmadı)
+create or replace function invite_claim(p_id uuid, p_secret uuid, p_code text) returns text
+language plpgsql security definer set search_path = public as $$
+declare c text := upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g')); me players; inv players; n int;
+begin
+  select * into me from players where id = p_id and secret = p_secret for update;
+  if not found then raise exception 'unknown player'; end if;
+  if me.ref_by is not null then return 'used'; end if;
+  select * into inv from players where ref = c;
+  if not found or length(c) <> 6 then return 'bad'; end if;
+  if inv.id = me.id or inv.ref_by = me.id then return 'self'; end if;
+  if me.created_at < now() - interval '14 days' then return 'old'; end if;
+  if not exists (select 1 from runs where player_id = me.id and md >= 400) then return 'fly'; end if;
+  update players set ref_by = inv.id where id = me.id;
+  if me.hidden then return 'ok'; end if;
+  insert into gifts(player_id, amount, fish, note) values (me.id, 500, 0, 'inv:in');
+  select count(*) into n from players where ref_by = inv.id;
+  if n <= 20 and not inv.hidden then
+    insert into gifts(player_id, amount, fish, note) values (inv.id, 1000, 2, 'inv:out:' || me.name);
+  end if;
+  return 'ok';
+end $$;
+revoke all on function invite_claim(uuid, uuid, text) from public;
+grant execute on function invite_claim(uuid, uuid, text) to anon, authenticated;

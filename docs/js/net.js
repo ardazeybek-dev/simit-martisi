@@ -9,6 +9,8 @@ const SB_KEY = 'sb_publishable_9L0oBO1uWQKbNaGAfvBBOg_dO8bTWSS'; // publishable:
 export const KEY_PROFILE = 'simit-martisi-profile';
 const KEY_PENDING = 'simit-martisi-pending';
 const KEY_OFF = 'simit-martisi-off'; // hesabını silen cihaz: oyuncu yeniden ad girene kadar sunucuya kendiliğinden kaydolmaz
+const KEY_INV = 'simit-martisi-invite'; // kullanılmayı bekleyen davet kodu
+let invLast = '';
 const KEY_GIFT = 'simit-martisi-gift'; // sunucudan gelen, cüzdana henüz eklenmemiş hediye simit // gönderilemeyen skor: { week, run, score, dist, city }
 
 // yerel geliştirmede (localhost) canlı sıralamaya bağlanılmaz: test oturumları sahte oyuncu açmasın. Bağlanmak için adrese ?net=1 ekle.
@@ -151,6 +153,13 @@ async function syncOnce() {
       if (c === null) return false;
       p = save({ claimed: true });
     }
+    // davet linkiyle / koduyla gelen: ilk 400 m'lik uçuştan sonra kod kendiliğinden kullanılır ('fly' = henüz uçmadı, beklenir).
+    // Uçuştaki kontrol noktası (run_mark) sunucuya uçarken gider; kabul edilince ödül hemen aşağıda hediye olarak alınır
+    const ic = store.get(KEY_INV, '');
+    if (ic && p.id) {
+      const r = await rpc('invite_claim', { p_id: p.id, p_secret: p.secret, p_code: ic });
+      if (typeof r === 'string' && r !== 'fly') { store.set(KEY_INV, ''); invLast = r; if (r === 'ok') { p = save({ refUsed: true }); giftDone = false; } }
+    }
     if (!giftDone) {
       // claim_gifts3: { simit, fish, notes: ['week:N', 'msg:Metin', ...] } (haftalık ödülde N = sıra; msg = hediye ekranındaki özel mesaj)
       gone = false;
@@ -164,6 +173,9 @@ async function syncOnce() {
         if (wk.length) store.set('simit-martisi-gift-week', Math.min(...wk));
         const msg = ((g && g.notes) || []).map(String).filter(x => x.startsWith('msg:')).map(x => x.slice(4, 124)).pop();
         if (msg) store.set('simit-martisi-gift-msg', msg);
+        // davet: 'inv:in' (kod kullanan) · 'inv:out:<ad>' (davet eden). Hediye ekranı buna göre yazar
+        const inv = ((g && g.notes) || []).map(String).filter(x => x.startsWith('inv:')).map(x => (x === 'inv:in' ? '*' : x.slice(8, 40))).pop();
+        if (inv) store.set('simit-martisi-gift-inv', inv);
         // 'open:<şehir>': o şehre kadar bütün şehirler bitmiş sayılır (harita açılır). Destek için: veritabanından tek oyuncuya gönderilir
         for (const id of ((g && g.notes) || []).map(String).filter(x => x.startsWith('open:')).map(x => x.slice(5))) {
           const to = CITIES.findIndex(c => c.id === id);
@@ -248,7 +260,7 @@ export async function fetchBoard() {
 // Eski cihaz kod alır: simit-martisi* kayıtlarının ham kopyası sunucuya gider (transfer_make, 15 dk, tek kullanım).
 // Yeni cihaz kodu girer: kimlik + kopya gelir, buradaki ilerleme silinir, sayfa yenilenir. Taşınmayanlar: profil (sunucudan
 // yeniden kurulur), bekleyen skor, gelmiş hediyeler (iki cihazda birden cüzdana eklenmesin), cihaz ayarları, sıfırlama işaretleri.
-const NO_MOVE = /^simit-martisi-(profile|pending|gift|gift-fish|gift-week|gift-msg|settings|spin-warn|quality)$|-reset-/;
+const NO_MOVE = /^simit-martisi-(profile|pending|gift|gift-fish|gift-week|gift-msg|gift-inv|invite|settings|spin-warn|quality)$|-reset-/;
 const movable = k => !!k && k.startsWith('simit-martisi') && !NO_MOVE.test(k);
 export const fmtCode = c => String(c || '').replace(/^(.{4})(.{4})$/, '$1-$2');
 // dönen: kod | 'net' (ağ yok) | 'err' (sunucu reddetti)
@@ -276,6 +288,42 @@ export async function deleteAccount() {
   store.set(KEY_OFF, true); store.set(KEY_PROFILE, null); store.set(KEY_PENDING, null); edits++;
   return 'ok';
 }
+// ---------------- arkadaş daveti (sunucu: invite_code / invite_claim) ----------------
+// Kod 6 harf/rakam. Linkle gelen (?davet=KOD) ya da Profil'de kod yazan oyuncunun kodu KEY_INV'de bekler, ilk 400 m'lik uçuştan sonra kullanılır.
+export const cleanInvite = c => String(c || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 12);
+export function setInvite(code) {
+  const c = cleanInvite(code), p = profile();
+  if (c.length !== 6 || p.refUsed || (p.ref && p.ref === c)) return false;
+  store.set(KEY_INV, c); invLast = ''; return true;
+}
+export const pendingInvite = () => store.get(KEY_INV, '') || '';
+export const inviteResult = () => invLast; // son kullanma denemesinin sonucu: ok | bad | self | used | old | ''
+// dönen: { code, n (davet ettiklerin), used (kod kullandın mı) } | 'net'
+export async function inviteInfo() {
+  if (!netOn()) return 'net';
+  await sync();
+  const p = profile();
+  if (!p.id) return 'net';
+  const r = await rpc('invite_code', { p_id: p.id, p_secret: p.secret });
+  if (!r || r === REJECT || !r.code) return 'net';
+  const n = +r.n || 0;
+  save({ ref: r.code, refUsed: !!r.used || !!p.refUsed, refN: n });
+  if (n > (+p.refN || 0)) { giftDone = false; sync(); } // yeni katılan arkadaşın ödülü sayfa yenilenmeden gelsin
+  return { code: r.code, n: +r.n || 0, used: !!r.used };
+}
+// Profil'de yazılan kod: hemen denenir. dönen: ok | fly (uçunca kullanılacak, beklemede) | bad | self | used | old | net
+export async function useInvite(code) {
+  const c = cleanInvite(code);
+  if (c.length !== 6) return 'bad';
+  const p = profile();
+  if (p.refUsed) return 'used';
+  if (p.ref && p.ref === c) return 'self';
+  if (!netOn()) return 'net';
+  store.set(KEY_INV, c); invLast = '';
+  await sync();
+  if (store.get(KEY_INV, '')) return profile().id ? 'fly' : 'net';
+  return invLast || 'net';
+}
 // dönen: 'ok' (yükleniyor) | 'net' | 'bad' (kod yanlış ya da süresi geçti)
 export async function claimMoveCode(code) {
   if (!netOn()) return 'net';
@@ -284,7 +332,7 @@ export async function claimMoveCode(code) {
   if (r === null) return 'net';
   if (r === REJECT || !r || !r.id || !r.secret || !r.data || typeof r.data !== 'object') return 'bad';
   try {
-    for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (movable(k) || /^simit-martisi-(profile|pending|gift|gift-fish|gift-week|gift-msg)$/.test(k)) localStorage.removeItem(k); }
+    for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (movable(k) || /^simit-martisi-(profile|pending|gift|gift-fish|gift-week|gift-msg|gift-inv|invite)$/.test(k)) localStorage.removeItem(k); }
     for (const [k, v] of Object.entries(r.data)) if (movable(k) && typeof v === 'string') localStorage.setItem(k, v);
     const auto = /^Martı \d{4}$/.test(r.name || ''); // otomatik ad taşınırsa menü yine ad sorar
     localStorage.setItem(KEY_PROFILE, JSON.stringify({ id: r.id, secret: r.secret, name: auto ? '' : r.name, srv: r.name, auto: auto ? r.name : '', cc: r.cc, claimed: true, dirty: false, ccDirty: false }));
