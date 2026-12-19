@@ -7113,7 +7113,7 @@ function boardMsg(info, line, tier = '') {
   $('boardTier').innerHTML = tier;
 }
 // haftalık ödül (sunucu: give_weekly_prizes, her pazar 00:00 UTC). Rakamlar SQL ile aynı kalmalı.
-const WEEK_PRIZE = [['1.', 3000, 3], ['2.', 2000, 2], ['3.', 1500, 1], ['4–10.', 750, 0], ['', 100, 0]];
+const WEEK_PRIZE = [['1.', 6000, 5], ['2.', 4000, 3], ['3.', 3000, 2], ['4–10.', 1500, 0], ['', 250, 0]];
 const nextPrizeAt = (now = new Date()) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + ((7 - now.getUTCDay()) % 7 || 7)));
 function renderPrize() {
   const sim = '<svg class="ico"><use href="#i-simit"/></svg>', fi = '<svg class="ico"><use href="#i-fish"/></svg>';

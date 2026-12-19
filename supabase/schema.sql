@@ -447,7 +447,7 @@ grant execute on function claim_gifts2(uuid, uuid) to anon, authenticated;
 
 -- haftalık ödül: her pazar 00:00 UTC (TR 03:00) biten haftanın HAFTALIK sıralamasına göre (wscores, o hafta uçan herkes).
 -- Haftalık sıralama başlamadan önceki hafta (2026-11-15'te verilen) son kez kalıcı sıralamaya göre, son 7 günde uçmuşlara
--- 1.: 3000 simit + 3 balık, 2.: 2000 + 2, 3.: 1500 + 1, 4-10.: 750, diğerleri: 100
+-- 1.: 6000 simit + 5 balık, 2.: 4000 + 3, 3.: 3000 + 2, 4-10.: 1500, diğerleri: 250 (2026-12-27'den; önce 3000+3 / 2000+2 / 1500+1 / 750 / 100)
 create table if not exists weekly_prizes (day date primary key, n int, given_at timestamptz not null default now());
 alter table weekly_prizes enable row level security;
 revoke all on weekly_prizes from anon, authenticated;
@@ -463,8 +463,8 @@ begin
     ), ins as (
       insert into gifts(player_id, amount, fish, note)
       select r.player_id,
-             case when r.rank = 1 then 3000 when r.rank = 2 then 2000 when r.rank = 3 then 1500 when r.rank <= 10 then 750 else 100 end,
-             case when r.rank = 1 then 3 when r.rank = 2 then 2 when r.rank = 3 then 1 else 0 end,
+             case when r.rank = 1 then 6000 when r.rank = 2 then 4000 when r.rank = 3 then 3000 when r.rank <= 10 then 1500 else 250 end,
+             case when r.rank = 1 then 5 when r.rank = 2 then 3 when r.rank = 3 then 2 else 0 end,
              'week:' || r.rank
       from ranked r returning 1
     ) select count(*) into n from ins;
@@ -479,8 +479,8 @@ begin
   ), ins as (
     insert into gifts(player_id, amount, fish, note)
     select r.player_id,
-           case when r.rank = 1 then 3000 when r.rank = 2 then 2000 when r.rank = 3 then 1500 when r.rank <= 10 then 750 else 100 end,
-           case when r.rank = 1 then 3 when r.rank = 2 then 2 when r.rank = 3 then 1 else 0 end,
+           case when r.rank = 1 then 6000 when r.rank = 2 then 4000 when r.rank = 3 then 3000 when r.rank <= 10 then 1500 else 250 end,
+           case when r.rank = 1 then 5 when r.rank = 2 then 3 when r.rank = 3 then 2 else 0 end,
            'week:' || r.rank
     from ranked r where exists (select 1 from runs u where u.player_id = r.player_id and u.started_at > now() - interval '7 days')
     returning 1
