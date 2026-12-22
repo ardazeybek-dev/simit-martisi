@@ -8,7 +8,7 @@ for (const c of ALL) SEED['simit-martisi-route-' + c] = '99';
   const ctx = await b.newContext({ viewport: { width: 360, height: 780 } }); await ctx.route(/supabase/, r => r.abort());
   await ctx.addInitScript(s => { localStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, SEED);
   const page = await ctx.newPage(); page.on('pageerror', e => console.log('ERR', e.message));
-  await page.goto('http://localhost:8793/?q=0'); await page.waitForFunction(() => window.__game && __game.state === 'title', null, { timeout: 90000 });
+  await page.goto(`http://localhost:${process.env.PORT || 8793}/?q=0`); await page.waitForFunction(() => window.__game && __game.state === 'title', null, { timeout: 90000 });
   const N = +process.env.N || 3;
   for (const c of (process.env.CITIES || ALL.join(',')).split(',')) { let tot = 0, raw = 0;
     for (let i = 0; i < N; i++) { const r = await page.evaluate(c => { __game.setCity(c); __game.startGame(); __game.setGod(true); __game.genTo(-20000); return __game.simK; }, c);
