@@ -4,7 +4,8 @@ const opts = { sfx: true, music: true, sfxVol: 1, musicVol: 0.8 };
 let nextNote = 0, step = 0, musicOn = false;
 // telefonda ses iş parçacığı çabuk boğulur: daha büyük tampon, daha uzun planlama payı, daha az düğüm
 const MOBILE = matchMedia('(pointer: coarse)').matches;
-const AHEAD = MOBILE ? 0.5 : 0.25;
+// AHEAD: kare donsa da müzik sürsün diye hazır bekleyen süre; NEAR: tek karede hemen kurulan kısım (gerisi kare başına bir adım)
+const AHEAD = 1.2, NEAR = 0.2;
 
 export const audio = {
   get ctx() { return AC; },
@@ -17,7 +18,9 @@ export const audio = {
     try { AC.resume(); const s = AC.createBufferSource(); s.buffer = AC.createBuffer(1, 1, 22050); s.connect(AC.destination); s.start(0); } catch (e) {}
   },
   suspend() { if (AC && AC.state === 'running') AC.suspend(); },
-  resume() { if (AC && AC.state !== 'running') AC.resume(); nextNote = 0; },
+  // durum sorulmaz: iOS askıya almayı geç bildirir, hemen ardından gelen devam isteği atlanınca ses kapalı kalırdı
+  // nextNote sıfırlanmaz: askıda saat de durur, sıradaki notalar yerinde bekler (sıfırlamak ezgiyi üst üste bindiriyordu)
+  resume() { if (AC && AC.state !== 'closed') AC.resume(); },
   set(o) { Object.assign(opts, o); apply(); },
   get opts() { return { ...opts }; },
   setSpeed(k) { intensity = Math.max(0, Math.min(1, k / 1.2)); if (seaFilter) seaFilter.frequency.setTargetAtTime(420 + k * 500, AC.currentTime, 0.4); },
@@ -38,10 +41,13 @@ function build() {
       musicBus = AC.createGain(); musicBus.gain.value = 0; musicBus.connect(musicFilter); musicFilter.connect(master);
       // teller (saz) tek bir yumuşak süzgeçten geçer: telin sert tizi kırpılır, nota başına düğüm eklenmez
       ambBus = AC.createGain(); ambBus.gain.value = 0.9; ambBus.connect(master);
-      noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
+      noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate); // dikişsiz döner: sonu başına karışır
       const d = noiseBuf.getChannelData(0);
-      let b = 0;
-      for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; b = 0.97 * b + 0.03 * w; d[i] = w * 0.6 + b * 3; }
+      const N = d.length, X = 2048; let b = 0;
+      for (let i = 0; i < N + X; i++) {
+        const w = Math.random() * 2 - 1; b = 0.97 * b + 0.03 * w; const v = w * 0.6 + b * 3;
+        if (i < N) d[i] = v; else { const k = (i - N) / X; d[i - N] = d[i - N] * Math.sqrt(k) + v * Math.sqrt(1 - k); }
+      }
       // dalga ambiyansı: yavaşça kabarıp sönen alçak gürültü
       const src = AC.createBufferSource(); src.buffer = noiseBuf; src.loop = true;
       seaFilter = AC.createBiquadFilter(); seaFilter.type = 'lowpass'; seaFilter.frequency.value = 500;
@@ -79,7 +85,7 @@ function tone(type, f0, dur, vol, { when = 0, f1 = 0, bus = sfxBus, attack = 0.0
 function hiss(dur, vol, freq, type = 'bandpass', when = 0, q = 1, bus = sfxBus) {
   if (!AC) return;
   const t = AC.currentTime + when, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
-  s.buffer = noiseBuf; f.type = type; f.frequency.value = freq; f.Q.value = q;
+  s.buffer = noiseBuf; s.loop = true; f.type = type; f.frequency.value = freq; f.Q.value = q;
   env(g, t, 0.005, vol, dur);
   s.connect(f); f.connect(g); g.connect(bus); s.start(t, Math.random() * 1.5); s.stop(t + dur + 0.05);
 }
@@ -87,7 +93,7 @@ function hiss(dur, vol, freq, type = 'bandpass', when = 0, q = 1, bus = sfxBus) 
 function sweep(dur, vol, f0, f1, when = 0, q = 1.2) {
   if (!AC) return;
   const t = AC.currentTime + when, s = AC.createBufferSource(), f = AC.createBiquadFilter(), g = AC.createGain();
-  s.buffer = noiseBuf; f.type = 'bandpass'; f.Q.value = q;
+  s.buffer = noiseBuf; s.loop = true; f.type = 'bandpass'; f.Q.value = q;
   f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + dur);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + dur * 0.45); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   s.connect(f); f.connect(g); g.connect(sfxBus); s.start(t, Math.random() * 0.8); s.stop(t + dur + 0.05);
@@ -203,7 +209,7 @@ function ney(m, when, dur, vol) {
   vib.connect(vg); vg.connect(o.frequency); vg.connect(o2.frequency);
   lp.type = 'lowpass'; lp.frequency.value = 2400; g2.gain.value = 0.18;
   o.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(g);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.12);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.12, dur * 0.5)); // kısa notada da tepeye sönmeden önce varır (yoksa ses bir anda açılıp çıtlıyordu)
   g.gain.setValueAtTime(vol, t + dur * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.15);
   g.connect(musicBus);
   for (const x of [o, o2, vib]) { x.start(t); x.stop(t + dur + 0.2); }
@@ -215,7 +221,8 @@ function zil(when, v = 1) { hiss(0.14, 0.05 * v, 9000, 'highpass', when, 1, musi
 
 function scheduleMusic() {
   if (nextNote < AC.currentTime) nextNote = AC.currentTime + 0.05;
-  while (nextNote < AC.currentTime + AHEAD) {
+  const near = AC.currentTime + NEAR; let extra = 0;
+  while (nextNote < near || (nextNote < AC.currentTime + AHEAD && !extra++)) {
     const bar = Math.floor(step / 16), s = step % 16, t = nextNote - AC.currentTime;
     const w = where(bar), sec = w.sec, hot = intensity;
     // darbuka: maksum (düm . tek . . . tek . düm . . . tek . . .), arada süslemeler
