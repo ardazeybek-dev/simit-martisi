@@ -79,9 +79,16 @@ create or replace function sm_words(p text) returns text
 language sql immutable as $$ select regexp_replace(regexp_replace(sm_fold(p), '(?<=\m[a-z]) (?=[a-z]\M)', '', 'g'), '(.)\1+', '\1', 'g') $$;
 create or replace function sm_norm(p text) returns text
 language sql immutable as $$ select regexp_replace(replace(sm_fold(p), ' ', ''), '(.)\1+', '\1', 'g') $$;
+-- ırkçı hakaret ve bütün türevleri (net.js SLUR, SLUR0, SLUR2 ile aynı)
+create or replace function sm_slur(p text) returns boolean
+language sql immutable as $$
+  select sm_words(p) ~ '(^|[^e]|the)ni[gq](a(?!r|mi|sh|w)|er(?!ia)|let|nog)|(^| )n[yl][gq](a(?!r)|er)|(^| )n[iyl][gq]s?( |$)|(^| )ni[gq](i|u|o|e)s?( |$)|(^| )neger|(?<!monte)(?<!monte )negr(o(?!ni)|as?( |$)|it)|(?<![ou])zenci(?!r)|(^| )zinci(?!r)'
+  or sm_norm(p) ~ '^(ni[gq](a(?!r|mi|sh|w)|er(?!ia))|negro(?!ni)|zenci(?!r)|zinci(?!r))'
+  or lower(coalesce(p, '')) ~ 'n[iıİ1!]+[gqğ]{2,}'
+$$;
 create or replace function sm_bad(p text) returns boolean
 language sql immutable as $$
-  select exists (select 1 from unnest(array[
+  select sm_slur(p) or exists (select 1 from unnest(array[
     'amcik','amck','amcuk','aminako','aminakoy','aminaq','amk','amq','arschloch','ashole','bastard','bitch','cabron','cocksucker','cunt','dangalak','dick','dildo','fagot','fahise','fotze','fuck','gavat','gerizekali','gilipolas','gotlek','gotos','gotveren','hijodeputa','hitler','hurensohn','ibine','ibne','ipne','kahpe','kaltak','kancik','kanirt','kerhane','kevase','kodumun','maricon','mierda','oglanci','orosbu','orospu','orospucocugu','orspu','pendejo','penis','pezevenk','pickurusu','picoglu','pijkurusu','pijoglu','pirn','porn','porno','purn','pusi','pust','pusy','putamadre','rapist','retard','serefsiz','sex','shit','skm','sktr','slut','sokuk','surtuk','vagina','whore','wichser','yalayan','yarak','yavsak'
   ]) w where sm_norm(p) like '%' || w || '%')
   or string_to_array(sm_words(p), ' ') && array[
