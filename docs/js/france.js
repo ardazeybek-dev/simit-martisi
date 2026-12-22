@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Kit } from './util.js';
+import { Kit, onceSteps, steps } from './util.js';
 
 // ---------------- Fransa modelleri (uzun yolculuklar ve kısa parçalar) ----------------
 // usa.js ile aynı kurallar: hepsi önbellekli, rastgelelik çeşidin kendi tohumundan, malzeme vcMat.
@@ -7,6 +7,7 @@ import { Kit } from './util.js';
 // Şeridi kesen her şey ya yerel 8,4'ün altında ya 12,5'in üstünde: kamera aradan geçer.
 const rng = (seed) => { let s = (seed * 2654435761 + 1013904223) >>> 0; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); };
 const cache = new Map();
+const slow = (key, build) => onceSteps(cache, key, build); // uzun maket: boşta adım adım kurulur (util.js)
 const once = (key, build) => { if (!cache.has(key)) cache.set(key, build()); return cache.get(key); };
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (a, b, h, n = 10) => new THREE.CylinderGeometry(a, b, h, n), ball = (r, a = 8, b = 6) => new THREE.SphereGeometry(r, a, b), cone = (r, h, n = 8) => new THREE.ConeGeometry(r, h, n), tor = (R, r, a = 6, b = 16, arc = Math.PI * 2) => new THREE.TorusGeometry(R, r, a, b, arc);
 const KREM = 0xf2e4c8, TAS = 0xdccaa8, CATI = 0x5a6a80, MAVI = 0x2a4fa0, KIR = 0xe2453a, BEYAZ = 0xfbf6ea, ALTIN = 0xffc23a, KOYU = 0x2a2a34, YES = 0x2f7a4a, PEMBE = 0xf48ab0, BAGET = 0xd89a4a, SIMIT = 0xc8793a, DEMIR = 0x8a6a50;
@@ -209,11 +210,11 @@ export function kiskacGeo() { // ıstakozun kıskacı (kolu aşağıda, ağzı y
 const LAV = [0x9a78d8, 0x8466c8, 0xb090e6], TOP = 0xd8b48a, SAP = 0x6a9a58, CEL = 0xc4ccd6;
 export function lavYolGeo(len = 160) { // toprak yol, iki yanında lavanta sırası, dökülmüş mor çiçekler
   len = Math.round(len);
-  return once('lavYol' + len, () => {
+  return slow('lavYol' + len, function* () {
     const k = new Kit(), zc = -len / 2, r = rng(len + 47); k.add(box(13.2, 0.1, len), TOP, 0, -0.06, zc);
-    for (const x of [-1.5, 1.5]) k.add(box(0.5, 0.03, len), 0xc8a078, x, 0.005, zc); for (let z = -1.5; z > -len; z -= 3.2) k.add(box(1.2 + r(), 0.03, 0.5), [0xe6c8a0, 0xc89e74][Math.floor(r() * 2)], -4 + r() * 8, 0.01, z, 0, r() * 2).add(cyl(0.12, 0.12, 0.03, 5), LAV[Math.floor(r() * 3)], -4 + r() * 8, 0.03, z - 1.4);
-    for (const s of [-1, 1]) for (let z = -0.8; z > -len; z -= 1.6) k.add(ball(0.75, 7, 5), LAV[Math.floor(r() * 3)], s * 6.1, 0.5, z, 0, r() * 3, 0, 1, 0.85, 1.1).add(ball(0.6, 6, 4), SAP, s * 5.95, 0.16, z, 0, 0, 0, 1.1, 0.5, 1.2);
-    return k.build();
+    for (const x of [-1.5, 1.5]) k.add(box(0.5, 0.03, len), 0xc8a078, x, 0.005, zc); for (let z = -1.5; (yield, z > -len); z -= 3.2) k.add(box(1.2 + r(), 0.03, 0.5), [0xe6c8a0, 0xc89e74][Math.floor(r() * 2)], -4 + r() * 8, 0.01, z, 0, r() * 2).add(cyl(0.12, 0.12, 0.03, 5), LAV[Math.floor(r() * 3)], -4 + r() * 8, 0.03, z - 1.4);
+    for (const s of [-1, 1]) for (let z = -0.8; (yield, z > -len); z -= 1.6) k.add(ball(0.75, 7, 5), LAV[Math.floor(r() * 3)], s * 6.1, 0.5, z, 0, r() * 3, 0, 1, 0.85, 1.1).add(ball(0.6, 6, 4), SAP, s * 5.95, 0.16, z, 0, 0, 0, 1.1, 0.5, 1.2);
+    return yield* k.buildSteps();
   });
 }
 export function tarlaGeo(v = 0) { // yan: mor lavanta sıraları, servi, taş çiftlik evi veya arı kovanları (ön yüzü +x)
@@ -312,7 +313,7 @@ const smJobs = () => [
   ...R3.map(v => () => ucurtmaGeo(v)), () => ipSalGeo(), () => istakozGeo(), () => kiskacGeo(),
 ];
 const niJobs = () => [
-  () => lavYolGeo(160), ...R3.map(v => () => tarlaGeo(v)), () => lavGateGeo(), () => celikGeo(), ...R3.map(v => () => ayakGeo(v)), ...R3.map(v => () => aycicekGeo(v)), ...R3.map(v => () => traktorGeo(v)),
+  steps(() => lavYolGeo(160)), ...R3.map(v => () => tarlaGeo(v)), () => lavGateGeo(), () => celikGeo(), ...R3.map(v => () => ayakGeo(v)), ...R3.map(v => () => aycicekGeo(v)), ...R3.map(v => () => traktorGeo(v)),
   () => haliYolGeo(160), ...R4.map(v => () => salonEvGeo(v)), () => salonGateGeo(), ...R3.map(v => () => klaketGeo(v)), () => klaketKolGeo(), ...R3.map(v => () => projektorGeo(v)), ...R3.map(v => () => bobinGeo(v)),
   ...R3.map(v => () => flamGeo(v)), () => flamKanatGeo(), () => yuvaGeo(), ...R3.map(v => () => siseGeo(v)), () => hortumGeo(), () => bulutGeo(), () => sandalGeo(),
 ];

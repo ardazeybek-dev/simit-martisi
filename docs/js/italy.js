@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Kit } from './util.js';
+import { Kit, onceSteps, steps } from './util.js';
 import { stick, mixHex } from './models.js';
 
 // ---------------- İtalya modelleri (uzun yolculuklar ve kısa parçalar) ----------------
@@ -8,6 +8,7 @@ import { stick, mixHex } from './models.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const rng = (seed) => { let s = (seed * 2654435761 + 1013904223) >>> 0; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); };
 const cache = new Map();
+const slow = (key, build) => onceSteps(cache, key, build); // uzun maket: boşta adım adım kurulur (util.js)
 const once = (key, build) => { if (!cache.has(key)) cache.set(key, build()); return cache.get(key); };
 
 // Venedik renkleri: pastel sıva cepheler, beyaz taş süsler, kiremit çatılar, yeşil kanal suyu
@@ -374,21 +375,21 @@ export const GROVE_HW = 7.5;
 const LEMON = 0xf6d83a, LEAF = 0x3a7a32, LEAF2 = 0x4a8a3a;
 export function terraceGeo(len = 160) {
   len = Math.round(len);
-  return once('terrace' + len, () => {
+  return slow('terrace' + len, function* () {
     const k = new Kit(), zc = -len / 2, r = rng(len + 113);
     k.add(new THREE.BoxGeometry(GROVE_HW * 2, 0.1, len), 0xb89a6a, 0, -0.05, zc);
-    for (let z = -2; z > -len; z -= 1.5 + r() * 2) k.add(new THREE.BoxGeometry(0.3, 0.02, 0.3), LEMON, (r() - 0.5) * GROVE_HW * 1.8, 0.01, z); // düşmüş limonlar
+    for (let z = -2; (yield, z > -len); z -= 1.5 + r() * 2) k.add(new THREE.BoxGeometry(0.3, 0.02, 0.3), LEMON, (r() - 0.5) * GROVE_HW * 1.8, 0.01, z); // düşmüş limonlar
     for (const s of [-1, 1]) for (let j = 0; j < 3; j++) {
       const x = s * (GROVE_HW + 3 + j * 6), h = 1.6 + j * 2.4;
       k.add(new THREE.BoxGeometry(6, h, len), (f) => (f % 3 ? 0xc8b898 : 0xb0a080), x, h / 2, zc).add(new THREE.BoxGeometry(6, 0.2, len), 0x6a8a3a, x, h + 0.1, zc);
-      for (let z = -3; z > -len; z -= 4 + r() * 3) {
+      for (let z = -3; (yield, z > -len); z -= 4 + r() * 3) {
         const tx = x + (r() - 0.5) * 3, th = 2 + r() * 1.2;
         k.add(new THREE.CylinderGeometry(0.16, 0.22, th, 5), 0x6a4a30, tx, h + th / 2, z).add(new THREE.IcosahedronGeometry(1.4 + r() * 0.5, 0), r() < 0.5 ? LEAF : LEAF2, tx, h + th + 0.8, z);
         for (let i = 0; i < 3; i++) k.add(new THREE.SphereGeometry(0.2, 5, 4), LEMON, tx + (r() - 0.5) * 2, h + th + 0.4 + r(), z + (r() - 0.5) * 2);
       }
-      if (j === 2) for (let z = -10; z > -len; z -= 26 + r() * 20) k.add(new THREE.BoxGeometry(4, 4 + r() * 3, 5), OCHRE[Math.floor(r() * 6)], x + s * 1.5, h + 2.4, z).add(new THREE.BoxGeometry(4.4, 0.4, 5.4), 0xe8e0d0, x + s * 1.5, h + 5.2, z); // renkli evler, düz dam
+      if (j === 2) for (let z = -10; (yield, z > -len); z -= 26 + r() * 20) k.add(new THREE.BoxGeometry(4, 4 + r() * 3, 5), OCHRE[Math.floor(r() * 6)], x + s * 1.5, h + 2.4, z).add(new THREE.BoxGeometry(4.4, 0.4, 5.4), 0xe8e0d0, x + s * 1.5, h + 5.2, z); // renkli evler, düz dam
     }
-    return k.build();
+    return yield* k.buildSteps();
   });
 }
 // limon ağacı (engel): kısa gövde, yuvarlak yeşil taç, sarı limonlar. Yarıçap LTREE.r, tepe LTREE.h
@@ -526,20 +527,20 @@ export const VIA_HW = 6.5;
 const PINE = 0x3a6a32, CYPR = 0x2a5a2e, TRAV = 0xe8dcc0, BRICK = 0xb8704a;
 export function viaGeo(len = 160) {
   len = Math.round(len);
-  return once('via' + len, () => {
+  return slow('via' + len, function* () {
     const k = new Kit(), zc = -len / 2, r = rng(len + 131), DIRT = 0xc8a46a, DRY = 0xb89a5a, MARB = 0xf0e8d8;
     k.add(new THREE.BoxGeometry(VIA_HW * 2, 0.1, len, 1, 1, Math.round(len / 1.6)), (f) => ((f >> 1) % 2 ? 0x6a6258 : 0x7a7064), 0, -0.05, zc); // eski bazalt taşlar, tozlu
-    for (let z = -1; z > -len; z -= 1.2 + r() * 1.4) k.add(new THREE.BoxGeometry(0.1, 0.02, 0.9 + r()), 0x4a443c, (r() - 0.5) * VIA_HW * 1.8, 0.01, z, 0, r() * 3, 0);
+    for (let z = -1; (yield, z > -len); z -= 1.2 + r() * 1.4) k.add(new THREE.BoxGeometry(0.1, 0.02, 0.9 + r()), 0x4a443c, (r() - 0.5) * VIA_HW * 1.8, 0.01, z, 0, r() * 3, 0);
     for (const s of [-1, 1]) {
       k.add(new THREE.BoxGeometry(0.8, 0.35, len), 0xb8ac94, s * (VIA_HW + 0.4), 0.17, zc).add(new THREE.BoxGeometry(44, 0.1, len), DIRT, s * (VIA_HW + 22.8), -0.04, zc); // kuru toprak
-      for (let z = -2; z > -len; z -= 2 + r() * 3) k.add(new THREE.ConeGeometry(0.4 + r() * 0.3, 0.6 + r() * 0.5, 5), r() < 0.6 ? DRY : 0x9a8a4a, s * (VIA_HW + 1.5 + r() * 20), 0.3, z); // sarı ot tutamları
+      for (let z = -2; (yield, z > -len); z -= 2 + r() * 3) k.add(new THREE.ConeGeometry(0.4 + r() * 0.3, 0.6 + r() * 0.5, 5), r() < 0.6 ? DRY : 0x9a8a4a, s * (VIA_HW + 1.5 + r() * 20), 0.3, z); // sarı ot tutamları
       // yol boyunca dikili kalan sütun sırası: bazıları tam boy başlıklı, bazıları kırık; aralarda düşmüş sütun parçaları
-      for (let z = -3; z > -len; z -= 5) {
+      for (let z = -3; (yield, z > -len); z -= 5) {
         const x = s * (VIA_HW + 2.6), q = r();
         if (q < 0.55) { const h = q < 0.3 ? 9 : 3 + r() * 4; k.add(new THREE.CylinderGeometry(0.55, 0.62, h, 10), MARB, x, h / 2 + 0.5, z).add(new THREE.BoxGeometry(1.6, 0.5, 1.6), 0xd8ccb0, x, 0.25, z); if (h > 8) k.add(new THREE.BoxGeometry(1.5, 0.5, 1.5), MARB, x, h + 0.75, z); }
         else if (q < 0.75) k.add(new THREE.CylinderGeometry(0.58, 0.58, 1.4 + r(), 10), MARB, x + s * r() * 1.5, 0.6, z, 0, r() * 3, Math.PI / 2); // devrik sütun parçası
       }
-      for (let z = -8; z > -len; z -= 14 + r() * 18) {
+      for (let z = -8; (yield, z > -len); z -= 14 + r() * 18) {
         const x = s * (VIA_HW + 9 + r() * 12), q = r();
         if (q < 0.3) { // çatısı yıkık tapınak: podyum, dört sütun, yarım alınlık
           k.add(new THREE.BoxGeometry(8, 1.4, 6), 0xd8ccb0, x, 0.7, z);
@@ -551,7 +552,7 @@ export function viaGeo(len = 160) {
         else k.add(new THREE.BoxGeometry(2.4, 2 + r() * 4, 5 + r() * 4), r() < 0.6 ? BRICK : TRAV, x, 1.6, z, 0, r(), 0); // yıkık tuğla duvar
       }
     }
-    return k.build();
+    return yield* k.buildSteps();
   });
 }
 // antik sütun (engel, yolun üstünde dikili): mermer gövde, kaide, başlık; bazısı kırık. Yarıçap OLDCOL.r, tepe OLDCOL.h
@@ -620,23 +621,23 @@ export function viaGateGeo() {
 export const ARENA_HW = 9;
 export function arenaGeo(len = 160) {
   len = Math.round(len);
-  return once('arena' + len, () => {
+  return slow('arena' + len, function* () {
     const k = new Kit(), zc = -len / 2, r = rng(len + 149), CROWD = [0xe8443a, 0xf2e8d8, 0x3a6ad8, 0xf2c83a, 0x6a9a4a, 0x8a5aa8, 0xe8a070];
     k.add(new THREE.BoxGeometry(ARENA_HW * 2, 0.1, len), 0xe0c890, 0, -0.05, zc);
-    for (let z = -2; z > -len; z -= 2 + r() * 3) k.add(new THREE.BoxGeometry(1.2 + r(), 0.02, 0.8 + r()), 0xd0b478, (r() - 0.5) * ARENA_HW * 1.8, 0.01, z); // kum izleri
+    for (let z = -2; (yield, z > -len); z -= 2 + r() * 3) k.add(new THREE.BoxGeometry(1.2 + r(), 0.02, 0.8 + r()), 0xd0b478, (r() - 0.5) * ARENA_HW * 1.8, 0.01, z); // kum izleri
     for (const s of [-1, 1]) {
       k.add(new THREE.BoxGeometry(0.8, 2.6, len), 0xd8ccb0, s * (ARENA_HW + 0.4), 1.3, zc).add(new THREE.BoxGeometry(1, 0.3, len), 0xb8352a, s * (ARENA_HW + 0.4), 2.75, zc); // podyum duvarı
       for (let i = 0; i < 6; i++) {
         const x = s * (ARENA_HW + 1.6 + i * 2.2), y = 3 + i * 1.6;
         k.add(new THREE.BoxGeometry(2.2, 0.5, len), (f) => (f % 2 ? 0xc8bca0 : 0xb8ac90), x, y, zc);
-        for (let z = -1.2; z > -len; z -= 1.3 + r() * 1.6) if (r() < 0.75) k.add(new THREE.BoxGeometry(0.6, 0.9, 0.6), CROWD[Math.floor(r() * 7)], x + (r() - 0.5) * 0.8, y + 0.7, z); // seyirciler
+        for (let z = -1.2; (yield, z > -len); z -= 1.3 + r() * 1.6) if (r() < 0.75) k.add(new THREE.BoxGeometry(0.6, 0.9, 0.6), CROWD[Math.floor(r() * 7)], x + (r() - 0.5) * 0.8, y + 0.7, z); // seyirciler
       }
       const wx = s * (ARENA_HW + 15.6);
       k.add(new THREE.BoxGeometry(2.4, 20, len), TRAV, wx, 10, zc);
-      for (let z = -3; z > -len; z -= 6) for (const y of [4, 10, 16]) k.add(new THREE.BoxGeometry(0.3, 3.2, 3), 0x7a6a58, wx - s * 1.25, y, z);   // dış duvarda kemer gözleri
-      for (let z = -12; z > -len; z -= 24) k.add(new THREE.CylinderGeometry(0.08, 0.08, 6, 4), 0x6a4a30, wx - s * 0.6, 23, z).add(new THREE.BoxGeometry(0.1, 2, 2.6), [0xb8352a, 0xf2c83a, 0x6a2a8a][Math.floor(r() * 3)], wx - s * 0.6, 24.6, z + 1.4); // flamalar
+      for (let z = -3; (yield, z > -len); z -= 6) for (const y of [4, 10, 16]) k.add(new THREE.BoxGeometry(0.3, 3.2, 3), 0x7a6a58, wx - s * 1.25, y, z);   // dış duvarda kemer gözleri
+      for (let z = -12; (yield, z > -len); z -= 24) k.add(new THREE.CylinderGeometry(0.08, 0.08, 6, 4), 0x6a4a30, wx - s * 0.6, 23, z).add(new THREE.BoxGeometry(0.1, 2, 2.6), [0xb8352a, 0xf2c83a, 0x6a2a8a][Math.floor(r() * 3)], wx - s * 0.6, 24.6, z + 1.4); // flamalar
     }
-    return k.build();
+    return yield* k.buildSteps();
   });
 }
 // yarış arabası: iki at, iki tekerlekli araba, arabacı. Karşıdan gelen engel (tepe CHAR.tall) ya da aynı yöne giden simitli araba
@@ -752,16 +753,16 @@ export const BORGO_HW = 7.6, BORGO_W = 12;
 const BORGO = [0xff9a80, 0xffd87a, 0xffb8cc, 0x8ad8d0, 0xffc088, 0xccb0ea, 0xfff0c8, 0xff8484], SHUT_G = 0x4a9a74;
 export function borgoGeo(len = 160) {
   len = Math.round(len);
-  return once('borgo' + len, () => {
+  return slow('borgo' + len, function* () {
     const k = new Kit(), zc = -len / 2, r = rng(len + 211);
     k.add(new THREE.BoxGeometry(BORGO_HW * 2, 0.1, len), 0xc4a890, 0, -0.05, zc);
-    for (let z = -2; z > -len; z -= 4) k.add(new THREE.BoxGeometry(BORGO_HW * 2, 0.03, 0.35), 0xa88c78, 0, 0.01, z); // basamak çizgileri
-    for (let z = -1; z > -len; z -= 1.6) k.add(new THREE.BoxGeometry(0.8 + r() * 1.2, 0.02, 0.9), r() < 0.5 ? 0xd2b8a0 : 0xb89c86, (r() - 0.5) * 13, 0.015, z);
-    for (const s of [-1, 1]) for (let z = -5; z > -len; z -= 7 + r() * 6) { // kapı önü saksıları
+    for (let z = -2; (yield, z > -len); z -= 4) k.add(new THREE.BoxGeometry(BORGO_HW * 2, 0.03, 0.35), 0xa88c78, 0, 0.01, z); // basamak çizgileri
+    for (let z = -1; (yield, z > -len); z -= 1.6) k.add(new THREE.BoxGeometry(0.8 + r() * 1.2, 0.02, 0.9), r() < 0.5 ? 0xd2b8a0 : 0xb89c86, (r() - 0.5) * 13, 0.015, z);
+    for (const s of [-1, 1]) for (let z = -5; (yield, z > -len); z -= 7 + r() * 6) { // kapı önü saksıları
       const x = s * (BORGO_HW - 0.7), c = [0xe8345a, 0xf2c83a, 0xd86ad8, 0xff7a3a][Math.floor(r() * 4)];
       k.add(new THREE.CylinderGeometry(0.45, 0.32, 0.7, 8), 0xc8683e, x, 0.35, z).add(new THREE.IcosahedronGeometry(0.6, 0), 0x4a8a3e, x, 1.0, z).add(new THREE.IcosahedronGeometry(0.3, 0), c, x - s * 0.3, 1.3, z + 0.2).add(new THREE.IcosahedronGeometry(0.28, 0), c, x, 1.4, z - 0.3);
     }
-    return k.build();
+    return yield* k.buildSteps();
   });
 }
 // köy evi (yan süs): önde 3-4 katlı ev, arkasında yamaçta daha yüksek iki ev daha. Ön yüzü +x, z boyu BORGO_W
@@ -859,22 +860,22 @@ export const ULI_L = -10.5;
 const OLV = [0x8a9c6a, 0x9cac7c, 0x74885a, 0xa8b68a], DRY = 0xc2b49a;
 export function uliGeo(len = 160) {
   len = Math.round(len);
-  return once('uli' + len, () => {
+  return slow('uli' + len, function* () {
     const k = new Kit(), zc = -len / 2, r = rng(len + 307);
     k.add(new THREE.BoxGeometry(17, 0.1, len), 0xd0b080, -0.5, -0.05, zc);
-    for (let z = -2; z > -len; z -= 2 + r() * 2) k.add(new THREE.BoxGeometry(0.8 + r(), 0.02, 0.5), r() < 0.5 ? 0xb89a6a : 0xe0c498, (r() - 0.5) * 14, 0.015, z);
-    for (let z = -1.5; z > -len; z -= 3) k.add(new THREE.BoxGeometry(1, 0.9 + r() * 0.35, 2.9), r() < 0.5 ? DRY : 0xaea084, ULI_L + 1.4, 0.5, z); // deniz yanında alçak taş duvar
-    for (let z = -8; z > -len; z -= 11 + r() * 9) k.add(new THREE.DodecahedronGeometry(1.2 + r() * 1.6, 0), r() < 0.5 ? 0x8a7a68 : 0x6e6256, ULI_L - 2 - r() * 7, -0.5, z); // kıyı kayaları
+    for (let z = -2; (yield, z > -len); z -= 2 + r() * 2) k.add(new THREE.BoxGeometry(0.8 + r(), 0.02, 0.5), r() < 0.5 ? 0xb89a6a : 0xe0c498, (r() - 0.5) * 14, 0.015, z);
+    for (let z = -1.5; (yield, z > -len); z -= 3) k.add(new THREE.BoxGeometry(1, 0.9 + r() * 0.35, 2.9), r() < 0.5 ? DRY : 0xaea084, ULI_L + 1.4, 0.5, z); // deniz yanında alçak taş duvar
+    for (let z = -8; (yield, z > -len); z -= 11 + r() * 9) k.add(new THREE.DodecahedronGeometry(1.2 + r() * 1.6, 0), r() < 0.5 ? 0x8a7a68 : 0x6e6256, ULI_L - 2 - r() * 7, -0.5, z); // kıyı kayaları
     for (let j = 0; j < 3; j++) {
       const x = 11.4 + j * 6.4, h = 2 + j * 3.2;
       k.add(new THREE.BoxGeometry(6.4, h, len), (f) => (f % 3 ? DRY : 0xa89a80), x, h / 2, zc).add(new THREE.BoxGeometry(6.2, 0.2, len), 0x9aa060, x, h + 0.1, zc);
-      for (let z = -4; z > -len; z -= 6 + r() * 4) {
+      for (let z = -4; (yield, z > -len); z -= 6 + r() * 4) {
         const tx = x + (r() - 0.5) * 2.4, th = 1.4 + r() * 0.8;
         k.add(new THREE.CylinderGeometry(0.2, 0.34, th, 5), 0x7a6a58, tx, h + th / 2, z, 0, 0, (r() - 0.5) * 0.4).add(new THREE.IcosahedronGeometry(1.4 + r() * 0.5, 0), OLV[Math.floor(r() * 4)], tx, h + th + 0.8, z, 0, r(), 0, 1.2, 0.85, 1.1);
       }
     }
-    for (let z = -30; z > -len; z -= 52) k.add(new THREE.BoxGeometry(5, 5, 6), BORGO[Math.floor(r() * 8)], 25, 12, z).add(new THREE.ConeGeometry(4.6, 2, 4), 0xc8683e, 25, 15.5, z, 0, Math.PI / 4); // terasta renkli ev
-    return k.build();
+    for (let z = -30; (yield, z > -len); z -= 52) k.add(new THREE.BoxGeometry(5, 5, 6), BORGO[Math.floor(r() * 8)], 25, 12, z).add(new THREE.ConeGeometry(4.6, 2, 4), 0xc8683e, 25, 15.5, z, 0, Math.PI / 4); // terasta renkli ev
+    return yield* k.buildSteps();
   });
 }
 export const OLIVE = { r: 1.2, h: 7.0 };
@@ -1006,7 +1007,7 @@ const veniceWarm = (vcMat) => [
 // Napoli: pizzacılar sokağı, limon bahçeleri, Vezüv taşları, Mavi Mağara
 const napoliJobs = () => [
   () => vicoGeo(160), ...[0, 1, 2, 3, 4, 5].map(v => () => vicoBlockGeo(v)), () => laundryLineGeo(), ...[0, 1, 2, 3].map(v => () => clothesGeo(v)), ...[0, 1, 2].map(v => () => ovenGeo(v)),
-  ...[0, 1, 2, 3].map(v => () => scooterGeo(v)), () => vicoGateGeo(), () => terraceGeo(160), ...[0, 1, 2].map(v => () => lemonTreeGeo(v)), () => pergolaPostGeo(), ...[0, 1, 2].map(v => () => apeGeo(v)),
+  ...[0, 1, 2, 3].map(v => () => scooterGeo(v)), () => vicoGateGeo(), steps(() => terraceGeo(160)), ...[0, 1, 2].map(v => () => lemonTreeGeo(v)), () => pergolaPostGeo(), ...[0, 1, 2].map(v => () => apeGeo(v)),
   () => groveGateGeo(), () => ashIsletGeo(0), () => ashIsletGeo(1), () => lavaRockGeo(0), () => lavaRockGeo(1), ...[0, 1, 2].flatMap(v => [() => grottaGeo(v), () => grottaWaterGeo(v)]),
 ];
 const napoliWarm = (vcMat) => [
@@ -1019,15 +1020,15 @@ const romaGeos = () => [
   statueGeo(0), statueGeo(1), brazierGeo(), arenaGateGeo(), aqueductGeo(), fountRimGeo(), fountMouthGeo(),
 ];
 const romaJobs = () => [
-  () => viaGeo(160), ...[0, 1, 2].map(v => () => cypressGeo(v)), ...[0, 1, 2].map(v => () => oldColGeo(v)), () => ruinArchGeo(0), () => ruinArchGeo(1), ...[0, 1, 2].map(v => () => cartGeo(v)), () => viaGateGeo(),
-  () => arenaGeo(160), ...[0, 1, 2, 3].map(v => () => chariotGeo(v)), () => statueGeo(0), () => statueGeo(1), () => brazierGeo(), () => arenaGateGeo(),
+  steps(() => viaGeo(160)), ...[0, 1, 2].map(v => () => cypressGeo(v)), ...[0, 1, 2].map(v => () => oldColGeo(v)), () => ruinArchGeo(0), () => ruinArchGeo(1), ...[0, 1, 2].map(v => () => cartGeo(v)), () => viaGateGeo(),
+  steps(() => arenaGeo(160)), ...[0, 1, 2, 3].map(v => () => chariotGeo(v)), () => statueGeo(0), () => statueGeo(1), () => brazierGeo(), () => arenaGateGeo(),
   () => aqueductGeo(), () => fountRimGeo(), () => fountMouthGeo(), () => jetGeo(), () => jetCapGeo(),
 ];
 const romaWarm = (vcMat) => romaGeos().map(g => new THREE.Mesh(g, vcMat));
 // Cinque Terre: uçurum köyü, zeytinlik, çan kuleleri, deniz feneri
 const cinqueJobs = () => [
-  () => borgoGeo(160), ...[0, 1, 2, 3, 4, 5].map(v => () => borgoBlockGeo(v)), ...[0, 1, 2, 3].map(v => () => cumbaGeo(v)), () => trenoGeo(0), () => trenoGeo(1), () => flatcarGeo(), () => crossingGeo(), ...[0, 1, 2].map(v => () => barcaGeo(v)), () => borgoGateGeo(),
-  () => uliGeo(160), ...[0, 1, 2, 3].map(v => () => oliveGeo(v)), ...[0, 1, 2, 3].map(v => () => railoGeo(v)), ...[0, 1, 2].map(v => () => cremaGeo(v)), () => macinaGeo(), () => macinaArmGeo(), () => macinaStoneGeo(), () => uliGateGeo(),
+  steps(() => borgoGeo(160)), ...[0, 1, 2, 3, 4, 5].map(v => () => borgoBlockGeo(v)), ...[0, 1, 2, 3].map(v => () => cumbaGeo(v)), () => trenoGeo(0), () => trenoGeo(1), () => flatcarGeo(), () => crossingGeo(), ...[0, 1, 2].map(v => () => barcaGeo(v)), () => borgoGateGeo(),
+  steps(() => uliGeo(160)), ...[0, 1, 2, 3].map(v => () => oliveGeo(v)), ...[0, 1, 2, 3].map(v => () => railoGeo(v)), ...[0, 1, 2].map(v => () => cremaGeo(v)), () => macinaGeo(), () => macinaArmGeo(), () => macinaStoneGeo(), () => uliGateGeo(),
   ...[0, 1, 2].map(v => () => torreGeo(v)), () => bellGeo(), ...[0, 1, 2].map(v => () => stackGeo(v)), () => fanaleGeo(),
 ];
 const cinqueWarm = (vcMat) => cinqueJobs().map(j => new THREE.Mesh(j(), vcMat));

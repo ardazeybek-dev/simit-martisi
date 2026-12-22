@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Kit } from './util.js';
+import { Kit, onceSteps, steps } from './util.js';
 
 // ---------------- Almanya modelleri (uzun yolculuklar ve kısa parçalar) ----------------
 // spain.js ile aynı kurallar: hepsi önbellekli, rastgelelik çeşidin kendi tohumundan, malzeme vcMat.
@@ -7,6 +7,7 @@ import { Kit } from './util.js';
 // Şeridi kesen her şey ya yerel 8,4'ün altında ya 12,5'in üstünde: kamera aradan geçer.
 const rng = (seed) => { let s = (seed * 2654435761 + 1013904223) >>> 0; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); };
 const cache = new Map();
+const slow = (key, build) => onceSteps(cache, key, build); // uzun maket: boşta adım adım kurulur (util.js)
 const once = (key, build) => { if (!cache.has(key)) cache.set(key, build()); return cache.get(key); };
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (a, b, h, n = 10) => new THREE.CylinderGeometry(a, b, h, n), ball = (r, a = 8, b = 6) => new THREE.SphereGeometry(r, a, b), cone = (r, h, n = 8) => new THREE.ConeGeometry(r, h, n), tor = (r, q, a = 6, b = 16, arc = Math.PI * 2) => new THREE.TorusGeometry(r, q, a, b, arc);
 const KIR = 0xd8303a, SARI = 0xffc42e, BEYAZ = 0xfdf6e8, KAR = 0xf4f8ff, KOYU = 0x2e2a36, AHSAP = 0x8a5a38, KOYUA = 0x5a3a28, SIMIT = 0xc8793a, ALTIN = 0xffc23a, CAM = 0x2f7a4a, CAM2 = 0x3f9058, MAVI = 0x2a78c0, LAMBA = 0xffe08a;
@@ -18,12 +19,12 @@ const cam = (k, x, z, h, w, c = CAM, kar = true) => { k.add(cyl(0.22, 0.3, 1.2, 
 export const DE_HW = 6.6, DE_W = 14;
 export function noelYolGeo(len = 160) { // arnavut kaldırımı, kar lekeleri, kenarda şeker bastonu kordonu
   len = Math.round(len);
-  return once('noelYol' + len, () => {
+  return slow('noelYol' + len, function* () {
     const k = new Kit(), zc = -len / 2, r = rng(len + 61); k.add(box(13.2, 0.1, len), 0xb8b0b4, 0, -0.06, zc);
-    for (let z = -0.8; z > -len; z -= 1.6) for (let i = 0; i < 7; i++) k.add(box(1.36, 0.03, 1.3), [0xa8a0a8, 0xc4bcc0, 0x9c949e][Math.floor(r() * 3)], -4.5 + i * 1.5 + ((z / 1.6 | 0) % 2) * 0.3, 0.004, z);
-    for (let i = 0; i < len * 0.16; i++) k.add(cyl(0.6 + r() * 0.8, 0.8 + r() * 0.8, 0.05, 9), KAR, -4.8 + r() * 9.6, 0.02, -r() * len, 0, 0, 0, 1, 1, 0.7);
-    for (const s of [-1, 1]) { k.add(box(1.4, 0.5, len), KAR, s * 6.2, 0.16, zc); for (let z = -2, i = 0; z > -len; z -= 4, i++) { k.add(cyl(0.13, 0.13, 1.7, 8), BEYAZ, s * 5.65, 0.85, z).add(tor(0.3, 0.13, 6, 10, Math.PI), BEYAZ, s * 5.65 - 0.3, 1.7, z); for (let j = 0; j < 3; j++) k.add(cyl(0.145, 0.145, 0.24, 8), KIR, s * 5.65, 0.4 + j * 0.52, z, 0, 0, 0.3); k.add(box(0.1, 0.1, 4), KIR, s * 5.65, 1.1, z - 2).add(ball(0.17, 7, 5), SUS[i % 5], s * 5.65, 0.96, z - 2); } }
-    return k.build();
+    for (let z = -0.8; (yield, z > -len); z -= 1.6) for (let i = 0; i < 7; i++) k.add(box(1.36, 0.03, 1.3), [0xa8a0a8, 0xc4bcc0, 0x9c949e][Math.floor(r() * 3)], -4.5 + i * 1.5 + ((z / 1.6 | 0) % 2) * 0.3, 0.004, z);
+    for (let i = 0; (yield, i < len * 0.16); i++) k.add(cyl(0.6 + r() * 0.8, 0.8 + r() * 0.8, 0.05, 9), KAR, -4.8 + r() * 9.6, 0.02, -r() * len, 0, 0, 0, 1, 1, 0.7);
+    for (const s of [-1, 1]) { k.add(box(1.4, 0.5, len), KAR, s * 6.2, 0.16, zc); for (let z = -2, i = 0; (yield, z > -len); z -= 4, i++) { k.add(cyl(0.13, 0.13, 1.7, 8), BEYAZ, s * 5.65, 0.85, z).add(tor(0.3, 0.13, 6, 10, Math.PI), BEYAZ, s * 5.65 - 0.3, 1.7, z); for (let j = 0; j < 3; j++) k.add(cyl(0.145, 0.145, 0.24, 8), KIR, s * 5.65, 0.4 + j * 0.52, z, 0, 0, 0.3); k.add(box(0.1, 0.1, 4), KIR, s * 5.65, 1.1, z - 2).add(ball(0.17, 7, 5), SUS[i % 5], s * 5.65, 0.96, z - 2); } }
+    return yield* k.buildSteps();
   });
 }
 export function ahsapEvGeo(v = 0) { // yan: karkaslı ev, karlı dik çatı, altta ışıklı Noel tezgâhı (ön yüzü +x)
@@ -64,7 +65,7 @@ export function kurabiyeGeo(v = 0) { // kızakta zencefilli kurabiye adam, önü
 // ---------------- Hamburg: guguklu orman ----------------
 export function ormYolGeo(len = 160) { // orman patikası: tahta dilimleri, karlı çimen, küçük mantarlar
   len = Math.round(len);
-  return once('ormYol' + len, () => { const k = new Kit(), zc = -len / 2, r = rng(len + 83); k.add(box(13.2, 0.1, len), 0xc8ac84, 0, -0.06, zc); for (let z = -2; z > -len; z -= 4) for (let i = 0; i < 4; i++) k.add(cyl(0.75, 0.75, 0.06, 12), 0xa87c50, -4.2 + i * 2.8 + (r() - 0.5), 0.01, z + (r() - 0.5) * 2).add(cyl(0.45, 0.45, 0.07, 10), 0xd0a878, -4.2 + i * 2.8, 0.012, z); for (let i = 0; i < len * 0.3; i++) k.add(box(0.5, 0.02, 0.3), [0xe08a3a, 0xb8763c, 0xd8c060][i % 3], -4.8 + r() * 9.6, 0.03, -r() * len, 0, r() * 3); for (const s of [-1, 1]) { k.add(box(1.5, 0.5, len), 0x6a9a50, s * 6.2, 0.14, zc); for (let z = -1.5, i = 0; z > -len; z -= 3, i++) { k.add(ball(0.6, 7, 5), i % 2 ? CAM : 0x5aa050, s * 5.9, 0.5, z, 0, 0, 0, 1, 0.8, 1.3); if (i % 2) k.add(cyl(0.12, 0.16, 0.6, 7), BEYAZ, s * 5.45, 0.5, z - 1.5).add(ball(0.34, 9, 6), KIR, s * 5.45, 0.85, z - 1.5, 0, 0, 0, 1, 0.65, 1).add(ball(0.08, 5, 4), BEYAZ, s * 5.45 - s * 0.2, 1, z - 1.4); } } return k.build(); });
+  return slow('ormYol' + len, function* () { const k = new Kit(), zc = -len / 2, r = rng(len + 83); k.add(box(13.2, 0.1, len), 0xc8ac84, 0, -0.06, zc); for (let z = -2; (yield, z > -len); z -= 4) for (let i = 0; i < 4; i++) k.add(cyl(0.75, 0.75, 0.06, 12), 0xa87c50, -4.2 + i * 2.8 + (r() - 0.5), 0.01, z + (r() - 0.5) * 2).add(cyl(0.45, 0.45, 0.07, 10), 0xd0a878, -4.2 + i * 2.8, 0.012, z); for (let i = 0; (yield, i < len * 0.3); i++) k.add(box(0.5, 0.02, 0.3), [0xe08a3a, 0xb8763c, 0xd8c060][i % 3], -4.8 + r() * 9.6, 0.03, -r() * len, 0, r() * 3); for (const s of [-1, 1]) { k.add(box(1.5, 0.5, len), 0x6a9a50, s * 6.2, 0.14, zc); for (let z = -1.5, i = 0; (yield, z > -len); z -= 3, i++) { k.add(ball(0.6, 7, 5), i % 2 ? CAM : 0x5aa050, s * 5.9, 0.5, z, 0, 0, 0, 1, 0.8, 1.3); if (i % 2) k.add(cyl(0.12, 0.16, 0.6, 7), BEYAZ, s * 5.45, 0.5, z - 1.5).add(ball(0.34, 9, 6), KIR, s * 5.45, 0.85, z - 1.5, 0, 0, 0, 1, 0.65, 1).add(ball(0.08, 5, 4), BEYAZ, s * 5.45 - s * 0.2, 1, z - 1.4); } } return yield* k.buildSteps(); });
 }
 export function kulubeGeo(v = 0) { // yan: kara orman evi ya da çam kümesi (ön yüzü +x)
   return once('kulube' + v, () => {
@@ -106,8 +107,8 @@ export function ordekGeo(v = 0) { // dev banyo ördeği (yüzü +x'te), boyu 7
 
 // önceden kurulacak çeşitler (main.js preBuild)
 const haJobs = () => [
-  () => noelYolGeo(160), ...R4.map(v => () => ahsapEvGeo(v)), ...[0, 1].map(v => () => isikGeo(v)), () => noelGateGeo(), ...R3.map(v => () => karuselGeo(v)), () => karuCatiGeo(), ...R3.map(v => () => findikGeo(v)), ...R3.map(v => () => kurabiyeGeo(v)),
-  () => ormYolGeo(160), ...R4.map(v => () => kulubeGeo(v)), () => ormGateGeo(), ...[0, 1].map(v => () => saatGeo(v)), ...[0, 1].map(v => () => sarkacGeo(v)), ...R3.map(v => () => mantarGeo(v)), ...R3.map(v => () => oyunGeo(v)),
+  steps(() => noelYolGeo(160)), ...R4.map(v => () => ahsapEvGeo(v)), ...[0, 1].map(v => () => isikGeo(v)), () => noelGateGeo(), ...R3.map(v => () => karuselGeo(v)), () => karuCatiGeo(), ...R3.map(v => () => findikGeo(v)), ...R3.map(v => () => kurabiyeGeo(v)),
+  steps(() => ormYolGeo(160)), ...R4.map(v => () => kulubeGeo(v)), () => ormGateGeo(), ...[0, 1].map(v => () => saatGeo(v)), ...[0, 1].map(v => () => sarkacGeo(v)), ...R3.map(v => () => mantarGeo(v)), ...R3.map(v => () => oyunGeo(v)),
   ...R3.map(v => () => vincGeo(v)), ...R3.map(v => () => konteynerGeo(v)), ...R3.map(v => () => ordekGeo(v)),
 ];
 const JOBS = { hamburg: haJobs };

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Kit } from './util.js';
+import { Kit, onceSteps, steps } from './util.js';
 import { stick } from './models.js';
 
 // ---------------- Brezilya modelleri (uzun yolculuklar ve kısa parçalar) ----------------
@@ -9,6 +9,7 @@ import { stick } from './models.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const rng = (seed) => { let s = (seed * 2654435761 + 1013904223) >>> 0; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); };
 const cache = new Map();
+const slow = (key, build) => onceSteps(cache, key, build); // uzun maket: boşta adım adım kurulur (util.js)
 const once = (key, build) => { if (!cache.has(key)) cache.set(key, build()); return cache.get(key); };
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (a, b, h, n = 10) => new THREE.CylinderGeometry(a, b, h, n), ball = (r, a = 8, b = 6) => new THREE.SphereGeometry(r, a, b), rock = (r) => new THREE.DodecahedronGeometry(r, 0), cone = (r, h, n = 8) => new THREE.ConeGeometry(r, h, n), tor = (r, q, a = 6, b = 14, arc) => new THREE.TorusGeometry(r, q, a, b, arc);
 
@@ -351,11 +352,11 @@ export const SEL_HW = 6.6, SEL_W = 16;
 const RAIN = [0xff4a4a, 0xff9a2e, 0xffdc3a, 0x3ccc5a, 0x3aa0f0, 0x9a5ae8], BAS = [0x8a7c6c, 0x9c8c78, 0x786c60];
 export function selaleGeo(len = 160) {
   len = Math.round(len);
-  return once('selale' + len, () => {
+  return slow('selale' + len, function* () {
     const k = new Kit(), zc = -len / 2, r = rng(len + 3); k.add(box(16, 0.1, len), 0x4ac4d0, 0, -0.12, zc);
-    for (let z = -0.6; z > -len; z -= 1.2) k.add(box(9.4, 0.14, 1.0), Math.floor(-z / 1.2) % 3 ? 0xb88a5a : 0xa87a4c, 0, 0.02, z); // ahşap yürüyüş yolu
-    for (const s of [-1, 1]) { k.add(box(0.2, 0.16, len), 0x8a6238, s * 4.9, 0.9, zc); for (let z = -2; z > -len; z -= 4) k.add(box(0.26, 1.0, 0.26), 0x8a6238, s * 4.9, 0.45, z); for (let z = -1; z > -len; z -= 3.4) k.add(rock(0.5 + r() * 0.6), BAS[Math.floor(r() * 3)], s * (5.8 + r() * 0.5), 0, z, r(), r(), 0, 1.2, 0.7, 1).add(ball(0.5 + r() * 0.3, 6, 4), WHITE, s * (6.1 + r() * 0.4), 0.02, z - 1.6, 0, 0, 0, 1.2, 0.4, 1.4); }
-    return k.build();
+    for (let z = -0.6; (yield, z > -len); z -= 1.2) k.add(box(9.4, 0.14, 1.0), Math.floor(-z / 1.2) % 3 ? 0xb88a5a : 0xa87a4c, 0, 0.02, z); // ahşap yürüyüş yolu
+    for (const s of [-1, 1]) { k.add(box(0.2, 0.16, len), 0x8a6238, s * 4.9, 0.9, zc); for (let z = -2; (yield, z > -len); z -= 4) k.add(box(0.26, 1.0, 0.26), 0x8a6238, s * 4.9, 0.45, z); for (let z = -1; (yield, z > -len); z -= 3.4) k.add(rock(0.5 + r() * 0.6), BAS[Math.floor(r() * 3)], s * (5.8 + r() * 0.5), 0, z, r(), r(), 0, 1.2, 0.7, 1).add(ball(0.5 + r() * 0.3, 6, 4), WHITE, s * (6.1 + r() * 0.4), 0.02, z - 1.6, 0, 0, 0, 1.2, 0.4, 1.4); }
+    return yield* k.buildSteps();
   });
 }
 export function selaleDuvarGeo(v = 0) { // şelaleli kayalık (yan süs): ön yüzü +x, z boyu SEL_W
@@ -407,10 +408,10 @@ export function botGeo(v = 0) { // şişme bot (simit taşır), içinde yağmurl
 export const KEL_HW = 6.6, KEL_W = 16;
 export function bahceGeo(len = 160) {
   len = Math.round(len);
-  return once('bahce' + len, () => {
+  return slow('bahce' + len, function* () {
     const k = new Kit(), zc = -len / 2, r = rng(len + 9); k.add(box(16, 0.1, len), 0x7ccc5a, 0, -0.06, zc).add(box(8.6, 0.06, len), 0xf2deb0, 0, 0, zc);
-    for (const s of [-1, 1]) for (let z = -0.6; z > -len; z -= 1.5) k.add(rock(0.42), [0xe8e0d0, 0xd0c8b8][Math.floor(-z) % 2], s * 4.5, 0.1, z, r(), r(), 0); for (let i = 0; i < len * 1.1; i++) { const c = [PINK, YEL, WHITE, 0xa070f0, 0xff7a28][Math.floor(r() * 5)]; k.add(ball(0.17, 5, 3), c, (r() < 0.5 ? -1 : 1) * (5 + r() * 1.4), 0.22, -r() * len).add(box(0.24, 0.02, 0.16), c, (r() - 0.5) * 8, 0.05, -r() * len, 0, r() * 3, 0); }
-    return k.build();
+    for (const s of [-1, 1]) for (let z = -0.6; (yield, z > -len); z -= 1.5) k.add(rock(0.42), [0xe8e0d0, 0xd0c8b8][Math.floor(-z) % 2], s * 4.5, 0.1, z, r(), r(), 0); for (let i = 0; (yield, i < len * 1.1); i++) { const c = [PINK, YEL, WHITE, 0xa070f0, 0xff7a28][Math.floor(r() * 5)]; k.add(ball(0.17, 5, 3), c, (r() < 0.5 ? -1 : 1) * (5 + r() * 1.4), 0.22, -r() * len).add(box(0.24, 0.02, 0.16), c, (r() - 0.5) * 8, 0.05, -r() * len, 0, r() * 3, 0); }
+    return yield* k.buildSteps();
   });
 }
 function cicek(k, x, y, z, R, c, c2, rx = 0.5, ry = 0) { // dev çiçek: taç yapraklar ve göbek, yüzü +z'ye eğik
@@ -600,8 +601,8 @@ const manausJobs = () => [
   ...R3.map(v => () => papaganGeo(v)), ...R3.map(v => () => papaganGeo(v, true)), ...R3.map(v => () => piranaGeo(v)), () => niluferGeo(),
 ];
 const iguJobs = () => [
-  () => selaleGeo(160), ...R4.map(v => () => selaleDuvarGeo(v)), () => gokKemerGeo(), () => selaleGateGeo(), () => kemerGeo(), () => suGeo(), ...R3.map(v => () => kayaGeo(v)), ...R3.map(v => () => botGeo(v)),
-  () => bahceGeo(160), ...R4.map(v => () => cicekDuvarGeo(v)), () => seraGeo(), () => bahceGateGeo(), ...R3.map(v => () => kelebekGeo(v)), ...R3.map(v => () => kelebekGeo(v, true)), ...R3.map(v => () => cicekDirekGeo(v)), ...R3.map(v => () => ugurGeo(v)),
+  steps(() => selaleGeo(160)), ...R4.map(v => () => selaleDuvarGeo(v)), () => gokKemerGeo(), () => selaleGateGeo(), () => kemerGeo(), () => suGeo(), ...R3.map(v => () => kayaGeo(v)), ...R3.map(v => () => botGeo(v)),
+  steps(() => bahceGeo(160)), ...R4.map(v => () => cicekDuvarGeo(v)), () => seraGeo(), () => bahceGateGeo(), ...R3.map(v => () => kelebekGeo(v)), ...R3.map(v => () => kelebekGeo(v, true)), ...R3.map(v => () => cicekDirekGeo(v)), ...R3.map(v => () => ugurGeo(v)),
   () => gokYolGeo(), ...R3.map(v => () => bulutGeo(v)), () => tavanBulutGeo(), () => tavanBulutGeo(true), () => simsekGeo(0), () => simsekGeo(1),
 ];
 const salJobs = () => [

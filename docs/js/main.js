@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { rand, pick, clamp, damp, store, vcMat, softMat, canvasTex, seeded, hash, kitLazy, kitStep, kitJob, kitIdle } from './util.js';
+import { rand, pick, clamp, damp, store, vcMat, softMat, canvasTex, seeded, hash, kitLazy, kitStep, kitJob, stepJob, kitIdle } from './util.js';
 import { MOBILE, renderer, scene, camera, sky, far, farShips, FAR_SHIP_W, updateWater, waveAt, placeSun, sunLight, BEND, BEND2, LEVEL, setHeading, applyWeather, setCityLook, tickFar, duskLook, PAL } from './scene.js';
 import { CITIES, cityOf, JP_NAMES } from './cities.js';
 import { pickWeather, weatherOk, setWeatherFx, updateWeatherFx } from './weather.js';
@@ -169,10 +169,14 @@ function useCity(c, lazy = false) { // lazy: haritadan seçim, ufuk silüeti kar
   preBuild([...STOPS.slice(1).map(st => () => makeStopGate(st.name, JP_NAMES[st.name], pierLoc(c))), ...(c.regatta || c.cup ? [0, 1, 2, 3].flatMap(ci => [-1, 1].map(sd => () => regattaGeo(ci, sd, !!c.cup))) : [])]);
 }
 // şehre özgü maket çeşitleri uçuşta ilk çıktıklarında kurulursa telefonda 60-90 ms takılır: şehir seçilince boş anlarda birer birer önceden kurulur (önbellekte kalır)
-const preQ = [];
+const preQ = []; let preStep = null; // preStep: yarım kalan uzun maketin adımı
 function preBuild(list) {
   preQ.push(...list);
-  const run = () => { const f = preQ.shift(); if (!f) return; f(); next(); };
+  const run = () => {
+    if (!preStep) { const f = preQ.shift(); if (!f) return; if (!f.steps) { f(); next(); return; } preStep = stepJob(f); }
+    for (const end = performance.now() + 25; preStep && performance.now() < end;) if (preStep()) preStep = null;
+    next();
+  };
   const next = () => (window.requestIdleCallback ? requestIdleCallback(run, { timeout: 150 }) : setTimeout(run, 60));
   if (preQ.length === list.length) next();
 }
@@ -7287,22 +7291,35 @@ function dealToday() { // günün indirimi: yalnızca tarihten seçilir (gece 00
 }
 const priceOf = c => (c.id === dealToday() ? Math.round((c.price * 0.8) / 10) * 10 : c.price);
 let dressing = false, showcase = 0, cosSel = null; // cosSel: panelde dokunulan (önizlenen) kostüm
+// açılışta yalnız görünen kutular yerleşir, simgeleri ve kalan kutular kare kare eklenir (hepsi birden orta telefonda ~0,5 sn donduruyordu)
+function lateTiles() {
+  const tiles = [...$('costumes').children], late = [...$('costumes').querySelectorAll('.cos-i > svg, .set-i svg')].slice(0, 60).concat(tiles.slice(innerWidth > innerHeight ? 20 : 14)); // dikeyde iki sıra görünür
+  for (const e of late) e.style.display = 'none';
+  const more = () => { for (const e of late.splice(0, 8)) e.style.display = ''; if (late.length) requestAnimationFrame(more); };
+  requestAnimationFrame(() => requestAnimationFrame(more));
+}
 function openWardrobe() {
   if (state !== 'title') return;
   dressing = true; cosSel = null; $('wardNote').textContent = '';
   for (const id of ['missionsPanel', 'achPanel', 'dailyPanel', 'upPanel', 'boardPanel', 'profilePanel', 'settings', 'dayRunPanel', 'roadPanel', 'shopPanel', 'giftPanel', 'flightPanel']) show(id, false);
-  renderWardrobe(); show('title', false); show('wardrobe'); podEnter(); setShown = setOf(look.on)?.name || ''; renderSet(look.on); // açılışta ses yok
+  renderWardrobe(); lateTiles(); show('title', false); show('wardrobe'); podEnter(); setShown = setOf(look.on)?.name || ''; renderSet(look.on); // açılışta ses yok
 }
 function reloadKeep() { try { sessionStorage.setItem('simit-martisi-keepw', weather); } catch (e) {} location.reload(); }
 // dünya haritası (worldmap.js): başlıkta şehir adına dokununca açılır; şehir seçimi buradan
 let mapping = false;
+let mapFirst = false; // açılışın ilk karesinde yalnız yerleşim yapılır, çizim bir sonraki karede (ikisi birden telefonda uzun donuyordu)
+function mapFrame(dt) {
+  if (mapFirst) { mapFirst = false; return; }
+  if ($('worldMap').style.visibility) $('worldMap').style.visibility = '';
+  if (renderer.getPixelRatio() !== POD_PR) renderer.setPixelRatio(POD_PR); // haritada uçuş yok: ekranın tam çözünürlüğü
+  mapDraw(renderer, dt, t);
+}
 function openMap() {
   if (state !== 'title' || mapping) return;
   for (const id of ['missionsPanel', 'achPanel', 'dailyPanel', 'upPanel', 'boardPanel', 'profilePanel', 'settings', 'dayRunPanel', 'roadPanel', 'shopPanel', 'giftPanel', 'flightPanel']) show(id, false);
   mapping = true; map.on = true; mapHome(city.id); mapPick(city.id, true);
   mapLayer();
-  show('title', false); show('worldMap');
-  if (renderer.getPixelRatio() !== POD_PR) renderer.setPixelRatio(POD_PR); // haritada uçuş yok: ekranın tam çözünürlüğü
+  show('title', false); show('worldMap'); mapFirst = true; $('worldMap').style.visibility = 'hidden';
 }
 // haritanın heves katmanı: bitirilen şehirde bayrak, kilitlide bulut; haritada henüz görülmemiş yeni şehrin bulutu bir kez dağılır
 const KEY_MAPSEEN = 'simit-martisi-mapseen';
@@ -8507,6 +8524,18 @@ function warmPanels() {
   if (wardTab !== 'setler') renderWardrobe(); // kutular boşken yerleşim ısınmıyordu: ~100 kostüm çizimi de şimdiden kurulur
   const els = ['settings', 'wardrobe'].map($).filter(e => e && e.classList.contains('hidden'));
   for (const e of els) { e.style.visibility = 'hidden'; e.classList.remove('hidden'); void e.offsetHeight; e.classList.add('hidden'); e.style.visibility = ''; } // aynı adımda geri: oyuncunun açtığı paneli kapatma riski yok
+  setTimeout(warmTiles, 200);
+}
+// kutular content-visibility: auto olduğundan yukarıdaki gizli yerleşim içlerini atlar (yazılar ilk açılışta ölçülüyordu): altışar altışar, her adımda gizli yerleşir
+function warmTiles(i = 0) {
+  if (dressing) return; // panel açıldı: kutular zaten yerleşti
+  if (state !== 'title' || mapping || warmWait() || document.hidden) { setTimeout(warmTiles, 1000, i); return; }
+  const e = $('wardrobe'), tiles = [...$('costumes').children], part = tiles.slice(i, i + 6); if (!part.length || !e.classList.contains('hidden')) return;
+  for (const x of tiles) x.style.display = 'none';
+  for (const x of part) { x.style.display = ''; x.style.contentVisibility = 'visible'; }
+  e.style.visibility = 'hidden'; e.classList.remove('hidden'); void e.offsetHeight; e.classList.add('hidden'); e.style.visibility = '';
+  for (const x of tiles) { x.style.display = ''; x.style.contentVisibility = ''; }
+  setTimeout(warmTiles, 60, i + 6);
 }
 // derlemek yetmiyor (haritadaki gibi): podyumun ilk gerçek çizimi de menüde birkaç nesnelik parçalar hâlinde önceden yapılır, aynı karede menü sahnesi üstüne çizer
 let podWarm = null;
@@ -9462,7 +9491,7 @@ function frame() {
 
   tickEyeGlow();
   if (dressing) podDraw(realDt); // kostüm podyumu: dünya yerine
-  else if (mapping) mapDraw(renderer, realDt, t); // dünya haritası
+  else if (mapping) mapFrame(realDt); // dünya haritası
   else if (recS.on) recDraw(realDt); // maç sonu rekor ekranı
   else { if (podWarm) warmPodStep(); else if (mapWarm) warmMapStep(t); tickLamps(realDt, camera, weather, gull.position); parkFar(); syncBatches(scene, camera); renderer.render(scene, camera); } // simitler: tek InstancedMesh (models.js)
   if (firstFrame) { firstFrame = false; const l = $('loader'); l.classList.add('done'); setTimeout(() => l.remove(), 700); warmPeople(); }

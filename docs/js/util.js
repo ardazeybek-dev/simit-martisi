@@ -73,6 +73,28 @@ export function kitStep(ms) { // kuyruk bittiyse true
   } finally { Math.random = R; }
   return !jobs.length;
 }
+// uzun maketler (160 m'lik yol gövdeleri): kurucu bir üreteç (function*), döngü koşullarındaki `(yield, ...)` durak yeridir.
+// Normal çağrı baştan sona kurar. steps() ile işaretli önceden kurulum işi stepJob ile karelere bölünür; bitmeden uçuşta lazım olursa kalanı o an tamamlanır.
+let slicing = false, sliced = null;
+export const steps = f => { f.steps = true; return f; };
+export function onceSteps(cache, key, build) {
+  let e = cache.get(key);
+  if (e && !e.next) return e;
+  if (!e) cache.set(key, e = build());
+  if (slicing) { sliced = { cache, key, it: e }; return null; }
+  let r; while (!(r = e.next()).done);
+  cache.set(key, r.value); return r.value;
+}
+export function stepJob(f) { // bir adım atan fonksiyon döner (bitince true); maket zaten hazırsa null
+  slicing = true; sliced = null;
+  try { f(); } finally { slicing = false; }
+  const s = sliced; if (!s) return null;
+  return () => {
+    if (s.cache.get(s.key) !== s.it) return true; // uçuş bu arada kendisi tamamladı
+    const r = s.it.next(); if (r.done) s.cache.set(s.key, r.value);
+    return r.done;
+  };
+}
 // three.js'in toNonIndexed'i köşeleri tek tek iter (açılışın en pahalı işlerinden); Kit yalnız konum, normal ve rengi kullanır: doğrudan dizi kopyası
 function flat(geo) {
   const ix = geo.index.array, n = ix.length, out = new THREE.BufferGeometry();

@@ -238,12 +238,12 @@ function farShipsBuild(mPaint) {
 }
 // tepeler üç yandan sarar: virajda bakış dönünce silüet bitip çıplak deniz gökyüzüne yükselmesin. h: tepe yüksekliği
 // cols: boyalı malzemede tepe renkleri { far, near }; yandaki evler de renkli mahalle olur
-function farRidges(mFar, mNear, mHouses, h = [18, 9, 8, 6], cols, town) {
+function* farRidges(mFar, mNear, mHouses, h = [18, 9, 8, 6], cols, town) {
   for (const [ry, seed] of [[0, 0], [Math.PI / 2, 2.7], [-Math.PI / 2, 5.1]]) {
     const pivot = new THREE.Group(); pivot.rotation.y = ry; far.add(pivot);
-    add(ridge(-470, h[0], h[1], mFar, 1.3 + seed), mFar, 0, 0, -470, pivot, cols && cols.far);
-    add(ridge(-430, h[2], h[3], mNear, 4.1 + seed), mNear, 0, 0, -430, pivot, cols && cols.near);
-    if (ry && cols) farTown(mHouses, -400, 3, 9, 0, -650, 650, pivot, 0.3, town);
+    add(ridge(-470, h[0], h[1], mFar, 1.3 + seed), mFar, 0, 0, -470, pivot, cols && cols.far); yield;
+    add(ridge(-430, h[2], h[3], mNear, 4.1 + seed), mNear, 0, 0, -430, pivot, cols && cols.near); yield;
+    if (ry && cols) yield* farTown(mHouses, -400, 3, 9, 0, -650, 650, pivot, 0.3, town);
     else if (ry) { // yanlarda alçak, seyrek kıyı evleri
       const sc = new THREE.Shape(); sc.moveTo(-650, -5);
       for (let x = -650; x < 650;) { const w = rand(6, 14), hh = Math.random() < 0.3 ? 0 : rand(3, 9); sc.lineTo(x, hh); sc.lineTo(x + w, hh); x += w; }
@@ -262,7 +262,7 @@ function farSkyline(m, z, hMin, hMax, y = 0) {
 // renkli kıyı mahallesi: her bina kendi renginde cephe, çoğunun üstünde kiremit dam; gap: boş arsa olasılığı
 const FACADES = [0xf3e4c4, 0xeab48a, 0xdc8a68, 0xf1cd82, 0xc4d4a8, 0xeaaeb0, 0xf7f0e4, 0xb3c8dc, 0xd99ca8, 0xa9d1c4], ROOFS = [0xb5523e, 0xc4643f, 0xa8473f];
 // Aynı düzleme (aynı z) iki renk koyma: uzakta derinlik ~0,1 birim ayırt edilir, altında kalan yüzeyler yanıp söner; aralık en az 0,5
-function farTown(m, z, hMin, hMax, y = 0, x0 = -600, x1 = 600, parent = far, gap = 0, o = {}) {
+function* farTown(m, z, hMin, hMax, y = 0, x0 = -600, x1 = 600, parent = far, gap = 0, o = {}) {
   const k = new Kit(), fac = o.facades || FACADES, roofs = o.roofs || ROOFS, roofP = o.roofP ?? 0.65;
   for (let x = x0; x < x1;) {
     const w = rand(5, 12), h = rand(hMin, hMax);
@@ -274,9 +274,9 @@ function farTown(m, z, hMin, hMax, y = 0, x0 = -600, x1 = 600, parent = far, gap
         k.add(new THREE.ShapeGeometry(s), pick(roofs), x + w / 2, h, 0.05);
       }
     }
-    x += w;
+    x += w; yield;
   }
-  add(k.build(), m, 0, y, z, parent);
+  add(yield* k.buildSteps(), m, 0, y, z, parent);
 }
 // silüetin önünde rastgele pencere ışıkları
 function farLights(n, x0, x1, y0, y1, z, tex) {
@@ -294,12 +294,12 @@ function* buildIstanbul() {
   farClouds(); yield;
 
   // Anadolu yakası tepeleri: arkada pusa karışan mavi-yeşil, önde ağaçlı yeşil; aralarında ve eteklerinde sis
-  farRidges(mP, mP, mP, undefined, { far: 0x7896a6, near: 0x5f9466 }); yield;
+  yield* farRidges(mP, mP, mP, undefined, { far: 0x7896a6, near: 0x5f9466 }); yield;
   farHaze(-450, 16); farHaze(-415, 10, 0.7); yield;
 
   // tarihi yarımada: arkada yüksek, önde alçak sıra; rengârenk cepheler, kiremit damlar
-  farTown(mP, -404, 8, 22); yield;
-  farTown(mP, -390, 5, 16); yield;
+  yield* farTown(mP, -404, 8, 22); yield;
+  yield* farTown(mP, -390, 5, 16); yield;
 
   // cami: krem taş beden, kurşun kubbeler, şerefeli minareler
   const dome = (r, x, y, z) => add(new THREE.SphereGeometry(r, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2), mP, x, y, z, far, LEAD); yield;
@@ -395,7 +395,7 @@ function* buildIzmir() {
   const MARBLE = 0xf2e9d6, LEAD = 0x8796b0, SANDSTONE = 0xcaa67a, OLIVE = 0x8f9a5a; yield;
   farClouds(); yield;
   // Yamanlar: arkada pusa karışan soluk zeytin, önde koyu zeytin; yanlarda Ege mahalleleri
-  farRidges(mP, mP, mP, [30, 13, 12, 7], { far: 0xb3ad8c, near: 0x8c9758 }, { facades: IZ_FAC, roofs: IZ_ROOF, roofP: 0.3 }); yield;
+  yield* farRidges(mP, mP, mP, [30, 13, 12, 7], { far: 0xb3ad8c, near: 0x8c9758 }, { facades: IZ_FAC, roofs: IZ_ROOF, roofP: 0.3 }); yield;
   farHaze(-450, 18); farHaze(-412, 10, 0.7); yield;
   // Kadifekale: şehrin arkasındaki zeytinlik tepede kumtaşı surlar
   const kx = -190, kz = -415; yield;
@@ -412,8 +412,8 @@ function* buildIzmir() {
   for (const x of [-34, -12, 14, 34]) { const y = 26 * Math.cos((x / 110) * Math.PI / 2) ** 1.4; wall.add(new THREE.BoxGeometry(5, 8, 4), 0xbf9a6c, x, y + 3.5, 0); } yield;
   add(yield* wall.buildSteps(), mP, kx, 0, kz + 3); yield;
   // kıyı şehri (Konak, Alsancak): arkada yüksek apartmanlar, önde Kordon'un alçak, bazısı kiremitli evleri
-  farTown(mP, -402, 6, 16, 0, -600, 600, far, 0, { facades: IZ_FAC, roofs: IZ_ROOF, roofP: 0.2 }); yield;
-  farTown(mP, -392, 3, 11, 0, -600, 600, far, 0.05, { facades: IZ_FAC, roofs: IZ_ROOF, roofP: 0.55 }); yield;
+  yield* farTown(mP, -402, 6, 16, 0, -600, 600, far, 0, { facades: IZ_FAC, roofs: IZ_ROOF, roofP: 0.2 }); yield;
+  yield* farTown(mP, -392, 3, 11, 0, -600, 600, far, 0.05, { facades: IZ_FAC, roofs: IZ_ROOF, roofP: 0.55 }); yield;
   // Bayraklı kuleleri: körfezin sağında mavi-yeşil cam gökdelenler, açık renk taçlar
   const bay = new Kit(), GLASS = [0x6f9cc0, 0x5d8fb5, 0x7fb0c8, 0x86a7c4]; yield;
   for (const [x, w, h] of [[95, 9, 46], [112, 11, 64], [128, 8, 38], [142, 12, 76], [160, 9, 52], [178, 10, 44], [194, 8, 58]]) {
@@ -471,7 +471,7 @@ function* buildAntalya() {
   const mP = paint(), LEAD = 0x8796b0, FOAM = 0xf2fbff; yield;
   farClouds(); yield;
   // sırtlar: arkada mavi-gri, önde koyu çam yeşili; yanlarda beyaz sahil kasabaları
-  farRidges(mP, mP, mP, [40, 14, 10, 5], { far: 0x9aaebf, near: 0x5f8a5a }, { facades: AN_FAC, roofs: AN_ROOF, roofP: 0.4 }); yield;
+  yield* farRidges(mP, mP, mP, [40, 14, 10, 5], { far: 0x9aaebf, near: 0x5f8a5a }, { facades: AN_FAC, roofs: AN_ROOF, roofP: 0.4 }); yield;
   // Toroslar: önceki sırtın ardından yükselen sivri, düzensiz zirveler; tepeleri karlı
   const peaks = []; yield;
   for (let x = -700, y = 70; x <= 700; x += rand(10, 22)) { y = Math.max(46, Math.min(104, y + rand(-13, 13) + (78 - y) * 0.15)); peaks.push([x, y]); } yield;
@@ -500,9 +500,9 @@ function* buildAntalya() {
   const ug = new THREE.BufferGeometry(); ug.setAttribute('position', new THREE.Float32BufferAttribute(dots, 3)); ug.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3)); yield;
   far.add(new THREE.Points(ug, new THREE.PointsMaterial({ size: 2.6, vertexColors: true, fog: false, sizeAttenuation: true }))); yield;
   // falezin üstünde beyaz apartmanlar ve Lara otelleri (arkada yüksek), Kaleiçi'nde alçak kırmızı damlar; Konyaaltı'nda kumsal ardında alçak sıra
-  farTown(mP, -396, 8, 26, 10, -235, 600, far, 0.05, { facades: AN_FAC, roofs: AN_ROOF, roofP: 0.15 }); yield;
-  farTown(mP, -389, 3, 12, 10, -200, 600, far, 0.1, { facades: AN_FAC, roofs: AN_ROOF, roofP: 0.75 }); yield;
-  farTown(mP, -394, 4, 14, 0, -600, -235, far, 0.15, { facades: AN_FAC, roofs: AN_ROOF, roofP: 0.25 }); yield;
+  yield* farTown(mP, -396, 8, 26, 10, -235, 600, far, 0.05, { facades: AN_FAC, roofs: AN_ROOF, roofP: 0.15 }); yield;
+  yield* farTown(mP, -389, 3, 12, 10, -200, 600, far, 0.1, { facades: AN_FAC, roofs: AN_ROOF, roofP: 0.75 }); yield;
+  yield* farTown(mP, -394, 4, 14, 0, -600, -235, far, 0.15, { facades: AN_FAC, roofs: AN_ROOF, roofP: 0.25 }); yield;
   // Yivli Minare: kırmızı tuğla yivli gövde, açık şerefe, kurşun külah
   const yx = 8, yb = cliffY(yx) + 2, BRICK = 0xb0573e; yield;
   add(new THREE.CylinderGeometry(1.7, 2.1, 30, 16), mP, yx, yb + 15, -386, far, x => (Math.round(x * 2.5) & 1 ? BRICK : 0xa04c36)); yield;
@@ -536,7 +536,7 @@ const MU_FAC = [0xfbfaf6, 0xf7f5ef, 0xf3f1ea, 0xfdfcf8, 0xeef0f2, 0xf6efe2], MU_
 function* buildMugla() {
   const mP = paint(), STONE = 0xd6bd8c, STONE2 = 0xc4a877, WHITE = 0xfbfaf6, BLUE = 0x2f6fb4; yield;
   // sırtlar: arkada pusa karışan kuru toprak, önde zeytin; yanlarda düz damlı beyaz köyler
-  farRidges(mP, mP, mP, [34, 12, 12, 6], { far: 0xc7b38c, near: 0x9a9462 }, { facades: MU_FAC, roofs: MU_ROOF, roofP: 0 }); yield;
+  yield* farRidges(mP, mP, mP, [34, 12, 12, 6], { far: 0xc7b38c, near: 0x9a9462 }, { facades: MU_FAC, roofs: MU_ROOF, roofP: 0 }); yield;
   farHaze(-450, 16); farHaze(-414, 9, 0.6); yield;
   // Bodrum tepeleri: şehrin ardında yumuşak, kuru yamaçlar (alçakta zeytin, yukarıda okra); sağdaki sırtta değirmenler
   const hillY = x => 16 + 16 * Math.exp(-(((x - 150) / 110) ** 2)) + 12 * Math.exp(-(((x + 170) / 120) ** 2)) + Math.sin(x * 0.045) * 2 + Math.sin(x * 0.13 + 1) * 0.8; yield;
@@ -560,7 +560,7 @@ function* buildMugla() {
   } yield;
   { const g = new THREE.BufferGeometry(); yield* town.steps(g); add(g, mP, 0, 0, -398); } yield;
   // kıyı sırası: deniz kenarında alçak beyaz evler
-  farTown(mP, -391, 3, 7, 0, -600, 600, far, 0.12, { facades: MU_FAC, roofs: MU_ROOF, roofP: 0 }); yield;
+  yield* farTown(mP, -391, 3, 7, 0, -600, 600, far, 0.12, { facades: MU_FAC, roofs: MU_ROOF, roofP: 0 }); yield;
   // Bodrum Kalesi: alçak kayalık burunda bal rengi surlar, mazgallı kare kuleler; Fransız Kulesi'nde Türk bayrağı
   const kx = -70, kz = -384; yield;
   const pen = new THREE.Shape(); pen.moveTo(-46, -5); yield;
@@ -618,7 +618,7 @@ const CK_FAC = [0xf1e6d2, 0xe8d6b8, 0xf4efe6, 0xdfd2bd, 0xe9c9a6, 0xd9e0e2, 0xf0
 function* buildCanakkale() {
   const mP = paint(), STONE = 0xc9b89a, STONE2 = 0xb3a283, RED = 0xc8202a, RED2 = 0xa3161e, CAB = 0xe2ddd4; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [30, 10, 10, 5], { far: 0x8c9a7c, near: 0x6c7d52 }, { facades: CK_FAC, roofs: CK_ROOF, roofP: 0.7 }); yield;
+  yield* farRidges(mP, mP, mP, [30, 10, 10, 5], { far: 0x8c9a7c, near: 0x6c7d52 }, { facades: CK_FAC, roofs: CK_ROOF, roofP: 0.7 }); yield;
   farHaze(-450, 16); farHaze(-414, 9, 0.6); yield;
   // Gelibolu yakası: solda yükselen yumuşak sırtlar (zeytin, çam, kuru ot), sağa doğru alçalır
   const hillY = x => 8 + 24 * Math.exp(-(((x + 190) / 140) ** 2)) + 9 * Math.exp(-(((x - 230) / 150) ** 2)) + Math.sin(x * 0.05) * 1.6 + Math.sin(x * 0.14 + 2) * 0.7; yield;
@@ -640,11 +640,11 @@ function* buildCanakkale() {
   for (const dx of [-24, 24]) add(new THREE.CylinderGeometry(2.6, 2.9, 8, 10), mP, kx + dx, 4, kz + 2.5, far, STONE2); yield;
   for (let t = -21; t <= 21; t += 2.2) add(new THREE.BoxGeometry(1, 1, 1), mP, kx + t, 6.5, kz + 2.8, far, STONE); yield;
   // karşı yakanın kıyı köyleri (Kilitbahir, Eceabat): kiremit damlı alçak evler
-  farTown(mP, -393, 3, 7, 0, -560, -130, far, 0.25, { facades: CK_FAC, roofs: CK_ROOF, roofP: 0.85 }); yield;
-  farTown(mP, -393, 3, 7, 0, -60, 60, far, 0.35, { facades: CK_FAC, roofs: CK_ROOF, roofP: 0.85 }); yield;
+  yield* farTown(mP, -393, 3, 7, 0, -560, -130, far, 0.25, { facades: CK_FAC, roofs: CK_ROOF, roofP: 0.85 }); yield;
+  yield* farTown(mP, -393, 3, 7, 0, -60, 60, far, 0.35, { facades: CK_FAC, roofs: CK_ROOF, roofP: 0.85 }); yield;
   // Çanakkale: sağda alçak, kiremit damlı kent; Saat Kulesi rıhtımın arkasında
-  farTown(mP, -396, 5, 12, 0, 90, 600, far, 0.08, { facades: CK_FAC, roofs: CK_ROOF, roofP: 0.75 }); yield;
-  farTown(mP, -389, 3, 8, 0, 80, 600, far, 0.12, { facades: CK_FAC, roofs: CK_ROOF, roofP: 0.8 }); yield;
+  yield* farTown(mP, -396, 5, 12, 0, 90, 600, far, 0.08, { facades: CK_FAC, roofs: CK_ROOF, roofP: 0.75 }); yield;
+  yield* farTown(mP, -389, 3, 8, 0, 80, 600, far, 0.12, { facades: CK_FAC, roofs: CK_ROOF, roofP: 0.8 }); yield;
   const cx = 150, cz = -386; yield;
   add(new THREE.BoxGeometry(4.6, 22, 4.6), mP, cx, 11, cz, far, 0xeee4cf); yield;
   for (const y of [5, 10, 15, 20]) add(new THREE.BoxGeometry(5.4, 0.6, 5.4), mP, cx, y, cz, far, 0xa89a82); yield;
@@ -683,7 +683,7 @@ const smStep = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a
 function* buildSamsun() {
   const mP = paint(), GREEN = 0x5f9a4c, GREEN2 = 0x4f8a42, DELTA = 0x9aac5a; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [18, 6, 9, 4], { far: 0x86a878, near: 0x679a56 }, { facades: SM_FAC, roofs: SM_ROOF, roofP: 0.25 }); yield;
+  yield* farRidges(mP, mP, mP, [18, 6, 9, 4], { far: 0x86a878, near: 0x679a56 }, { facades: SM_FAC, roofs: SM_ROOF, roofP: 0.25 }); yield;
   farHaze(-450, 12, 0.6); yield;
   const row = (fy, z, col) => { // tek parça sırt silüeti
     const sh = new THREE.Shape(); sh.moveTo(-620, -5);
@@ -727,7 +727,7 @@ function* buildSamsun() {
     x += w + rand(0.8, 2.6);
   } yield;
   add(yield* city.buildSteps(), mP, 0, 0, -398); yield;
-  farTown(mP, -391, 2.5, 6, 0, -40, 330, far, 0.1, { facades: SM_FAC, roofs: SM_ROOF, roofP: 0.35 }); yield;
+  yield* farTown(mP, -391, 2.5, 6, 0, -40, 330, far, 0.1, { facades: SM_FAC, roofs: SM_ROOF, roofP: 0.35 }); yield;
   // Onur Anıtı: kıyıdaki meydanda yüksek kaide üstünde şaha kalkmış at ve süvari (küçük, sade silüet)
   const mon = new THREE.Group(), BR = 0x4a4038, PED = 0xd8d2c4; mon.position.set(40, 0, -388); mon.scale.setScalar(1.6); far.add(mon); yield; // uzaktan seçilsin diye biraz büyük
   add(new THREE.BoxGeometry(5, 7, 3), mP, 0, 3.5, 0, mon, PED); yield;
@@ -763,7 +763,7 @@ function mistBand(z, y, h, a = 0.7) { // dağ yamacında yatay sis bandı: ortas
 function* buildTrabzon() {
   const mP = paint(), ST = 0xe2d6bc, TILE = 0xb5634a; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [40, 14, 20, 8], { far: 0x5f7f6c, near: 0x3f6f45 }, { facades: TB_FAC, roofs: TB_ROOF, roofP: 0.8 }); yield;
+  yield* farRidges(mP, mP, mP, [40, 14, 20, 8], { far: 0x5f7f6c, near: 0x3f6f45 }, { facades: TB_FAC, roofs: TB_ROOF, roofP: 0.8 }); yield;
   const row = (fy, z, col) => { // tek parça sırt silüeti
     const sh = new THREE.Shape(); sh.moveTo(-620, -5);
     for (let x = -620; x <= 620; x += 6) sh.lineTo(x, fy(x));
@@ -803,7 +803,7 @@ function* buildTrabzon() {
   const lowCloud = basic(PAL.cloud, { transparent: true, opacity: 0.5, depthWrite: false }); yield;
   for (const [x, y] of [[-330, 46], [-60, 52], [150, 40], [380, 48]]) { const c = add(new THREE.CircleGeometry(1, 9), lowCloud, x, y, -410); c.scale.set(rand(60, 110), rand(3, 5), 1); } yield;
   // kıyı sırası ve liman: alçak evler, sağda vinçler ve konteyner yığınları
-  farTown(mP, -391, 3, 8, 0, -600, 120, far, 0.15, { facades: TB_FAC, roofs: TB_ROOF, roofP: 0.85 }); yield;
+  yield* farTown(mP, -391, 3, 8, 0, -600, 120, far, 0.15, { facades: TB_FAC, roofs: TB_ROOF, roofP: 0.85 }); yield;
   const port = new Kit(), RED = 0xd0312d, WHITE = 0xf2efe9; yield;
   port.add(new THREE.BoxGeometry(240, 1.6, 6), 0x9a9a92, 270, 0.8, 0); yield;
   for (let x = 160; x < 380; x += rand(4.5, 6)) for (let i = 0, n = 1 + ((Math.random() * 3) | 0); i < n; i++) port.add(new THREE.BoxGeometry(4.2, 2.4, 3), pick([0xd9573f, 0x3f7fc0, 0xe8a23a, 0x4f9a6a, 0xc94f7c, 0x3fa3a8]), x, 2.8 + i * 2.4, rand(-1, 1)); yield;
@@ -833,7 +833,7 @@ const KY_FAC = [0x8a6a4a, 0x9a7a58, 0xd8cdb8, 0x7a5a3e, 0xc9bca4], KY_ROOF = [0x
 function* buildKyoto() {
   const mP = paint(); yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [34, 12, 10, 4], { far: 0x5f7f6a, near: 0x4f7a48 }, { facades: KY_FAC, roofs: KY_ROOF, roofP: 0.9 }); yield;
+  yield* farRidges(mP, mP, mP, [34, 12, 10, 4], { far: 0x5f7f6a, near: 0x4f7a48 }, { facades: KY_FAC, roofs: KY_ROOF, roofP: 0.9 }); yield;
   // ormanlı dağlar: iki katman, yuvarlak sırtlar
   for (const [z, base, amp, col, step] of [[-492, 70, 26, 0x6a8a76, 30], [-466, 44, 18, 0x4a7a4a, 22]]) {
     const pts = []; for (let x = -720, y = base; x <= 720; x += rand(step * 0.6, step)) { y = Math.max(base - amp, Math.min(base + amp, y + rand(-10, 10) + (base - y) * 0.2)); pts.push([x, y]); }
@@ -843,7 +843,7 @@ function* buildKyoto() {
   farHaze(-480, 40, 0.7); farHaze(-450, 16); yield;
   // kıyı kasabası: alçak ahşap evler, koyu kiremit
   add(new THREE.BoxGeometry(1300, 2, 3), mP, 0, 0.4, -386, far, 0x8a8a7a); yield;
-  farTown(mP, -394, 3, 8, 1, -600, 600, far, 0.25, { facades: KY_FAC, roofs: KY_ROOF, roofP: 0.95 }); yield;
+  yield* farTown(mP, -394, 3, 8, 1, -600, 600, far, 0.25, { facades: KY_FAC, roofs: KY_ROOF, roofP: 0.95 }); yield;
   // beş katlı pagoda (solda, yamaçta) ve tapınak çatıları
   const px = -180, pz = -420, pk = new Kit(); yield;
   pk.add(new THREE.BoxGeometry(14, 4, 14), 0x8a8478, 0, 2, 0);
@@ -871,7 +871,7 @@ const SP_FAC = [0xd8dce2, 0xc4ccd6, 0xe8eaee, 0xa8b2c0, 0xb8a89a], SP_ROOF = [0x
 function* buildSapporo() {
   const mP = paint(), WH = 0xf4f8fc, RD = 0xd8452e; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [24, 8, 6, 3], { far: 0x9aa8c0, near: 0x7a8a98 }, { facades: SP_FAC, roofs: SP_ROOF, roofP: 0.6 }); yield;
+  yield* farRidges(mP, mP, mP, [24, 8, 6, 3], { far: 0x9aa8c0, near: 0x7a8a98 }, { facades: SP_FAC, roofs: SP_ROOF, roofP: 0.6 }); yield;
   // karlı dağ sırası: koyu mavi-gri gövde, tepelerde düzensiz kar örtüsü
   const mt = new THREE.Shape(), peaks = [[-720, 20], [-560, 70], [-430, 40], [-300, 96], [-160, 58], [-40, 84], [90, 50], [230, 102], [380, 60], [520, 88], [720, 30]];
   mt.moveTo(-720, -5); for (const [x, y] of peaks) mt.lineTo(x, y); mt.lineTo(720, -5); yield;
@@ -883,10 +883,10 @@ function* buildSapporo() {
   add(new THREE.ShapeGeometry(ok), mP, 0, 0, -429, far, 0x5a6e70); yield;
   add(new THREE.BoxGeometry(9, 70, 1), mP, -262, 30, -428, far, WH).rotation.z = 0.95; yield;
   add(new THREE.BoxGeometry(5, 10, 4), mP, -232, 60, -428, far, 0x8a94a4); yield;
-  farTown(mP, -404, 14, 40, 0, -160, 300, far, 0.08, { facades: SP_FAC, roofs: SP_ROOF, roofP: 0.3 }); yield;
-  farTown(mP, -398, 6, 20, 0, -600, 600, far, 0.06, { facades: SP_FAC, roofs: SP_ROOF, roofP: 0.6 }); yield;
+  yield* farTown(mP, -404, 14, 40, 0, -160, 300, far, 0.08, { facades: SP_FAC, roofs: SP_ROOF, roofP: 0.3 }); yield;
+  yield* farTown(mP, -398, 6, 20, 0, -600, 600, far, 0.06, { facades: SP_FAC, roofs: SP_ROOF, roofP: 0.6 }); yield;
   farHaze(-394, 12, 0.6); yield;
-  farTown(mP, -388, 3, 9, 0, -600, 600, far, 0.1, { facades: SP_FAC, roofs: SP_ROOF, roofP: 0.8 }); yield;
+  yield* farTown(mP, -388, 3, 9, 0, -600, 600, far, 0.1, { facades: SP_FAC, roofs: SP_ROOF, roofP: 0.8 }); yield;
   add(new THREE.BoxGeometry(1300, 2, 3), mP, 0, 0.4, -383, far, 0xe6ecf2); yield; // karlı kıyı
   // TV kulesi: dört ayaklı kırmızı kafes, ortada gözlem katı ve saat kutusu, tepede anten
   const tx = 60, tz = -402; yield;
@@ -909,7 +909,7 @@ const VE_FAC = [0xe8a87c, 0xd9785a, 0xf2d49a, 0xe6c0a8, 0xc8664e, 0xf0e2c8, 0xd8
 function* buildVenedik() {
   const mP = paint(), WH = 0xf1eadb, BR = 0xb05a40, GR = 0x6a9a8a; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [24, 8, 6, 3], { far: 0xb4a8b8, near: 0x9a9a8a }, { facades: VE_FAC, roofs: VE_ROOF, roofP: 0.9 }); yield;
+  yield* farRidges(mP, mP, mP, [24, 8, 6, 3], { far: 0xb4a8b8, near: 0x9a9a8a }, { facades: VE_FAC, roofs: VE_ROOF, roofP: 0.9 }); yield;
   // uzakta soluk karlı Alpler
   const al = new THREE.Shape(), peaks = [[-720, 18], [-600, 52], [-480, 34], [-360, 64], [-220, 40], [-80, 58], [60, 36], [200, 66], [340, 44], [480, 60], [620, 30], [720, 20]];
   al.moveTo(-720, -5); for (const [x, y] of peaks) al.lineTo(x, y); al.lineTo(720, -5); yield;
@@ -917,9 +917,9 @@ function* buildVenedik() {
   for (const [x, y] of peaks) if (y > 40) { const c = new THREE.Shape(), w = y * 0.4, d = y * 0.28; c.moveTo(x - w, y - d); c.lineTo(x, y); c.lineTo(x + w, y - d); c.lineTo(x - w, y - d); add(new THREE.ShapeGeometry(c), mP, 0, 0, -519, far, 0xf4f2f6); }
   yield;
   farHaze(-490, 40, 0.75); farHaze(-450, 18); yield;
-  farTown(mP, -404, 8, 18, 0, -600, 600, far, 0.06, { facades: VE_FAC, roofs: VE_ROOF, roofP: 0.95 }); yield;
+  yield* farTown(mP, -404, 8, 18, 0, -600, 600, far, 0.06, { facades: VE_FAC, roofs: VE_ROOF, roofP: 0.95 }); yield;
   farHaze(-396, 10, 0.5); yield;
-  farTown(mP, -390, 5, 12, 0, -600, 600, far, 0.1, { facades: VE_FAC, roofs: VE_ROOF, roofP: 0.95 }); yield;
+  yield* farTown(mP, -390, 5, 12, 0, -600, 600, far, 0.1, { facades: VE_FAC, roofs: VE_ROOF, roofP: 0.95 }); yield;
   add(new THREE.BoxGeometry(1300, 2, 3), mP, 0, 0.4, -385, far, 0xcfc4ae); yield; // taş rıhtım
   // ince çan kuleleri kentin içinde
   for (const [x, h] of [[-420, 34], [-250, 30], [150, 28], [300, 36], [470, 26]]) {
@@ -957,13 +957,13 @@ const RO_FAC = [0xd8a868, 0xc8905a, 0xe0b880, 0xb8784a, 0xe8c898, 0xc89868], RO_
 function* buildRoma() {
   const mP = paint(), PN = 0x4a6a32, TR = 0xe0d0ac, MB = 0xf0e8d8; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [16, 7, 4, 3], { far: 0xc0a070, near: 0xa8884a }, { facades: RO_FAC, roofs: RO_ROOF, roofP: 0.5 }); yield;
+  yield* farRidges(mP, mP, mP, [16, 7, 4, 3], { far: 0xc0a070, near: 0xa8884a }, { facades: RO_FAC, roofs: RO_ROOF, roofP: 0.5 }); yield;
   // su kemeri: uzakta tepelerden kente iner
   const aq = new Kit(); yield;
   for (let x = 180; x < 560; x += 9) { const h = 22 + (x - 180) * 0.05; aq.add(new THREE.BoxGeometry(2.4, h, 3), 0xb8784a, x, h / 2, 0).add(new THREE.BoxGeometry(9.2, 3, 3), 0xb8784a, x + 4.5, h + 1.5, 0); }
   add(yield* aq.buildSteps(), mP, 0, 0, -470, far, 0xb8784a); yield;
   farHaze(-480, 30, 0.6); farHaze(-450, 16); yield;
-  farTown(mP, -404, 4, 14, 0, -520, 520, far, 0.12, { facades: RO_FAC, roofs: RO_ROOF, roofP: 0.5 }); yield;
+  yield* farTown(mP, -404, 4, 14, 0, -520, 520, far, 0.12, { facades: RO_FAC, roofs: RO_ROOF, roofP: 0.5 }); yield;
   // Pantheon: sütunlu giriş, silindir gövde, basık kubbe
   const px = 170, pz = -425; yield;
   add(new THREE.CylinderGeometry(22, 22, 22, 24), mP, px, 11, pz, far, 0xd8c8a0); add(new THREE.SphereGeometry(22, 24, 8, 0, Math.PI * 2, 0, Math.PI / 2), mP, px, 22, pz, far, 0xb8b0a0).scale.y = 0.55; yield;
@@ -999,16 +999,16 @@ const NA_FAC = [0xe0a050, 0xd88a4a, 0xe8c070, 0xc8704a, 0xf0d098, 0xe8b0a0], NA_
 function* buildNapoli() {
   const mP = paint(), PN = 0x3a6a32; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [24, 8, 6, 3], { far: 0x8a9aa8, near: 0x7a8a6a }, { facades: NA_FAC, roofs: NA_ROOF, roofP: 0.3 }); yield;
+  yield* farRidges(mP, mP, mP, [24, 8, 6, 3], { far: 0x8a9aa8, near: 0x7a8a6a }, { facades: NA_FAC, roofs: NA_ROOF, roofP: 0.3 }); yield;
   // Vezüv: geniş koni, iki tepe (eski krater sırtı solda), tepede duman
   const ve = new THREE.Shape(); ve.moveTo(-420, -5); ve.lineTo(-150, 60); ve.lineTo(-110, 82); ve.lineTo(-70, 70); ve.lineTo(-40, 96); ve.lineTo(10, 100); ve.lineTo(40, 92); ve.lineTo(300, -5); yield;
   add(new THREE.ShapeGeometry(ve), mP, 0, 0, -500, far, 0x6a6070); yield;
   for (let i = 0; i < 5; i++) add(new THREE.SphereGeometry(14 + i * 5, 10, 6), mP, -10 + i * 14, 112 + i * 14, -502, far, i < 2 ? 0xd8d0cc : 0xe8e4e0).scale.set(1.6, 0.6, 0.3);
   yield;
   farHaze(-480, 40, 0.6); farHaze(-450, 18); yield;
-  farTown(mP, -404, 8, 26, 0, -500, 500, far, 0.05, { facades: NA_FAC, roofs: NA_ROOF, roofP: 0.25 }); yield;
+  yield* farTown(mP, -404, 8, 26, 0, -500, 500, far, 0.05, { facades: NA_FAC, roofs: NA_ROOF, roofP: 0.25 }); yield;
   farHaze(-396, 10, 0.5); yield;
-  farTown(mP, -390, 4, 14, 0, -600, 600, far, 0.08, { facades: NA_FAC, roofs: NA_ROOF, roofP: 0.35 }); yield;
+  yield* farTown(mP, -390, 4, 14, 0, -600, 600, far, 0.08, { facades: NA_FAC, roofs: NA_ROOF, roofP: 0.35 }); yield;
   add(new THREE.BoxGeometry(1300, 2, 3), mP, 0, 0.4, -385, far, 0xb8ae9c); yield;
   // kıyıda taş kale (adacık üstünde): kalın duvarlar, yuvarlak burç
   const kx = -300, kz = -388; yield;
@@ -1032,7 +1032,7 @@ const CT_FAC = [0xf0785a, 0xf8c24a, 0xf29ab0, 0x5ab8b0, 0xf4a05a, 0xb08ad0, 0xf6
 function* buildCinqueterre() {
   const mP = paint(); yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [40, 18, 4, 2], { far: 0x8aa0b0, near: 0x5a8a5a }, { facades: CT_FAC, roofs: CT_ROOF, roofP: 0.6 }); yield;
+  yield* farRidges(mP, mP, mP, [40, 18, 4, 2], { far: 0x8aa0b0, near: 0x5a8a5a }, { facades: CT_FAC, roofs: CT_ROOF, roofP: 0.6 }); yield;
   farHaze(-480, 40, 0.5); yield;
   // dik burunlar: yeşil sırt, altta kahverengi kaya yüzü; aralardaki koylarda köy
   const cap = (x, w, h, z, c) => { const s = new THREE.Shape(); s.moveTo(x - w, -5); s.lineTo(x - w * 0.8, h * 0.45); s.lineTo(x - w * 0.45, h * 0.8); s.lineTo(x - w * 0.1, h); s.lineTo(x + w * 0.3, h * 0.86); s.lineTo(x + w * 0.62, h * 0.5); s.lineTo(x + w * 0.9, h * 0.22); s.lineTo(x + w, -5); add(new THREE.ShapeGeometry(s), mP, 0, 0, z, far, c); };
@@ -1069,7 +1069,7 @@ const ALX_FAC = [0xf0e0bc, 0xe6d0a0, 0xf6ecd4, 0xd8bc8c, 0xf2d8b0, 0xe0c8b0], AL
 function* buildIskenderiye() {
   const mP = paint(), LI = 0xf4e6c4, LD = 0xd2b684, DK = 0x5a4a3a; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [14, 6, 5, 3], { far: 0xd8c498, near: 0xc8b080 }, { facades: ALX_FAC, roofs: ALX_ROOF, roofP: 0.15 }); yield;
+  yield* farRidges(mP, mP, mP, [14, 6, 5, 3], { far: 0xd8c498, near: 0xc8b080 }, { facades: ALX_FAC, roofs: ALX_ROOF, roofP: 0.15 }); yield;
   farHaze(-480, 34, 0.5); yield;
   // kordon: yan yana balkonlu yapılar, kimi yerde kubbe
   for (const [x0, x1, seed] of [[-330, -120, 5], [90, 330, 9]]) {
@@ -1120,7 +1120,7 @@ const KAH_FAC = [0xd8b07a, 0xc89a64, 0xe6c894, 0xb88a58, 0xdcb888, 0xeed8ac], KA
 function* buildKahire() {
   const mP = paint(), S = 0xd8a860, S2 = 0xb8843e, DK = 0x5a4030; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [10, 5, 4, 3], { far: 0xd8b078, near: 0xc89c60 }, { facades: KAH_FAC, roofs: KAH_ROOF, roofP: 0.1 }); yield;
+  yield* farRidges(mP, mP, mP, [10, 5, 4, 3], { far: 0xd8b078, near: 0xc89c60 }, { facades: KAH_FAC, roofs: KAH_ROOF, roofP: 0.1 }); yield;
   // piramitler: ışık alan ve gölgede kalan iki yüz, belli belirsiz taş sıraları
   const tri = (x0, x1, x2, h, z, c) => { const p = new THREE.Shape(); p.moveTo(x0, 0); p.lineTo(x1, h); p.lineTo(x2, 0); add(new THREE.ShapeGeometry(p), mP, 0, 0, z, far, c); };
   for (const [x, w, h, z, cap] of [[-150, 120, 150, -474, 0], [60, 138, 168, -478, 1], [232, 84, 100, -470, 0]]) {
@@ -1161,7 +1161,7 @@ const LUK_FAC = [0xe0b888, 0xd0a070, 0xf0d0a0, 0xc08a60], LUK_ROOF = [0xa87850, 
 function* buildLuksor() {
   const mP = paint(), S = 0xe8bc88, D = 0xb8845a, DK = 0x6a4438; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [20, 8, 4, 2], { far: 0xd8a090, near: 0xc88a68 }, { facades: LUK_FAC, roofs: LUK_ROOF, roofP: 0.1 }); yield;
+  yield* farRidges(mP, mP, mP, [20, 8, 4, 2], { far: 0xd8a090, near: 0xc88a68 }, { facades: LUK_FAC, roofs: LUK_ROOF, roofP: 0.1 }); yield;
   // yamaçlar: düz tepeli, dik oluklu
   for (const [pts, z, c] of [[[[-620, 40], [-540, 92], [-470, 98], [-420, 70], [-340, 118], [-270, 124], [-210, 84], [-120, 102], [-40, 138], [30, 142], [90, 96], [170, 108], [250, 90], [330, 116], [420, 76], [520, 90], [620, 40]], -478, 0xd89484], [[[-620, 20], [-500, 52], [-400, 46], [-310, 76], [-220, 50], [-100, 64], [10, 84], [110, 56], [220, 66], [340, 44], [470, 60], [620, 20]], -468, 0xc87c60]]) {
     const p = new THREE.Shape(); p.moveTo(-620, 0); for (const [x, y] of pts) p.lineTo(x, y); p.lineTo(620, 0); add(new THREE.ShapeGeometry(p), mP, 0, 0, z, far, c); yield;
@@ -1197,7 +1197,7 @@ const ASV_FAC = [0x3f90d8, 0xf2c05a, 0xf0a0a8, 0xfaf0e0, 0x4ab0a8], ASV_ROOF = [
 function* buildAsvan() {
   const mP = paint(), S = 0xe0a45c, D = 0xb87a40, G = [0xb87a6c, 0x9a6660, 0xc88e80]; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [16, 7, 3, 2], { far: 0xe0a878, near: 0xd09458 }, { facades: ASV_FAC, roofs: ASV_ROOF, roofP: 0.2 }); yield;
+  yield* farRidges(mP, mP, mP, [16, 7, 3, 2], { far: 0xe0a878, near: 0xd09458 }, { facades: ASV_FAC, roofs: ASV_ROOF, roofP: 0.2 }); yield;
   const dune = (x0, w, h, z, c, c2) => { const a = new THREE.Shape(), b = new THREE.Shape(); a.moveTo(x0 - w, 0); a.quadraticCurveTo(x0 - w * 0.35, h * 0.35, x0, h); a.lineTo(x0 + w, 0); b.moveTo(x0, h); b.quadraticCurveTo(x0 + w * 0.12, h * 0.4, x0 - w * 0.1, 0); b.lineTo(x0 + w, 0); b.quadraticCurveTo(x0 + w * 0.45, h * 0.3, x0, h); add(new THREE.ShapeGeometry(a), mP, 0, 0, z, far, c); add(new THREE.ShapeGeometry(b), mP, 0, 0, z + 0.5, far, c2); };
   for (const [x, w, h, z] of [[-480, 170, 104, -478], [-300, 190, 138, -475], [-150, 130, 86, -470], [330, 180, 92, -476], [500, 170, 118, -473]]) { dune(x, w, h, z, 0xf0bc6c, 0xd0904a); yield; }
   farHaze(-462, 30, 0.45); yield;
@@ -1227,7 +1227,7 @@ const RIO_FAC = [0xfbf6ea, 0xf2c8a0, 0x9ad8d0, 0xf8e0a0, 0xf0a8b0], RIO_ROOF = [
 function* buildRio() {
   const mP = paint(), G1 = 0x7ac088, G2 = 0x4fa868, G3 = 0x358a50, R = 0x9aa08c; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [22, 8, 4, 2], { far: 0x9ad0a8, near: 0x5fae72 }, { facades: RIO_FAC, roofs: RIO_ROOF, roofP: 0.15 }); yield;
+  yield* farRidges(mP, mP, mP, [22, 8, 4, 2], { far: 0x9ad0a8, near: 0x5fae72 }, { facades: RIO_FAC, roofs: RIO_ROOF, roofP: 0.15 }); yield;
   const hump = (x, w, h, z, c, lean = 0) => { const p = new THREE.Shape(); p.moveTo(x - w, 0); p.bezierCurveTo(x - w * 0.8, h * 0.75, x - w * 0.45 + lean, h, x + lean, h); p.bezierCurveTo(x + w * 0.5 + lean, h, x + w * 0.72, h * 0.6, x + w, 0); add(new THREE.ShapeGeometry(p, 14), mP, 0, 0, z, far, c); };
   for (const [x, w, h, z, c, l] of [[-520, 150, 120, -482, G1, 10], [-360, 120, 158, -480, G1, -14], [-200, 110, 104, -478, G1, 0], [-40, 130, 186, -481, G1, 16], [150, 120, 112, -479, G1, 0], [520, 150, 134, -480, G1, -10], [-450, 140, 74, -470, G2, 0], [-130, 150, 70, -470, G2, 0], [110, 130, 60, -468, G2, 0], [470, 150, 78, -470, G2, 0]]) { hump(x, w, h, z, c, l); yield; }
   farHaze(-462, 30, 0.35); yield;
@@ -1256,7 +1256,7 @@ function* buildRio() {
 function* buildManaus() {
   const mP = paint(), G = [0x9ccfa0, 0x5fa86a, 0x3a8a4e, 0x246a3c]; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [8, 4, 2, 2], { far: 0xa8d4b0, near: 0x5fa86a }, { facades: RIO_FAC, roofs: RIO_ROOF, roofP: 0.15 }); yield;
+  yield* farRidges(mP, mP, mP, [8, 4, 2, 2], { far: 0xa8d4b0, near: 0x5fa86a }, { facades: RIO_FAC, roofs: RIO_ROOF, roofP: 0.15 }); yield;
   const r = rand, k = new Kit(); yield;
   for (const [n, z, h, c] of [[34, -478, 46, 0], [30, -462, 34, 1], [26, -440, 22, 2]]) { for (let i = 0; i < n; i++) { const x = -620 + i * (1240 / n) + r(-8, 8), q = h * r(0.75, 1.35); if (c > 0 && Math.abs(x) < 80) continue; k.add(new THREE.BoxGeometry(5, q, 2), c ? 0x7a5a3a : 0x8ab08a, x, q / 2, z - 2).add(new THREE.IcosahedronGeometry(24, 1), G[c], x, q, z, 0, i, 0, 1.15, 0.6, 0.2).add(new THREE.IcosahedronGeometry(16, 1), G[Math.min(3, c + (i % 2))], x + 12, q + 9, z - 1, 0, i, 0, 1.2, 0.6, 0.2); } k.add(new THREE.BoxGeometry(1300, h * 0.9, 3), G[c], 0, h * 0.42, z - 4); yield; }
   // opera binası
@@ -1280,7 +1280,7 @@ function* buildManaus() {
 function* buildIguacu() {
   const mP = paint(), RA = [0xff8080, 0xffbe7a, 0xfff08a, 0x8ae09a, 0x8ac8f8, 0xc09af0]; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [8, 4, 2, 2], { far: 0xa8d8b8, near: 0x62b478 }, { facades: RIO_FAC, roofs: RIO_ROOF, roofP: 0.15 }); yield;
+  yield* farRidges(mP, mP, mP, [8, 4, 2, 2], { far: 0xa8d8b8, near: 0x62b478 }, { facades: RIO_FAC, roofs: RIO_ROOF, roofP: 0.15 }); yield;
   const k = new Kit(), r = rand; yield;
   for (let i = 0; i < 46; i++) { // at nalı kayalık: iki kat, ortada en yüksek
     const x = -600 + i * 26.6, m = 1 - Math.min(1, Math.abs(x) / 420), h = 62 + m * 58 + r(-5, 5), z = -440 - m * 40, f = i % 5 !== 2, w = r(15, 24);
@@ -1304,7 +1304,7 @@ function* buildIguacu() {
 function* buildSalvador() {
   const mP = paint(), C = [0xf2708a, 0x48b8d0, 0xffc83a, 0x6ac47a, 0xf58a4a, 0x9a7ae0, 0xf6f0e0, 0x3a8ae0]; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [16, 6, 4, 2], { far: 0xd8b4a8, near: 0xb09a78 }, { facades: RIO_FAC, roofs: RIO_ROOF, roofP: 0.4 }); yield;
+  yield* farRidges(mP, mP, mP, [16, 6, 4, 2], { far: 0xd8b4a8, near: 0xb09a78 }, { facades: RIO_FAC, roofs: RIO_ROOF, roofP: 0.4 }); yield;
   const k = new Kit(), r = rand; yield;
   for (let i = 0; i < 34; i++) { const x = -440 + i * 26.8, h = 46 + Math.sin(i * 0.7) * 5; k.add(new THREE.BoxGeometry(30, h, 22), i % 2 ? 0xb89878 : 0xa8886a, x, h / 2, -424).add(new THREE.IcosahedronGeometry(r(9, 14), 1), [0x5aa850, 0x6ab85a, 0x4a9848][i % 3], x + r(-8, 8), r(14, 34), -411, 0, i, 0, 1.2, 0.8, 0.4); } yield; // kayalık ve yeşilleri
   for (let j = 0; j < 2; j++) for (let i = 0; i < 42; i++) { const x = -440 + i * 21.4 + j * 9, h = 20 + ((i * 7 + j * 3) % 5) * 4, y = 48 + j * 16, z = -420 - j * 12, c = C[(i * 3 + j) % 8]; k.add(new THREE.BoxGeometry(20, h, 9), c, x, y + h / 2, z).add(new THREE.ConeGeometry(15, 6, 4), 0xc8643a, x, y + h + 3, z, 0, Math.PI / 4, 0, 1, 1, 0.5); if (!j) for (let q = 0; q < 2; q++) for (const s of [-4.6, 4.6]) k.add(new THREE.BoxGeometry(4, 5.4, 0.5), 0xfbf6ea, x + s, y + 6 + q * 9, z + 4.8).add(new THREE.BoxGeometry(2.6, 4.2, 0.6), 0x3a5a7a, x + s, y + 6 + q * 9, z + 5); if (i % 14 === 13) yield; }
@@ -1329,15 +1329,15 @@ const OS_FAC = [0x9a8e88, 0xb8aca0, 0x8a96a8, 0xd2c8bc, 0x7a8294, 0xe0d4c4], OS_
 function* buildOsaka() {
   const mP = paint(), WH = 0xf2efe8, GR = 0x5a9a86, GD = 0xd8b040; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [24, 8, 6, 3], { far: 0x8a8098, near: 0x6a7068 }, { facades: OS_FAC, roofs: OS_ROOF, roofP: 0.2 }); yield;
+  yield* farRidges(mP, mP, mP, [24, 8, 6, 3], { far: 0x8a8098, near: 0x6a7068 }, { facades: OS_FAC, roofs: OS_ROOF, roofP: 0.2 }); yield;
   // arkada alçak, uzun Ikoma dağları
   const ik = new THREE.Shape(); ik.moveTo(-720, -5); for (let x = -720; x <= 720; x += 40) ik.lineTo(x, 46 + Math.sin(x * 0.012) * 10 + Math.sin(x * 0.031) * 5); ik.lineTo(720, -5); yield;
   add(new THREE.ShapeGeometry(ik, 2), mP, 0, 0, -495, far, 0x8a7c94); yield;
   farHaze(-480, 40, 0.7); farHaze(-450, 18); yield;
-  farTown(mP, -404, 18, 52, 0, -200, 320, far, 0.12, { facades: OS_FAC, roofs: OS_ROOF, roofP: 0 }); yield;
-  farTown(mP, -398, 8, 26, 0, -600, 600, far, 0.08, { facades: OS_FAC, roofs: OS_ROOF, roofP: 0.2 }); yield;
+  yield* farTown(mP, -404, 18, 52, 0, -200, 320, far, 0.12, { facades: OS_FAC, roofs: OS_ROOF, roofP: 0 }); yield;
+  yield* farTown(mP, -398, 8, 26, 0, -600, 600, far, 0.08, { facades: OS_FAC, roofs: OS_ROOF, roofP: 0.2 }); yield;
   farHaze(-394, 12, 0.6); yield;
-  farTown(mP, -388, 3, 10, 0, -600, 600, far, 0.15, { facades: OS_FAC, roofs: OS_ROOF, roofP: 0.5 }); yield;
+  yield* farTown(mP, -388, 3, 10, 0, -600, 600, far, 0.15, { facades: OS_FAC, roofs: OS_ROOF, roofP: 0.5 }); yield;
   add(new THREE.BoxGeometry(1300, 2, 3), mP, 0, 0.4, -383, far, 0x8a8a88); yield;
   // en uzun kule: üç kademeli ince cam gövde
   for (const [y, h, w] of [[0, 70, 16], [70, 50, 12], [120, 34, 8]]) { add(new THREE.BoxGeometry(w, h, w), mP, 120, y + h / 2, -405, far, 0x9aa6b8); yield; }
@@ -1372,7 +1372,7 @@ const TK_FAC = [0x8a9ab4, 0x6f86a8, 0xb8c0cc, 0xd4d8de, 0x9aa6b8, 0xe2e0dc, 0x7a
 function* buildTokyo() {
   const mP = paint(), OR = 0xff5a1f, WH = 0xf2f0ea; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [22, 7, 6, 3], { far: 0x8a86a8, near: 0x6a7a80 }, { facades: TK_FAC, roofs: TK_ROOF, roofP: 0 }); yield;
+  yield* farRidges(mP, mP, mP, [22, 7, 6, 3], { far: 0x8a86a8, near: 0x6a7a80 }, { facades: TK_FAC, roofs: TK_ROOF, roofP: 0 }); yield;
   // Fuji: geniş, iç bükey etekli koni; tepesi düz ve karlı
   const fj = new THREE.Shape(); fj.moveTo(-430, -5); fj.quadraticCurveTo(-300, 20, -242, 110); fj.lineTo(-218, 110); fj.quadraticCurveTo(-160, 20, -30, -5); yield;
   add(new THREE.ShapeGeometry(fj), mP, 0, 0, -500, far, 0x7c7fa8); yield;
@@ -1381,10 +1381,10 @@ function* buildTokyo() {
   add(new THREE.ShapeGeometry(sn), mP, 0, 0, -499, far, 0xf6f4fa); yield;
   farHaze(-480, 40, 0.7); farHaze(-450, 18); yield;
   // gökdelenler: ortada yüksek küme, yanlarda orta boy, önde alçak liman sırası
-  farTown(mP, -404, 22, 62, 0, -260, 300, far, 0.12, { facades: TK_FAC, roofs: TK_ROOF, roofP: 0 }); yield;
-  farTown(mP, -398, 10, 30, 0, -600, 600, far, 0.06, { facades: TK_FAC, roofs: TK_ROOF, roofP: 0 }); yield;
+  yield* farTown(mP, -404, 22, 62, 0, -260, 300, far, 0.12, { facades: TK_FAC, roofs: TK_ROOF, roofP: 0 }); yield;
+  yield* farTown(mP, -398, 10, 30, 0, -600, 600, far, 0.06, { facades: TK_FAC, roofs: TK_ROOF, roofP: 0 }); yield;
   farHaze(-394, 12, 0.6); yield;
-  farTown(mP, -388, 3, 10, 0, -600, 600, far, 0.15, { facades: TK_FAC, roofs: TK_ROOF, roofP: 0 }); yield;
+  yield* farTown(mP, -388, 3, 10, 0, -600, 600, far, 0.15, { facades: TK_FAC, roofs: TK_ROOF, roofP: 0 }); yield;
   add(new THREE.BoxGeometry(1300, 2, 3), mP, 0, 0.4, -383, far, 0x8a8a90); yield;
   // Tokyo Kulesi: dört yüzlü kafes piramit, üstte turuncu-beyaz bantlar, iki seyir katı ve anten
   const tx = -120, tz = -396; yield;
@@ -1415,7 +1415,7 @@ const MS_FAC = [0xf7f4ec, 0xf1ece0, 0xeae2d0, 0xf4e9d4, 0xe6e2da, 0xdfe8ec], MS_
 function* buildMersin() {
   const mP = paint(), ST = 0xd8c6a0, ST2 = 0xbfa982; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [30, 10, 6, 3], { far: 0xa6b0bc, near: 0x9aa47e }, { facades: MS_FAC, roofs: MS_ROOF, roofP: 0.1 }); yield;
+  yield* farRidges(mP, mP, mP, [30, 10, 6, 3], { far: 0xa6b0bc, near: 0x9aa47e }, { facades: MS_FAC, roofs: MS_ROOF, roofP: 0.1 }); yield;
   // Toroslar: uzun, sırtlı, mavi-gri; yalnız en yüksek doruklarda kar
   const peaks = []; yield;
   for (let x = -700, y = 74; x <= 700; x += rand(12, 26)) { y = Math.max(52, Math.min(112, y + rand(-12, 12) + (80 - y) * 0.15)); peaks.push([x, y]); } yield;
@@ -1432,9 +1432,9 @@ function* buildMersin() {
   // kıyı ovası: alçak, kumlu kıyı şeridi
   add(new THREE.BoxGeometry(1300, 2, 3), mP, 0, 0.4, -383, far, 0xe2d2aa); yield;
   // apartmanlar: arkada çok yüksek sıra, önde orta boy (düz damlı, beyaz)
-  farTown(mP, -398, 14, 34, 1, -600, 600, far, 0.04, { facades: MS_FAC, roofs: MS_ROOF, roofP: 0.05 }); yield;
-  farTown(mP, -392, 6, 18, 1, -600, 600, far, 0.08, { facades: MS_FAC, roofs: MS_ROOF, roofP: 0.1 }); yield;
-  farTown(mP, -387, 3, 8, 1, -600, 600, far, 0.2, { facades: MS_FAC, roofs: MS_ROOF, roofP: 0.25 }); yield;
+  yield* farTown(mP, -398, 14, 34, 1, -600, 600, far, 0.04, { facades: MS_FAC, roofs: MS_ROOF, roofP: 0.05 }); yield;
+  yield* farTown(mP, -392, 6, 18, 1, -600, 600, far, 0.08, { facades: MS_FAC, roofs: MS_ROOF, roofP: 0.1 }); yield;
+  yield* farTown(mP, -387, 3, 8, 1, -600, 600, far, 0.2, { facades: MS_FAC, roofs: MS_ROOF, roofP: 0.25 }); yield;
   // kordon palmiyeleri
   const pk = new Kit(); yield;
   for (let x = -600; x < 600; x += rand(9, 16)) {
@@ -1478,7 +1478,7 @@ function* buildMersin() {
 function* buildRize() {
   const mP = paint(), ST = 0xb8ac94, ST2 = 0x9c9078; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [46, 16, 24, 9], { far: 0x557a68, near: 0x2f6a3c }, { facades: RZ_FAC, roofs: RZ_ROOF, roofP: 0.7 }); yield;
+  yield* farRidges(mP, mP, mP, [46, 16, 24, 9], { far: 0x557a68, near: 0x2f6a3c }, { facades: RZ_FAC, roofs: RZ_ROOF, roofP: 0.7 }); yield;
   const row = (fy, z, col) => { // tek parça sırt silüeti
     const sh = new THREE.Shape(); sh.moveTo(-620, -5);
     for (let x = -620; x <= 620; x += 5) sh.lineTo(x, fy(x));
@@ -1545,7 +1545,7 @@ function* buildRize() {
   // alçak bulut bantları: yağmurlu Rize, sırtların önünde yassı bulutlar
   const lowCloud = basic(PAL.cloud, { transparent: true, opacity: 0.55, depthWrite: false }); yield;
   for (const [x, y] of [[-420, 50], [-200, 58], [-20, 44], [160, 54], [400, 48]]) { const c = add(new THREE.CircleGeometry(1, 9), lowCloud, x, y, -412); c.scale.set(rand(60, 120), rand(3, 5.5), 1); } yield;
-  farTown(mP, -391, 3, 7, 0, -600, 60, far, 0.15, { facades: RZ_FAC, roofs: RZ_ROOF, roofP: 0.75 }); yield;
+  yield* farTown(mP, -391, 3, 7, 0, -600, 60, far, 0.15, { facades: RZ_FAC, roofs: RZ_ROOF, roofP: 0.75 }); yield;
   // havalimanı: kıyının önüne denize doldurulmuş uzun gri set (taş kıyılı), pist ve çizgiler, apron, küçük terminal
   const ap = new Kit(), AX0 = 18, AX1 = 420, AZ = -381; yield;
   ap.add(new THREE.BoxGeometry(AX1 - AX0, 2.2, 12), 0x9a9890, (AX0 + AX1) / 2, 0.4, 0); yield;
@@ -1833,7 +1833,7 @@ const CITY_PAL = {
 function* buildNewyork() {
   const mP = paint(), r = rand, W = [0x8fa8c4, 0xb8c4d4, 0xc89a7a, 0x7a94b4, 0xd8c4a4, 0x9ab8c8, 0xa87862]; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [10, 4, 2, 1], { far: 0xb0c4dc, near: 0x93acc8 }, { facades: W, roofs: [0x8a94a4, 0x6a7890], roofP: 0.1 }); yield;
+  yield* farRidges(mP, mP, mP, [10, 4, 2, 1], { far: 0xb0c4dc, near: 0x93acc8 }, { facades: W, roofs: [0x8a94a4, 0x6a7890], roofP: 0.1 }); yield;
   const k = new Kit(); yield;
   for (let j = 0; j < 3; j++) { for (let i = 0; i < 26; i++) { const x = -226 + i * 18 + j * 6, mid = Math.exp(-(((x + 20) / 150) ** 2)), h = (j === 0 ? 46 : j === 1 ? 32 : 18) + mid * (j === 0 ? 58 : 34) + ((i * 37 + j * 13) % 11) * 3, w = 13 + (i * 7) % 6, z = -468 + j * 26, c = j === 0 ? [0xa8bcd4, 0xb8c8dc, 0x9ab0cc][i % 3] : W[(i * 3 + j) % 7];
     k.add(new THREE.BoxGeometry(w, h, 10), c, x, h / 2, z); if ((i + j) % 3 === 0) k.add(new THREE.BoxGeometry(w * 0.6, 14, 8), c, x, h + 7, z); if ((i + j) % 5 === 0) k.add(new THREE.BoxGeometry(0.9, 18, 0.9), 0x5a6478, x, h + 18, z);
@@ -1861,7 +1861,7 @@ function* buildNewyork() {
 function* buildNeworleans() {
   const mP = paint(), r = rand, C = [0xf08a6a, 0x6ac0b0, 0xf6d070, 0xc88ad0, 0xf6ecd8, 0x8ab8e0]; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [10, 4, 2, 1], { far: 0xa898b8, near: 0x7a9a88 }, { facades: C, roofs: [0x6a5a64, 0x8a5a5a], roofP: 0.6 }); yield;
+  yield* farRidges(mP, mP, mP, [10, 4, 2, 1], { far: 0xa898b8, near: 0x7a9a88 }, { facades: C, roofs: [0x6a5a64, 0x8a5a5a], roofP: 0.6 }); yield;
   const k = new Kit(); yield;
   for (let i = 0; i < 15; i++) { const x = -60 + i * 26, h = 46 + ((i * 13) % 7) * 9; k.add(new THREE.BoxGeometry(22, h, 10), [0xb8a8c4, 0xa898b8, 0xc8b4c4][i % 3], x, h / 2, -474); for (let y = 10; y < h - 4; y += 8) k.add(new THREE.BoxGeometry(17, 3, 0.6), (i + y) % 3 ? 0x7a7098 : 0xffe0a0, x, y, -468.6); } yield;
   // katedral
@@ -1884,7 +1884,7 @@ function* buildNeworleans() {
 function* buildSanfrancisco() {
   const mP = paint(), r = rand, C = [0xf6b8c0, 0xa8d8d0, 0xf8e0a0, 0xc0c0f0, 0xf8c8a0, 0xfbf6ea, 0xc8e8b0], RO = [0xb85a78, 0x2f7a78, 0xc8783a, 0x5a58a8], R = 0xe2553a; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [26, 12, 6, 3], { far: 0xc8b48a, near: 0xa8a868 }, { facades: C, roofs: RO, roofP: 0.6 }); yield;
+  yield* farRidges(mP, mP, mP, [26, 12, 6, 3], { far: 0xc8b48a, near: 0xa8a868 }, { facades: C, roofs: RO, roofP: 0.6 }); yield;
   const k = new Kit(); yield;
   for (const [x, w, h, c] of [[-420, 110, 84, 0xb8a868], [-340, 80, 58, 0x9aa860], [20, 120, 46, 0x9ab070], [130, 110, 60, 0xa8b070], [-60, 90, 34, 0xa8b878]]) k.add(new THREE.SphereGeometry(1, 16, 9), c, x, 0, -446, 0, 0, 0, w, h, 14); yield;
   // evler tepelere tırmanır
@@ -1909,7 +1909,7 @@ function* buildSanfrancisco() {
 function* buildHawaii() {
   const mP = paint(), r = rand, G = [0x3f8a5a, 0x4a9a60, 0x5aaa68], L = 0xff6a24; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [22, 10, 6, 3], { far: 0x6a7a9a, near: 0x4a9a68 }, { facades: [0xf6ecd8, 0xf8d8b0, 0xe8f0f0], roofs: [0xc89a5e, 0xd8b060, 0xb0703a], roofP: 0.5 }); yield;
+  yield* farRidges(mP, mP, mP, [22, 10, 6, 3], { far: 0x6a7a9a, near: 0x4a9a68 }, { facades: [0xf6ecd8, 0xf8d8b0, 0xe8f0f0], roofs: [0xc89a5e, 0xd8b060, 0xb0703a], roofP: 0.5 }); yield;
   const k = new Kit(); yield;
   // yanardağ
   k.add(new THREE.CylinderGeometry(20, 165, 168, 22), 0x6a5a72, 40, 84, -470, 0, 0, 0, 1, 1, 0.22).add(new THREE.CylinderGeometry(112, 172, 62, 22), 0x4a8a60, 40, 31, -466, 0, 0, 0, 1, 1, 0.22).add(new THREE.CylinderGeometry(18, 18, 2, 18), 0xffc23a, 40, 168.4, -470, 0, 0, 0, 1, 1, 0.22);
@@ -1934,7 +1934,7 @@ function* buildHawaii() {
 function* buildParis() {
   const mP = paint(), r = rand, K = [0xf2e4c8, 0xf6dcc4, 0xeae0d0, 0xf4e8d4, 0xe8d8c0], D = 0x8a6a56, D2 = 0xa8846a, C = [0x5a6a80, 0x66788c, 0x4e5e74]; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [16, 8, 5, 3], { far: 0x9a94b8, near: 0x8aa878 }, { facades: K, roofs: C, roofP: 0.9 }); yield;
+  yield* farRidges(mP, mP, mP, [16, 8, 5, 3], { far: 0x9a94b8, near: 0x8aa878 }, { facades: K, roofs: C, roofP: 0.9 }); yield;
   const k = new Kit(); yield;
   // apartman sıraları
   for (let j = 0; j < 3; j++) { for (let i = 0; i < 44; i++) { const x = -432 + i * 20 + j * 7, h = 22 + ((i * 7 + j * 3) % 4) * 4 + (2 - j) * 7, z = -436 + j * 15; k.add(new THREE.BoxGeometry(19, h, 9), K[(i * 3 + j) % 5], x, h / 2, z).add(new THREE.BoxGeometry(18, 6, 8), C[(i + j) % 3], x, h + 3, z).add(new THREE.BoxGeometry(2, 5, 2), 0xb8684a, x + 5, h + 7, z); for (let y = 6; y < h - 2; y += 6) for (const q of [-6, 0, 6]) k.add(new THREE.BoxGeometry(2.4, 3.4, 0.5), (i + q + y + 9) % 5 > 2 ? 0xffe0a0 : 0x5a7090, x + q, y, z + 4.7); if (i % 12 === 11) yield; } yield; }
@@ -1961,7 +1961,7 @@ const BEY = 0xfbf4ea;
 function* buildSaintmichel() {
   const mP = paint(), r = rand, T = [0xd8ccb4, 0xc8bca4, 0xe4d8c0], C = [0x5a6a80, 0x6a7a90, 0x4e5e74], EV = [0xf4e8d0, 0xf0dcb8, 0xe8d4c0, 0xfbf4ea]; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [14, 7, 4, 2], { far: 0xa8b4c4, near: 0x8ab07a }, { facades: EV, roofs: C, roofP: 0.9 }); yield;
+  yield* farRidges(mP, mP, mP, [14, 7, 4, 2], { far: 0xa8b4c4, near: 0x8ab07a }, { facades: EV, roofs: C, roofP: 0.9 }); yield;
   const k = new Kit(); yield;
   // ada: kaya, surlar, kat kat evler, manastır
   const X = 10, Z = -430; k.add(new THREE.SphereGeometry(1, 20, 10), 0x7aa068, X, 0, Z - 8, 0, 0, 0, 92, 70, 16).add(new THREE.CylinderGeometry(102, 108, 16, 26), T[0], X, 8, Z, 0, 0, 0, 1, 1, 0.2).add(new THREE.CylinderGeometry(104, 104, 2.4, 26), T[1], X, 17, Z, 0, 0, 0, 1, 1, 0.2); for (let i = 0; i < 25; i++) k.add(new THREE.BoxGeometry(4.6, 4, 3), T[0], X - 100 + i * 8.3, 20, Z + 20); for (const x of [-92, -46, 0, 50, 94]) k.add(new THREE.CylinderGeometry(8, 9, 28, 10), T[2], X + x, 14, Z + 22).add(new THREE.ConeGeometry(10, 14, 10), C[0], X + x, 35, Z + 22); yield;
@@ -1985,7 +1985,7 @@ function* buildSaintmichel() {
 function* buildNice() {
   const mP = paint(), r = rand, K = [0xf4b8a0, 0xfbe0a8, 0xf8d0c8, 0xe8b070, 0xf4c890], C = [0xc8704a, 0xd88058, 0xb8603c]; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [40, 26, 12, 6], { far: 0x9ab0cc, near: 0x86a870 }, { facades: K, roofs: C, roofP: 0.9 }); yield;
+  yield* farRidges(mP, mP, mP, [40, 26, 12, 6], { far: 0x9ab0cc, near: 0x86a870 }, { facades: K, roofs: C, roofP: 0.9 }); yield;
   const k = new Kit(); yield;
   // lavanta yamaçları
   for (const [x, w, h] of [[-330, 130, 66], [-200, 90, 46]]) { k.add(new THREE.SphereGeometry(1, 18, 9), 0x8aa868, x, 0, -456, 0, 0, 0, w, h, 14); for (let i = 0; i < 9; i++) { const q = i / 8 * 2 - 1, y = h * (0.25 + 0.07 * i); k.add(new THREE.BoxGeometry(w * 1.5 * Math.sqrt(Math.max(0.05, 1 - (y / h) ** 2)), 2.6, 1.6), [0x9a78d8, 0xb090e6][i % 2], x, y, -440 - q); } } yield;
@@ -2011,7 +2011,7 @@ function* buildNice() {
 function* buildLondra() {
   const mP = paint(), r = rand, T = [0xe0c890, 0xd0b47c, 0xecd8a8], C = [0x5a6a80, 0x66788c, 0x4e5e74], K = [0xb8604a, 0xc87a5c, 0xe8d8c0, 0xa8584a, 0xd8c4a8]; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [12, 6, 4, 2], { far: 0xa0a8b8, near: 0x86a478 }, { facades: K, roofs: C, roofP: 0.9 }); yield;
+  yield* farRidges(mP, mP, mP, [12, 6, 4, 2], { far: 0xa0a8b8, near: 0x86a478 }, { facades: K, roofs: C, roofP: 0.9 }); yield;
   const k = new Kit(); yield;
   for (let j = 0; j < 3; j++) { for (let i = 0; i < 44; i++) { const x = -432 + i * 20 + j * 7, h = 18 + ((i * 7 + j * 3) % 4) * 4 + (2 - j) * 8, z = -438 + j * 15; k.add(new THREE.BoxGeometry(18, h, 9), K[(i * 3 + j) % 5], x, h / 2, z).add(new THREE.ConeGeometry(13, 8, 4), C[(i + j) % 3], x, h + 4, z, 0, Math.PI / 4, 0, 1, 1, 0.5).add(new THREE.BoxGeometry(3, 8, 3), K[0], x + 5, h + 6, z); for (let y = 6; y < h - 2; y += 7) for (const q of [-5, 0, 5]) k.add(new THREE.BoxGeometry(2.6, 3.8, 0.5), (i + q + y + 9) % 5 > 1 ? 0xffe0a0 : 0x5a7090, x + q, y, z + 4.7); if (i % 12 === 11) yield; } yield; }
   // cam kuleler
@@ -2036,7 +2036,7 @@ function* buildLondra() {
 function* buildBarselona() {
   const mP = paint(), r = rand, K = [0xf4c48a, 0xf0a880, 0xf8e0b8, 0xe8b898, 0xf4d09a], C = [0xc8704a, 0xd88058, 0xb86040], M = [0x2a8ad0, 0x38b8a8, 0xffc42e, 0xf0704a, 0xe85a8a, 0x7ac050], T = [0xe0bc8c, 0xd0a878, 0xecd0a4]; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [34, 20, 10, 5], { far: 0xb0a0b8, near: 0x9aa868 }, { facades: K, roofs: C, roofP: 0.9 }); yield;
+  yield* farRidges(mP, mP, mP, [34, 20, 10, 5], { far: 0xb0a0b8, near: 0x9aa868 }, { facades: K, roofs: C, roofP: 0.9 }); yield;
   const k = new Kit(); yield;
   for (let j = 0; j < 3; j++) { for (let i = 0; i < 44; i++) { const x = -432 + i * 20 + j * 7, h = 24 + ((i * 5 + j * 3) % 3) * 3 + (2 - j) * 8, z = -438 + j * 15; k.add(new THREE.BoxGeometry(19, h, 9), K[(i * 3 + j) % 5], x, h / 2, z).add(new THREE.BoxGeometry(20, 2.4, 10), C[(i + j) % 3], x, h + 1, z); if (i % 4 === 1) k.add(new THREE.CylinderGeometry(2.4, 2.8, 6, 8), 0xb88860, x, h + 5, z).add(new THREE.ConeGeometry(3, 3, 8), C[0], x, h + 9, z); for (let y = 6; y < h - 2; y += 7) for (const q of [-6, 0, 6]) k.add(new THREE.BoxGeometry(2.6, 4, 0.5), (i + q + y + 9) % 5 > 2 ? 0xffe0a0 : 0x6a8a90, x + q, y, z + 4.7).add(new THREE.BoxGeometry(4, 0.7, 1.2), 0x4a4048, x + q, y - 2.4, z + 5); if (i % 12 === 11) yield; } yield; }
   // bazilika: sekiz sivri kule
@@ -2061,7 +2061,7 @@ function* buildBarselona() {
 function* buildHamburg() {
   const mP = paint(), r = rand, K = [0xf8ecd4, 0xf4d8a8, 0xf0c8b8, 0xdce8dc, 0xe8d0b8], C = [0xb8503c, 0x8a4a3a, 0xa85840], B = [0xa04a34, 0xb0583e, 0x8e4230], G = 0x4aa088; yield;
   farClouds(); yield;
-  farRidges(mP, mP, mP, [26, 14, 8, 4], { far: 0xa8b8cc, near: 0x7a9c88 }, { facades: K, roofs: C, roofP: 0.9 }); yield;
+  yield* farRidges(mP, mP, mP, [26, 14, 8, 4], { far: 0xa8b8cc, near: 0x7a9c88 }, { facades: K, roofs: C, roofP: 0.9 }); yield;
   const k = new Kit(); yield;
   for (let j = 0; j < 2; j++) { for (let i = 0; i < 48; i++) { const x = -436 + i * 18.4 + j * 8, h = 24 + ((i * 5 + j * 3) % 4) * 4 + (1 - j) * 10, z = -432 + j * 18, c = K[(i * 3 + j) % 5]; k.add(new THREE.BoxGeometry(16.6, h, 9), c, x, h / 2, z).add(new THREE.ConeGeometry(12.4, 15, 4), C[(i + j) % 3], x, h + 7.4, z, 0, Math.PI / 4, 0, 1, 1, 0.6).add(new THREE.ConeGeometry(7.4, 8.8, 4), 0xf4f8ff, x, h + 11, z, 0, Math.PI / 4, 0, 1, 1, 0.62); for (const q of [-7.4, 0, 7.4]) k.add(new THREE.BoxGeometry(0.9, h, 0.5), 0x5a3a28, x + q, h / 2, z + 4.7); for (let y = 7; y < h - 2; y += 8) { k.add(new THREE.BoxGeometry(16.4, 0.9, 0.5), 0x5a3a28, x, y + 4, z + 4.7); for (const q of [-3.8, 3.8]) k.add(new THREE.BoxGeometry(3.2, 4, 0.5), (i + q + y + 9) % 4 > 1 ? 0xffe0a0 : 0x6a8aa0, x + q, y, z + 4.8); } if (i % 12 === 11) yield; } yield; }
   // kilise: tuğla gövde, saatli kule, yeşil bakır külah

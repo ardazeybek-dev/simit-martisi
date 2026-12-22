@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Kit } from './util.js';
+import { Kit, onceSteps, steps } from './util.js';
 import { stick } from './models.js';
 
 // ---------------- Amerika modelleri (uzun yolculuklar ve kısa parçalar) ----------------
@@ -9,6 +9,7 @@ import { stick } from './models.js';
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const rng = (seed) => { let s = (seed * 2654435761 + 1013904223) >>> 0; return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296); };
 const cache = new Map();
+const slow = (key, build) => onceSteps(cache, key, build); // uzun maket: boşta adım adım kurulur (util.js)
 const once = (key, build) => { if (!cache.has(key)) cache.set(key, build()); return cache.get(key); };
 const box = (w, h, d) => new THREE.BoxGeometry(w, h, d), cyl = (a, b, h, n = 10) => new THREE.CylinderGeometry(a, b, h, n), ball = (r, a = 8, b = 6) => new THREE.SphereGeometry(r, a, b), cone = (r, h, n = 8) => new THREE.ConeGeometry(r, h, n), tor = (r, q, a = 6, b = 14, arc) => new THREE.TorusGeometry(r, q, a, b, arc);
 
@@ -503,12 +504,12 @@ export const LAV_HW = 6.6, LAV_W = 14;
 const BAZALT = 0x4a4450, BAZALT_D = 0x35303c, LAV = 0xff6a1a, LAV_A = 0xffc23a, EGRELTI = 0x3fa052;
 export function lavYolGeo(len = 160) { // koyu taş yol, iki yanda akan lav, taşların arasında ince lav çatlakları
   len = Math.round(len);
-  return once('lavYol' + len, () => {
+  return slow('lavYol' + len, function* () {
     const k = new Kit(), zc = -len / 2, r = rng(len + 57); k.add(box(11, 0.14, len), 0x5c5562, 0, -0.06, zc);
-    for (let z = -2; z > -len + 1; z -= 3.2) for (let i = 0; i < 4; i++) k.add(cyl(1 + r() * 0.6, 1.2 + r() * 0.6, 0.06, 6), [0x6a6270, 0x554e5c, 0x746c7a][Math.floor(r() * 3)], -4 + i * 2.6 + r(), 0.02, z + r(), 0, r() * 3);
-    for (let z = -6; z > -len + 4; z -= 9) { let x = -4.8, q = z; for (let i = 0; i < 5; i++) { const a = r() * 0.9 - 0.45; k.add(box(2.1, 0.05, 0.16), LAV, x + 0.9, 0.05, q, 0, a); x += 1.9; q -= Math.sin(a) * 1.9; } }
-    for (const s of [-1, 1]) { k.add(box(1.9, 0.1, len), LAV, s * 6.3, 0, zc); for (let z = -1.5; z > -len; z -= 3) k.add(box(0.7 + r() * 0.7, 0.06, 1.7), LAV_A, s * (6 + r() * 0.6), 0.05, z).add(ico(0.5 + r() * 0.35), BAZALT, s * (5.3 + r() * 0.2), 0.12, z + 1.2, r() * 3, r() * 3); }
-    return k.build();
+    for (let z = -2; (yield, z > -len + 1); z -= 3.2) for (let i = 0; i < 4; i++) k.add(cyl(1 + r() * 0.6, 1.2 + r() * 0.6, 0.06, 6), [0x6a6270, 0x554e5c, 0x746c7a][Math.floor(r() * 3)], -4 + i * 2.6 + r(), 0.02, z + r(), 0, r() * 3);
+    for (let z = -6; (yield, z > -len + 4); z -= 9) { let x = -4.8, q = z; for (let i = 0; i < 5; i++) { const a = r() * 0.9 - 0.45; k.add(box(2.1, 0.05, 0.16), LAV, x + 0.9, 0.05, q, 0, a); x += 1.9; q -= Math.sin(a) * 1.9; } }
+    for (const s of [-1, 1]) { k.add(box(1.9, 0.1, len), LAV, s * 6.3, 0, zc); for (let z = -1.5; (yield, z > -len); z -= 3) k.add(box(0.7 + r() * 0.7, 0.06, 1.7), LAV_A, s * (6 + r() * 0.6), 0.05, z).add(ico(0.5 + r() * 0.35), BAZALT, s * (5.3 + r() * 0.2), 0.12, z + 1.2, r() * 3, r() * 3); }
+    return yield* k.buildSteps();
   });
 }
 const ico = r => new THREE.IcosahedronGeometry(r, 0);
@@ -555,10 +556,10 @@ export function cipGeo(v = 0) { // tepesinde sörf tahtası olan cip (simit taş
 export const LUAU_W = 14;
 export function luauYolGeo(len = 160) { // kumsal yolu: hasır serili orta, deniz kabuğu ve çiçek kenarlar
   len = Math.round(len);
-  return once('luauYol' + len, () => {
-    const k = new Kit(), zc = -len / 2, r = rng(len + 71); k.add(box(13.4, 0.1, len), 0xe8cc94, 0, -0.06, zc).add(box(9.6, 0.06, len), 0xc89a5e, 0, 0.01, zc); for (let z = -1; z > -len + 1; z -= 2) k.add(box(9.6, 0.03, 0.9), 0xd8ae70, 0, 0.04, z); for (const s of [-1, 1]) k.add(box(0.3, 0.06, len), 0xe2453a, s * 4.5, 0.05, zc).add(box(0.2, 0.06, len), 0xffc21e, s * 4.1, 0.05, zc);
-    for (const s of [-1, 1]) for (let z = -1; z > -len; z -= 1.9) { const c = [0xff5a8a, 0xfff4e0, 0xffc21e, 0xff8a3a][Math.floor(r() * 4)]; for (let j = 0; j < 4; j++) k.add(ball(0.2, 5, 4), c, s * 5.7 + Math.cos(j * 1.57) * 0.24, 0.12, z + Math.sin(j * 1.57) * 0.24); k.add(ball(0.13, 5, 4), 0xffe070, s * 5.7, 0.24, z); }
-    return k.build();
+  return slow('luauYol' + len, function* () {
+    const k = new Kit(), zc = -len / 2, r = rng(len + 71); k.add(box(13.4, 0.1, len), 0xe8cc94, 0, -0.06, zc).add(box(9.6, 0.06, len), 0xc89a5e, 0, 0.01, zc); for (let z = -1; (yield, z > -len + 1); z -= 2) k.add(box(9.6, 0.03, 0.9), 0xd8ae70, 0, 0.04, z); for (const s of [-1, 1]) k.add(box(0.3, 0.06, len), 0xe2453a, s * 4.5, 0.05, zc).add(box(0.2, 0.06, len), 0xffc21e, s * 4.1, 0.05, zc);
+    for (const s of [-1, 1]) for (let z = -1; (yield, z > -len); z -= 1.9) { const c = [0xff5a8a, 0xfff4e0, 0xffc21e, 0xff8a3a][Math.floor(r() * 4)]; for (let j = 0; j < 4; j++) k.add(ball(0.2, 5, 4), c, s * 5.7 + Math.cos(j * 1.57) * 0.24, 0.12, z + Math.sin(j * 1.57) * 0.24); k.add(ball(0.13, 5, 4), 0xffe070, s * 5.7, 0.24, z); }
+    return yield* k.buildSteps();
   });
 }
 function palm(k, x, z, h, b = 0.1) { let px = x, py = 0; for (let i = 0; i < 6; i++) { k.add(cyl(0.3 - i * 0.02, 0.36 - i * 0.02, h / 6 + 0.1, 7), i % 2 ? 0x9a7248 : 0x8a6440, px, py + h / 12, z, 0, 0, -b * i * 0.3); px += b * i * 0.5; py += h / 6; } for (let i = 0; i < 8; i++) { const a = i * 0.785; for (let j = 0; j < 3; j++) k.add(box(1.5, 0.1, 0.9 - j * 0.2), i % 2 ? 0x3fa052 : 0x2f8a4a, px + Math.cos(a) * (0.7 + j * 1.2), py + 0.35 - j * j * 0.45, z + Math.sin(a) * (0.7 + j * 1.2), 0, -a, -0.15 - j * 0.35); } for (let i = 0; i < 3; i++) k.add(ball(0.34, 7, 5), 0x6a4426, px + Math.cos(i * 2.1) * 0.4, py - 0.2, z + Math.sin(i * 2.1) * 0.4); }
@@ -644,8 +645,8 @@ const sfJobs = () => [
   ...R3.map(v => () => fokGeo(v)), () => iskelePadGeo(), () => ejderKemerGeo(), () => ejderBasGeo(),
 ];
 const hwJobs = () => [
-  () => lavYolGeo(160), ...R3.map(v => () => lavYanGeo(v)), () => lavGateGeo(), ...R3.map(v => () => fiskGeo(v)), () => agizGeo(), ...R3.map(v => () => bazaltGeo(v)), ...R3.map(v => () => cipGeo(v)),
-  () => luauYolGeo(160), ...R4.map(v => () => luauYanGeo(v)), () => cicekTelGeo(0), () => cicekTelGeo(1), () => luauGateGeo(), ...R3.map(v => () => dansciGeo(v)), () => alevGeo(), () => ipGeo(), ...R3.map(v => () => tikiGeo(v)), ...R3.map(v => () => ananasGeo(v)),
+  steps(() => lavYolGeo(160)), ...R3.map(v => () => lavYanGeo(v)), () => lavGateGeo(), ...R3.map(v => () => fiskGeo(v)), () => agizGeo(), ...R3.map(v => () => bazaltGeo(v)), ...R3.map(v => () => cipGeo(v)),
+  steps(() => luauYolGeo(160)), ...R4.map(v => () => luauYanGeo(v)), () => cicekTelGeo(0), () => cicekTelGeo(1), () => luauGateGeo(), ...R3.map(v => () => dansciGeo(v)), () => alevGeo(), () => ipGeo(), ...R3.map(v => () => tikiGeo(v)), ...R3.map(v => () => ananasGeo(v)),
   ...R3.map(v => () => dalgaGeo(v)), () => tupGeo(), () => kabartiGeo(), () => kamburGeo(),
 ];
 const JOBS = { newyork: nyJobs, neworleans: noJobs, sanfrancisco: sfJobs, hawaii: hwJobs };
