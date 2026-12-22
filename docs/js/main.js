@@ -6623,7 +6623,7 @@ function resetWorld(newWeather = true, at = AT_M) {
   show('warm', false); $('warm').classList.remove('cold');
   full = 1; starve = false; shownFull = -1; markAt = 400; show('hungry', false); $('hungry').classList.remove('cold');
   if (at > 0) warpTo(at);
-  generate(gull.position.z - 280); placeMarks();
+  generate(gull.position.z - 280); placeMarks(); chaseReset();
   camera.position.set(0, FLY_Y + 5.4, gull.position.z + 13.5);
 }
 // deneme: ?at=10000 → uçuş o metreden başlar. Hız (playT), zorluk ve üretim o mesafeye göre; geçilmiş iskeleler atlanır
@@ -6676,6 +6676,62 @@ function placeMarks() {
   if (own >= 150) addMark(own, tr('Rekor'), '#d9952a', 'own');
   if (vs && !vs.won && vs.d >= 60 && vs.city === city.id) addMark(vs.d, fmt(vs.s), '#2f7fd6', 'vs');
 }
+// ---------------- sıralamadaki oyuncular uçuşta ----------------
+// Sırada puanı geçilecek oyuncu, adı ve puanıyla şeridin üstünde önde uçan bir martı. Aradaki mesafe kalan puandır: puan yaklaştıkça
+// yaklaşır, tam o puan geçilince geride kalır. Çarpmaz, puan vermez. Önce bu haftanın listesi, haftada olmayanlar için genel liste.
+// Ayar: CH_GAP (iki martı arası sn), CH_SEE (kaç saniyelik puan kala görünür), CH_FAR (göründüğü uzaklık, birim)
+const KEY_CHASE = 'simit-martisi-chase', CH_GAP = 16, CH_SEE = 10, CH_FAR = 70, CH_X = 2.6, CH_OUT = 5.2, CH_Y = FLY_Y + 3.6; // ufuk hizasında, engellerin üstünde; geçilirken CH_OUT kadar yana açılır
+let chList = store.get(KEY_CHASE, null) || [], ch = null, chWait = 8, chRate = 0, chPrev = 0; // chList: [ad, puan] küçükten büyüğe; son liste cihazda kalır (ağ yokken de)
+const chG = new THREE.Group(), chBird = makeGull(), chTex = canvasTex(512, 160, () => {});
+const chTag = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 1.69), new THREE.MeshBasicMaterial({ map: chTex, transparent: true, depthWrite: false, fog: false }));
+chBird.traverse(o => { o.castShadow = false; }); chBird.scale.setScalar(0.9); chTag.position.y = 2; chG.add(chBird, chTag); chG.visible = false; scene.add(chG);
+function chaseFrom(b) {
+  const seen = new Set(), out = [];
+  for (const t of [...((b.wk && b.wk.on && b.wk.top) || []), ...(b.top || [])]) {
+    if (seen.has(t.name)) continue; seen.add(t.name);
+    if (!t.me && t.score >= 150) out.push([t.name, t.score]);
+  }
+  chList = out.sort((x, y) => x[1] - y[1]); store.set(KEY_CHASE, chList);
+}
+function chaseTag(name, score) {
+  const c = chTex.image, g = c.getContext('2d'), w = c.width;
+  g.clearRect(0, 0, w, c.height); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.strokeStyle = '#17324d';
+  const line = (txt, y, px, col) => { g.font = `800 ${px}px "Baloo 2", Arial, sans-serif`; g.lineWidth = px * 0.26; g.strokeText(txt, w / 2, y, w - 30); g.fillStyle = col; g.fillText(txt, w / 2, y, w - 30); };
+  line(name, 50, 72, '#ffffff'); line(fmt(score), 120, 54, '#ffd36b');
+  chTex.needsUpdate = true;
+}
+function chaseReset() { ch = null; chG.visible = false; chWait = 8; chRate = 0; chPrev = -1; }
+function updateChase(dt, gz) {
+  if (state === 'title') { if (ch) chaseReset(); return; }
+  const s = total(), play = state === 'play';
+  if (!play && state !== 'dead' && state !== 'over') return; // duraklatma ve geri sayım: olduğu yerde bekler
+  if (play && dt > 0) {
+    if (chPrev >= 0) chRate = damp(chRate, Math.max(0, s - chPrev) / dt, 0.25, dt); // saniyede kazanılan puan (~4 sn ortalama)
+    chPrev = s; if (!ch) chWait -= dt;
+  }
+  if (!ch) {
+    if (!play || chWait > 0 || tutorialPending || zoneShut() || chRate <= 0) return;
+    const near = chList.filter(e => e[1] > s + chRate * 3 && e[1] <= s + chRate * CH_SEE && !blocked.has(e[0]));
+    if (!near.length) return;
+    const e = near.find(n => !/^Martı \d{4}$/.test(n[0])) || near[0]; // ad seçmiş oyuncu önce
+    ch = { name: e[0], score: e[1], rem: e[1] - s, ahead: CH_FAR + 35, drop: 0, passed: false, side: Math.random() < 0.5 ? -1 : 1 };
+    chaseTag(e[0], e[1]);
+  }
+  const rem = ch.score - s;
+  if (!play) ch.ahead += speed * 0.5 * dt; // oyuncu düştü: önündeki uçup gider
+  else if (rem > 0) ch.ahead = damp(ch.ahead, 28 + (CH_FAR - 28) * Math.min(1, rem / ch.rem), 3.5, dt);
+  else { ch.drop ||= Math.max(16, ch.ahead / 1.1); ch.ahead -= ch.drop * dt; } // puanı geçildi: bir saniyede geride kalır
+  if (!ch.passed && ch.ahead <= 0 && play) { ch.passed = true; sfx.near(); vibrate(15); sparkle(tmp2.set(ch.side * (CH_X + CH_OUT), CH_Y - 1.6, gz), 26, 0xffd36b, 6, 0.8); }
+  if (ch.ahead < -16 || ch.ahead > 260) { chG.visible = false; ch = null; chWait = CH_GAP; return; }
+  chG.visible = !zoneShut();
+  const out = 1 - clamp(ch.ahead / 26, 0, 1), cx = ch.side * (CH_X + CH_OUT * out);
+  chG.position.set(cx, CH_Y - out * 1.6 + Math.sin(t * 1.7) * 0.25, gz - ch.ahead);
+  chTag.scale.setScalar(1 + clamp(ch.ahead / CH_FAR, 0, 1.4) * 2.1); // uzakta da okunsun
+  chTag.position.set(-ch.side * 1.6 * (1 - clamp(ch.ahead / CH_FAR, 0, 1)), 1.1 + 0.85 * chTag.scale.x, 0); // yakınken ad içeri kayar: dar ekranda kenardan taşmasın
+  flapGull(chBird, t * 10, 0.8); chBird.rotation.z = Math.sin(t * 1.1) * 0.12;
+}
+const zoneShut = () => !!zoneHere && !!ZONE_KINDS[zoneHere.kind].shut; // üstü kapalı yolculukta yanda uçacak yer yok
+
 // ana menü arka sahnesi: şehrin tanıdık yerleri martının gerisinde onunla ilerler; uçuş başlayınca gizlenir
 // üç katman (ön kıyı, orta yamaç, arka karşı kıyı) salınımı farklı oranda izler: ön çok kayar, arka gök gibi neredeyse durur (2.5D)
 const titleSets = {};
@@ -6857,7 +6913,7 @@ function startGame() {
   sfx.click();
   const back = resuming;
   if (!back && !daily) store.set(KEY_FLIGHT, null);
-  misPending = false; refillMissions(); if (back) resumeRun(Date.now() - back.at < 2e7 ? back.ticket : null); else startRun(); fishSync(false); gullSize(); hicT = 2.5; hicY = 0; // sıralama bileti: skor uçuş süresine göre denetlenir
+  misPending = false; refillMissions(); if (back) resumeRun(Date.now() - back.at < 2e7 ? back.ticket : null); else startRun(); if (netOn() && Date.now() - boardAt > 6e5) refreshBoard(); fishSync(false); gullSize(); hicT = 2.5; hicY = 0; // sıralama bileti: skor uçuş süresine göre denetlenir
   achRun = {}; saidRun.clear(); recRun = false; recPend = 0; tierN = Math.floor(tierAt(AT_M) + 1e-6);
   if (!back) for (const m of missions) { m.p0 = misDef(m.k).total ? m.p || 0 : 0; m.wasDone = m.done; m.v = null; } // görevler panelinde çubuk buradan dolar
   misPending = true;
@@ -7078,11 +7134,11 @@ function recDraw(dt) {
   renderer.render(recS.scene, cam);
 }
 // ---------------- haftalık sıralama (net.js: gerçek oyuncular) ----------------
-let boardCache = null, boardSeq = 0, overSeq = 0, myRank = 0, nameAsked = false;
+let boardCache = null, boardAt = 0, boardSeq = 0, overSeq = 0, myRank = 0, nameAsked = false;
 // sekme: solda genel (herkesin en iyi skoru), sağda haftalık (pazar 00:00 UTC'de sıfırlanır, haftalık ödül buna göre). Seçim cihazda kalır
 let boardTab = store.get('simit-martisi-board-tab', 'all') === 'wk' ? 'wk' : 'all';
 const esc = v => String(v).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const refreshBoard = () => fetchBoard().then(b => { if (b) { boardCache = b; if (b.me) myRank = b.me.rank; } return b; });
+const refreshBoard = () => fetchBoard().then(b => { if (b) { boardCache = b; boardAt = Date.now(); if (b.me) myRank = b.me.rank; chaseFrom(b); } return b; });
 // şikâyet et / engelle (App Store 1.2: kullanıcı içeriği = sıralamadaki oyuncu adı). Başka birinin şeridine dokununca altında iki düğme açılır.
 // Şikâyet: hazır e-posta (ad, ülke, sıra, liste). Engelle: o ad bu cihazda sıralamadan gizlenir (sunucuda kimlik gösterilmediği için ada göre).
 const REPORT_MAIL = 'pengu6476@gmail.com', KEY_BLOCKED = 'simit-martisi-blocked';
@@ -9213,7 +9269,7 @@ function frame() {
       c.m.position.y = c.y + Math.max(0, Math.sin(t * 6.5 + c.ph)) * 0.35; c.m.rotation.z = Math.sin(t * 3 + c.ph) * 0.1;
     }
   }
-  animLand(g.z); updateFlocks(dt, g.z); updateMarks(g.z); updateTitleSet(g.z);
+  animLand(g.z); updateFlocks(dt, g.z); updateMarks(g.z); updateChase(dt, g.z); updateTitleSet(g.z);
   // ufuk gemileri: uca varınca öbür uca geçer, ama yalnız ekranda görünmüyorken (gözün önünde silinip belirmesin)
   _frustum.setFromProjectionMatrix(_m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
   tickFar(dt); // Rize ufkunda kalkan uçak
@@ -9744,6 +9800,7 @@ setTimeout(() => sync(), 1500); // açılışta bekleyen skor (yarıda kalan gö
 {
   const warm = new THREE.Group();
   warm.add(makeKite(), makeSimit(true), makeSimit(), makeSimitPiece(), makeSimitPiece(true), ...['magnet', 'shield', 'double', 'tea'].map(makePowerUp), makeGull(true), makeGull('red'), makeGull('blue'), new THREE.Mesh(salonGeo(0).glass, glassMat), new THREE.Mesh(BRIDGE, bridgeMat), new THREE.Mesh(FLINE, flineMat), new THREE.Mesh(DOLPHIN, vcMat), new THREE.Mesh(FISH, vcMat), makeSimitCart(), makeSimitStand(), makeMaiden(), makePirateShip().g, makePirateShip(true).g, makeCarFerry().g, makeMavna().g, makeKule(), new THREE.Mesh(runwayGeo(), vcMat), new THREE.Mesh(planeGeo(), vcMat), new THREE.Mesh(PLANE_GLOW, planeGlowMat), new THREE.Mesh(bridge15Geo(), vcMat), new THREE.Mesh(cradleGeo(), vcMat), new THREE.Mesh(rope15Geo(), vcMat), new THREE.Mesh(truvaGeo(), vcMat), new THREE.Mesh(narBoatGeo(), vcMat), ...[0, 1, 2].flatMap(i => [new THREE.Mesh(crateStackGeo(i), vcMat), new THREE.Mesh(citrusRingGeo(i), vcMat), makePerson(true, NAR_LOOKS[i]).mesh]), new THREE.Mesh(colGeo(), vcMat), new THREE.Mesh(colonnadeGeo(0), vcMat), ...Object.values(kaleGeo(KALE_OFF[0])).map(q => new THREE.Mesh(q, vcMat)), ...kaleFadeMats.map(m => new THREE.Mesh(kaleGeo(KALE_OFF[0]).front, m)), new THREE.Mesh(SWIRL, swirlMat), makeWave().g, new THREE.Mesh(telLineGeo(), vcMat), new THREE.Mesh(cabinGeo(), vcMat), new THREE.Mesh(basketGeo(), vcMat), new THREE.Mesh(horonBoatGeo(), vcMat), ...[0, 1, 2].flatMap(i => [new THREE.Mesh(horonDancerGeo(i), vcMat), makeHoronThrower(i).mesh]), makeKemenceci().mesh, new THREE.Mesh(KEMENCE, vcMat), new THREE.Mesh(girgirGeo(), vcMat), new THREE.Mesh(hamsiGeo(), vcMat), makeBandirma().g, ...[0, 1].flatMap(i => { const d = deltaBird(i); return [d.stand, d.fly, ...d.wing].map(q => new THREE.Mesh(q, vcMat)); }), new THREE.Mesh(reedbedGeo(0), vcMat), new THREE.Mesh(reedbedGeo(1), vcMat), new THREE.Mesh(riverBankGeo(), vcMat), new THREE.Mesh(driftGeo(), vcMat), new THREE.Mesh(PLUME, plumeMat), new THREE.Mesh(vincGeo(), vcMat), new THREE.Mesh(trolleyGeo(), vcMat), ...CONT_COLS.map((_, i) => new THREE.Mesh(containerGeo(i), vcMat)), makeDocker().mesh, makeFalls(), makeDiveSite(10), makeWindmill(), makeRegattaBoat(0, 1), makeRegattaBoat(0, 1, true), new THREE.Mesh(MARK, vcMat), ...BALLOONS.map(b => new THREE.Mesh(b, vcMat)), new THREE.Mesh(KORDON, vcMat), new THREE.Mesh(MARINA, vcMat), new THREE.Mesh(turtleGeo(), vcMat), new THREE.Mesh(TURTLE_FLIP, vcMat), new THREE.Mesh(hivesGeo(), vcMat), new THREE.Mesh(HONEY, vcMat), new THREE.Mesh(BEE, vcMat), ...[0, 1, 2, 3].map(i => new THREE.Mesh(gliderGeo(i), vcMat)), new THREE.Mesh(FLAMINGO, vcMat), new THREE.Mesh(FLAMINGO_FLY, vcMat), new THREE.Mesh(flamingoWing(0), vcMat), new THREE.Mesh(flamingoWing(1), vcMat), new THREE.Mesh(shoalGeo(), vcMat), new THREE.Mesh(SPEEDBOAT, vcMat), new THREE.Mesh(chuteGeo(), vcMat), new THREE.Mesh(ROPE_UNIT, ropeMat), new THREE.Mesh(PENNANT, vcMat), makeBeach(BEACH_LEN), ...BEACH_COLS.map(c => new THREE.Mesh(umbrellaGeo(c), vcMat)), new THREE.Mesh(umbrellaGeo('straw'), vcMat), new THREE.Mesh(SUNBED, vcMat), ...[0, 1, 2].flatMap(i => [new THREE.Mesh(tankerGeo(i), vcMat), new THREE.Mesh(cargoGeo(i), vcMat)]), ...ferryTypesFor(city.country).flatMap(t => [new THREE.Mesh(t.chim, vcMat), ...t.lengths.map(L => new THREE.Mesh(ferryGeo(L, t.id), vcMat))]));
+  warm.add(new THREE.Mesh(chTag.geometry, chTag.material)); // sıralamadaki oyuncunun ad etiketi
   warm.add(new THREE.Mesh(neonSignGeo(0), neonMat)); // neon tabela malzemesi (tek malzeme: Japonya şehri seçilmese de derlensin)
   if (city.country === 'jp') warm.add(...japanWarm(vcMat, city.id)); else if (city.country === 'it') { warm.add(...italyWarm(vcMat, city.id)); if (city.grotta) warm.add(new THREE.Mesh(grottaGeo(0), grotMat), new THREE.Mesh(grottaWaterGeo(0), grotWaterMat)); if (city.lav) warm.add(new THREE.Mesh(LAV_RING, lavRingMat)); if (city.fener) warm.add(new THREE.Mesh(SPOT, spotMat), new THREE.Mesh(BEAM, beamMat)); } else if (city.country === 'br') warm.add(...BR.brazilWarm(vcMat, city.id)); else if (city.country === 'us') warm.add(...US.usaWarm(vcMat, city.id)); else if (city.country === 'fr') warm.add(...FR.franceWarm(vcMat, city.id)); else if (city.country === 'gb') warm.add(...GB.englandWarm(vcMat, city.id)); else if (city.country === 'es') warm.add(...ES.spainWarm(vcMat, city.id)); else if (city.country === 'de') warm.add(...DE.germanyWarm(vcMat, city.id)); else if (city.country === 'eg') { const ds = diveBub.clone(); ds.visible = true; warm.add(...EG.egyptWarm(vcMat, city.id), new THREE.Mesh(HALO, spotMat), new THREE.Mesh(EG.suYuzuGeo(160), suYuzuMat), new THREE.Mesh(EG.hortumGeo(), hortMat), ds); } { const ew = city.country !== 'jp' ? EV.eventWarm(vcMat, city.country) : []; if (ew.length) warm.add(...ew); } // Türkiye'de olay maketi yok: boş add() THREE'de hata yazıyordu // Tokyo'dan açılışta maketler de bir kez çizilsin
   { const fl = new THREE.Mesh(ZONE_BOX, neonGroundMat); fl.receiveShadow = true; warm.add(fl); trail.visible = true;
@@ -9796,6 +9853,7 @@ window.__game = {
   get zoneNow() { return zoneHere ? zoneHere.kind : null; }, get zoneGround() { return zoneHere ? ZONE_KINDS[zoneHere.kind].groundY : null; },
   floorAt: (x, z) => floorAt(x, z), get gullZ() { return gull.position.z; }, get exposure() { return renderer.toneMappingExposure; },
   get turnsPlanned() { return turnLog.map(([a, b]) => [-a / 2, -b / 2]); }, get stops() { return STOPS.map(s => s.m); },
+  setBoard: b => chaseFrom(b), get chase() { return ch && { name: ch.name, score: ch.score, ahead: ch.ahead, passed: ch.passed, seen: chG.visible }; },
   get marks() { return marks.map(k => ({ kind: k.kind, m: -k.z / 2, passed: k.passed })); }, get vs() { return vs && { ...vs }; },
   get route() { return { next: STOPS[stopI] ? STOPS[stopI].name : null, at: stopM[stopI] ?? null, dist, z: gull.position.z, piers: piers.map(p => ({ i: p.i, ahead: +(gull.position.z - p.z).toFixed(1) })) }; },
   warp: m => { dist = m; gull.position.z = -2 * m; }, // deneme: uçuşu ileri sar

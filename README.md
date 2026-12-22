@@ -149,6 +149,8 @@ Then open http://localhost:8765. An internet connection is needed the first time
 
 `node tests/layout.cjs` opens every panel, the pause card and the game over card at 320, 360, 390 and 412 px, on a sideways phone and on desktop in all 20 languages (`LANGS=tr,de` for a few) and fails when something sticks out of its card or a volume label is cut. Run it after any change to `style.css`, panel HTML or translations.
 
+`node tests/chase.cjs` checks the leaderboard players in flight (gulls with a name tag): each comes closer as the score nears that player's score and is passed only after it. `CITY=tokyo` picks the city, `SHOTS=<folder>` saves pictures.
+
 `node tests/wheel.cjs [folder]` checks that the lucky wheel does not pay, its prizes and the outfit set rows.
 
 `node tests/retry.cjs` blocks game files one by one: the page must reload itself and open, and stop after three tries when a file never arrives.

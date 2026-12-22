@@ -53,6 +53,13 @@ textarea { width: 100%; margin-top: 8px; min-height: 44px; border: 1px solid var
 <script>
 // En yeni üstte. g: grup başlığı, links: [etiket, adres]
 const ITEMS = [
+  { g: 'Uçuş · 22 Aralık', id: 'isimli-marti', t: '🏁 Sıralamadaki oyuncular uçuşta: isimli martılar', look: [
+      'Uçarken önünde adı ve puanı yazan bir martı çıkar. Sıralamadaki gerçek oyuncudur, adı neyse o yazar.',
+      'Puanın onunkine yaklaştıkça martı yaklaşır. Puanını geçince yanından geçersin: kısa ses, titreşim ve altın parıltı.',
+      'İlki kalkıştan 8 sn sonra çıkabilir, iki martı arası en az 16 sn. Çarpmaz, puan vermez.',
+      'Sıralamada engellediğin oyuncu çıkmaz. İnternet yokken son görülen liste kullanılır.',
+    ],
+    links: [['Canlıda dene', 'https://ardazeybek-dev.github.io/simit-martisi/']] },
   { g: 'Davet · 20 Aralık', id: 'davet', t: '🤝 Arkadaşını davet et: kod ve link, 500 m uçunca ikinize de ödül', look: [
       'Ayarlar → Profil: “Arkadaşını davet et” kutusunda 6 harfli kodun ve “Davet et” düğmesi var. Kod internete bağlanınca görünür.',
       'Davet et: paylaşım açılır, metinde kodun ve link yazar (Android’den Play linki + kod).',
