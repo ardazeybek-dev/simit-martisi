@@ -236,15 +236,15 @@ const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2
     const e = await g(() => [__ex, __game.exposure]); ok(e[0] < 0.85 && Math.abs(e[1] - 1) < 0.02, `Blue Grotto: dark inside (${e[0].toFixed(2)}), bright again after (${e[1].toFixed(2)})`);
   }
 
-  // 2) warp into a zone: ?zone=<kind> puts one at 150-750 m, ?at=400 starts inside it
+  // 2) warp into a zone: with ?at the game puts the zone 250 m ahead of the gull, so ?at=400 flies into it at 650 m
   await page.goto(`http://localhost:${PORT}/?q=0&city=istanbul&zone=${KIND}&at=400`); await ready();
-  await g(() => { __game.startGame(); __game.setGod(true); }); await page.waitForTimeout(1500);
+  await g(() => { __game.startGame(); __game.setGod(true); }); await page.waitForFunction(() => __game.dist > __game.zones[0].m0 + 8, null, { timeout: 60000 }); await page.waitForTimeout(200);
   const w = await g(() => ({ now: __game.zoneNow, gy: __game.zoneGround, f: __game.floorAt(0, __game.gullZ), z: __game.zones[0] }));
   ok(w.now === KIND, `warp into zone: inside "${w.now}" (${JSON.stringify(w.z)})`);
   ok(Math.abs(w.f - (w.gy + 0.12)) < 0.01, `floor inside the zone is the zone ground (${w.f} vs ${w.gy})`);
 
   // 3) unfinished flight kept inside the zone: pause → menu → reload → continue
-  await page.waitForTimeout(2000); await g(() => __game.pause()); const d0 = await g(() => __game.dist); await click('quitBtn'); await page.waitForTimeout(800);
+  await page.waitForTimeout(500); await g(() => __game.pause()); const d0 = await g(() => __game.dist); await click('quitBtn'); await page.waitForTimeout(800);
   await page.reload(); await ready(); await page.waitForTimeout(400);
   await g(() => ['dailyPanel', 'profilePanel'].forEach(i => document.getElementById(i).classList.add('hidden')));
   await click('playBtn'); await click('flightGo'); await page.waitForTimeout(500);
