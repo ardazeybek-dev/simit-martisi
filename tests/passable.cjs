@@ -59,7 +59,7 @@ function solve(w) {
 
 const byKind = {};
 (async () => {
-  const b = await chromium.launch({ args: ['--mute-audio'] });
+  const b = await chromium.launch({ args: ['--mute-audio', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   await p.route('**/rest/v1/**', r => r.abort());
   await p.addInitScript(() => { for (const [k, v] of Object.entries({ 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2026-11-09': '1', 'simit-martisi-tut': 'true', 'simit-martisi-route': '99', 'simit-martisi-route-izmir': '99', ...Object.fromEntries(['antalya', 'mugla', 'canakkale', 'trabzon', 'samsun', 'rize', 'mersin', 'tokyo', 'kyoto', 'osaka', 'sapporo', 'venedik', 'napoli'].map(c => ['simit-martisi-route-' + c, '99'])) })) localStorage.setItem(k, v); });
