@@ -7,6 +7,7 @@ from a browser or CDN: three.js and the Baloo 2 font come from platform/vendor/.
 The service worker is dropped (the app is updated through the store); the shared
 leaderboard stays on (Supabase over HTTPS). Then: cd app && npx cap sync
 """
+import json
 import pathlib
 import re
 import shutil
@@ -14,12 +15,14 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "platform"))
+sys.path.append(str(ROOT / "app"))  # last: this file and platform/build.py share a name
+import money  # noqa: E402  (ads and purchases switch)
 from build import FONT_CSS, THREE_CDN, VENDOR, sub1  # noqa: E402  (same vendor files and font as the portal copy)
 
 DOCS = ROOT / "docs"
 OUT = ROOT / "app" / "www"
 # outside addresses the app may still contain: leaderboard server, share/invite links to the web version, SVG namespaces
-ALLOWED = ("https://sznwlsoyssseckgljulb.supabase.co", "https://ardazeybek-dev.github.io/", "http://www.w3.org/", "https://www.w3.org/", "https://github.com/ardazeybek-dev/", "https://play.google.com/store/apps/details?id=com.simitmartisi.game")
+ALLOWED = ("https://policies.google.com/", "https://sznwlsoyssseckgljulb.supabase.co", "https://ardazeybek-dev.github.io/", "http://www.w3.org/", "https://www.w3.org/", "https://github.com/ardazeybek-dev/", "https://play.google.com/store/apps/details?id=com.simitmartisi.game")
 
 
 def patch_html(html):
@@ -44,6 +47,7 @@ def check_urls(out):
 
 
 def main():
+    pay = money.state()  # stops here when a block was opened by hand and is half open
     if OUT.exists():  # only the contents: a test server running inside www holds the folder itself on Windows
         for p in OUT.iterdir():
             shutil.rmtree(p) if p.is_dir() else p.unlink()
@@ -65,7 +69,16 @@ def main():
     left = [p.name for p in (OUT / "js").glob("*.js") if "location.hostname" in p.read_text("utf-8")]
     if left:
         raise SystemExit(f"localhost check left in app copy: {left}")
-    (OUT / "index.html").write_text(patch_html((DOCS / "index.html").read_text("utf-8")), "utf-8")
+    html = patch_html((DOCS / "index.html").read_text("utf-8"))
+    if pay:  # ads / purchases on: the adapter loads before main.js, with the ids from app/money.json
+        cfg = json.loads((ROOT / "app" / "money.json").read_text("utf-8"))
+        js = sub1((ROOT / "app" / "monetize.js").read_text("utf-8"), "__MONEY__", json.dumps(cfg), "money config")
+        (OUT / "js" / "monetize.js").write_text(js, "utf-8")
+        html = sub1(html, '<script src="js/native.js"></script>\n', '<script src="js/native.js"></script>\n<script src="js/monetize.js"></script>\n', "monetize")
+        print("ON: " + " + ".join(sorted(pay)))
+        for w in money.problems(pay, cfg):
+            print("! " + w)
+    (OUT / "index.html").write_text(html, "utf-8")
     check_urls(OUT)
     # mağaza sürüm adı = oyunun sürümü (index.html app-version); versionCode ondan türer (3.11.1 → 31101), her sürümde büyür
     ver = re.search(r'name="app-version" content="([^"]+)"', (DOCS / "index.html").read_text("utf-8")).group(1)

@@ -566,7 +566,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 .day .day-fish { color: #8fdcff; font-size: .85em; }
 #reviveBtn svg { width: 22px; height: 22px; flex: none; fill: #2a1503; }
 .ad-ico { display: none; }
-.pf-ads .ad-ico { display: block; }
+.pf-ads .ad-ico, .app-ads .ad-ico { display: block; } .app-ads .sh-ico { display: none; }
 .pf-ads .sh-ico { display: none; }
 .pf-ads .actions { grid-template-columns: 1fr; } /* portalda paylaş yok: devam ve tekrar aynı boyda */
 .revive-note { grid-column: 1 / -1; margin: -2px 0 0; font-size: 14px; font-weight: 700; color: #ffb3a8; }
@@ -1435,3 +1435,11 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
   background: repeating-linear-gradient(-45deg, #d8433c 0 10px, transparent 10px 17px, #4f8fd0 17px 27px, transparent 27px 34px) top / 100% 7px no-repeat,
               repeating-linear-gradient(-45deg, #d8433c 0 10px, transparent 10px 17px, #4f8fd0 17px 27px, transparent 27px 34px) bottom / 100% 7px no-repeat,
               radial-gradient(rgba(255, 236, 200, .07) 1.2px, transparent 1.6px) 0 0 / 22px 22px, radial-gradient(rgba(255, 236, 200, .05) 1px, transparent 1.4px) 11px 11px / 22px 22px, var(--card-a, #2a2552); }
+/* store app only: real money packs and the ad card (app/money.py) */
+#shopPanel .shop-it.pack { grid-template-columns: minmax(0, 1fr) auto; }
+#shopPanel .shop-it.pack .top { gap: 10px; padding: 12px 8px 12px 16px; }
+#shopPanel .pack-i { display: flex; } #shopPanel .pack-i svg { width: 30px; height: 30px; } #shopPanel .pack-i svg + svg { margin-left: -12px; }
+#shopPanel .shop-it.pack .nm { font-size: 15px; line-height: 1.15; } #shopPanel .shop-it .nm small .ico { width: 14px; height: 14px; vertical-align: -2px; }
+#shopPanel .shop-it .pay.money { font-size: 16px; white-space: nowrap; color: #2a7a3f; }
+#shopPanel .shop-it .ad-play { width: 26px; height: 26px; fill: #2d74b5; }
+#shopPanel #iapRestore { font-size: 13px; margin: 0 auto 8px; } #shopPanel #iapNote { margin: 0 0 6px; text-align: center; }

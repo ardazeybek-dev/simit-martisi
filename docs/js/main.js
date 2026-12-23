@@ -7647,6 +7647,12 @@ function renderShop() {
     b.addEventListener('click', e => { e.stopPropagation(); shopTap(k, b); });
     box.appendChild(b);
   };
+  // [ADS]
+//~   adCard(card);
+  // [/ADS]
+  // [IAP]
+//~   iapCards(card);
+  // [/IAP]
   // kartın üstü = ne alırsın, alttaki krem şerit = ne ödersin
   SHOP_SELL.forEach((get, i) => {
     const n = i + 1, bonus = Math.round((get / n / SHOP_SELL[0] - 1) * 100);
@@ -7657,6 +7663,12 @@ function renderShop() {
 }
 // alım tek dokunuşla olmaz: kart onay penceresi açar, "Satın al" takası yapar
 function shopTap(k, el) {
+  // [ADS]
+//~   if (k === 'a') return adSimit();
+  // [/ADS]
+  // [IAP]
+//~   if (k.startsWith('m:')) return iapBuy(k.slice(2));
+  // [/IAP]
   const n = +k.slice(1) || 0, ok = k === 'b' ? wallet >= SHOP_FISH && shopBought() < SHOP_DAY : fish >= n;
   if (!ok) { sfx.click(); bump(el, 'shake'); vibrate(30); return; }
   sfx.click();
@@ -7674,6 +7686,93 @@ function shopTrade(k) {
   renderShop(); bump($('shopWallet').parentNode, 'bump'); bump($('shopFish').parentNode, 'bump');
   $('titleWallet').textContent = walletTxt(); $('titleFish').textContent = fmt(fish);
 }
+// ---------------- ads and purchases (store app) ----------------
+// Switched off: the lines stay commented until `python app/money.py ads on` / `iap on`. Do not edit the markers.
+// [ADS]
+//~ // Rewarded ad in the shop: AD_SIMIT simits, AD_DAY times a day. Shown only when an ad is loaded (window.PF: app/monetize.js, or the portal).
+//~ const AD_SIMIT = 120, AD_DAY = 3, KEY_ADDAY = 'simit-martisi-adday';
+//~ const adSeen = () => { const f = store.get(KEY_ADDAY, {}) || {}; return f.day === dayKey() || ahead(f.day) ? f.n || 0 : 0; };
+//~ const adOk = () => !!(window.PF && window.PF.canReward && window.PF.canReward());
+//~ let adOn = false; // once seen in this session the card stays, greyed out while the next ad loads
+//~ function adCard(card) {
+//~   adOn = adOn || adOk(); if (!adOn) return;
+//~   const left = Math.max(0, AD_DAY - adSeen());
+//~   card('a', ' wide', `<span class="top"><span class="box">${SIM_ICO}</span><span class="nm">+${fmt(AD_SIMIT)}<small>${esc(tr('Bugün {n}/{m} hak').replace('{n}', fmt(left)).replace('{m}', fmt(AD_DAY)))}</small></span></span><span class="pay"><svg class="ad-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg></span><i class="rib">${esc(tr('Reklam izle'))}</i>`, false, left <= 0 || !adOk());
+//~ }
+//~ function adSimit() {
+//~   if (!adOk() || adSeen() >= AD_DAY) return;
+//~   window.PF.rewarded(ok => {
+//~     if (ok) { store.set(KEY_ADDAY, { day: dayKey(), n: adSeen() + 1 }); wallet += AD_SIMIT; store.set(KEY_WALLET, wallet); sfx.power(); vibrate([20, 30, 20]); $('titleWallet').textContent = walletTxt(); }
+//~     renderShop(); if (ok) bump($('shopWallet').parentNode, 'bump');
+//~   });
+//~ }
+//~ setInterval(() => { const on = adOk(); if (on !== adSimit.was) { adSimit.was = on; if (state === 'title' && !$('shopPanel').classList.contains('hidden')) renderShop(); } }, 1000);
+//~ if (window.PF && window.PF.app) {
+//~   window.PF.bind({ mute: on => (on ? audio.suspend() : audio.resume()) });
+//~   document.documentElement.classList.add('app-ads'); // the "watch and go on" button of the game over card gets its video icon
+//~   $('profileBtn').addEventListener('click', () => { // Europe: ad choices can be changed later
+//~     if (window.PF.adPrivacy && !$('adPriv')) window.PF.adPrivacy().then(need => {
+//~       if (!need || $('adPriv')) return;
+//~       const b = document.createElement('button'); b.id = 'adPriv'; b.className = 'acc-row'; b.textContent = tr('Reklam ayarları');
+//~       b.addEventListener('click', e => { e.stopPropagation(); window.PF.openAdPrivacy(); }); $('privLink').before(b);
+//~     });
+//~   });
+//~ }
+// [/ADS]
+// [IAP]
+//~ // Real money packs. The store (app/monetize.js) takes the money and calls iapGrant; the list and the prices come from the store.
+//~ // No fish for money: fish are second chances, and the leaderboard must not be bought.
+//~ const KEY_IAP = 'simit-martisi-iap';
+//~ const IAP = {
+//~   starter_pack: { name: 'Başlangıç paketi', cos: ['fes', 'nazar', 'cini'], simit: 3000 },
+//~   world_pack: { name: 'Dünya kostümleri', cos: ['samuray', 'can', 'gondol', 'maske', 'firavun', 'yaka', 'tuytac', 'cicekk', 'kovboy', 'fular', 'ressamb', 'baget', 'melon', 'monokl', 'montera', 'gul', 'tirol', 'kalpk'], simit: 0 },
+//~   simit_5000: { cos: [], simit: 5000 }, simit_15000: { cos: [], simit: 15000 },
+//~ };
+//~ const iapBook = () => { const b = store.get(KEY_IAP, null) || {}; return { tx: Array.isArray(b.tx) ? b.tx : [], own: Array.isArray(b.own) ? b.own : [] }; }; // delivered purchases, owned packs
+//~ // true = the goods are in the save, the store may close the purchase. Called again for the same purchase it gives nothing twice
+//~ function iapGrant(id, kind, tx) {
+//~   const p = IAP[id], b = iapBook(), key = String(tx).slice(-48);
+//~   if (!p || !key || store.locked) return false;
+//~   const fresh = !b.tx.includes(key);
+//~   if (fresh && p.simit && !(kind === 'once' && b.own.includes(id))) { wallet += p.simit; store.set(KEY_WALLET, wallet); }
+//~   const add = p.cos.filter(c => !look.owned.includes(c));
+//~   if (add.length) { look.owned.push(...add); look.fresh.push(...add); store.set(KEY_LOOK, look); }
+//~   if (fresh) b.tx.push(key);
+//~   if (kind === 'once' && !b.own.includes(id)) b.own.push(id);
+//~   store.set(KEY_IAP, { tx: b.tx.slice(-300), own: b.own });
+//~   if (state === 'title') { $('titleWallet').textContent = walletTxt(); renderMenuBadges(); if (!$('shopPanel').classList.contains('hidden')) renderShop(); }
+//~   return iapBook().tx.includes(key); // really written (full storage: the purchase stays open and comes back)
+//~ }
+//~ let iapBusy = false;
+//~ function iapCards(card) {
+//~   const own = iapBook().own, list = window.PF && window.PF.iap ? window.PF.iap.items() : [];
+//~   for (const it of list) {
+//~     const p = IAP[it.id]; if (!p) continue;
+//~     const has = own.includes(it.id), once = it.kind === 'once';
+//~     if (once && !has && !p.simit && p.cos.every(c => look.owned.includes(c))) continue; // nothing left in it for this player
+//~     const pay = `<span class="pay money">${has ? '✓' : esc(it.price)}</span>`;
+//~     if (once) card('m:' + it.id, ' wide pack', `<span class="top"><span class="pack-i">${p.cos.slice(0, 3).map(c => COSTUME_SVG[c]).join('')}</span><span class="nm">${esc(tr(p.name))}<small>${esc(tr('{n} kostüm').replace('{n}', fmt(p.cos.length)))}${p.simit ? ` + ${fmt(p.simit)} ${SIM_ICO}` : ''}</small></span></span>${pay}`, false, has || iapBusy);
+//~     else card('m:' + it.id, '', `<span class="top"><span class="box">${SIM_ICO}</span><span class="nm">+${fmt(p.simit)}</span></span>${pay}`, false, iapBusy);
+//~   }
+//~   let r = $('iapRestore'); // Apple asks for it: one-time packs come back on a new phone
+//~   if (!r && list.length) {
+//~     r = document.createElement('button'); r.id = 'iapRestore'; r.className = 'link'; r.textContent = tr('Satın alımları geri yükle');
+//~     r.addEventListener('click', e => { e.stopPropagation(); if (iapBusy) return; iapBusy = true; renderShop(); iapSay('…'); window.PF.iap.restore().then(n => { iapBusy = false; renderShop(); iapSay(tr(n > 0 ? 'Geri yüklendi' : n < 0 ? 'Bağlantı yok, sonra tekrar dene' : 'Geri yüklenecek bir şey yok')); }); });
+//~     const s = document.createElement('p'); s.id = 'iapNote'; s.className = 'fine hidden'; $('shopGrid').after(s, r);
+//~   }
+//~ }
+//~ function iapSay(t) { const n = $('iapNote'); if (n) { n.textContent = t; show('iapNote', !!t); } }
+//~ function iapBuy(id) { // no "are you sure" of our own: the store's sheet asks, with the price
+//~   if (iapBusy || !window.PF || !window.PF.iap) return;
+//~   sfx.click(); iapBusy = true; iapSay(''); renderShop();
+//~   window.PF.iap.buy(id).then(r => {
+//~     iapBusy = false; renderShop();
+//~     if (r === 'ok') { sfx.record(); vibrate([20, 30, 20]); if (IAP[id].simit) bump($('shopWallet').parentNode, 'bump'); }
+//~     iapSay(r === 'ok' || r === 'cancel' ? '' : tr(r === 'pending' ? 'Ödeme onaylanınca gelecek' : 'Satın alma olmadı, sonra tekrar dene'));
+//~   });
+//~ }
+//~ if (window.PF) window.PF.grant = iapGrant;
+// [/IAP]
 // ---------------- görevler ----------------
 // Aynı anda üç görev; biten görev hemen simit kazandırır, yerine bir sonraki uçuşta yenisi gelir.
 // total: uçuşlar boyunca birikir (p), diğerleri tek uçuşta tutturulmalı.

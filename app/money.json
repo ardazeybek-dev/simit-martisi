@@ -1,0 +1,15 @@
+{
+  "ads": {
+    "test": true,
+    "android": { "app": "ca-app-pub-3940256099942544~3347511713", "rewarded": "ca-app-pub-3940256099942544/5224354917" },
+    "ios": { "app": "ca-app-pub-3940256099942544~1458002511", "rewarded": "ca-app-pub-3940256099942544/1712485313" }
+  },
+  "iap": {
+    "items": [
+      { "id": "starter_pack", "kind": "once" },
+      { "id": "world_pack", "kind": "once" },
+      { "id": "simit_5000", "kind": "use" },
+      { "id": "simit_15000", "kind": "use" }
+    ]
+  }
+}

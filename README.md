@@ -266,6 +266,23 @@ After approval (manual release): GitHub Actions → **iOS release** with the ver
 - In-app update (game files without a store review), self-hosted `@capgo/capacitor-updater` with no Capgo cloud or stats (`statsUrl`/`updateUrl`/`channelUrl` empty in `capacitor.config.json`). After a web release is verified: `python app/ota.py` (builds `app/www`, uploads `bundle-<version>.zip` as GitHub release `ota-<version>`, writes `docs/app-update.json`), then commit and push main. The app downloads a newer bundle on the menu (checked at launch, on return after 2 minutes, and every 10 minutes) and opens it right there when no panel is open, else on the next background/launch; a bundle that never reaches the title rolls back by itself and is not downloaded again. When a release adds or changes a native plugin, raise `MIN_NATIVE` in `ota.py` to that store build's versionCode: older store apps then show an Update card that opens the store.
 - Play's pre-launch robots (Firebase Test Lab, `firebase.test.lab=true`) never reach the leaderboard: native `TestLabPlugin` + a fetch guard in `native.js`.
 - Emulator tests (debug APK installed, emulator started with `-dns-server 8.8.8.8`, network on: the AVD can boot with Wi-Fi and data off, then downloads fail silently — `adb shell svc wifi enable` and `adb shell svc data enable`): `node tests/android-back.cjs`, `android-share.cjs`, `android-testlab.cjs`, and `android-ota.cjs` (needs test bundles from `python app/ota.py --test 3.13.99` and `--test 3.13.100 --broken`, passed as `OTA_GOOD`/`OTA_BAD`; delete them afterwards with `gh release delete <tag> --cleanup-tag`). Jank scan on the web build: `PORT=8777 node tests/jank.cjs` (`PHONE=low|mid|high`: budget phone 10x slower CPU, Redmi Note 12 6x, flagship 2.5x; load time is listed, not judged).
+### Ads and purchases (switched off)
+
+Rewarded ads (AdMob) and in-app purchases are written but commented out: every line stands behind `//~ `, between `// [ADS]` / `// [IAP]` markers (HTML, XML and plist: inside one comment). One command opens or closes all of it and adds or removes the native plugins, so a build made while it is off holds no ad or billing library:
+
+```
+python app/money.py              # what is on
+python app/money.py ads on       # or: iap on, all on, all off (double-click: app/money-on.bat, app/money-off.bat)
+node tests/money.cjs             # fake ads and a fake store, 56 checks on a throw-away copy (PART=ads|android|ios|off|fit)
+```
+
+- Code: `app/monetize.js` (plugins) and the marked blocks in `docs/js/main.js` (shop cards, `iapGrant`). They meet only in `window.PF`, so the website and store apps without the plugins show no cards.
+- Ads are only the ones a player asks for: "watch an ad, fly on" (once per flight, 250+ points and 40% of the best) and 120 simits in the shop, 3 a day. Always non-personalised, nothing is asked or loaded before the first finished flight, never loaded in flight.
+- Packs: `starter_pack`, `world_pack` (one time, come back with *Restore purchases*), `simit_5000`, `simit_15000` (used up). Prices are set in the stores and shown as the store writes them. Fish are not for sale: a fish is a second chance, the leaderboard must not be bought.
+- A purchase is closed at the store only after the goods are in the save; delivered ones are remembered in `simit-martisi-iap`, so a crash in between loses nothing and gives nothing twice. There is no receipt check on a server: fine for costumes and simits, add one before selling anything that counts on the leaderboard.
+
+Before a store build with it on: 1) AdMob app + rewarded unit for each system into `app/money.json`, `"test": false`; add Google's current `SKAdNetworkItems` list to `Info.plist`; 2) create the four products with these ids in Play Console and App Store Connect (paid apps agreement, bank and tax forms done by the account owner); 3) new game version, then `python app/money.py all on`; 4) Play: "contains ads", Data safety and advertising ID forms; App Store: App Privacy; 5) take the "no ads, no purchases" lines out of `app/store/listing.md` and the store pages; 6) publish `app-ads.txt` on the developer site.
+
 - Privacy policy: `docs/gizlilik.html` (live at `/gizlilik.html`).
 - Store listing: `app/store/listing.md` (texts in Turkish and English, data safety, content rating), `icon-512.png`, `feature-1024x500.png`, phone screenshots `phone-*.png` (1080x1920). Retake them with `serve.py 8777` running and `node app/store/shots.cjs` (clear weather, Istanbul set worn; `CITIES=`, `LANG_CODE=en-US`).
 
