@@ -7090,7 +7090,7 @@ function earnFlow(gain) {
 // Sis aynı türde ama çok uzakta: gölgelendiriciler dünyadakiyle aynı kalır, rekor anında yeniden derleme (telefonda takılma) olmaz.
 let recRun = false, recPend = 0, tierN = 0; // recPend: bu uçuşun bekleyen rekoru (yeniden doğuşla daha da büyürse son hâli)
 // bitiş kartından çıkış (Tekrar uç / Ana menü / tuş): rekor bekliyorsa önce rekor ekranı, dokununca seçilen yere
-function leaveOver(next) { if (overLock > 0) return; if (!recPend) return next(); const f = recPend; recPend = 0; show('over', false); recShowStart(f, next); }
+function leaveOver(next) { if (adWait) return; if (overLock > 0) return; if (!recPend) return next(); const f = recPend; recPend = 0; show('over', false); recShowStart(f, next); }
 const recS = { scene: new THREE.Scene(), cam: new THREE.PerspectiveCamera(40, 1, 0.1, 200), on: false, t: 0, lock: 0, snap: [], parent: null, ring: null, bits: [], done: null, final: 0 };
 recS.cam.layers.enable(1); // toplu çizime alınmış martı parçaları burada tek tek çizilir
 {
@@ -8608,8 +8608,8 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => (keys[e.code] = false));
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; }); // pencere odağı giderken basılı kalan ok tuşu martıyı kenara sürüklemesin
 const onBtn = (id, fn) => $(id).addEventListener('click', e => { e.stopPropagation(); sfx.click(); fn(e); });
-onBtn('againBtn', () => { if (!adWait) leaveOver(replay); });
-onBtn('homeBtn', () => { if (!adWait) leaveOver(showTitle); });
+onBtn('againBtn', () => leaveOver(replay));
+onBtn('homeBtn', () => leaveOver(showTitle));
 onBtn('reviveBtn', () => askRevive());
 onBtn('fishBtn', () => { if (!adWait) fishRevive(); });
 onBtn('wardrobeBtn', () => openWardrobe());

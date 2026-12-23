@@ -2,14 +2,15 @@
 Serves platform/crazygames/, opens the title, flies, crashes, presses "play again" and checks that the
 ad break is asked for once, that nothing but the CrazyGames SDK is requested from outside and that the
 console stays clean. Needs Playwright (pip install playwright; python -m playwright install chromium)."""
-import functools, http.server, pathlib, re, sys, threading, time
+import functools, http.server, os, pathlib, re, sys, threading, time
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 GAME = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "platform" / "crazygames"
+PORT = int(os.environ.get("PORT", 8791))
 VERSION = re.search(r'name="app-version" content="([^"]+)"', (ROOT / "docs" / "index.html").read_text("utf-8")).group(1)
 http.server.SimpleHTTPRequestHandler.log_message = lambda *a: None
-srv = http.server.ThreadingHTTPServer(("127.0.0.1", 8791), functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(GAME)))
+srv = http.server.ThreadingHTTPServer(("127.0.0.1", PORT), functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(GAME)))
 threading.Thread(target=srv.serve_forever, daemon=True).start()
 
 fails = 0
@@ -25,7 +26,7 @@ with sync_playwright() as p:
     pg.on("request", lambda r: outside.add(r.url.split("?")[0]) if not r.url.startswith(("http://127.0.0.1", "data:", "blob:")) else None)
     pg.on("pageerror", lambda e: errors.append(str(e)))
     pg.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
-    pg.goto("http://127.0.0.1:8791/index.html")
+    pg.goto(f"http://127.0.0.1:{PORT}/index.html")
     pg.wait_for_function("window.__game && __game.state === 'play'", timeout=60000)
     ok(True, "a new player lands in the flight, no menu")
     ok(pg.evaluate("__game.weather") == "clear", "first flight in clear weather")
@@ -76,9 +77,9 @@ with sync_playwright() as p:
     # a returning player: this browser already has a save from before the Data module
     # (a same-origin page that is not the game, so nothing is in the Data module yet; with the one-time marks a real save has)
     marks = re.findall(r"_MARK = '([^']+)'", (ROOT / "docs" / "js" / "util.js").read_text("utf-8"))
-    pg.goto("http://127.0.0.1:8791/fonts/OFL-Baloo2.txt")
+    pg.goto(f"http://127.0.0.1:{PORT}/fonts/OFL-Baloo2.txt")
     pg.evaluate("m => { for (const k of m) localStorage.setItem(k, '1'); localStorage.setItem('simit-martisi-best', '4321'); localStorage.setItem('simit-martisi-tut', 'true'); }", marks)
-    pg.goto("http://127.0.0.1:8791/index.html")
+    pg.goto(f"http://127.0.0.1:{PORT}/index.html")
     pg.wait_for_function("window.__game && __game.state === 'title'", timeout=60000)
     ok(pg.evaluate("!!(PF.storage && PF.storage.sdk)"), "save goes through the Data module (PF.storage)")
     fake = lambda: pg.evaluate("JSON.parse(sessionStorage.getItem('fakeCG') || '{}')")

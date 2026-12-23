@@ -98,6 +98,7 @@ def patch_main(js):
               "onBtn('againBtn', () => leaveOver(() => PF.adBreak(replay)));", "again ad")
     # share link (the share button is hidden on the portal): no store or site URL in the portal copy
     js = re.sub(r"^const shareBase = \(\) => .*$", "const shareBase = () => location.href.split('#')[0].split('?')[0];", js, count=1, flags=re.M)
+    js = sub1(js, "const SITE = 'https://ardazeybek-dev.github.io/simit-martisi/';", "const SITE = '';", "invite link")
     return js
 
 
@@ -123,15 +124,17 @@ def patch_html(html, target):
                 '<link rel="modulepreload" href="js/three.module.min.js">', "modulepreload")
     html = sub1(html, THREE_CDN, "./js/three.module.min.js", "import map")
     # end of body: the SDK appends to document.body during init
-    html = sub1(html, '<script type="module" src="js/main.js"></script>\n',
+    html = sub1(html, '<script type="module" src="js/main.js" onerror="simitRetry()"></script>\n',
                 SDK_TAG[target] + '\n<script src="platform.js"></script>\n'
                 # main.js waits for the SDK: it preloads the save, which util.js reads on import
-                "<script>PF.ready.then(function () { var s = document.createElement('script'); s.type = 'module'; s.src = 'js/main.js';"
+                "<script>PF.ready.then(function () { var s = document.createElement('script'); s.type = 'module'; s.src = 'js/main.js'; s.onerror = simitRetry;"
                 " document.body.appendChild(s); });</script>\n", "scripts")
     html = sub1(html, '<button class="side-btn m-board" id="boardBtn">', '<button class="side-btn m-board" id="boardBtn" style="display:none">', "board")
     html = sub1(html, '<button class="btn ghost" id="shareBtn">', '<button class="btn ghost" id="shareBtn" style="display:none">', "share")
-    # no leaderboard account on the portal, so nothing to delete; the privacy page is an outside link
-    html = sub1(html, '<div class="prof-foot">', '<div class="prof-foot" style="display:none">', "account foot")
+    # no leaderboard account on the portal, so nothing to delete and nobody to invite; the privacy page is an outside link
+    html = sub1(html, '<button class="acc-open" id="accOpen"', '<button style="display:none" class="acc-open" id="accOpen"', "account fold")
+    html = sub1(html, '<p class="prof-h">Arkadaşını davet et</p>', '<p class="prof-h" style="display:none">Arkadaşını davet et</p>', "invite head")
+    html = sub1(html, '<div class="inv-box">', '<div class="inv-box" style="display:none">', "invite box")
     html = re.sub(r'<a class="link set-priv" href="https://[^"]*"', '<a class="link set-priv" style="display:none"', html, count=1)
     html = re.sub(r'(id="privLink" )href="https://[^"]*"', r'\1', html, count=1)
     sw = re.search(r"<script>\n  // modül yüklenemezse.*?</script>\n", html, re.S)
