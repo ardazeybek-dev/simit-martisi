@@ -91,6 +91,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 .trip-gull svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .trip-gull .tg-wb, .trip-gull .tg-wf { will-change: transform; animation: tripflap .32s ease-in-out infinite alternate; }
 .trip-gull .tg-wf { animation-delay: -.08s; } /* kanatlar ayrı svg: içteki yol canlandırılınca tarayıcı bütün göstergeyi her karede yeniden boyuyordu */
+@media (pointer: coarse) { .trip-gull, .trip-gull .tg-wb, .trip-gull .tg-wf { animation: none; } .trip-gull.dn .tg-wb, .trip-gull.dn .tg-wf { transform: scaleY(-.55); } } /* phones: an endless animation wakes the whole page in every frame; the game flips the wings together with the numbers (HUD_STEP) */
 @keyframes tripflap { from { transform: scaleY(1); } to { transform: scaleY(-.55); } }
 @keyframes tripbob { from { transform: translateY(0); } to { transform: translateY(-1.5px); } }
 .trip-left { position: absolute; right: -62px; top: 0; width: 50px; font-size: 11px; font-weight: 800; text-align: left; font-variant-numeric: tabular-nums; line-height: 16px; white-space: nowrap; }

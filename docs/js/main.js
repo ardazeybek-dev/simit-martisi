@@ -8370,6 +8370,10 @@ function confetti(id = 'confetti', n = 46) {
   }
   setTimeout(() => (box.textContent = ''), 3000);
 }
+// Phones: any change on the page costs a style + paint pass of ~3-5 ms, and distance, ring, hunger bar and the little gull each used to
+// change in frames of their own (almost every frame paid). Now they all change in the same frame, at most every HUD_STEP; a new score at once.
+const HUD_STEP = MOBILE ? 0.1 : 0;
+let hudT = 0, hudDue = true, hudN = 0;
 let shownTrip = -1, shownLeftT = null, shownRing = -1;
 function updateHud() {
   const s = total();
@@ -9137,6 +9141,7 @@ function frame() {
   requestAnimationFrame(frame);
   kitStep(25); // haritadan seçilen şehrin ufku ve vitrini: kare başına en çok ~25 ms kurulur (kuyruk boşsa iş yok; müzik 0,5 sn ileriye planlı, kesilmez)
   const rawDt = clock.getDelta(), realDt = Math.min(0.05, rawDt);
+  hudT += rawDt; hudDue = hudT >= HUD_STEP;
   if (state === 'play' && runReal > 2) { // telefon dondu (bildirim, arka plan işi): oyuncu görmeden çarpmasın. Kısa donmada bir an ağır çekim, uzun donmada 3-2-1
     if (rawDt > FREEZE_T) { state = 'countdown'; countdown = CD_STEP * 3; cdShown = 0; easeIn(); show('countdown'); }
     else if (rawDt > HITCH_T && hitchT <= 0) hitchT = HITCH_EASE;
@@ -9625,8 +9630,10 @@ function frame() {
   // ---- ses, arayüz ----
   audio.tick();
   audio.setSpeed((speed - 15) / 19);
-  if (state === 'play') {
-    updateHud(); checkMissions();
+  if (state === 'play') checkMissions();
+  if (state === 'play' && (hudDue || total() !== shownScore)) {
+    hudT = 0; if (MOBILE && ++hudN % 3 === 0) $('tripGull').classList.toggle('dn');
+    updateHud();
     const m = mult();
     const on = combo >= 2;
     ui.combo.classList.toggle('on', on);
@@ -9799,7 +9806,7 @@ function hungerTick(dt) {
   starve = full < 0.25; // son çeyrek (8 sn'lik barda son 2 sn): martı titrer, başı düşer
   if (full <= 0) { crash('açlıktan'); if (state === 'play') full = 0.35; } // açlıktan düşer (kalkan yutarsa biraz doyar)
   const w = Math.round(full * 50); // çubuk uçuş boyunca hep görünür
-  if (w !== shownFull) {
+  if (w !== shownFull && (hudDue || shownFull < 0)) {
     if (w < 0) show('hungry', false);
     else { if (shownFull < 0) show('hungry'); $('hungry').querySelector('i').style.transform = `scaleX(${full})`; $('hungry').classList.toggle('cold', starve); }
     shownFull = w;
