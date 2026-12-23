@@ -123,13 +123,20 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
   padding: 6px 12px 6px 16px; border-radius: 999px; background: rgba(226, 70, 59, .88); color: var(--cream); box-shadow: 0 6px 18px rgba(0, 0, 0, .25);
   opacity: 0; transform: translateX(-50%) scale(.7); transition: opacity .2s, transform .25s cubic-bezier(.3, 1.6, .5, 1); }
 .turn-sign.on { opacity: 1; transform: translateX(-50%) scale(1); }
-@media (max-width: 480px) and (orientation: portrait) { .turn-sign { top: calc(140px + var(--sat)); } } /* dar ekranda açlık çubuğunun altına iner: yan yana sığmıyordu */
 .turn-sign b { font-size: 20px; letter-spacing: .08em; }
 .turn-sign svg { width: 48px; height: 20px; fill: var(--cream); }
 .turn-sign.on svg { animation: chev .5s linear infinite; }
 .turn-sign.left { flex-direction: row-reverse; padding: 6px 16px 6px 12px; }
 .turn-sign.left svg { transform: scaleX(-1); }
 .turn-sign.left.on svg { animation-name: chevl; }
+/* narrow phone, three rows that never share a place: hunger bar, turn sign (right of the power-up bars), pier card */
+@media (max-width: 480px) and (orientation: portrait) {
+  .turn-sign, .turn-sign.on { top: calc(140px + var(--sat)); left: max(50% - 68px, 138px + var(--sal)); transform: scale(.7); } .turn-sign.on { transform: none; }
+  .turn-sign b { font-size: 18px; } .turn-sign svg { width: 40px; }
+  .arrive { top: calc(190px + var(--sat)); }
+  #powers { gap: 4px; }
+}
+@media (max-height: 480px) and (orientation: landscape) { .turn-sign { left: calc(50% + 200px); } } /* beside the pier card */
 @keyframes chev { 50% { transform: translateX(5px); opacity: .7; } }
 @keyframes chevl { 0%, 100% { transform: scaleX(-1); } 50% { transform: scaleX(-1) translateX(5px); opacity: .7; } }
 #powers { position: fixed; z-index: 5; pointer-events: none; left: calc(16px + var(--sal)); top: calc(120px + var(--sat)); display: flex; flex-direction: column; gap: 8px; }
@@ -265,6 +272,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 .shop-ask-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .shop-ask-btns .btn { font-size: 18px; padding: 12px 10px 10px; }
 .stat-plus { display: grid; place-items: center; width: 26px; height: 26px; margin: 0 -6px 0 2px; padding: 0; border-radius: 9px; font: 900 20px/1 inherit; color: #2a1503; background: var(--simit); box-shadow: 0 2px 0 var(--simit-d); pointer-events: auto; }
+.stat-card:not(.best) { position: relative; } .stat-plus::after { content: ""; position: absolute; inset: -4px; } /* the whole wallet opens the shop: a near miss on the small + used to start a flight */
 .stat-card.best { font-size: 15px; color: var(--gold); }
 .stat-card.best span { color: var(--cream); }
 .best-lbl { font-style: normal; }
@@ -415,7 +423,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 .dot.ok { background: var(--simit); box-shadow: 0 0 0 3px rgba(240, 160, 75, .3); }
 .dot.bad { background: var(--red); box-shadow: 0 0 0 3px rgba(229, 72, 77, .3); }
 
-.modal { justify-content: center; background: rgba(15, 13, 36, .45); animation: fadein .25s ease; overflow-y: auto; }
+.modal { justify-content: center; justify-content: safe center; background: rgba(15, 13, 36, .45); animation: fadein .25s ease; overflow-y: auto; }
 .card { position: relative; width: 100%; max-width: 360px; text-align: center; padding: 24px 22px 18px; border-radius: 26px;
   /* düz, mat zemin + belli belirsiz susam deseni; kalın krem çerçeve ve sert alt gölge (iskele kartıyla aynı el yapımı dil) */
   background: radial-gradient(rgba(255, 236, 200, .07) 1.2px, transparent 1.6px) 0 0 / 22px 22px, radial-gradient(rgba(255, 236, 200, .05) 1px, transparent 1.4px) 11px 11px / 22px 22px, var(--card-a, #2a2552);
@@ -1262,6 +1270,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
   .menu-top #settingsBtn { grid-column: 3; justify-self: end; }
   .best-lbl { display: none; }
 }
+@media (max-height: 500px) and (orientation: landscape) { .stat-card.best { position: static; transform: none; margin-left: auto; } .menu-top .grow, .best-lbl { display: none; } } /* phone on its side: the middle belongs to the name of the game */
 @media (max-width: 380px) and (min-height: 501px) { .menu-top { grid-template-columns: auto 1fr auto; } } /* dar telefonda rekor tam ortaya sığmaz: aradaki boşluğun ortasında */
 /* hesap taşıma: pasaportun son sayfası */
 #profilePanel .prof-btn { display: grid; place-items: center; box-sizing: border-box; width: 100%; min-height: 44px; margin: 8px 0 0; padding: 8px 10px; border-radius: 12px; font: inherit; font-size: 15px; font-weight: 800; line-height: 1.2; text-align: center; text-decoration: none; color: #fff4e2; background: rgba(255, 244, 226, .12); border: 1.5px solid rgba(255, 244, 226, .4); cursor: pointer; text-shadow: none; opacity: 1; }

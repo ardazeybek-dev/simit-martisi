@@ -7638,6 +7638,7 @@ const shopBought = () => { const f = store.get(KEY_SHOPDAY, {}) || {}; return f.
 const SIM_ICO = '<svg class="ico"><use href="#i-simit"/></svg>', FISH_ICO = '<svg class="ico fish"><use href="#i-fish"/></svg>';
 let askFn = null; // onay penceresi: "Satın al" bunu çalıştırır (mağaza, kostüm, yükseltme, seri kurtarma)
 function askBuy(deal, fn) { askFn = fn; $('shopDeal').innerHTML = deal; show('shopAsk'); }
+const pct = n => new Intl.NumberFormat(window.I18N.locale, { style: 'percent' }).format(n / 100); // tr %6, en 6%, de 6 %
 function renderShop() {
   $('shopWallet').textContent = fmt(wallet); $('shopFish').textContent = fmt(fish);
   const box = $('shopGrid'); box.textContent = '';
@@ -7656,7 +7657,7 @@ function renderShop() {
   // kartın üstü = ne alırsın, alttaki krem şerit = ne ödersin
   SHOP_SELL.forEach((get, i) => {
     const n = i + 1, bonus = Math.round((get / n / SHOP_SELL[0] - 1) * 100);
-    card('s' + n, '', `<span class="top"><span class="box">${SIM_ICO}</span><span class="nm">+${fmt(get)}</span></span><span class="pay">${FISH_ICO}${fmt(n)}</span>` + (bonus > 0 ? `<i class="rib">+%${bonus}</i>` : ''), fish < n);
+    card('s' + n, '', `<span class="top"><span class="box">${SIM_ICO}</span><span class="nm">+${fmt(get)}</span></span><span class="pay">${FISH_ICO}${fmt(n)}</span>` + (bonus > 0 ? `<i class="rib">+${pct(bonus)}</i>` : ''), fish < n);
   });
   const left = SHOP_DAY - shopBought();
   card('b', ' wide', `<span class="top"><span class="box fishy">${FISH_ICO}<i>×1</i></span><span class="nm">+1<small>${esc(tr('Bugün {n}/{m} hak').replace('{n}', fmt(left)).replace('{m}', fmt(SHOP_DAY)))}</small></span></span><span class="pay">${SIM_ICO}${fmt(SHOP_FISH)}</span><i class="rib">${esc(tr('Günlük'))}</i>`, wallet < SHOP_FISH, left <= 0);
