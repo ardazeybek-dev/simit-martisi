@@ -13,8 +13,10 @@ export function seeded(seed) {
 export const hash = (...parts) => { let h = 2166136261; for (const ch of parts.join('|')) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
 
 // küçük, güvenli localStorage sarmalayıcısı (gizli sekmede patlamasın)
+// a damaged save must never keep the game from opening: a value of another kind than the default (list, object, number) counts as missing
+const sameKind = (v, d) => Array.isArray(d) ? Array.isArray(v) : typeof d === 'number' ? Number.isFinite(v) : d && typeof d === 'object' ? !!v && typeof v === 'object' && !Array.isArray(v) : true;
 export const store = {
-  get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  get(k, d) { try { const s = localStorage.getItem(k), v = s === null ? d : JSON.parse(s); return sameKind(v, d) ? v : d; } catch (e) { return d; } },
   set(k, v) { if (store.locked) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
   locked: false, // hesap taşınınca sayfa yenilenene dek kimse yazmasın (kapanırken eski bellek taşınan kaydı ezmesin)
 };

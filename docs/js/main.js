@@ -7351,7 +7351,7 @@ function openMap() {
 // haritanın heves katmanı: bitirilen şehirde bayrak, kilitlide bulut; haritada henüz görülmemiş yeni şehrin bulutu bir kez dağılır
 const KEY_MAPSEEN = 'simit-martisi-mapseen';
 const mapCities = () => CITIES.filter(c => !c.soon);
-const mapUnseen = () => { const seen = store.get(KEY_MAPSEEN, null); return seen ? mapCities().filter(c => cityOpen(c) && !seen.includes(c.id)) : []; };
+const mapUnseen = () => { const seen = store.get(KEY_MAPSEEN, null); return Array.isArray(seen) ? mapCities().filter(c => cityOpen(c) && !seen.includes(c.id)) : []; };
 // kırmızı nokta (9 Aralık, Arda: yeni şehir açıldığını anlamadım): açılmış ama haritada henüz dokunulmamış şehirler. Bulut harita açılınca dağılır, nokta şehre dokununca gider
 const KEY_MAPTAP = 'simit-martisi-maptap';
 const newCities = () => { const l = store.get(KEY_MAPTAP, null); return Array.isArray(l) ? mapCities().filter(c => cityOpen(c) && !l.includes(c.id)).map(c => c.id) : []; };
@@ -8700,7 +8700,7 @@ function warmPodStep() {
   if (gp) gp.add(gull); if (fp) fp.add(far); all.forEach((o, i) => { o.visible = was[i]; });
   if (!podWarm.length) podWarm = null;
 }
-if (!store.get(KEY_MAPSEEN, null)) store.set(KEY_MAPSEEN, mapCities().filter(cityOpen).map(c => c.id)); // bundan sonra açılan şehir 'yeni' sayılır
+if (!Array.isArray(store.get(KEY_MAPSEEN, null))) store.set(KEY_MAPSEEN, mapCities().filter(cityOpen).map(c => c.id)); // bundan sonra açılan şehir 'yeni' sayılır
 if (!store.get(KEY_MAPTAP, null)) store.set(KEY_MAPTAP, mapCities().filter(cityOpen).map(c => c.id)); // kırmızı nokta da yalnız bundan sonra açılana
 if (QS.has('yenisehir')) { store.set(KEY_MAPSEEN, mapCities().filter(cityOpen).slice(0, -1).map(c => c.id)); store.set(KEY_MAPTAP, mapCities().filter(cityOpen).slice(0, -1).map(c => c.id)); } // deneme: son açılan şehir haritada henüz görülmemiş sayılır (bulut dağılır)
 if (QS.has('harita')) setTimeout(openMap, 1500); // deneme: harita açılışta açılır
