@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { rand, pick, clamp, damp, store, vcMat, softMat, canvasTex, seeded, hash, kitLazy, kitStep, kitJob, stepJob, kitIdle } from './util.js';
+import { Kit, rand, pick, clamp, damp, store, vcMat, softMat, canvasTex, seeded, hash, kitLazy, kitStep, kitJob, stepJob, kitIdle } from './util.js';
 import { MOBILE, renderer, scene, camera, sky, far, farShips, FAR_SHIP_W, updateWater, waveAt, placeSun, sunLight, BEND, BEND2, LEVEL, setHeading, applyWeather, setCityLook, tickFar, duskLook, PAL } from './scene.js';
 import { CITIES, cityOf, JP_NAMES } from './cities.js';
 import { pickWeather, weatherOk, setWeatherFx, updateWeatherFx } from './weather.js';
@@ -3497,6 +3497,8 @@ const ZONE_BOX = new THREE.BoxGeometry(1, 1, 1).translate(0, -0.5, -0.5); // üs
 const zoneTestMat = new THREE.MeshLambertMaterial({ color: 0x8a8f96 }), zoneWallMat = new THREE.MeshLambertMaterial({ color: 0x5d6470 });
 // yolculuğun geniş zemini, üstündeki yol maketiyle aynı yükseklikte: derinlikte bir tık geride sayılır (yoksa iki yüzey sırayla görünüp zemin yanıp sönüyordu)
 const groundMat = color => new THREE.MeshLambertMaterial({ color, polygonOffset: true, polygonOffsetFactor: 0.5, polygonOffsetUnits: 4 });
+// o kaydırma tek başına yetmez: derinliği başka yuvarlayan telefonda kar yolu martının arkasında yanıp sönüyordu. Zemin gerçekten de biraz aşağıda durur (dalga tepesi 0,59: 0,62'nin altına inmez). Sınama: tests/ground.cjs
+const GROUND_DROP = 0.08;
 const tile = (m, tl) => { m.scale.z = tl / 160; m.receiveShadow = true; }; // zemin parçası hep önceden kurulan 160 boyundan: başka boy istemek uçuşta yeni geometri kurdurup takıyordu
 const NEON_Y = 2.55, neonGroundMat = groundMat(0x24262e); // neon cadde zemini: taksi çatısı martının ~1 altında
 const TORII_Y = 1.0, BAMBU_Y = 0.5, TORII_GAPS = [-2.2, 0, 2.2], LANTERN_X = [-2.6, 0, 2.6], GROVE_X = [-3, 0, 3]; // Kyoto yolculukları
@@ -5542,7 +5544,7 @@ function pine(u, x, z) {
   const m = new THREE.Mesh(snowPineGeo((Math.random() * 3) | 0), vcMat); m.position.set(x, SKI_Y, z); m.rotation.y = rand(0, 6); m.castShadow = true; u.obj.add(m);
   obstacles.push({ x, z, hw: PINE.r, hd: PINE.r, top: SKI_Y + PINE.h, kind: 'çama', passed: false });
 }
-const skiNetMat = new THREE.MeshLambertMaterial({ color: 0xff6a1a, transparent: true, opacity: 0.6, side: THREE.DoubleSide }), skiNetPostGeo = new THREE.CylinderGeometry(0.09, 0.09, 7, 5);
+const skiNetMat = new THREE.MeshLambertMaterial({ color: 0xff6a1a, transparent: true, opacity: 0.6, side: THREE.DoubleSide }), skiNetPostGeo = new Kit().add(new THREE.CylinderGeometry(0.09, 0.09, 7, 5), 0x26262c, 0, 0, 0).build();
 function skiNet(u, a, b, z) { // turuncu güvenlik ağı: kapı direğinden kenara (direklerle aynı boy)
   const w = Math.abs(b - a), x = (a + b) / 2, m = new THREE.Mesh(new THREE.PlaneGeometry(w, 6.2), skiNetMat); m.position.set(x, SKI_Y + 3.4, z); u.obj.add(m);
   const p = new THREE.Mesh(skiNetPostGeo, vcMat); p.position.set(b, SKI_Y + 3.5, z); u.obj.add(p);
@@ -6241,6 +6243,7 @@ const zoneAt = z => zones.find(u => z <= u.z0 && z >= u.z1) || null;
 const zoneNear = (z, pad) => zones.some(u => z < u.z0 + pad && z > u.z1 - pad);
 function buildZone(u) {
   u.built = true; u.obj = ZONE_KINDS[u.kind].ground(u); scene.add(u.obj);
+  for (const m of u.obj.children) if (m.geometry === ZONE_BOX && m.material.polygonOffset) m.position.y -= clamp(m.position.y - 0.62, 0, GROUND_DROP);
   const K = ZONE_KINDS[u.kind]; if (K.intro) K.intro(u); else spawnGap(false, 40, true); // giriş: kapının altı yalnız simit
 }
 // simit taşıyan araç (tabak, kızak, taksi...) martıya doğru kayarken aynı şeritteki engelin içinden geçmesin: önünde engel varsa o kadar yavaşlar
