@@ -7919,6 +7919,10 @@ function openAch() { if (state !== 'title') return; renderAch(); achTab('ach'); 
 // Her gün bir kez; üst üste gelinen günler ödülü büyütür, bir gün kaçarsa seri baştan başlar.
 const DAILY = [25, 35, 50, 70, 90, 120, 200];
 // seri sayısı 7'den sonra da büyür (8, 9, 15…); ödül haftalık döner: n. günün ödülü DAILY[(n-1)%7], 7., 14., 21. gün balık
+// simidin yanında ek ödül: 3. ve 5. gün çantaya güç, 7. gün kostüm (DAY_COS'ta sahip olunmayan ilk parça; hepsi varsa DAY_COS_SIM simit)
+const DAY_PW = { 2: 'magnet', 4: 'double' }, DAY_COS = ['bigglasses', 'pacifier', 'bowtie', 'hearts'], DAY_COS_SIM = 300;
+const dayCos = () => DAY_COS.find(id => !look.owned.includes(id)) || '';
+const daySim = i => DAILY[i] + (i === DAILY.length - 1 && !dayCos() ? DAY_COS_SIM : 0);
 const dayPos = n => (Math.max(1, n) - 1) % DAILY.length; // 0..6
 const dayKey = (d = new Date(nowMs())) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 // seri kurtarma: en çok iki gün kaçırıldıysa kopan seri simitle geri alınır (STREAK_SAVE)
@@ -7981,10 +7985,12 @@ async function saveStreak() {
 function openDaily() {
   if (state !== 'title' || dressing || mapping) return; // await sonrası çağrılar gardırop/haritanın üstüne açılmasın
   const d = dailyState(), box = $('days'), pos = dayPos(d.streak) + 1, wk = d.streak - pos; box.textContent = ''; // wk: bu haftadan önceki gün sayısı (kart etiketleri 8-14, 15-21…)
-  DAILY.forEach((r, i) => {
-    const el = document.createElement('div');
-    el.className = 'day' + (i + 1 < pos || (!d.ready && i + 1 === pos) ? ' got' : '') + (d.ready && i + 1 === pos ? ' now' : '');
-    el.innerHTML = `<span></span><b>${fmt(r)}<svg class="ico"><use href="#i-simit"/></svg></b>` + (i === DAILY.length - 1 ? '<b class="day-fish">+1<svg class="ico"><use href="#i-fish"/></svg></b>' : '');
+  DAILY.forEach((_, i) => {
+    const got = i + 1 < pos || (!d.ready && i + 1 === pos), r = got ? DAILY[i] : daySim(i), pw = DAY_PW[i], cos = i === DAILY.length - 1 && !got ? dayCos() : '', el = document.createElement('div');
+    el.className = 'day' + (got ? ' got' : '') + (d.ready && i + 1 === pos ? ' now' : '');
+    el.innerHTML = `<span></span><b>${fmt(r)}<svg class="ico"><use href="#i-simit"/></svg></b>` + (i === DAILY.length - 1 ? '<b class="day-fish">+1<svg class="ico"><use href="#i-fish"/></svg></b>' : '')
+      + (pw ? `<b class="day-pw" style="color:${POWER[pw].color}" title="${esc(tr(POWER[pw].name))}">${ICON_SVG[pw]}</b>` : '') + (cos ? `<b class="day-cos" title="${esc(tr(COSTUMES.find(c => c.id === cos).name))}">${COSTUME_SVG[cos]}</b>` : '');
+    if (cos) el.classList.add('gift');
     el.querySelector('span').textContent = `${tr('Gün')} ${fmt(wk + i + 1)}`;
     box.appendChild(el);
   });
@@ -8010,14 +8016,20 @@ async function claimDaily() {
     }
   }
   if (d.ready) {
-    const r = DAILY[dayPos(d.streak)];
+    const i = dayPos(d.streak), r = daySim(i), pw = DAY_PW[i], cos = i === DAILY.length - 1 ? dayCos() : '';
+    if (pw) store.set(KEY_STARTPW, startPws().concat(pw));
+    if (cos) { look.owned.push(cos); look.fresh.push(cos); store.set(KEY_LOOK, look); }
     wallet += r; store.set(KEY_WALLET, wallet); store.set(KEY_DAILY, { last: dayKey(), streak: d.streak }); srvDaily = null; // sunucuya ulaşılamadıysa eski 'hazır' bilgisi ödülü tekrar verdirmesin
     if (dayPos(d.streak) === DAILY.length - 1) { setFish(fish + 1); $('titleFish').textContent = fmt(fish); } // haftanın son günü bir balık
     $('titleWallet').textContent = walletTxt(); bump($('titleWallet').parentNode);
     sfx.gold(); vibrate([20, 30, 20]);
     // panel kapanmaz: ödül "alındı" olur, bugünkü bedava çevirme duruyorsa kısa bir an sonra çark sekmesine geçilir
     openDaily(); dailyTab('daily'); bump($('dlWallet').parentNode);
-    if (freeSpin()) setTimeout(() => { if (state === 'title' && !$('dailyPanel').classList.contains('hidden') && $('tabDaily').classList.contains('on')) dailyTab('wheel'); }, 700);
+    if (pw) $('dailyNote').textContent = `${tr('Çantana girdi')}: ${tr(POWER[pw].name)}`;
+    if (cos) { // kostüm kazanıldı: adı ve gardıropta gösteren düğme; çarka kendiliğinden geçilmez
+      const b = document.createElement('button'); b.className = 'day-see'; b.textContent = tr('Gör'); b.addEventListener('click', () => { sfx.click(); seeCostume(cos); });
+      $('dailyNote').innerHTML = `${COSTUME_SVG[cos]}<b>${esc(tr(COSTUMES.find(c => c.id === cos).name))}</b>`; $('dailyNote').appendChild(b); sfx.record();
+    } else if (freeSpin()) setTimeout(() => { if (state === 'title' && !$('dailyPanel').classList.contains('hidden') && $('tabDaily').classList.contains('on')) dailyTab('wheel'); }, pw ? 1800 : 700);
     $('titleFish').textContent = fmt(fish); renderMenuBadges(); return;
   }
   show('dailyPanel', false);
@@ -8984,6 +8996,7 @@ function podDraw(dt) {
   const span = Math.max(pod.size.x, pod.size.z, 2.4), H = pod.size.y + 0.6;
   const vis = land ? 0.5 : 0.46, fit = Math.max(H / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * vis), span / (2 * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)) * cam.aspect * (land ? 0.42 : 0.86)));
   const d = fit * 0.95 + 1;
+  cam.near = Math.max(0.1, Math.min(d * 0.3, (H * 0.5 - pod.seaY) * 1.6)); // martının önü, ama ekranın altındaki yakın deniz kesilmesin. 0.1'de kalınca derinlik 150 m ötedeki tekneye yetmiyor, yelken deseni ve güverte titriyordu
   cam.position.set(0, H * 0.5, d); cam.lookAt(0, H * 0.48, 0); // neredeyse yandan: ufuk ve karşı kıyı görünsün
   if (land) cam.setViewOffset(w, h, w * 0.24, 0, w, h); else cam.setViewOffset(w, h, 0, h * 0.35, w, h); // dikeyde martı yukarıda; podyum küçük olduğundan altındaki büyük kutular martıya yakın durur
   cam.updateProjectionMatrix();
@@ -8991,7 +9004,8 @@ function podDraw(dt) {
   // şehrin gök kubbesi ve uzak dekoru bu kare için podyuma taşınır, sonra yerine döner
   const fp = far.parent, fx = far.position.clone(), fry = far.rotation.y, sp = sky.position.clone();
   if (pod.dusk) duskLook(pod.dusk); // uçuş tarafı havayı yeniden boyadıysa akşam kalsın
-  far.position.set(0, pod.seaY, -220); far.rotation.y = 0; // biraz geride: siluet alçalır, gök görünür sky.position.copy(cam.position);
+  far.position.set(0, pod.seaY, -220); far.rotation.y = 0; // biraz geride: siluet alçalır, gök görünür
+  sky.position.copy(cam.position);
   pod.scene.add(sky, far, sparkPts); renderer.render(pod.scene, cam); scene.add(sparkPts, sky); fp.add(far); far.position.copy(fx); far.rotation.y = fry; sky.position.copy(sp); // giyme parıltısı podyumda da görünsün
   // cam kutular martının ayağının altında (podyumun önünde); dikeyde alttaki panelin üstüne binmez
   const sl = $('wardSlots'), card = sl.nextElementSibling;

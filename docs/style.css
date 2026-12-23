@@ -973,6 +973,14 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 #dailyPanel .day span { font-weight: 800; font-size: 13px; color: rgba(75, 36, 22, .75); }
 #dailyPanel .day b { color: var(--ink); font-size: 17px; }
 #dailyPanel .day .day-fish { color: #1f7f9e; }
+#dailyPanel .day-pw svg { width: 20px; height: 20px; }
+#dailyPanel .day.gift { display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: 10px; }
+#dailyPanel .day.gift span { grid-column: 2; }
+#dailyPanel .day.gift .day-cos { grid-column: 1; grid-row: 2 / 4; }
+#dailyPanel .day.gift .day-cos svg { width: 54px; height: 54px; }
+#dailyNote:has(.day-see) { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 16px; }
+#dailyNote > svg { width: 34px; height: 34px; }
+.day-see { min-height: 36px; padding: 4px 16px; border: 0; border-radius: 8px; background: var(--gold); color: #2a1503; font: inherit; font-weight: 800; }
 #dailyPanel .day.got { opacity: 1; }
 #dailyPanel .day.got b, #dailyPanel .day.got span { opacity: .4; }
 #dailyPanel .day.got b::after { content: none; }
