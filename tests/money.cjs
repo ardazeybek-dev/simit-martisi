@@ -117,7 +117,7 @@ const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2
     // a new phone: empty save, same store account
     const own = await h.ev(() => JSON.stringify({ open: [], owned: __store.owned, n: __store.n })); await h.ctx.close();
     const n = await phone(sOn, { plat, seed: { __fake: JSON.stringify({ open: [], owned: [], n: 50 }) } }); await n.p.waitForFunction(() => PF.iap.items().length === 4, null, { timeout: 15000 }); await n.p.tap('#shopBtn');
-    await n.p.tap('#iapRestore'); await n.p.waitForTimeout(400); const none = await n.p.innerText('#iapNote'); await n.ev(o => Object.assign(__store, JSON.parse(o)), own); await n.p.tap('#iapRestore'); await n.p.waitForTimeout(500); const l2 = await save(n, 'look'); ok(/yok/.test(none) && l2.owned.includes('cini') && /Geri/.test(await n.p.innerText('#iapNote')), 'new phone: restore brings the pack back (' + none + ')');
+    await n.p.tap('#iapRestore'); await n.p.waitForTimeout(400); const none = await n.p.innerText('#iapNote'); await n.ev(o => Object.assign(__store, JSON.parse(o)), own); await n.p.tap('#iapRestore'); await n.p.waitForTimeout(500); const l2 = await save(n, 'look'); ok(/yok/.test(none) && l2.owned.includes('cini') && /Geri yüklendi/.test(await n.p.innerText('#iapNote')), 'new phone: restore brings the pack back (' + none + ')');
     await n.ev(() => { __fake.offline = true; }); await n.p.tap('#iapRestore'); await n.p.waitForTimeout(400); ok(/Bağlantı/.test(await n.p.innerText('#iapNote')), 'restore without a connection says so'); await n.ctx.close();
   };
   const quiet = async () => {
