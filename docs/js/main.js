@@ -9545,9 +9545,9 @@ function frame() {
   updateFx(dt);
 
   // ---- kalkan / sis ----
-  shieldOrb.visible = (pw.shield > 0 || (invuln > 0 && Math.sin(t * 40) > 0));
+  shieldOrb.visible = pw.shield > 0;
   if (shieldOrb.visible) { shieldOrb.rotation.y = t * 1.5; shieldOrb.scale.setScalar(1 + Math.sin(t * 8) * 0.04); }
-  gull.visible = !(invuln > 0 && pw.shield <= 0 && Math.sin(t * 50) < -0.3);
+  gull.visible = !(invuln > 0 && pw.shield <= 0 && (invuln * 4) % 1 > 0.7); // after a broken shield: an even, slow blink (a fast one looked like a broken screen on slow phones)
   ui.vignette.style.opacity = smokeT > 0 ? Math.min(1, smokeT) : 0;
 
   // ---- gölge (blob), ışık ----
