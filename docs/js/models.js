@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { poolBegin, poolAdd, poolEnd, poolHide } from './pool.js';
 import { Kit, vcMat, softMat, rand, pick, clamp, canvasTex, teaGlassProfile, teaGlassLedTex, LIN } from './util.js';
 // önbelleğe giren geometri kurulurken dünya tohumuna dokunulmaz: günün uçuşunda önbellek dolu ya da boş olsa da rota aynı kalır
 const RND0 = Math.random;
@@ -271,11 +272,15 @@ const MAT_KEY = new Map([[vcMat, 0], [goldMat, 1]]);
 export function batchMat(m) { if (!MAT_KEY.has(m)) { MAT_KEY.set(m, MAT_KEY.size); BATCH_MATS.add(m); } } // başka ortak malzeme de toplu çizilsin (Japonya neon tabelaları)
 // aynı malzeme Mesh ve InstancedMesh'te ortak kullanılmasın (her geçişte shader yeniden seçilir): çoklanan için kopya
 const instMat = mat => instMats.get(mat) || (instMats.set(mat, Object.assign(mat.clone(), { onBeforeCompile: mat.onBeforeCompile, customProgramCacheKey: mat.customProgramCacheKey })), instMats.get(mat));
+// ortak havuz (pool.js): bütün modeller birkaç çizimde. Gölge haritası açıkken (en üst kalite) ve ?pool=0 ile model başına InstancedMesh yolu
+const POOL_ON = new URLSearchParams(location.search).get('pool') !== '0'; let pooled = false;
+export function setPooled(on) { pooled = POOL_ON && on; if (!pooled) poolHide(); }
 export function syncBatches(scene, camera) {
   scene.matrixWorldAutoUpdate = false; // render bir daha hesaplamasın
   scene.updateMatrixWorld();
   if (camera) { camera.updateMatrixWorld(); _frus.setFromProjectionMatrix(_pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); }
   for (const b of batches.values()) b.n = 0;
+  if (pooled) poolBegin();
   scene.traverseVisible(o => {
     if (!o.isMesh || o.isInstancedMesh) return;
     // aynalanmış (negatif ölçekli) parça toplu çizimde ters yüzle görünmez olur: three.js onu tek başına çizerken düzeltir
@@ -286,6 +291,7 @@ export function syncBatches(scene, camera) {
       _sph.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); _sph.radius *= 1.3;
       if (!_frus.intersectsSphere(_sph)) return;
     }
+    if (pooled) { if (o.geometry.attributes.position && o.geometry.attributes.color) poolAdd(o.geometry, o.material, MAT_KEY.get(o.material), o.matrixWorld); return; }
     const key = o.geometry.id * 8 + MAT_KEY.get(o.material); // sayı anahtar: kare başına yüzlerce yazı üretip çöp toplamayı tetiklemesin
     let b = batches.get(key);
     if (!b || b.n >= b.cap) b = growBatch(scene, key, o, b);
@@ -293,6 +299,7 @@ export function syncBatches(scene, camera) {
     if (o.castShadow) b.im.castShadow = true;
     if (o.receiveShadow) b.im.receiveShadow = true;
   });
+  if (pooled) poolEnd(scene);
   batches.forEach((b, key) => {
     b.im.count = b.n; b.im.visible = b.n > 0;
     if (b.n) { // yalnızca kullanılan kısım GPU'ya gider (tampon iki katına büyüyerek ayrılıyor)

@@ -11,7 +11,7 @@ const SEED = { 'simit-martisi-reset-2026-10-31': '1', 'simit-martisi-eco-reset-2
 for (const c of ALL) SEED['simit-martisi-route-' + c] = '99';
 const pct = (a, q) => a.length ? a[Math.min(a.length - 1, Math.floor(a.length * q))] : 0;
 (async () => {
-  const b = await pw.chromium.launch({ args: ['--mute-audio', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'] });
+  const b = await pw.chromium.launch({ args: ['--mute-audio', '--use-angle=' + (process.env.ANGLE || 'd3d11'), '--enable-gpu', '--ignore-gpu-blocklist', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'] });
   let first = true;
   for (const city of (process.env.CITIES || 'istanbul,tokyo,hamburg').split(',')) {
     const ctx = await b.newContext({ viewport: { width: PH.w, height: PH.h }, isMobile: true, hasTouch: true, deviceScaleFactor: PH.dpr });
