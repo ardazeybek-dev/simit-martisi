@@ -89,9 +89,10 @@ function meshOf(scene, page, mat) {
   return e;
 }
 
+export const MAT_MAX = 16; // en çok bu kadar ortak malzeme (anahtar: geometri no x MAT_MAX + malzeme no)
 export function poolBegin() { for (const q of live) q.n = 0; live.length = 0; }
 export function poolAdd(g, mat, matKey, matrix) {
-  const key = g.id * 8 + matKey; let q = groups.get(key);
+  const key = g.id * MAT_MAX + matKey; let q = groups.get(key);
   if (!q) groups.set(key, q = { g, mat, n: 0, m: [] });
   if (!q.n) live.push(q);
   q.m[q.n++] = matrix;
@@ -102,7 +103,7 @@ export function poolEnd(scene) {
   for (const e of meshes.values()) e.n = 0;
   let total = 0; for (const q of live) total += q.n;
   // yer: bütün matrisler (3'er piksel), ardından çizilen her sayfa + malzeme için bir tablo (piksel başına 4 yuva)
-  const need = total * 3 + (pages.length + 2) * 8 * (SLOTS >> 2);
+  const need = total * 3 + (pages.length + 2) * MAT_MAX * (SLOTS >> 2);
   if (!tex || data.length < need * 4) {
     let h = tex ? tex.image.height : 8; while (h * TEX_W < need) h *= 2;
     if (tex) tex.dispose();
@@ -112,7 +113,7 @@ export function poolEnd(scene) {
   for (const q of live) {
     const r = record(q.g), e = meshOf(scene, r.page, q.mat); r.idle = 0;
     if (!e.n) { e.tab.value = tabs; tabs += SLOTS >> 2; }
-    if (tabs * 4 > data.length) { at = -1; break; } // olmaz: 8 malzeme ve 2 yeni sayfa payı var
+    if (tabs * 4 > data.length) { at = -1; break; } // olmaz: MAT_MAX malzeme ve 2 yeni sayfa payı var
     data[e.tab.value * 4 + r.slot] = at;
     e.starts[e.n] = r.start; e.counts[e.n] = r.count; e.inst[e.n] = q.n; e.n++;
     for (let i = 0; i < q.n; i++, at += 3) {
@@ -135,7 +136,7 @@ export async function poolTest(renderer) {
   const geos = [quad(1, 0, 0), quad(0, 1, 0), quad(0, 0, 1)], put = [[0, 0], [1, 1], [1, 2], [2, 3]], px = new Uint8Array(W * 4), was = renderer.getRenderTarget(); // [model, piksel]
   let ok = false;
   try {
-    const fill = () => { poolBegin(); for (const [i, x] of put) poolAdd(geos[i], mat, 7, new THREE.Matrix4().makeTranslation(x + 0.5, 0.5, 0)); poolEnd(sc); poolBegin(); };
+    const fill = () => { poolBegin(); for (const [i, x] of put) poolAdd(geos[i], mat, MAT_MAX - 1, new THREE.Matrix4().makeTranslation(x + 0.5, 0.5, 0)); poolEnd(sc); poolBegin(); };
     fill(); renderer.setRenderTarget(rt); const ready = renderer.compileAsync(sc, cam); renderer.setRenderTarget(was); await ready; // program hedefe göre değişir: derlerken de aynı hedef
     fill(); renderer.setRenderTarget(rt); renderer.clear(); renderer.render(sc, cam); renderer.setRenderTarget(was);
     await new Promise(r => setTimeout(r, 500));
@@ -144,7 +145,7 @@ export async function poolTest(renderer) {
   } catch (e) { console.warn('pool', e); }
   renderer.setRenderTarget(was); rt.dispose();
   for (const [k, e] of meshes) if (e.mesh.parent === sc) { e.mesh.material.dispose(); meshes.delete(k); }
-  for (const g of geos) { const r = recs.get(g.id); if (r) { release(r); recs.delete(g.id); } groups.delete(g.id * 8 + 7); }
+  for (const g of geos) { const r = recs.get(g.id); if (r) { release(r); recs.delete(g.id); } groups.delete(g.id * MAT_MAX + MAT_MAX - 1); }
   return ok;
 }
 export function poolHide() { for (const e of meshes.values()) e.mesh.visible = false; }

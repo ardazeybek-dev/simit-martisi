@@ -103,25 +103,37 @@ const smokeTex = canvasTex(64, 64, (g) => {
   r.addColorStop(0, 'rgba(255,255,255,.9)'); r.addColorStop(0.6, 'rgba(255,255,255,.45)'); r.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = r; g.fillRect(0, 0, 64, 64);
 });
-const puffs = [];
-const puffPool = [];
+// Her duman ayrı bir Sprite ve ayrı malzemeydi (karede ~6, çağlayanda yüzden fazla çizim): hepsi tek çizimde, arkadan öne sıralı.
+const PUFFS = 384, puffs = [], pfPos = new THREE.InstancedBufferAttribute(new Float32Array(PUFFS * 4), 4), pfCol = new THREE.InstancedBufferAttribute(new Float32Array(PUFFS * 4), 4); // yer + boy, renk + saydamlık
+pfPos.setUsage(THREE.DynamicDrawUsage); pfCol.setUsage(THREE.DynamicDrawUsage);
+const pfGeo = new THREE.InstancedBufferGeometry(), pfQuad = new THREE.PlaneGeometry(1, 1);
+pfGeo.setIndex(pfQuad.index); pfGeo.setAttribute('position', pfQuad.attributes.position); pfGeo.setAttribute('uv', pfQuad.attributes.uv); pfGeo.setAttribute('aPuff', pfPos); pfGeo.setAttribute('color', pfCol); pfGeo.instanceCount = 0;
+const pfMat = new THREE.MeshBasicMaterial({ map: smokeTex, transparent: true, depthWrite: false, vertexColors: true });
+pfMat.customProgramCacheKey = () => 'puff';
+pfMat.onBeforeCompile = function (sh, r) { // kameraya dönük kare: Sprite gibi, köşe bakış uzayında açılır
+  THREE.Material.prototype.onBeforeCompile.call(this, sh, r);
+  sh.vertexShader = 'attribute vec4 aPuff;\n' + sh.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = aPuff.xyz;')
+    .replace('#include <project_vertex>', THREE.ShaderChunk.project_vertex.replace('mvPosition = modelViewMatrix * mvPosition;', 'mvPosition = modelViewMatrix * mvPosition; mvPosition.xy += position.xy * aPuff.w;'));
+};
+const pfMesh = new THREE.Mesh(pfGeo, pfMat); pfMesh.frustumCulled = false; pfMesh.visible = false; scene.add(pfMesh);
+const DARK = new THREE.Color(0x3a3438), LIGHT = new THREE.Color(0xf4e6dc);
 export function puff(x, y, z, dark, vz = 3, vy = 1.2, size = 1.4, life = 2.2) {
-  let s = puffPool.pop();
-  if (!s) { s = new THREE.Sprite(new THREE.SpriteMaterial({ map: smokeTex, transparent: true, depthWrite: false })); }
-  s.material.color.setHex(dark ? 0x3a3438 : 0xf4e6dc);
-  s.position.set(x, y, z); s.scale.setScalar(size * 0.5);
-  scene.add(s);
-  puffs.push({ s, vz, vy, life, max: life, size, dark, ox: rand(-0.6, 0.6) });
+  if (puffs.length >= PUFFS) puffs.shift();
+  puffs.push({ x, y, z, vz, vy, life, max: life, size, dark, ox: rand(-0.6, 0.6) });
 }
 function updatePuffs(dt) {
-  for (let i = puffs.length - 1; i >= 0; i--) {
-    const p = puffs[i]; p.life -= dt;
-    if (p.life <= 0) { scene.remove(p.s); puffPool.push(p.s); puffs.splice(i, 1); continue; }
-    const u = 1 - p.life / p.max;
-    p.s.position.z += p.vz * dt; p.s.position.y += p.vy * dt; p.s.position.x += p.ox * dt;
-    p.s.scale.setScalar(p.size * (0.5 + u * 1.3));
-    p.s.material.opacity = (p.dark ? 0.85 : 0.55) * Math.min(1, u * 5) * (1 - u);
+  let n = 0;
+  for (const p of puffs) { p.life -= dt; if (p.life > 0) { p.z += p.vz * dt; p.y += p.vy * dt; p.x += p.ox * dt; puffs[n++] = p; } }
+  puffs.length = n; pfMesh.visible = n > 0; pfGeo.instanceCount = n;
+  if (!n) return;
+  puffs.sort((a, b) => a.z - b.z);
+  const cz = puffs[n >> 1].z, P = pfPos.array, C = pfCol.array; pfMesh.position.z = cz; // öbür saydam nesnelerle sıralama bu yere göre
+  for (let i = 0, k = 0; i < n; i++, k += 4) {
+    const p = puffs[i], u = 1 - p.life / p.max, c = p.dark ? DARK : LIGHT;
+    P[k] = p.x; P[k + 1] = p.y; P[k + 2] = p.z - cz; P[k + 3] = p.size * (0.5 + u * 1.3);
+    C[k] = c.r; C[k + 1] = c.g; C[k + 2] = c.b; C[k + 3] = (p.dark ? 0.85 : 0.55) * Math.min(1, u * 5) * (1 - u);
   }
+  for (const a of [pfPos, pfCol]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * 4); a.needsUpdate = true; }
 }
 
 // ---------------- hız çizgileri ----------------
@@ -190,6 +202,5 @@ export function popText(text, worldPos, cls = '', edge = null) { // edge: { p: d
 export function clearFx() {
   popLayer.textContent = '';
   chunks.clear(); flats.clear(); sparks.length = 0; spGeo.setDrawRange(0, 0); sparkPts.visible = false;
-  for (const p of puffs) { scene.remove(p.s); puffPool.push(p.s); }
-  puffs.length = 0;
+  puffs.length = 0; pfMesh.visible = false;
 }

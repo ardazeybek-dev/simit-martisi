@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { poolBegin, poolAdd, poolEnd, poolHide, poolTest, poolWarm } from './pool.js';
+import { MAT_MAX, poolBegin, poolAdd, poolEnd, poolHide, poolTest, poolWarm } from './pool.js';
 import { Kit, vcMat, softMat, rand, pick, clamp, canvasTex, teaGlassProfile, teaGlassLedTex, LIN } from './util.js';
 // önbelleğe giren geometri kurulurken dünya tohumuna dokunulmaz: günün uçuşunda önbellek dolu ya da boş olsa da rota aynı kalır
 const RND0 = Math.random;
@@ -290,7 +290,8 @@ export function syncBatches(scene, camera) {
   for (const b of batches.values()) b.n = 0;
   if (pooled) poolBegin();
   scene.traverseVisible(o => {
-    if (!o.isMesh || o.isInstancedMesh) return;
+    if (o.isInstancedMesh) { if (o.userData.crowdMat) poolCrowd(o, camera); return; }
+    if (!o.isMesh) return;
     // aynalanmış (negatif ölçekli) parça toplu çizimde ters yüzle görünmez olur: three.js onu tek başına çizerken düzeltir
     if (!BATCH_MATS.has(o.material) || o.matrixWorld.determinant() < 0) { if (o.layers.mask === BATCH_MASK) o.layers.set(0); return; }
     if (o.layers.mask !== BATCH_MASK) o.layers.set(BATCH_LAYER);
@@ -299,8 +300,8 @@ export function syncBatches(scene, camera) {
       _sph.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); _sph.radius *= 1.3;
       if (!_frus.intersectsSphere(_sph)) return;
     }
-    if (pooled) { if (o.geometry.attributes.position && o.geometry.attributes.color) poolAdd(o.geometry, o.material, MAT_KEY.get(o.material), o.matrixWorld); return; }
-    const key = o.geometry.id * 8 + MAT_KEY.get(o.material); // sayı anahtar: kare başına yüzlerce yazı üretip çöp toplamayı tetiklemesin
+    if (pooled && o.geometry.attributes.color) { poolAdd(o.geometry, o.material, MAT_KEY.get(o.material), o.matrixWorld); return; } // köşe rengi olmayan (resimli: bayrak, ok levhası) model başına InstancedMesh'te kalır
+    const key = o.geometry.id * MAT_MAX + MAT_KEY.get(o.material); // sayı anahtar: kare başına yüzlerce yazı üretip çöp toplamayı tetiklemesin
     let b = batches.get(key);
     if (!b || b.n >= b.cap) b = growBatch(scene, key, o, b);
     o.matrixWorld.toArray(b.im.instanceMatrix.array, b.n * 16); b.n++;
@@ -317,9 +318,21 @@ export function syncBatches(scene, camera) {
     else if (++b.idle > 600) { scene.remove(b.im); b.im.dispose(); batches.delete(key); } // uzun süre kullanılmayan
   });
 }
+// kalabalık (gemi, Kız Kulesi): altı görünüş altı ayrı çizimdi; havuz açıkken kişiler tek tek matris olarak havuza girer
+function poolCrowd(im, camera) {
+  if (!pooled) { if (im.layers.mask === BATCH_MASK) { im.layers.set(0); im.instanceMatrix.needsUpdate = true; } return; }
+  if (im.layers.mask !== BATCH_MASK) im.layers.set(BATCH_LAYER);
+  const g = im.geometry, mat = im.userData.crowdMat, key = MAT_KEY.get(mat), ms = im.userData.ms ||= Array.from({ length: im.count }, () => new THREE.Matrix4());
+  if (!g.boundingSphere) g.computeBoundingSphere();
+  for (let i = 0; i < im.count; i++) {
+    const m = ms[i]; m.fromArray(im.instanceMatrix.array, i * 16).premultiply(im.matrixWorld);
+    if (camera) { _sph.copy(g.boundingSphere).applyMatrix4(m); _sph.radius *= 1.3; if (!_frus.intersectsSphere(_sph)) continue; }
+    poolAdd(g, mat, key, m);
+  }
+}
 function growBatch(scene, key, m, old) {
   const cap = old ? old.cap * 2 : 16, im = new THREE.InstancedMesh(m.geometry, instMat(m.material), cap);
-  im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false;
+  im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false; im.userData.batch = true; // batch: tests/pool.cjs
   if (old) { im.instanceMatrix.array.set(old.im.instanceMatrix.array); scene.remove(old.im); old.im.dispose(); }
   const b = { im, cap, n: old ? old.n : 0, idle: 0 };
   batches.set(key, b); scene.add(im);
@@ -1338,7 +1351,7 @@ cruiseMat.onBeforeCompile = function (sh) {
   gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, smoothstep(fogNear, fogFar, vFogDepth) * 0.5);
 #endif`);
 };
-cruiseMat.customProgramCacheKey = () => 'cruise';
+cruiseMat.customProgramCacheKey = () => 'cruise'; batchMat(cruiseMat);
 // Aynı malzeme hem Mesh hem InstancedMesh'te kullanılınca three.js her geçişte shader'ı yeniden seçer (getParameters + anahtar
 // dizgisi: her kare yüzlerce çağrı ve çöp → telefonda düzenli takılma). Çoklanan parçalar birebir aynı görünen kopyayı kullanır.
 const cruiseInstMat = cruiseMat.clone(); cruiseInstMat.onBeforeCompile = cruiseMat.onBeforeCompile; cruiseInstMat.customProgramCacheKey = () => 'cruise-inst';
@@ -1398,7 +1411,7 @@ export function makeCruise() {
   const crowd = [];
   CROWD_GEOS.forEach((geo, c) => {
     const spots = CROWD_SPOTS.filter((_, i) => i % CROWD_GEOS.length === c);
-    const im = new THREE.InstancedMesh(geo, cruiseInstMat, spots.length);
+    const im = new THREE.InstancedMesh(geo, cruiseInstMat, spots.length); im.userData.crowdMat = cruiseMat;
     im.frustumCulled = false; // örnekler gövdenin üstüne yayılıyor; sınır küresi tek kişilik kalır
     g.add(im);
     crowd.push({ im, spots: spots.map(([x, y, z]) => ({ x, y, z, ph: Math.random() * 6, ry: rand(-0.6, 0.6) })) });
@@ -1416,7 +1429,7 @@ export function animCrowd(g, t) {
       _cm.compose(_cp.set(s.x, s.y + j, s.z), _cq.setFromEuler(_ce.set(0, s.ry + (g.userData.face ?? -Math.PI / 2), Math.sin(t * 5 + s.ph) * 0.15)), _cs);
       im.setMatrixAt(i, _cm);
     });
-    im.instanceMatrix.needsUpdate = true;
+    if (im.layers.mask !== BATCH_MASK) im.instanceMatrix.needsUpdate = true; // havuzdayken kendi tamponu çizilmez
   }
 }
 
@@ -1495,7 +1508,7 @@ export function makeMaiden() {
   const crowd = [];
   CROWD_GEOS.forEach((geo, c) => {
     const spots = MAIDEN_SPOTS.filter((_, i) => i % CROWD_GEOS.length === c);
-    const im = new THREE.InstancedMesh(geo, vcInstMat, spots.length);
+    const im = new THREE.InstancedMesh(geo, vcInstMat, spots.length); im.userData.crowdMat = vcMat;
     im.frustumCulled = false;
     g.add(im);
     crowd.push({ im, spots: spots.map(([x, y, z]) => ({ x, y, z, ph: Math.random() * 6, ry: rand(-0.6, 0.6) })) });
@@ -2330,7 +2343,7 @@ const flagTex = canvasTex(96, 64, (g, w, h) => {
   for (let i = 0; i < 10; i++) { const r = i % 2 ? 3.4 : 8, a = i * Math.PI / 5 - Math.PI / 2; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
   g.fill(); g.restore();
 });
-export const flagMat = new THREE.MeshBasicMaterial({ map: flagTex, side: THREE.DoubleSide });
+export const flagMat = new THREE.MeshBasicMaterial({ map: flagTex, side: THREE.DoubleSide }); batchMat(flagMat);
 export const FLAG = new THREE.PlaneGeometry(1.5, 1, 6, 1);
 
 // ---------------- uçurtma ----------------
@@ -2390,7 +2403,8 @@ const CHEV_POST = new Kit()
   .add(new THREE.CylinderGeometry(0.55, 0.7, 1, 8), (f, y) => (y > 0.1 ? 0xf3efe6 : 0xe2463b), 0, 0.2, 0)
   .add(new THREE.CylinderGeometry(0.08, 0.08, 2.4, 6), 0xf3efe6, 0, 1.6, 0)
   .build();
-const CHEV_BOARD = new THREE.PlaneGeometry(2.2, 1.3);
+const CHEV_BOARD = new THREE.PlaneGeometry(2.2, 1.3), CHEV_BOARD_L = CHEV_BOARD.clone(); // sola bakan ok: resim ters okunur (aynalı parça toplu çizilemez)
+{ const uv = CHEV_BOARD_L.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i)); }
 const chevMat = new THREE.MeshBasicMaterial({
   side: THREE.DoubleSide,
   map: canvasTex(128, 76, (g) => {
@@ -2399,11 +2413,12 @@ const chevMat = new THREE.MeshBasicMaterial({
     for (const x of [14, 60]) { g.beginPath(); g.moveTo(x, 8); g.lineTo(x + 24, 8); g.lineTo(x + 50, 38); g.lineTo(x + 24, 68); g.lineTo(x, 68); g.lineTo(x + 26, 38); g.closePath(); g.fill(); }
   }),
 });
+batchMat(chevMat);
 // dir: virajın yönü (+1 sağ); ok o yönü gösterir
 export function makeChevron(dir) {
   const g = new THREE.Group();
   g.add(new THREE.Mesh(CHEV_POST, vcMat));
-  const b = new THREE.Mesh(CHEV_BOARD, chevMat); b.position.y = 3.2; b.scale.x = dir; g.add(b);
+  const b = new THREE.Mesh(dir < 0 ? CHEV_BOARD_L : CHEV_BOARD, chevMat); b.position.y = 3.2; g.add(b);
   return g;
 }
 

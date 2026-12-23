@@ -187,14 +187,22 @@ const ridge = (z, y0, amp, m, seed) => {
   return new THREE.ShapeGeometry(sh);
 };
 const glow = () => canvasTex(32, 32, (g) => { const r = g.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.3, 'rgba(255,230,170,.8)'); r.addColorStop(1, 'rgba(255,200,120,0)'); g.fillStyle = r; g.fillRect(0, 0, 32, 32); });
+// aynı malzemenin bulut şeritleri tek gövdede (her biri ayrı çizimdi). list: [x, y, en, boy]
+function cloudBand(m, z, seg, list) {
+  const pos = [], col = [];
+  for (const [x, y, w, h] of list) {
+    const g = new THREE.CircleGeometry(1, seg).toNonIndexed(); shade(g, y, m, undefined, z); g.scale(w, h, 1).translate(x, y, 0);
+    pos.push(...g.attributes.position.array); col.push(...g.attributes.color.array);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const o = new THREE.Mesh(g, m); o.position.z = z; far.add(o);
+}
 function farClouds() {
   // güneşin önünden geçen ince bulut şeritleri
   const cloudMat = basic(PAL.cloud, { transparent: true, opacity: 0.55, depthWrite: false });
   const cloudMat2 = basic(PAL.cloud2, { transparent: true, opacity: 0.6, depthWrite: false });
-  for (let i = 0; i < 9; i++) {
-    const c = add(new THREE.CircleGeometry(1, 7), i % 3 ? cloudMat2 : cloudMat, rand(-420, 300), rand(70, 190), -600);
-    c.scale.set(rand(40, 110), rand(2.5, 6), 1);
-  }
+  const strips = n => Array.from({ length: n }, () => [rand(-420, 300), rand(70, 190), rand(40, 110), rand(2.5, 6)]);
+  cloudBand(cloudMat, -600, 7, strips(3)); cloudBand(cloudMat2, -600, 7, strips(6));
 }
 const SHIP_HULL = [0xb8434a, 0x2f4f7a, 0x2f6b5e, 0x3a3f52], BOXES = [0xd9573f, 0x3f7fc0, 0xe8a23a, 0x4f9a6a, 0xc94f7c, 0x3fa3a8];
 function farShipsBuild(mPaint) {
@@ -801,7 +809,7 @@ function* buildTrabzon() {
   add(yield* trees.buildSteps(), mP, 0, 0, -401); yield;
   // alçak bulut bantları: Boztepe'nin ve dağların önünde yassı, yarı saydam bulutlar
   const lowCloud = basic(PAL.cloud, { transparent: true, opacity: 0.5, depthWrite: false }); yield;
-  for (const [x, y] of [[-330, 46], [-60, 52], [150, 40], [380, 48]]) { const c = add(new THREE.CircleGeometry(1, 9), lowCloud, x, y, -410); c.scale.set(rand(60, 110), rand(3, 5), 1); } yield;
+  cloudBand(lowCloud, -410, 9, [[-330, 46], [-60, 52], [150, 40], [380, 48]].map(([x, y]) => [x, y, rand(60, 110), rand(3, 5)])); yield;
   // kıyı sırası ve liman: alçak evler, sağda vinçler ve konteyner yığınları
   yield* farTown(mP, -391, 3, 8, 0, -600, 120, far, 0.15, { facades: TB_FAC, roofs: TB_ROOF, roofP: 0.85 }); yield;
   const port = new Kit(), RED = 0xd0312d, WHITE = 0xf2efe9; yield;
@@ -1544,7 +1552,7 @@ function* buildRize() {
   add(yield* trees.buildSteps(), mP, 0, 0, -401); yield;
   // alçak bulut bantları: yağmurlu Rize, sırtların önünde yassı bulutlar
   const lowCloud = basic(PAL.cloud, { transparent: true, opacity: 0.55, depthWrite: false }); yield;
-  for (const [x, y] of [[-420, 50], [-200, 58], [-20, 44], [160, 54], [400, 48]]) { const c = add(new THREE.CircleGeometry(1, 9), lowCloud, x, y, -412); c.scale.set(rand(60, 120), rand(3, 5.5), 1); } yield;
+  cloudBand(lowCloud, -412, 9, [[-420, 50], [-200, 58], [-20, 44], [160, 54], [400, 48]].map(([x, y]) => [x, y, rand(60, 120), rand(3, 5.5)])); yield;
   yield* farTown(mP, -391, 3, 7, 0, -600, 60, far, 0.15, { facades: RZ_FAC, roofs: RZ_ROOF, roofP: 0.75 }); yield;
   // havalimanı: kıyının önüne denize doldurulmuş uzun gri set (taş kıyılı), pist ve çizgiler, apron, küçük terminal
   const ap = new Kit(), AX0 = 18, AX1 = 420, AZ = -381; yield;
