@@ -82,7 +82,7 @@ function scan() {
       // the wardrobe comes last: it keeps the game in its dressing state
       for (const id of [...OPEN, '#pause', '#over', '#profilePanel', '#giftPanel', 'wardrobeBtn']) {
         await hideAll();
-        await page.evaluate(i => i[0] === '#' ? document.querySelector(i).classList.remove('hidden') : document.getElementById(i).click(), id);
+        await page.evaluate(i => i[0] === '#' ? (document.querySelector(i).classList.remove('hidden'), i === '#profilePanel' && ['accBox', 'moveBox', 'delBox', 'invBox', 'saveName'].forEach(k => document.getElementById(k).classList.remove('hidden'))) : document.getElementById(i).click(), id);
         await page.waitForTimeout(350);
         if (!await page.evaluate(() => !!document.querySelector('.screen.modal:not(.hidden) .card'))) throw new Error(`${id} (${lang}) opened nothing`);
         for (const [w, h] of SIZES) {

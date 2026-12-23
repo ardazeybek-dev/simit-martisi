@@ -1,6 +1,6 @@
 // node tests/sound.cjs: is the generated sound clean? Renders docs/js/audio.js offline (no speakers) and checks:
 //   notes open softly (no level jump = click), noise effects never run past the noise buffer, the sea loop has no seam,
-//   the mix stays under full level, the music survives a frozen frame and a pause, sound comes back after a quick pause + resume
+//   the mix stays under full level, ferry horns never overlap, the music survives a frozen frame and a pause, sound comes back after a quick pause + resume
 const path = require('path'), { spawn } = require('child_process');
 const pw = require(path.join(process.env.APPDATA, 'npm/node_modules/@playwright/cli/node_modules/playwright'));
 const PORT = process.env.PORT || 8765, URL0 = `http://localhost:${PORT}/`;
@@ -33,6 +33,10 @@ let bad = 0; const ok = (c, m) => { console.log((c ? '  ok  ' : 'FAIL  ') + m); 
       for (const ev of log.values()) { ev.sort((a, b) => a[0] - b[0]); if (ev[0][1] > 0.001) continue; notes++; for (let i = 1; i < ev.length; i++) if (ev[i][2] === 's' && Math.abs(ev[i][1] - ev[i - 1][1]) > 0.005) jumps.push(ev[i][1]); }
       out.notes = notes; out.jumps = jumps.length;
       AudioParam.prototype.setValueAtTime = sv; AudioParam.prototype.exponentialRampToValueAtTime = er; AudioParam.prototype.linearRampToValueAtTime = lr;
+      // the ferry horn is asked for every second (arrival, fog, obstacles): the blasts must not pile up
+      const hs = []; const fos = OscillatorNode.prototype.start; OscillatorNode.prototype.start = function (t = 0) { if (this.frequency.value === 110) hs.push(t); return fos.call(this, t); };
+      let hk = -1; await render(20, { frame: (m, t) => { if (Math.floor(t) !== hk) { hk = Math.floor(t); m.sfx.horn(); } } }); OscillatorNode.prototype.start = fos;
+      out.horns = hs.length; out.hornGap = +Math.min(...hs.slice(1).map((t, i) => t - hs[i])).toFixed(1);
       // noise effects: worst start offset, does the buffer last until the effect ends?
       const cut = new Set(); let cur = ''; const st = AudioBufferSourceNode.prototype.start, sp = AudioBufferSourceNode.prototype.stop;
       AudioBufferSourceNode.prototype.start = function (t, o = 0) { this._t = t; this._o = o; return st.call(this, t, o); };
@@ -66,6 +70,7 @@ let bad = 0; const ok = (c, m) => { console.log((c ? '  ok  ' : 'FAIL  ') + m); 
     });
     console.log('      ' + JSON.stringify(r));
     ok(r.notes > 100 && !r.jumps, `music notes open softly: ${r.jumps} level jumps in ${r.notes} notes`);
+    ok(r.horns >= 2 && r.hornGap >= 8, `ferry horn: ${r.horns} blasts in 20 s, at least ${r.hornGap} s apart`);
     ok(!r.cut.length, `noise effects play to their end (cut: ${r.cut.join(', ') || 'none'})`);
     ok(r.seam < 1.35, `sea loop has no seam (step at the wrap is ${r.seam}x the usual)`);
     ok(!r.err && !r.over, `busy moment stays under full level (peak ${r.peak}, ${r.over} samples over)`);

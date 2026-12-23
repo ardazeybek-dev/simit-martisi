@@ -151,6 +151,7 @@ async function main() {
     }
 
     // the profile still opens from Settings and saves the name
+    await g(() => document.getElementById('dailyPanel').classList.add('hidden')); // the daily reward opens by itself after the first flight of the day
     await page.click('#settingsBtn');
     await page.click('#profileBtn');
     check(await page.locator('#profilePanel').isVisible(), 'Settings → Profile did not open the profile panel');

@@ -99,6 +99,7 @@ function sweep(dur, vol, f0, f1, when = 0, q = 1.2) {
   s.connect(f); f.connect(g); g.connect(sfxBus); s.start(t, Math.random() * 0.8); s.stop(t + dur + 0.05);
 }
 
+const HORN_GAP = 8; let hornFree = 0; // iki düdük arası en az (sn)
 export const sfx = {
   cry(vol = 0.13, when = 0) { // martı: kırık, üç heceli çığlık
     if (!AC || !opts.sfx) return;
@@ -112,11 +113,12 @@ export const sfx = {
     }
   },
   trainHorn() { tone('square', 660, 0.6, 0.035, { f1: 640 }); tone('square', 830, 0.6, 0.028, { f1: 805 }); sweep(1.1, 0.12, 300, 1400, 0, 1.2); }, // hızlı tren: iki perdeli kısa korna ve yaklaşan uğultu
-  horn() { // vapur düdüğü
-    if (!AC) return;
-    const t = AC.currentTime, g = AC.createGain(), f = AC.createBiquadFilter();
+  horn(vol = 1) { // vapur düdüğü; ardı ardına istenirse (varış, sis, engeller) tek düdük çalar, üst üste binmez
+    if (!AC || AC.currentTime < hornFree) return;
+    hornFree = AC.currentTime + HORN_GAP;
+    const t = AC.currentTime, v = 0.11 * vol, g = AC.createGain(), f = AC.createBiquadFilter();
     f.type = 'lowpass'; f.frequency.value = 700;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.11, t + 0.1); g.gain.setValueAtTime(0.11, t + 1.0); g.gain.linearRampToValueAtTime(0, t + 1.5);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.1); g.gain.setValueAtTime(v, t + 1.0); g.gain.linearRampToValueAtTime(0, t + 1.5);
     for (const fr of [110, 165, 220.5]) { const o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = fr; o.connect(f); o.start(t); o.stop(t + 1.6); }
     f.connect(g); g.connect(sfxBus);
   },

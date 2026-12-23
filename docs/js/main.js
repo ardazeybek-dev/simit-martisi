@@ -6645,7 +6645,7 @@ function resetWorld(newWeather = true, at = AT_M) {
   Math.random = R0; setHeldSimit(ruleOn('giant') ? 2 : 1); // Dev simitler: yolcuların elindeki simit de dev
   if (newWeather) { weather = daily ? (ruleOn('fog') ? 'fog' : 'clear') : pickWeather(city.wx); applyWeather(weather); setWeatherFx(weather, city.rainK); } // başlıkta görülen hava uçuşta da sürer
   boltFx = 0; renderer.toneMappingExposure = 1;
-  wind = 0; gustT = 0; gustNext = rand(6, 9); boltNext = rand(4, 9); hornNext = rand(5, 10); warmth = 1; shownWarm = -1;
+  wind = 0; gustT = 0; gustNext = rand(6, 9); boltNext = rand(4, 9); hornNext = rand(15, 25); warmth = 1; shownWarm = -1;
   show('warm', false); $('warm').classList.remove('cold');
   full = 1; starve = false; shownFull = -1; markAt = 400; show('hungry', false); $('hungry').classList.remove('cold');
   if (at > 0) warpTo(at);
@@ -7252,10 +7252,12 @@ function fillCountries() {
 function openProfile() {
   backTo.profilePanel = null;
   const inp = $('nameInput');
-  inp.value = myName(); inp.placeholder = tr('Adını yaz'); show('nameErr', false); fillCountries(); moveReset(); delReset(); invReset();
+  inp.value = myName(); inp.placeholder = tr('Adını yaz'); show('nameErr', false); fillCountries(); accOpen(false); moveReset(); delReset(); invReset(); nameDirty();
   show('profilePanel');
-  setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60);
+  if (!inp.value) setTimeout(() => { try { inp.focus({ preventScroll: true }); } catch (e) {} }, 60); // adı olana klavye fırlamasın: panel yarıya iniyordu
 }
+function nameDirty() { show('saveName', $('nameInput').value.trim() !== myName() || $('ccSelect').value !== ccOf()); } // Kaydet yalnız kaydedilecek bir şey varken
+function accOpen(on) { show('accBox', on); $('accOpen').setAttribute('aria-expanded', on); }
 function saveName(inp = $('nameInput'), err = $('nameErr')) {
   const v = inp.value;
   const rude = validName(v) && rudeName(v), tur = ((window.I18N && window.I18N.lang) || 'tr') === 'tr';
@@ -8626,7 +8628,7 @@ function goBack(id) {
 onBtn('profileBtn', () => { show('settings', false); openProfile(); backTo.profilePanel = 'settings'; });
 onBtn('boardName', () => openProfile());
 onBtn('saveName', () => saveName());
-$('ccSelect').addEventListener('change', e => { $('ccFlag').src = flag(e.target.value); }); // ülke yalnız Kaydet'le kaydolur; Kapat'ta panel açılırken eski ülkeye döner
+$('ccSelect').addEventListener('change', e => { $('ccFlag').src = flag(e.target.value); nameDirty(); }); $('nameInput').addEventListener('input', nameDirty); // ülke yalnız Kaydet'le kaydolur; Kapat'ta panel açılırken eski ülkeye döner
 onBtn('skipName', () => { show('profilePanel', false); goBack('profilePanel'); });
 // hesap taşıma (net.js): her cihaz tek şey görür. Uçmuş cihaz yalnız kod alır; hiç uçmamış (rekoru 0) cihaz yalnız kod girer.
 // Böylece uçmuş cihaza başka hesap gelmez, sıralamada ikinci satır açılmaz (sunucu da reddeder).
@@ -8639,6 +8641,7 @@ function moveReset() {
   show('moveBox', false); show('moveCode', false); show('moveOld', !fresh); show('moveNew', fresh);
   $('moveInput').value = ''; $('moveInput').placeholder = 'XXXX-XXXX'; moveNote(fresh ? MOVE_NEW : '');
 }
+onBtn('accOpen', () => accOpen($('accBox').classList.contains('hidden')));
 onBtn('moveOpen', () => show('moveBox', $('moveBox').classList.contains('hidden')));
 onBtn('moveMake', async () => {
   if (moveBusy) return;
@@ -9442,10 +9445,10 @@ function frame() {
 
   // ---- gölge (blob), ışık ----
   const onDeck = deckUnder(g.x, g.z);
-  const gy = onDeck ? DECK + 0.08 : waveAt(g.x, g.z, t) + 0.2;
+  const road = zoneAt(g.z), gy = onDeck ? DECK + 0.08 : road ? floorAt(g.x, g.z) : waveAt(g.x, g.z, t) + 0.2; // uzun yolculukta yolun üstüne düşer (dalgaya göre konunca yolun altında kalıyordu)
   blob.position.set(g.x, gy, g.z);
   blob.scale.setScalar(clamp(1.2 - (g.y - gy) * 0.07, 0.4, 1.1));
-  blob.visible = state !== 'over' && showcase < 0.5 && !(onDeck && renderer.shadowMap.enabled);
+  blob.visible = state !== 'over' && showcase < 0.5 && !((onDeck || road) && renderer.shadowMap.enabled);
   placeSun(g.x, g.z);
 
   // ---- kamera: yumuşak takip + sarsıntı ----
@@ -9706,7 +9709,7 @@ function weatherTick(dt) {
     wind = damp(wind, gustDir * (gustT > 0 ? GUST * (pz ? 1.2 : 1) : 1), gustT > 0 ? 2.5 : 1.2, dt);
     if (weather === 'rain') { boltNext -= dt; if (boltNext <= 0) { boltNext = rand(9, 18); boltFx = 1; sfx.thunder(); } }
   } else wind = damp(wind, 0, 2, dt);
-  if (weather === 'fog') { hornNext -= dt; if (hornNext <= 0) { hornNext = rand(12, 20); sfx.horn(); } }
+  if (weather === 'fog' && !zoneHere) { hornNext -= dt; if (hornNext <= 0) { hornNext = rand(40, 60); sfx.horn(0.45); } } // uzaktan, seyrek (12-20 sn'de bir çalınca bıktırıyordu); kara yolunda vapur yok
   if (weather === 'snow' && !tutorialPending) {
     const was = warmth;
     if (dist >= 50) warmth -= dt / COLD_S * (perk('ice') ? 0.5 : perk('scarf') ? 0.7 : perk('beanie') ? 0.85 : perk('fular') ? 0.9 : 1); // Buz martısı %50, Atkı %30, Bere %15 yavaş üşür (toplanmaz)
