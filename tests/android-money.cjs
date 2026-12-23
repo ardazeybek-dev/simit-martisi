@@ -18,17 +18,22 @@ const shot = n => process.env.OUT && fs.writeFileSync(path.join(process.env.OUT,
   await ev(() => { const f = window.fetch; window.fetch = (u, o) => /supabase/.test(String(u)) ? Promise.reject(new Error('test')) : f(u, o); }); // no test scores on the leaderboard
   ok(await until(() => window.__game && __game.state === 'title', 90000), 'the game opens with the plugins in it');
   ok(await ev(() => !!window.PF && Capacitor.isPluginAvailable('AdMob') && Capacitor.isPluginAvailable('NativePurchases')), 'both plugins are there');
-  const fly = async () => { await ev(() => { document.querySelectorAll('.screen.modal').forEach(e => e.classList.add('hidden')); __game.startGame(); __game.setGod(true); }); await until(() => __game.state === 'play', 9000); await ev(() => { __game.addPoints(4000); __game.setGod(false); __game.crash(); }); await until(() => __game.state === 'over', 15000); await sleep(1500); };
+  const fly = async () => { await ev(() => { document.querySelectorAll('.screen.modal').forEach(e => e.classList.add('hidden')); __game.startGame(); __game.setGod(true); }); await until(() => __game.state === 'play', 9000); await ev(() => { __game.addPoints(4000); __game.setGod(false); __game.crash(); }); if (!await until(() => __game.state === 'over', 60000)) throw new Error('no game over card after 60 s: computer too busy'); await sleep(1500); };
   await ev(() => { localStorage.setItem('simit-martisi-tut', 'true'); }); await fly(); await ev(() => __game.showTitle());
   ok(await until(() => PF.canReward(), 90000), 'a test ad is loaded after the first flight');
   await fly(); ok(await ev(() => !document.getElementById('reviveBtn').classList.contains('hidden')), 'game over offers the ad'); shot('over');
   await ev(() => document.getElementById('reviveBtn').click()); await sleep(5000); const top = txt('shell "dumpsys activity activities | grep -m1 -E topResumedActivity"'); ok(/AdActivity/.test(top), 'a real ad is on the screen (' + top.split(' ').slice(-2).join(' ') + ')'); shot('ad');
   console.log('before the close button: game state ' + await ev(() => __game.state)); await sleep(12000); shot('ad-end');
-  // the close button of a test ad has no fixed place: look for it in the view tree, otherwise the usual top right corner
-  let xml = ''; try { txt('shell uiautomator dump /sdcard/u.xml'); xml = txt('shell cat /sdcard/u.xml'); } catch (e) {}
-  const [w] = txt('shell wm size').match(/(\d+)x(\d+)/).slice(1).map(Number), btn = [...xml.matchAll(/<node [^>]*>/g)].map(m => m[0]).find(n => /close/i.test(n)), q = btn && btn.match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/).slice(1).map(Number);
-  const [x, y] = q ? [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2] : [w * 0.93, w * 0.12]; txt(`shell input tap ${Math.round(x)} ${Math.round(y)}`); console.log('close: ' + (q ? 'found' : 'guessed') + ` ${Math.round(x)},${Math.round(y)}`);
-  ok(await until(() => ['countdown', 'play', 'dead'].includes(__game.state), 8000), 'ad closed: the flight goes on'); shot('after');
+  // the close button of a test ad has no fixed place: look for it in the view tree, otherwise the usual top right corner; again until the ad is gone
+  const [w] = txt('shell wm size').match(/(\d+)x(\d+)/).slice(1).map(Number); let on = false;
+  for (let i = 0; i < 6 && !on; i++) {
+    let xml = ''; try { txt('shell rm -f /sdcard/u.xml'); txt('shell uiautomator dump /sdcard/u.xml'); xml = txt('shell cat /sdcard/u.xml'); } catch (e) {}
+    const btn = [...xml.matchAll(/<node [^>]*>/g)].map(m => m[0]).find(n => /close/i.test(n)), q = btn && btn.match(/\[(\d+),(\d+)\]\[(\d+),(\d+)\]/).slice(1).map(Number);
+    const [x, y] = q ? [(q[0] + q[2]) / 2, (q[1] + q[3]) / 2] : [w * 0.943, w * [0.176, 0.12][i % 2]]; txt(`shell input tap ${Math.round(x)} ${Math.round(y)}`);
+    on = await until(() => ['countdown', 'play', 'dead'].includes(__game.state), 4000);
+    console.log('  close: ' + (q ? 'found' : 'guessed') + ` ${Math.round(x)},${Math.round(y)}` + (on ? '' : ', still open')); if (!on) shot('open' + i);
+  }
+  ok(on, 'ad closed: the flight goes on'); shot('after');
   await ev(() => { __game.showTitle(); document.getElementById('shopBtn').click(); }); await sleep(1500); shot('shop');
   console.log('  shop: ' + await ev(() => PF.iap.items().length) + ' products (0 is right while they are not in Play Console), ' + await ev(() => document.querySelectorAll('#shopGrid .shop-it').length) + ' cards');
   const crash = txt('logcat -d -b crash'); ok(!crash.includes(PKG), 'no native crash'); console.log(bad ? `ANDROID MONEY FAILED (${bad})` : 'ANDROID MONEY OK'); process.exit(bad ? 1 : 0);
