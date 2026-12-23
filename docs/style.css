@@ -71,7 +71,8 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 @keyframes nearx { 0% { transform: scale(1); } 20% { transform: scale(1.2) skewX(-8deg) translateX(4px); color: #4fb2ff; text-shadow: 0 0 12px #2f8cff, 0 0 26px rgba(47, 140, 255, .85), 0 2px 0 rgba(27, 24, 56, .45); } 45% { transform: scale(1.08) skewX(5deg) translateX(-2px); color: #6cc0ff; } 100% { transform: scale(1); } }
 .sub { margin-top: 4px; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 5px; opacity: .95; font-variant-numeric: tabular-nums; }
 .sub .ico { width: 20px; height: 20px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .3)); }
-.sub small { font-size: 13px; opacity: .8; margin-left: -2px; }
+.score, .sub, .trip-left { -webkit-text-stroke: 3px rgba(34, 28, 66, .62); paint-order: stroke fill; } .score { -webkit-text-stroke-width: 4px; } /* readable on a bright sky too */
+.sub small { font-size: 13px; opacity: .95; margin-left: -2px; }
 .sub .ico.bump { animation: coinHit .3s cubic-bezier(.3, 1.8, .5, 1); }
 @keyframes coinHit { 40% { transform: scale(1.45) rotate(-12deg); } }
 /* kapılan simit HUD sayacına uçar (yazı değil, ikon) */
