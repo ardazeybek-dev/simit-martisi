@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { poolBegin, poolAdd, poolEnd, poolHide } from './pool.js';
+import { poolBegin, poolAdd, poolEnd, poolHide, poolTest, poolWarm } from './pool.js';
 import { Kit, vcMat, softMat, rand, pick, clamp, canvasTex, teaGlassProfile, teaGlassLedTex, LIN } from './util.js';
 // önbelleğe giren geometri kurulurken dünya tohumuna dokunulmaz: günün uçuşunda önbellek dolu ya da boş olsa da rota aynı kalır
 const RND0 = Math.random;
@@ -273,8 +273,16 @@ export function batchMat(m) { if (!MAT_KEY.has(m)) { MAT_KEY.set(m, MAT_KEY.size
 // aynı malzeme Mesh ve InstancedMesh'te ortak kullanılmasın (her geçişte shader yeniden seçilir): çoklanan için kopya
 const instMat = mat => instMats.get(mat) || (instMats.set(mat, Object.assign(mat.clone(), { onBeforeCompile: mat.onBeforeCompile, customProgramCacheKey: mat.customProgramCacheKey })), instMats.get(mat));
 // ortak havuz (pool.js): bütün modeller birkaç çizimde. Gölge haritası açıkken (en üst kalite) ve ?pool=0 ile model başına InstancedMesh yolu
-const POOL_ON = new URLSearchParams(location.search).get('pool') !== '0'; let pooled = false;
-export function setPooled(on) { pooled = POOL_ON && on; if (!pooled) poolHide(); }
+const POOL_ON = new URLSearchParams(location.search).get('pool') !== '0'; let pooled = false, poolOk = null;
+export function setPooled(on, renderer) {
+  if (on && POOL_ON && poolOk === null && renderer) {
+    poolOk = renderer.capabilities.isWebGL2 && renderer.capabilities.maxVertexTextures > 0;
+    renderer.debug.onShaderError = (gl, prog, vs, fs) => { console.error('shader', gl.getProgramInfoLog(prog), gl.getShaderInfoLog(vs), gl.getShaderInfoLog(fs)); if (/uPool/.test(gl.getShaderSource(vs))) { poolOk = false; setPooled(false); } }; // telefon derleyemezse sonraki kare eski yolla
+  }
+  pooled = POOL_ON && on && !!poolOk; if (!pooled) poolHide();
+}
+export const isPooled = () => pooled;
+export async function checkPool(renderer) { if (pooled && !(await poolTest(renderer))) { console.warn('pool: wrong picture, old path'); poolOk = false; setPooled(false); } } // sürücü yanlış çiziyorsa eski yola dön
 export function syncBatches(scene, camera) {
   scene.matrixWorldAutoUpdate = false; // render bir daha hesaplamasın
   scene.updateMatrixWorld();
@@ -299,7 +307,7 @@ export function syncBatches(scene, camera) {
     if (o.castShadow) b.im.castShadow = true;
     if (o.receiveShadow) b.im.receiveShadow = true;
   });
-  if (pooled) poolEnd(scene);
+  if (pooled) { if (camera) poolEnd(scene); else poolWarm(scene); } // kamera yoksa yalnız derleme hazırlığı (main.js)
   batches.forEach((b, key) => {
     b.im.count = b.n; b.im.visible = b.n > 0;
     if (b.n) { // yalnızca kullanılan kısım GPU'ya gider (tampon iki katına büyüyerek ayrılıyor)

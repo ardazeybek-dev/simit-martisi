@@ -87,8 +87,9 @@ button { font-family: inherit; color: inherit; cursor: pointer; border: 0; backg
 .trip-dots i.got { background: var(--gold); box-shadow: 0 0 0 1.5px var(--cream); }
 .trip-dots i.end { width: 12px; height: 12px; margin-left: -6px; top: 2px; } /* son iskele: iri yuvarlak */
 .trip-gull { position: absolute; top: -12px; left: 0; width: 38px; height: 24px; margin-left: -19px; filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, .55)); animation: tripbob 1.1s ease-in-out infinite alternate; } /* yandan görünen martı, sağa uçar */
-.trip-gull .tg-wb, .trip-gull .tg-wf { transform-origin: 18px 11px; animation: tripflap .32s ease-in-out infinite alternate; }
-.trip-gull .tg-wf { animation-delay: -.08s; }
+.trip-gull svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.trip-gull .tg-wb, .trip-gull .tg-wf { will-change: transform; animation: tripflap .32s ease-in-out infinite alternate; }
+.trip-gull .tg-wf { animation-delay: -.08s; } /* kanatlar ayrı svg: içteki yol canlandırılınca tarayıcı bütün göstergeyi her karede yeniden boyuyordu */
 @keyframes tripflap { from { transform: scaleY(1); } to { transform: scaleY(-.55); } }
 @keyframes tripbob { from { transform: translateY(0); } to { transform: translateY(-1.5px); } }
 .trip-left { position: absolute; right: -62px; top: 0; width: 50px; font-size: 11px; font-weight: 800; text-align: left; font-variant-numeric: tabular-nums; line-height: 16px; white-space: nowrap; }

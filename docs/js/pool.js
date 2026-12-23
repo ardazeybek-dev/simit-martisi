@@ -5,9 +5,9 @@ import * as THREE from 'three';
 // Köşe başına: konum (3 float) + renk ve yuva no (4 x 16 bit). Yuva no → dokudaki tablo → modelin ilk matrisi; gl_InstanceID onun üstüne eklenir.
 // Kullanım: poolBegin() → poolAdd(geometri, malzeme, matris)... → poolEnd(scene). Aynalı (negatif ölçekli) parça ve gölge haritası buraya girmez (models.js syncBatches).
 // Ayar: PAGE (sayfadaki köşe sayısı), SLOTS (sayfadaki model sayısı), IDLE (bu kadar kare çizilmeyen modelin yeri boşalır)
-const PAGE = 160000, SLOTS = 256, IDLE = 600, TEX_W = 256, COL_MAX = 4; // COL_MAX: yolcu yüzleri aydınlatıldığı için köşe rengi 1'i aşabilir
+const PAGE = 160000, SLOTS = 256, IDLE = 600, TEX_W = 256, WARM = 1, COL_MAX = 4; // COL_MAX: yolcu yüzleri aydınlatıldığı için köşe rengi 1'i aşabilir
 const pages = [], recs = new Map(), meshes = new Map(), groups = new Map(), live = [];
-let ext, tex = null, data = null;
+let tex = null, data = null;
 
 function newPage(min) {
   const size = Math.max(PAGE, min), pos = new THREE.BufferAttribute(new Float32Array(size * 3), 3), col = new THREE.BufferAttribute(new Uint16Array(size * 4), 4, true);
@@ -38,7 +38,10 @@ function record(g) {
   const P = g.attributes.position, C = g.attributes.color, ix = g.index, n = ix ? ix.count : P.count;
   const a = alloc(n), pos = a.page.pos.array, col = a.page.col.array, k = 65535 / COL_MAX;
   if (!ix && P.array.length === n * 3) pos.set(P.array, a.start * 3);
-  for (let i = 0, o = a.start * 3, q = a.start * 4; i < n; i++, o += 3, q += 4) {
+  const c = C.array;
+  if (!ix && P.array.length === n * 3 && c instanceof Float32Array && c.length === n * 3) for (let i = 0, j = 0, q = a.start * 4; i < n; i++, j += 3, q += 4) { // Kit modelleri: düz dizi, hızlı yol
+    col[q] = Math.min(65535, c[j] * k + 0.5); col[q + 1] = Math.min(65535, c[j + 1] * k + 0.5); col[q + 2] = Math.min(65535, c[j + 2] * k + 0.5); col[q + 3] = a.slot;
+  } else for (let i = 0, o = a.start * 3, q = a.start * 4; i < n; i++, o += 3, q += 4) {
     const v = ix ? ix.getX(i) : i;
     if (ix || P.array.length !== n * 3) { pos[o] = P.getX(v); pos[o + 1] = P.getY(v); pos[o + 2] = P.getZ(v); }
     col[q] = Math.min(65535, C.getX(v) * k + 0.5); col[q + 1] = Math.min(65535, C.getY(v) * k + 0.5); col[q + 2] = Math.min(65535, C.getZ(v) * k + 0.5); col[q + 3] = a.slot;
@@ -59,7 +62,7 @@ function poolMat(mat, uni) {
 vec4 poolAt(int i) { return texelFetch(uPool, ivec2(i & ${TEX_W - 1}, i >> ${Math.log2(TEX_W)}), 0); }
 ` + sh.vertexShader.replace('#include <color_vertex>', `vColor = aCol.rgb * ${COL_MAX.toFixed(1)};`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>
-  { int s = int(aCol.a * 65535.0 + 0.5), b = int(poolAt(uTab + (s >> 2))[s & 3] + 0.5) + gl_InstanceID * 3;
+  { int s = int(aCol.a * 65535.0 + 0.5), k = s & 3; vec4 t4 = poolAt(uTab + (s >> 2)); int b = int((k == 0 ? t4.x : k == 1 ? t4.y : k == 2 ? t4.z : t4.w) + 0.5) + gl_InstanceID * 3;
     vec4 v = vec4(transformed, 1.0); transformed = vec3(dot(poolAt(b), v), dot(poolAt(b + 1), v), dot(poolAt(b + 2), v)); }`);
   };
   m.customProgramCacheKey = () => key;
@@ -77,7 +80,7 @@ function meshOf(scene, page, mat) {
     // ilk modeli three.js çizer; program ve tamponlar hâlâ bağlıyken kalanı tek komutla eklenir
     mesh.onAfterRender = r => {
       if (e.n < 2) return;
-      const gl = r.getContext(); if (ext === undefined) ext = gl.getExtension('WEBGL_multi_draw');
+      const gl = r.getContext(), ext = r.extensions.has('WEBGL_multi_draw') ? r.extensions.get('WEBGL_multi_draw') : null; // bağlam kaybolup dönerse three.js yenisini verir
       if (ext) ext.multiDrawArraysInstancedWEBGL(gl.TRIANGLES, e.starts, 1, e.counts, 1, e.inst, 1, e.n - 1);
       else for (let i = 1; i < e.n; i++) gl.drawArraysInstanced(gl.TRIANGLES, e.starts[i], e.counts[i], e.inst[i]);
     };
@@ -93,6 +96,8 @@ export function poolAdd(g, mat, matKey, matrix) {
   if (!q.n) live.push(q);
   q.m[q.n++] = matrix;
 }
+// yüklemede yalnız gölgelendiriciler hazırlansın: bütün modelleri belleğe koymak açılışı uzatıyor, sayfaları da görünmeyenlerle dolduruyordu
+export function poolWarm(scene) { while (pages.length < WARM) newPage(0); for (const q of live) for (let i = 0; i < WARM; i++) meshOf(scene, pages[i], q.mat); }
 export function poolEnd(scene) {
   for (const e of meshes.values()) e.n = 0;
   let total = 0; for (const q of live) total += q.n;
@@ -121,6 +126,26 @@ export function poolEnd(scene) {
   for (const e of meshes.values()) { e.mesh.visible = e.n > 0; if (e.n) { e.g.setDrawRange(e.starts[0], e.counts[0]); e.g.instanceCount = e.inst[0]; } }
   for (const [id, r] of recs) if (++r.idle > IDLE) { release(r); recs.delete(id); }
   for (const [k, q] of groups) if (!q.n && !recs.has(q.g.id)) groups.delete(k); // silinen nesnenin matrisi bellekte tutulmasın
+}
+// menü açıldıktan sonra sınama (açılışta yapılınca yükleme uzuyordu): 4 piksele üç model, dört nesne çizilir ve renkleri okunur. Sürücü yanlış çiziyorsa (ya da gölgelendirici derlenmezse) false → eski yol
+// Beklemeden: gölgelendirici arka planda derlenir, çizimden yarım sn sonra okunur (tek seferde yapınca menü ~1 sn donuyordu)
+export async function poolTest(renderer) {
+  const W = 4, rt = new THREE.WebGLRenderTarget(W, 1), sc = new THREE.Scene(), cam = new THREE.OrthographicCamera(0, W, 1, 0, -1, 1), mat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false, side: THREE.DoubleSide });
+  const quad = (r, g, b) => { const q = new THREE.PlaneGeometry(1, 1).toNonIndexed(), c = new Float32Array(18); for (let i = 0; i < 18; i += 3) { c[i] = r; c[i + 1] = g; c[i + 2] = b; } return q.setAttribute('color', new THREE.BufferAttribute(c, 3)); };
+  const geos = [quad(1, 0, 0), quad(0, 1, 0), quad(0, 0, 1)], put = [[0, 0], [1, 1], [1, 2], [2, 3]], px = new Uint8Array(W * 4), was = renderer.getRenderTarget(); // [model, piksel]
+  let ok = false;
+  try {
+    const fill = () => { poolBegin(); for (const [i, x] of put) poolAdd(geos[i], mat, 7, new THREE.Matrix4().makeTranslation(x + 0.5, 0.5, 0)); poolEnd(sc); poolBegin(); };
+    fill(); renderer.setRenderTarget(rt); const ready = renderer.compileAsync(sc, cam); renderer.setRenderTarget(was); await ready; // program hedefe göre değişir: derlerken de aynı hedef
+    fill(); renderer.setRenderTarget(rt); renderer.clear(); renderer.render(sc, cam); renderer.setRenderTarget(was);
+    await new Promise(r => setTimeout(r, 500));
+    renderer.readRenderTargetPixels(rt, 0, 0, W, 1, px);
+    ok = put.every(([i, x]) => [0, 1, 2].every(k => k === i ? px[x * 4 + k] > 200 : px[x * 4 + k] < 60));
+  } catch (e) { console.warn('pool', e); }
+  renderer.setRenderTarget(was); rt.dispose();
+  for (const [k, e] of meshes) if (e.mesh.parent === sc) { e.mesh.material.dispose(); meshes.delete(k); }
+  for (const g of geos) { const r = recs.get(g.id); if (r) { release(r); recs.delete(g.id); } groups.delete(g.id * 8 + 7); }
+  return ok;
 }
 export function poolHide() { for (const e of meshes.values()) e.mesh.visible = false; }
 export const poolInfo = () => ({ pages: pages.length, models: recs.size, used: pages.map(p => p.pos.count - p.free.reduce((a, f) => a + f[1], 0)), draws: [...meshes.values()].filter(e => e.mesh.visible).map(e => e.n) });

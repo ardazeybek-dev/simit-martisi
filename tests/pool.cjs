@@ -1,6 +1,6 @@
 // Shared model pool (docs/js/pool.js) against the old one-InstancedMesh-per-model path, on the same frozen frames of a flight:
 // the picture has to be the same, the drawing time (main thread, 6x slower CPU) is printed. Both paths run in turns, so PC load hits both.
-// Usage: PORT=8791 CITIES=istanbul,tokyo SHOTS=3 node tests/pool.cjs   (OUT=folder saves both pictures when they differ)
+// Usage: PORT=8791 CITIES=istanbul,tokyo SHOTS=3 AT=1450 node tests/pool.cjs   (OUT=folder saves both pictures when they differ)
 const path = require('path'), fs = require('fs'), NPM = path.join(process.env.APPDATA || '', 'npm/node_modules');
 let pw; for (const p of [path.join(NPM, '@playwright/cli/node_modules/playwright'), path.join(NPM, 'playwright'), 'playwright']) { try { pw = require(p); break; } catch (e) {} }
 const ALL = 'izmir,antalya,mugla,canakkale,trabzon,samsun,rize,mersin,tokyo,kyoto,osaka,sapporo,venedik,napoli,roma,cinqueterre,iskenderiye,kahire,luksor,asvan,rio,manaus,iguacu,salvador,newyork,neworleans,sanfrancisco,hawaii,paris,saintmichel,nice,londra,barselona,hamburg'.split(',');
@@ -15,7 +15,7 @@ const SHOTS = +process.env.SHOTS || 3, MAX = +process.env.MAX || 0.05; // MAX: %
     await ctx.route(/supabase/, r => r.abort());
     await ctx.addInitScript(s => { localStorage.clear(); for (const [k, v] of Object.entries(s)) localStorage.setItem(k, v); }, SEED);
     const p = await ctx.newPage(), errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => { if (!/KHR_parallel_shader/.test(m.text()) && (m.type() === 'error' || /WebGL|shader/i.test(m.text()))) errs.push(m.text().slice(0, 600)); });
-    await p.goto(`http://localhost:${process.env.PORT || 8765}/?city=${city}&weather=clear&q=1`);
+    await p.goto(`http://localhost:${process.env.PORT || 8765}/?city=${city}&weather=clear&q=1${process.env.AT ? "&at=" + process.env.AT : ""}`);
     await p.waitForFunction(() => window.__game && __game.state === 'title', null, { timeout: 90000 }); await p.waitForTimeout(1000);
     await p.evaluate(c => { __game.setCity(c); __game.startGame(); __game.setGod(true); }, city);
     const cdp = await ctx.newCDPSession(p);
@@ -28,7 +28,7 @@ const SHOTS = +process.env.SHOTS || 3, MAX = +process.env.MAX || 0.05; // MAX: %
         const W = gl.drawingBufferWidth, H = gl.drawingBufferHeight, px = new Uint8Array(4), T = { old: [], pool: [] }, Tw = { old: [], pool: [] }, pic = {}, calls = {}; let info;
         const draw = () => { M.syncBatches(sc, cam); R.render(sc, cam); }, sync = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
         for (let i = 0; i < 16; i++) for (const k of i % 2 ? ['old', 'pool'] : ['pool', 'old']) {
-          M.setPooled(k === 'pool'); draw(); sync();
+          M.setPooled(k === 'pool'); if (M.isPooled() !== (k === 'pool')) throw new Error('pool is off: self test failed'); draw(); sync();
           const a = performance.now(); for (let j = 0; j < 4; j++) draw(); const m = performance.now(); sync(); const e = performance.now();
           if (i > 1) { T[k].push((m - a) / 4); Tw[k].push((e - a) / 4); }
           if (i === 1) { draw(); pic[k] = new Uint8Array(W * H * 4); gl.readPixels(0, 0, W, H, gl.RGBA, gl.UNSIGNED_BYTE, pic[k]); calls[k] = R.info.render.calls; if (k === 'pool') info = P.poolInfo(); }
