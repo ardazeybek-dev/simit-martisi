@@ -77,8 +77,6 @@ def patch_main(js):
     # first minute (CrazyGames: new users land in gameplay immediately): a new player skips the menu
     js = sub1(js, "if (firstFrame) { firstFrame = false; PF.loaded();",
               "if (firstFrame) { firstFrame = false; PF.loaded(); if (tutorialPending) setTimeout(() => { if (state === 'title' && !menuModal()) { window.focus(); startGame(); } }, 0);", "auto start")
-    # first impression: the first flight is always in clear weather
-    js = sub1(js, "(ruleOn('fog') ? 'fog' : 'clear') : pickWeather(city.wx);", "(ruleOn('fog') ? 'fog' : 'clear') : tutorialPending ? 'clear' : pickWeather(city.wx);", "first weather")
     # no menu tap any more, so sound is unlocked by the first key or finger lift (touch pointerdown is no user gesture)
     js = sub1(js, "  keys[e.code] = true;\n", "  keys[e.code] = true; if (state !== 'paused') audio.unlock();\n", "key unlock")
     js = sub1(js, "addEventListener('pointerup', padUp);",

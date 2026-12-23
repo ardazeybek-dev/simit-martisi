@@ -6646,7 +6646,7 @@ function resetWorld(newWeather = true, at = AT_M) {
   pw.magnet = pw.shield = pw.double = pw.tea = 0; teaK = 1;
   for (const k in run) run[k] = 0; tempos = []; tempoZ = 0; tempoN = 0; tempoK = 1; tempoIn = null; stopI = 1; pierI = 1; stopM = STOPS.map(s => s.m); shownStop = -1; newStop = 0; slowT = 0;
   Math.random = R0; setHeldSimit(ruleOn('giant') ? 2 : 1); // Dev simitler: yolcuların elindeki simit de dev
-  if (newWeather) { weather = daily ? (ruleOn('fog') ? 'fog' : 'clear') : pickWeather(city.wx); applyWeather(weather); setWeatherFx(weather, city.rainK); } // başlıkta görülen hava uçuşta da sürer
+  if (newWeather) { weather = daily ? (ruleOn('fog') ? 'fog' : 'clear') : pickWeather(city.wx, (ach.st.runs || 0) < 3); applyWeather(weather); setWeatherFx(weather, city.rainK); } // başlıkta görülen hava uçuşta da sürer
   boltFx = 0; renderer.toneMappingExposure = 1;
   wind = 0; gustT = 0; gustNext = rand(6, 9); boltNext = rand(4, 9); hornNext = rand(15, 25); warmth = 1; shownWarm = -1;
   show('warm', false); $('warm').classList.remove('cold');
@@ -6906,7 +6906,7 @@ function showTitle() {
   else if (!tutorialPending && !dailyAuto && dailyState().ready && store.get(KEY_DAILY_AUTO, '') !== dayKey()) setTimeout(() => { if (state === 'title' && !dressing && !menuModal()) { dailyAuto = true; store.set(KEY_DAILY_AUTO, dayKey()); openDaily(); } }, 700);
 }
 function cityWeather() { // menüde şehir değişince o şehirde olmayan hava (İzmir'de kar) yeniden çekilir
-  if (!daily && !weatherOk(weather, city.wx)) weather = pickWeather(city.wx);
+  if (!daily && !weatherOk(weather, city.wx)) weather = pickWeather(city.wx, (ach.st.runs || 0) < 3);
   setWeatherFx(weather, city.rainK); // yağmur yoğunluğu şehre göre (Rize sağanak)
 }
 // yarım uçuş: durdurup menüye çıkan, telefonu kapatan ya da güncelleme gelen oyuncu kaldığı yerden sürdürür (günün uçuşu hariç).
