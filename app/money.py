@@ -88,6 +88,10 @@ def put_ids(cfg):
 
 def problems(on, cfg):
     out = []
+    have = json.loads(read(APP / "package.json"))["dependencies"]
+    for t in sorted(PLUGIN):
+        if (PLUGIN[t].rsplit("@", 1)[0] in have) != (t in on):
+            out.append(f"{t}: the native plugin does not match the switch, run it once more without --files-only")
     if "ADS" in on:
         ids = [cfg["ads"][o][k] for o in ("android", "ios") for k in ("app", "rewarded")]
         if cfg["ads"]["test"] or any(TEST_PUB in i for i in ids):
@@ -121,9 +125,8 @@ def switch(on, native=True):
         sh("npm", "install", "--save-exact", "--no-audit", "--no-fund", *add)
     if drop:
         sh("npm", "uninstall", "--no-audit", "--no-fund", *drop)
-    if add or drop:
-        sh(sys.executable, "build.py")
-        sh("npx", "cap", "sync")
+    sh(sys.executable, "build.py")  # always: a run that stopped half way is repaired by running it again
+    sh("npx", "cap", "sync")
 
 
 def main():

@@ -86,10 +86,11 @@
 //~   // once: bought one time, comes back with "Restore purchases". use: used up at once, can be bought again.
 //~   // Order matters: 1) the store takes the money, 2) main.js puts the goods into the save (PF.grant), 3) only then the purchase is
 //~   // finished at the store. If the app dies in between, the purchase is still open and recover() delivers it at the next start;
-//~   // main.js remembers delivered purchases, so nothing is given twice.
+//~   // main.js remembers delivered purchases, so nothing is given twice. The plugin must never finish a purchase by itself: it starts
+//~   // before this file does, so that is said in capacitor.config.json (NativePurchases.autoFinishTransactions), not only in configure().
 //~   (function () {
 //~     var P = plug('NativePurchases'); if (!P) return;
-//~     var ITEMS = CFG.iap.items, list = [], busy = false, opened = false, tryAt = 0;
+//~     var ITEMS = CFG.iap.items, list = [], busy = false, missed = false, opened = false, tryAt = 0, given = {};
 //~     var kindOf = function (id) { for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) return ITEMS[i].kind; return null; };
 //~     // the Android plugin closes its billing client after every call: calls must not overlap
 //~     var tail = Promise.resolve(), one = function (f) { var r = tail.then(f); tail = r.catch(function () {}); return r; };
@@ -99,18 +100,23 @@
 
 //~     function settle(t) { // deliver, then close at the store
 //~       var kind = kindOf(t.productIdentifier);
-//~       if (!kind || !paid(t) || !PF.grant || !PF.grant(t.productIdentifier, kind, String(t.purchaseToken || t.transactionId))) return Promise.resolve(false);
+//~       var g = kind && paid(t) && PF.grant ? PF.grant(t.productIdentifier, kind, String(t.purchaseToken || t.transactionId)) : 0; // 2 given now, 1 was given before
+//~       if (!g) return Promise.resolve(false);
+//~       if (g === 2) given[t.productIdentifier] = true;
 //~       if (OS === 'android' && t.isAcknowledged && kind === 'once') return Promise.resolve(true);
-//~       return one(function () {
+//~       // Simits just given: the web view writes the save to the disk some seconds later, so the store waits for that (the next call waits in
+//~       // the queue behind it). Not closed, or the app dies first: recover() closes it next time.
+//~       one(function () { return new Promise(function (r) { setTimeout(r, g === 2 && kind === 'use' ? 6000 : 0); }).then(function () {
 //~         return OS === 'ios' ? P.finishTransaction({ transactionId: String(t.transactionId) })
 //~           : kind === 'use' ? P.consumePurchase({ purchaseToken: t.purchaseToken }) : P.acknowledgePurchase({ purchaseToken: t.purchaseToken });
-//~       }).then(function () { return true; }, function () { return true; }); // not closed: recover() closes it next time
+//~       }); }).catch(function () {});
+//~       return Promise.resolve(kind === 'once' || g === 2);
 //~     }
 //~     function settleAll(a) { return (a || []).reduce(function (p, t) { return p.then(function (n) { return settle(t).then(function (ok) { return n + (ok ? 1 : 0); }); }); }, Promise.resolve(0)); }
-//~     function recover() { // open purchases first, then the one-time packs this store account owns
+//~     function recover() { // open purchases first, then what this store account owns: one-time packs, and on Android simits not used up yet
 //~       return one(function () { return P.getUnfinishedTransactions(); }).then(function (r) { return settleAll(r.transactions); }, function () { return 0; }).then(function () {
 //~         return one(function () { return P.getPurchases({ productType: INAPP, onlyCurrentEntitlements: true }); });
-//~       }).then(function (r) { return settleAll((r.purchases || []).filter(function (t) { return kindOf(t.productIdentifier) === 'once'; })); });
+//~       }).then(function (r) { return settleAll(r.purchases); });
 //~     }
 //~     function open() {
 //~       opened = true;
@@ -129,20 +135,20 @@
 //~     }
 //~     setInterval(function () { if (!opened && calm() && PF.grant && Date.now() > tryAt) open(); }, 1000);
 //~     // approved later (cash payment, parent's approval), or bought on another device
-//~     P.addListener('transactionUpdated', function (t) { if (!busy) settle(t); });
+//~     P.addListener('transactionUpdated', function (t) { if (busy) missed = true; else if (PF.grant) settle(t); });
 
 //~     PF.iap = {
 //~       items: function () { return list; },
 //~       buy: function (id) { // → 'ok' | 'cancel' | 'pending' | 'error'
 //~         var kind = kindOf(id); if (busy || !kind) return Promise.resolve('cancel');
-//~         busy = true;
+//~         busy = true; given = {};
 //~         return one(function () {
 //~           return P.purchaseProduct({ productIdentifier: id, productType: INAPP, quantity: 1, isConsumable: kind === 'use', autoAcknowledgePurchases: false });
 //~         }).then(function (t) { return settle(t).then(function (ok) { return ok ? 'ok' : 'pending'; }); }, function (e) {
 //~           var s = String((e && e.code) || '') + ' ' + String((e && e.message) || '');
-//~           if (/ALREADY_OWNED/i.test(s)) return recover().then(function (n) { return n ? 'ok' : 'error'; }, function () { return 'error'; });
+//~           if (/ALREADY_OWNED/i.test(s)) return recover().then(function (n) { return given[id] || (n && kind === 'once') ? 'ok' : 'error'; }, function () { return 'error'; });
 //~           return /PENDING/i.test(s) ? 'pending' : /CANCEL/i.test(s) ? 'cancel' : 'error';
-//~         }).then(function (r) { busy = false; return r; });
+//~         }).then(function (r) { busy = false; if (missed) { missed = false; recover().catch(function () {}); } return r; });
 //~       },
 //~       restore: function () { // → number of packs found, -1 without a connection
 //~         return one(function () { return P.restorePurchases(); }).then(recover).catch(function () { return -1; });

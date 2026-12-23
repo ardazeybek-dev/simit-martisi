@@ -7730,19 +7730,21 @@ function shopTrade(k) {
 //~   simit_5000: { cos: [], simit: 5000 }, simit_15000: { cos: [], simit: 15000 },
 //~ };
 //~ const iapBook = () => { const b = store.get(KEY_IAP, null) || {}; return { tx: Array.isArray(b.tx) ? b.tx : [], own: Array.isArray(b.own) ? b.own : [] }; }; // delivered purchases, owned packs
-//~ // true = the goods are in the save, the store may close the purchase. Called again for the same purchase it gives nothing twice
+//~ // 2 = given now, 1 = was given before: the goods are in the save, the store may close the purchase. 0 = not saved, it stays open and comes back
 //~ function iapGrant(id, kind, tx) {
 //~   const p = IAP[id], b = iapBook(), key = String(tx).slice(-48);
-//~   if (!p || !key || store.locked) return false;
+//~   if (!p || !key || store.locked) return 0;
 //~   const fresh = !b.tx.includes(key);
-//~   if (fresh && p.simit && !(kind === 'once' && b.own.includes(id))) { wallet += p.simit; store.set(KEY_WALLET, wallet); }
-//~   const add = p.cos.filter(c => !look.owned.includes(c));
-//~   if (add.length) { look.owned.push(...add); look.fresh.push(...add); store.set(KEY_LOOK, look); }
+//~   const simit = fresh && !(kind === 'once' && b.own.includes(id)) ? p.simit : 0;
 //~   if (fresh) b.tx.push(key);
 //~   if (kind === 'once' && !b.own.includes(id)) b.own.push(id);
-//~   store.set(KEY_IAP, { tx: b.tx.slice(-300), own: b.own });
+//~   store.set(KEY_IAP, { tx: b.tx.slice(-300), own: b.own }); // the book first: if only it failed, the simits would come again at every start
+//~   if (!iapBook().tx.includes(key)) return 0;
+//~   if (simit) { wallet += simit; store.set(KEY_WALLET, wallet); }
+//~   const add = p.cos.filter(c => !look.owned.includes(c));
+//~   if (add.length) { look.owned.push(...add); look.fresh.push(...add); store.set(KEY_LOOK, look); }
 //~   if (state === 'title') { $('titleWallet').textContent = walletTxt(); renderMenuBadges(); if (!$('shopPanel').classList.contains('hidden')) renderShop(); }
-//~   return iapBook().tx.includes(key); // really written (full storage: the purchase stays open and comes back)
+//~   return fresh ? 2 : 1;
 //~ }
 //~ let iapBusy = false;
 //~ function iapCards(card) {
@@ -8323,10 +8325,12 @@ function fishRevive() {
   setFish(fish - cost); fishRev++;
   revive();
 }
+let adWait = false;
 function askRevive() {
   if (state !== 'over' || adRevived || overLock > 0) return;
-  $('reviveBtn').disabled = true;
+  $('reviveBtn').disabled = adWait = true; // the ad opens in a moment: no other button may start a flight under it
   const done = ok => {
+    adWait = false;
     if (state !== 'over') return;
     if (ok) { adRevived = true; revive(); return; }
     show('reviveBtn', false); $('reviveNote').textContent = tr('Reklam şu an yok, sonra tekrar dene'); show('reviveNote');
@@ -8604,10 +8608,10 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => (keys[e.code] = false));
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; }); // pencere odağı giderken basılı kalan ok tuşu martıyı kenara sürüklemesin
 const onBtn = (id, fn) => $(id).addEventListener('click', e => { e.stopPropagation(); sfx.click(); fn(e); });
-onBtn('againBtn', () => leaveOver(replay));
-onBtn('homeBtn', () => leaveOver(showTitle));
+onBtn('againBtn', () => { if (!adWait) leaveOver(replay); });
+onBtn('homeBtn', () => { if (!adWait) leaveOver(showTitle); });
 onBtn('reviveBtn', () => askRevive());
-onBtn('fishBtn', () => fishRevive());
+onBtn('fishBtn', () => { if (!adWait) fishRevive(); });
 onBtn('wardrobeBtn', () => openWardrobe());
 onBtn('playBtn', () => { if (state === 'title') playSel(); });
 $('cityPick').addEventListener('click', e => { e.stopPropagation(); sfx.click(); openMap(); }); // şehir adı haritanın düğmesi: şehir seçimi haritadan

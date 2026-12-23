@@ -72,6 +72,7 @@ def main():
     html = patch_html((DOCS / "index.html").read_text("utf-8"))
     if pay:  # ads / purchases on: the adapter loads before main.js, with the ids from app/money.json
         cfg = json.loads((ROOT / "app" / "money.json").read_text("utf-8"))
+        money.put_ids(cfg)  # ids changed after the switch reach the manifests too
         js = sub1((ROOT / "app" / "monetize.js").read_text("utf-8"), "__MONEY__", json.dumps(cfg), "money config")
         (OUT / "js" / "monetize.js").write_text(js, "utf-8")
         html = sub1(html, '<script src="js/native.js"></script>\n', '<script src="js/native.js"></script>\n<script src="js/monetize.js"></script>\n', "monetize")

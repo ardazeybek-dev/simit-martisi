@@ -18,6 +18,9 @@
       "channelUrl": "",
       "appReadyTimeout": 30000,
       "resetWhenUpdate": true
+    },
+    "NativePurchases": {
+      "autoFinishTransactions": false
     }
   }
 }

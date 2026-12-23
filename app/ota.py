@@ -60,6 +60,12 @@ def main():
     ap.add_argument("--test", metavar="VERSION")
     ap.add_argument("--broken", action="store_true")
     a = ap.parse_args()
+    on, cfg = build.money.state(), json.loads((ROOT / "app" / "money.json").read_text("utf-8"))
+    if not a.test:  # the update must sell what the store version sells: without this code open purchases are not delivered
+        if on != set(cfg["live"]):
+            raise SystemExit(f"switch: {sorted(on)}, live store version (money.json, live): {sorted(cfg['live'])}. They must be the same.")
+        if build.money.problems(on, cfg):
+            raise SystemExit("\n".join(build.money.problems(on, cfg)))
     build.main()
     game = re.search(r'name="app-version" content="([^"]+)"', (build.DOCS / "index.html").read_text("utf-8")).group(1)
     version = a.test or game
