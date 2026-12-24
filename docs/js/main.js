@@ -6518,7 +6518,8 @@ function xmTake(s) {
 function renderXmas() { // menüdeki satır: dokununca gardıropta şapka açılır
   const x = xmState(), own = look.owned.includes(XM_HAT), fresh = look.fresh.includes(XM_HAT), on = !!x.s && !tutorialPending && (!own || fresh) && $('vsPill').classList.contains('hidden');
   show('xmasPill', on); if (!on) return;
-  $('xmasPill').textContent = own ? `🎁 ${tr('Yılbaşı şapkası')} · ${tr('Yeni')}` : `🎁 ${fmt(Math.min(x.all, XM_GOAL))}/${fmt(XM_GOAL)} · ${x.n >= XM_DAY ? tr('Yarın {n} yeni hediye').replace('{n}', fmt(XM_DAY)) : tr('Yılbaşı hediyeleri')}`;
+  const say = own ? [tr('Yeni'), tr('Yılbaşı şapkası')] : [`${fmt(Math.min(x.all, XM_GOAL))}/${fmt(XM_GOAL)}`, x.n >= XM_DAY ? tr('Yarın {n} yeni hediye').replace('{n}', fmt(XM_DAY)) : tr('Yılbaşı hediyeleri')];
+  $('xmasPill').innerHTML = `🎁 ${esc(say[0])}<span> · ${esc(say[1])}</span>`; // kısa ekranda yalnız sayı kalır (yan düğmelere binmesin)
 }
 const fishLocal = () => { const f = store.get(KEY_FISHDAY, {}) || {}; return f.day === dayKey() || ahead(f.day) ? f.n || 0 : 0; };
 const fishToday = () => Math.max(fishLocal(), fishSrv);
