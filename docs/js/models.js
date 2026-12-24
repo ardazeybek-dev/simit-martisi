@@ -2459,6 +2459,17 @@ export function makePowerUp(kind) {
   const icon = new THREE.Sprite(iconMats[kind]); icon.scale.setScalar(1.15); g.add(icon);
   return g;
 }
+// yılbaşı hediyesi: kurdeleli kutu (uçuştaki simitlerden birinin yerine geçer), ortası y=0
+let _gift = null;
+export function giftBoxGeo() {
+  if (_gift) return _gift;
+  const k = new Kit(), RED = 0xe0302f, GOLD = 0xffd84a;
+  k.add(new THREE.BoxGeometry(1.0, 0.8, 1.0), RED, 0, -0.1, 0).add(new THREE.BoxGeometry(1.12, 0.24, 1.12), 0xf04a44, 0, 0.36, 0);
+  k.add(new THREE.BoxGeometry(0.24, 1.08, 1.16), GOLD, 0, -0.04, 0).add(new THREE.BoxGeometry(1.16, 1.08, 0.24), GOLD, 0, -0.04, 0);
+  for (const s of [-1, 1]) k.add(new THREE.TorusGeometry(0.2, 0.075, 6, 14), GOLD, s * 0.2, 0.66, 0, 0, 0, s * 0.5, 1.15, 0.8, 1);
+  k.add(new THREE.SphereGeometry(0.12, 8, 6), GOLD, 0, 0.56, 0);
+  return (_gift = k.build());
+}
 // martının etrafındaki kalkan küresi
 export function makeShieldOrb() {
   const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1.7, 2), new THREE.MeshBasicMaterial({ color: 0x6cc4ff, transparent: true, opacity: 0.22, depthWrite: false, wireframe: false }));
@@ -2525,6 +2536,8 @@ export const COSTUMES = [
   { id: 'fisher', name: 'Balıkçı şapkası', slot: 'head', price: 0, lv: 5 },
   { id: 'buoy', name: 'Can simidi', slot: 'neck', price: 0, lv: 15 },
   { id: 'pirate', name: 'Korsan şapkası', slot: 'head', price: 0, lv: 25 },
+  // yalnız etkinlikte kazanılır (ev), satılmaz: main.js yılbaşı hediyeleri
+  { id: 'noelbaba', name: 'Yılbaşı şapkası', slot: 'head', price: 0, ev: true },
 ];
 // kalp: gözlük camı ve simge için (x-y düzleminde, ortası 0)
 function heartGeo(r) {
@@ -2539,7 +2552,7 @@ function heartGeo(r) {
 // gözlük camının merkezi ve açısı: kafa yüzeyine teğet (normal yatayda −z'den 0.9 rad dışa), merkezden 0.36 uzakta
 const EYE_X = 0.27, EYE_Y = 0.31, EYE_Z = -0.93, EYE_RY = 0.9;
 // kostümler abartılı: martının kendi ölçüsüne göre büyütülür (dönme noktası yuvasına göre: şapka kafa tepesi, gözlük göz hizası...)
-const COS_GROW = { tirol: 1.45, kalpk: 1.45, melon: 1.38, monokl: 1.6, montera: 1.5, gul: 1.45, ressamb: 1.5, baget: 1.45, kovboy: 1.5, fular: 1.5, samuray: 1.45, can: 1.6, gondol: 1.55, maske: 1.6, firavun: 1.4, yaka: 1.4, tuytac: 1.45, cicekk: 1.4, fes: 1.95, captain: 1.75, crown: 1.95, beanie: 1.45, tray: 1.45, chef: 1.65, tophat: 1.15, simitcrown: 1.4, glasses: 1.6, hearts: 1.8, bigglasses: 1.15, mustache: 1.85, pacifier: 1.35, scarf: 1.45, bowtie: 2.1, nazar: 1.8, fisher: 1.45, buoy: 1.25, pirate: 1.3, ari: 1.3, snorkel: 1.5, medal: 1.7,
+const COS_GROW = { tirol: 1.45, kalpk: 1.45, melon: 1.38, monokl: 1.6, montera: 1.5, gul: 1.45, ressamb: 1.5, baget: 1.45, kovboy: 1.5, fular: 1.5, samuray: 1.45, can: 1.6, gondol: 1.55, maske: 1.6, firavun: 1.4, yaka: 1.4, tuytac: 1.45, cicekk: 1.4, fes: 1.95, captain: 1.75, crown: 1.95, beanie: 1.45, noelbaba: 1.5, tray: 1.45, chef: 1.65, tophat: 1.15, simitcrown: 1.4, glasses: 1.6, hearts: 1.8, bigglasses: 1.15, mustache: 1.85, pacifier: 1.35, scarf: 1.45, bowtie: 2.1, nazar: 1.8, fisher: 1.45, buoy: 1.25, pirate: 1.3, ari: 1.3, snorkel: 1.5, medal: 1.7,
   pink: 1.2, night: 1.2, golden: 1.2, sunset: 1.2, mint: 1.2, ice: 1.2, cini: 1.2 }; // tüy süsleri sırtın ortasından büyür
 const COS_PIVOT = { head: [0, 0.5, -0.72], eyes: [0, 0.3, -0.95], face: [0, 0.13, -1.05], neck: [0, -0.05, -0.6], body: [0, 0.25, 0.4] };
 function costumeGeo(id) {
@@ -2673,6 +2686,16 @@ function costumeGeo_(id) {
     k.add(new THREE.SphereGeometry(0.3, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2), (f, y) => ((y * 30) % 2 < 1 ? 0x2f7fd0 : 0x3a93e8), 0, 0.3, -0.72, -0.12, 0, 0, 1.04, 1.05, 1.04);
     k.add(new THREE.TorusGeometry(0.29, 0.05, 10, 36), 0xf6f0e4, 0, 0.32, -0.72, Math.PI / 2 - 0.12);
     k.add(new THREE.SphereGeometry(0.085, 14, 10), 0xffffff, 0, 0.64, -0.68);
+  } else if (id === 'noelbaba') { // yılbaşı şapkası: kırmızı külah, ucu yana kıvrılıp sarkar, beyaz tüylü bant ve ponpon
+    const red = (f, y) => ((y * 26) % 2 < 1 ? 0xd8262c : 0xe5353a);
+    k.add(new THREE.SphereGeometry(0.29, 26, 10, 0, Math.PI * 2, 0, Math.PI / 2), red, 0, 0.3, -0.72, 0, 0, 0, 1.02, 0.8, 1.02);
+    const P = [[0, 0.4, 0.24], [0.03, 0.52, 0.2], [0.1, 0.63, 0.155], [0.2, 0.68, 0.115], [0.31, 0.65, 0.08], [0.38, 0.56, 0.055]];
+    for (let i = 0; i < P.length - 1; i++) { // külahın kıvrımı: art arda daralan boğumlar
+      const [x, y, r] = P[i], [x2, y2, r2] = P[i + 1], dx = x2 - x, dy = y2 - y, L = Math.hypot(dx, dy);
+      k.add(new THREE.CylinderGeometry(r2, r, L + 0.03, 18), 0xd8262c, (x + x2) / 2, (y + y2) / 2, -0.72, 0, 0, -Math.atan2(dx, dy)).add(new THREE.SphereGeometry(r2, 14, 8), 0xe5353a, x2, y2, -0.72);
+    }
+    k.add(new THREE.TorusGeometry(0.29, 0.07, 10, 34), 0xfaf6ee, 0, 0.32, -0.72, Math.PI / 2);
+    k.add(new THREE.SphereGeometry(0.095, 14, 10), 0xffffff, 0.4, 0.47, -0.72);
   } else if (id === 'tray') { // simitçi tablası: başta tahta tepsi, üstünde simitler
     k.add(new THREE.TorusGeometry(0.16, 0.045, 8, 24), 0xf6f0e4, 0, 0.5, -0.72, Math.PI / 2); // altındaki bez simit (yastık)
     k.add(new THREE.CylinderGeometry(0.46, 0.44, 0.05, 36), 0xb57a3c, 0, 0.57, -0.72);
@@ -2899,6 +2922,7 @@ export const COSTUME_SVG = {
   chef: '<svg viewBox="0 0 48 48"><rect x="13" y="28" width="22" height="12" rx="2" fill="#e9e9e2"/><circle cx="15" cy="20" r="8" fill="#fff"/><circle cx="33" cy="20" r="8" fill="#fff"/><circle cx="24" cy="15" r="10" fill="#fff"/><path d="M13 28h22" stroke="#d0d0c8" stroke-width="2"/></svg>',
   tophat: '<svg viewBox="0 0 48 48"><path d="M15 6h18l-1 30H16z" fill="#1f1f27"/><rect x="15.6" y="28" width="16.8" height="6" fill="#d23a33"/><ellipse cx="24" cy="38" rx="20" ry="5" fill="#16161c"/></svg>',
   simitcrown: '<svg viewBox="0 0 48 48"><path d="M10 24l3-12 6 8 5-12 5 12 6-8 3 12z" fill="#ffcb45"/><ellipse cx="24" cy="32" rx="19" ry="10" fill="#c8793a"/><ellipse cx="24" cy="31" rx="8" ry="3.5" fill="#5a2f14"/><g fill="#fff2c8"><rect x="10" y="28" width="3" height="1.4"/><rect x="16" y="25" width="3" height="1.4"/><rect x="31" y="25" width="3" height="1.4"/><rect x="36" y="30" width="3" height="1.4"/><rect x="22" y="38" width="3" height="1.4"/><rect x="13" y="35" width="3" height="1.4"/><rect x="31" y="36" width="3" height="1.4"/></g></svg>',
+  noelbaba: '<svg viewBox="0 0 48 48"><path d="M9 32C10 16 22 6 33 11c7 3 9 10 8 17l-5-1c0-4-1-6-3-7 3 4 5 8 5 12z" fill="#e0302f"/><rect x="5" y="30" width="36" height="9" rx="4.5" fill="#faf6ee"/><circle cx="39" cy="28" r="5" fill="#fff"/></svg>',
   beanie: '<svg viewBox="0 0 48 48"><path d="M8 32a16 16 0 0 1 32 0z" fill="#2f7fd0"/><path d="M12 22h24M9.5 27h29" stroke="#3a93e8" stroke-width="3"/><rect x="6" y="30" width="36" height="8" rx="4" fill="#f6f0e4"/><circle cx="24" cy="12" r="5" fill="#fff"/></svg>',
   tray: '<svg viewBox="0 0 48 48"><ellipse cx="24" cy="30" rx="21" ry="7" fill="#8a5626"/><ellipse cx="24" cy="28" rx="20" ry="6" fill="#b57a3c"/><g fill="none" stroke="#b8642a" stroke-width="3.4"><ellipse cx="15" cy="24" rx="5" ry="3"/><ellipse cx="25" cy="22" rx="5" ry="3"/><ellipse cx="34" cy="25" rx="5" ry="3"/><ellipse cx="22" cy="28" rx="5" ry="3"/></g><path d="M18 36h12l-2 6h-8z" fill="#f6f0e4"/></svg>',
   hearts: '<svg viewBox="0 0 48 48"><path d="M4 19h40" stroke="#d12f6a" stroke-width="3"/><path d="M13 33l-8-8a4.6 4.6 0 0 1 8-5 4.6 4.6 0 0 1 8 5z" fill="#ff4f8b"/><path d="M35 33l-8-8a4.6 4.6 0 0 1 8-5 4.6 4.6 0 0 1 8 5z" fill="#ff4f8b"/></svg>',

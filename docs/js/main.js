@@ -4,7 +4,7 @@ import { MOBILE, renderer, scene, camera, sky, far, farShips, FAR_SHIP_W, update
 import { CITIES, cityOf, JP_NAMES } from './cities.js';
 import { pickWeather, weatherOk, setWeatherFx, updateWeatherFx } from './weather.js';
 import { initShipLights, addShipLights, tickShipLights, tickLamps } from './shiplights.js';
-import { commonGeoJobs, regattaGeo, setHeldSimit, syncBatches, setPooled, checkPool, goldMat, makeGull, RIVAL_POP, setKiteGlow, flapGull, makeSimit, makePerson, ferryGeo, FERRY_TYPES, pickFerryType, ferryTypesFor, MAST, FLAG, flagMat, makeKite, BUOY, makeChevron, makeSimitBoat, makeSimitPiece, makeFishingBoat, makeSailboat, makeYacht, makeCruise, cargoGeo, tankerGeo, animCrowd, makeMaiden, BENCH, DOLPHIN, BRIDGE, BRIDGE_Y, bridgeMat, ROD_TIP, FISHERS, FLINE, flineMat, BOBBER, FISH, BIN, BIN_LID, CRATES, ROPE, CAT, SALON_LEN, SALON_GAP, SALON_TOP, salonGeo, glassMat, makePowerUp, makeShieldOrb, POWER, ICON_SVG, DECK, GEO, COSTUMES, COSTUME_SVG, dressGull, paintGull, PIER, LIGHTHOUSE, makeStopGate, warmPeople, setBait, TITLE_SETS, SIMITCI_LOOK, makeSimitCart, makeSimitStand, makePirateShip, PIRATE_GATE, PIRATE_GAP, makeFalls, makeDiveSite, makeWindmill, CUP_JIB, fallsMat, BEACH_COLS, umbrellaGeo, SUNBED, makeBeach, makeRegattaBoat, REGATTA_COLS, REGATTA_BOX, MARK, BALLOONS, BALLOON_COLS, KORDON, MARINA, FLAMINGO, FLAMINGO_FLY, flamingoWing, shoalGeo, SPEEDBOAT, chuteGeo, ROPE_UNIT, ropeMat, PENNANT, makeCarFerry, FERRY_GATE, FERRY_GAP, bridge15Geo, cradleGeo, rope15Geo, BR15_RZ, CRADLE_HW, ROPE15_HW, truvaGeo, TRUVA_LEGS, TRUVA_LEG_R, TRUVA_TOP, WAVE_GATE, WAVE_GAP, makeWave, telLineGeo, cabinGeo, basketGeo, TEL_Y, TEL_SLOPE, TEL_HANG, TEL_PX, BASKET_Y, HORON_LEN, HORON_DECK, horonBoatGeo, horonDancerGeo, MENDIL_ARM, makeHoronThrower, makeKemenceci, KEMENCE, girgirGeo, GIRGIR_RING, hamsiGeo, BANDIRMA_GATE, BANDIRMA_GAP, BANDIRMA_DECK, makeBandirma, deltaBird, reedbedGeo, IRMAK_LEN, riverBankGeo, driftGeo, VINC_PX, VINC_Y, VINC_JIB, CONT_Y, CONT_HOOK, vincGeo, trolleyGeo, containerGeo, CONT_COLS, makeDocker, turtleGeo, TURTLE_FLIP, hivesGeo, HONEY, BEE, gliderGeo, MAVNA_DECK, MAVNA_GATE, MAVNA_GAP, makeMavna, makeKule, KULE_H, KULE_QR, KULE_RING_TEX, KULE_CHASE_TEX, kuleRingMat, kuleLedMat, runwayGeo, RUNWAY_LEN, RUNWAY_X, planeGeo, PLANE_LEN, PLANE_EXH, planeGlowMat, PLANE_GLOW, kaleGeo, kaleFadeMats, KALE_HZ, KALE_FLOOR, KALE_TOP, KALE_MERLON, KALE_GATE, KALE_T, colGeo, colonnadeGeo, COL_FALL, COL_SLOT, COL_SLOTS, COL_X, COL_R, COL_PIV, COL_FL, NAR_COLS, narBoatGeo, crateStackGeo, citrusRingGeo, NAR_LOOKS } from './models.js';
+import { giftBoxGeo, commonGeoJobs, regattaGeo, setHeldSimit, syncBatches, setPooled, checkPool, goldMat, makeGull, RIVAL_POP, setKiteGlow, flapGull, makeSimit, makePerson, ferryGeo, FERRY_TYPES, pickFerryType, ferryTypesFor, MAST, FLAG, flagMat, makeKite, BUOY, makeChevron, makeSimitBoat, makeSimitPiece, makeFishingBoat, makeSailboat, makeYacht, makeCruise, cargoGeo, tankerGeo, animCrowd, makeMaiden, BENCH, DOLPHIN, BRIDGE, BRIDGE_Y, bridgeMat, ROD_TIP, FISHERS, FLINE, flineMat, BOBBER, FISH, BIN, BIN_LID, CRATES, ROPE, CAT, SALON_LEN, SALON_GAP, SALON_TOP, salonGeo, glassMat, makePowerUp, makeShieldOrb, POWER, ICON_SVG, DECK, GEO, COSTUMES, COSTUME_SVG, dressGull, paintGull, PIER, LIGHTHOUSE, makeStopGate, warmPeople, setBait, TITLE_SETS, SIMITCI_LOOK, makeSimitCart, makeSimitStand, makePirateShip, PIRATE_GATE, PIRATE_GAP, makeFalls, makeDiveSite, makeWindmill, CUP_JIB, fallsMat, BEACH_COLS, umbrellaGeo, SUNBED, makeBeach, makeRegattaBoat, REGATTA_COLS, REGATTA_BOX, MARK, BALLOONS, BALLOON_COLS, KORDON, MARINA, FLAMINGO, FLAMINGO_FLY, flamingoWing, shoalGeo, SPEEDBOAT, chuteGeo, ROPE_UNIT, ropeMat, PENNANT, makeCarFerry, FERRY_GATE, FERRY_GAP, bridge15Geo, cradleGeo, rope15Geo, BR15_RZ, CRADLE_HW, ROPE15_HW, truvaGeo, TRUVA_LEGS, TRUVA_LEG_R, TRUVA_TOP, WAVE_GATE, WAVE_GAP, makeWave, telLineGeo, cabinGeo, basketGeo, TEL_Y, TEL_SLOPE, TEL_HANG, TEL_PX, BASKET_Y, HORON_LEN, HORON_DECK, horonBoatGeo, horonDancerGeo, MENDIL_ARM, makeHoronThrower, makeKemenceci, KEMENCE, girgirGeo, GIRGIR_RING, hamsiGeo, BANDIRMA_GATE, BANDIRMA_GAP, BANDIRMA_DECK, makeBandirma, deltaBird, reedbedGeo, IRMAK_LEN, riverBankGeo, driftGeo, VINC_PX, VINC_Y, VINC_JIB, CONT_Y, CONT_HOOK, vincGeo, trolleyGeo, containerGeo, CONT_COLS, makeDocker, turtleGeo, TURTLE_FLIP, hivesGeo, HONEY, BEE, gliderGeo, MAVNA_DECK, MAVNA_GATE, MAVNA_GAP, makeMavna, makeKule, KULE_H, KULE_QR, KULE_RING_TEX, KULE_CHASE_TEX, kuleRingMat, kuleLedMat, runwayGeo, RUNWAY_LEN, RUNWAY_X, planeGeo, PLANE_LEN, PLANE_EXH, planeGlowMat, PLANE_GLOW, kaleGeo, kaleFadeMats, KALE_HZ, KALE_FLOOR, KALE_TOP, KALE_MERLON, KALE_GATE, KALE_T, colGeo, colonnadeGeo, COL_FALL, COL_SLOT, COL_SLOTS, COL_X, COL_R, COL_PIV, COL_FL, NAR_COLS, narBoatGeo, crateStackGeo, citrusRingGeo, NAR_LOOKS } from './models.js';
 import { snowAveGeo, snowSculptGeo, snowmanGeo, sledGeo, iceWallGeo, snowGateGeo, skiHillGeo, jumpRampGeo, jumperGeo, flagPoleGeo, snowPineGeo, iceArchGeo, snowIsletGeo, AVE_HW, SNOWMAN, ICE_WALL_H, FLAG_POLE, PINE, ICE_LEGS, ICE_BY, beltGeo, plateGeo, knifeGeo, wasabiGeo, norenGeo, canalGeo, cruiseGeo, chochinGeo, wireGeo, canalBridgeGeo, crabGeo, crabClawGeo, takoBoatGeo, takoyakiGeo, BELT_HW, PLATE, KNIFE_H, WASABI, CRUISE, CHOCHIN, BPIER, BRIDGE_DECK, BRIDGE_PIERS, CRAB_LEGS, CRAB_CLAW, TAKO_PAN, cherryTreeGeo, toriiGeo, fenceGeo, stoneLanternGeo, hillPathGeo, forestPathGeo, bambooWallGeo, bambooClumpGeo, bambooPoleGeo, rickshawGeo, deerGeo, deerHeadGeo, DEER_NECK, PATH_HW, TORII_X, TORII_H, FENCE_H, LANTERN, CLUMP_R, POLE_Y, RICK, rainbowGeo, makeTokyoTower, maxTrainGeo, gantryGeo, GANTRY, SHINK_X, SHINK_W, SHINK_CAR, SHINK_TOP, SHINK_TALL, CAT_MAST_X, neonMat, neonSignGeo, japanJobs, japanWarm, streetGeo, zebraGeo, hangSignGeo, STREET_LANES, BLOCK_X, HANG, TAXI, BUS, TAXI_COLS, neonBlockH, taxiGeo, busGeo, neonBlockGeo, crowdGeo, shinkansenGeo, railBedGeo, catenaryGeo, tunnelGeo, portalGeo, seaWallGeo, dragonGeo, DRAGON, signalBoxGeo, SIGNAL, miniToriiGeo, MINI_TORII, bottleGeo, BOTTLE, geyserGeo, foamGeo, GEYSER, snowballGeo, SNOWBALL } from './japan.js';
 import { VCANAL_HW, FOND_Y, vCanalGeo, PAL_W, palazzoGeo, gondolaGeo, VAPOR, vaporettoGeo, BRICC, bricolaGeo, canalGateGeo, PIAZZA_HW, piazzaGeo, ARC_W, arcadeGeo, campanileGeo, CAFE, cafeGeo, PIGEONS, pigeonsGeo, MAST3, piazzaMastGeo, maskerGeo, piazzaGateGeo, PONTE_LEGS, ponteGeo, buranoIsletGeo, italyJobs, italyWarm, VICO_HW, VICO_W, vicoGeo, vicoBlockGeo, CLOTHES, laundryLineGeo, clothesGeo, OVEN, ovenGeo, scooterGeo, vicoGateGeo, GROVE_HW, terraceGeo, LTREE, lemonTreeGeo, PERG, pergolaPostGeo, apeGeo, groveGateGeo, ashIsletGeo, LAVA, lavaRockGeo, GROTTA, grottaC, grottaHW, grottaGeo, grottaWaterGeo, VIA_HW, viaGeo, CYP, cypressGeo, OLDCOL, oldColGeo, RUIN, ruinArchGeo, cartGeo, viaGateGeo, ARENA_HW, arenaGeo, CHAR, chariotGeo, STAT, statueGeo, BRAZ, brazierGeo, arenaGateGeo, AQ_STEP, AQ_N, AQ_R, AQ_BY, aqueductGeo, FOUNT_LEN, fountRimGeo, fountMouthGeo, JET, jetGeo, jetCapGeo, BORGO_HW, BORGO_W, borgoGeo, borgoBlockGeo, CUMBA, cumbaGeo, TRENO, trenoGeo, flatcarGeo, crossingGeo, barcaGeo, borgoGateGeo, ULI_L, uliGeo, OLIVE, oliveGeo, RAILO, railX, railoGeo, cremaGeo, MAC, macinaGeo, macinaArmGeo, macinaStoneGeo, uliGateGeo, BELL, torreGeo, bellGeo, STACK, stackGeo, FANALE_Y, fanaleGeo } from './italy.js';
 import * as EG from './egypt.js';
@@ -245,7 +245,7 @@ function dayRunSet(id, f) { // f(kayıt) → değişiklik; gün dönmüşse sıf
 const dayLeft = id => Math.max(0, DAY_RUNS - dayRun(id).runs);
 // kostüm özellikleri: yalnızca giyili parça işler (panelde önizleme işlemez). Küçük tutuldu: cüzdana etkisi uçuş başı 1-2 simit
 const PERKS = { crown: 'Altın simit %20 daha sık çıkar', simitcrown: 'Simit kapma alanı %6 daha geniş', tophat: 'Güçlendirmeler +%8 süre', nazar: 'Kalkan daha sık çıkar', scarf: 'Karda %30 yavaş üşür', golden: 'Yakaladığın simitler cüzdana +%12', kurye: 'Görev ödülleri +%10', taksi: 'Kıl payı puanı x2',
-  fes: 'Simit puanı +%4', beanie: 'Karda %15 yavaş üşür', chef: 'Çay molası +%12 süre', captain: 'Mıknatıs +%12 süre', tray: 'Görev ödülleri +%12', glasses: 'Kalkan +%10 süre', hearts: 'Kombo süresi +%8', bigglasses: 'Kıl payı alanı %15 daha geniş', mustache: 'Kıl payı puanı +%20', pacifier: 'Dirilince kalkan +%20 süre', bowtie: 'Yunus bonusu +%40', pink: 'Simit puanı +%5', night: 'Yağmurda rüzgâr %15 az iter', mint: 'Baca dumanı öksürtmez', sunset: 'Mesafeden cüzdana +%10', ice: 'Karda %50 yavaş üşür', durum: 'Açlık %18 yavaş bastırır',
+  fes: 'Simit puanı +%4', beanie: 'Karda %15 yavaş üşür', noelbaba: 'Karda %15 yavaş üşür', chef: 'Çay molası +%12 süre', captain: 'Mıknatıs +%12 süre', tray: 'Görev ödülleri +%12', glasses: 'Kalkan +%10 süre', hearts: 'Kombo süresi +%8', bigglasses: 'Kıl payı alanı %15 daha geniş', mustache: 'Kıl payı puanı +%20', pacifier: 'Dirilince kalkan +%20 süre', bowtie: 'Yunus bonusu +%40', pink: 'Simit puanı +%5', night: 'Yağmurda rüzgâr %15 az iter', mint: 'Baca dumanı öksürtmez', sunset: 'Mesafeden cüzdana +%10', ice: 'Karda %50 yavaş üşür', durum: 'Açlık %18 yavaş bastırır',
   fisher: 'Balık yakalama şansı +%25', buoy: 'Açlık %20 yavaş bastırır', pirate: 'Altın simitler %33 daha değerli',
   ari: 'Mıknatıs daha sık çıkar', snorkel: 'Dirilmek yarı balık ister', medal: 'Rekorda cüzdan bonusu +%25', cini: '2x Puan +%12 süre',
   samuray: 'Simit kapma alanı %5 daha geniş', can: 'Altın simit %10 daha sık çıkar', gondol: 'Yağmurda rüzgâr %10 az iter', maske: 'Dirilince kalkan +%15 süre', firavun: 'Mesafeden cüzdana +%8', yaka: 'Rekorda cüzdan bonusu +%15', tuytac: 'Kombo süresi +%6', cicekk: 'Açlık %12 yavaş bastırır', kovboy: 'Güçlendirmeler +%5 süre', fular: 'Karda %10 yavaş üşür', ressamb: 'Yakaladığın simitler cüzdana +%5', baget: 'Açlık %8 yavaş bastırır', melon: 'Görev ödülleri +%8', monokl: 'Kıl payı alanı %8 daha geniş', montera: 'Balık yakalama şansı +%15', gul: 'Kombo süresi +%5', tirol: 'Açlık %8 yavaş bastırır', kalpk: 'Görev ödülleri +%8' };
@@ -6488,6 +6488,38 @@ function setFish(n) { fish = Math.max(0, n); store.set(KEY_FISH, fish); }
 const FISH_MIN_M = 700, FISH_DAY = 2, KEY_FISHDAY = 'simit-martisi-fishday';
 // sayaç sunucuda da tutulur (oyuncu kimliği, İstanbul günü): site verisini silmek ya da cihaz saatini ileri almak sınırı aşmaz; ağ yoksa yerel sayaç
 let fishSrv = 0;
+// ---------------- yılbaşı hediyeleri (24 Aralık - 6 Ocak, her yıl) ----------------
+// Uçuşta yolun üstündeki simitlerden biri hediye kutusuna döner (yeni yer üretilmez: rota ve günün uçuşu herkeste aynı kalır, kutu hep ulaşılır yerdedir).
+// Günde en çok XM_DAY kutu; XM_GOAL kutuda satılmayan yılbaşı şapkası. Her kutu cüzdana XM_SIM simit, puana etkisi yok.
+const KEY_XMAS = 'simit-martisi-xmas', XM_DAY = 5, XM_GOAL = 15, XM_SIM = 10, XM_GAP = 240, XM_HAT = 'noelbaba';
+let xmLeft = 0, xmNext = 0; // bu uçuşta çıkabilecek kutu, sıradakinin en erken metresi
+function xmSeason() { const d = new Date(nowMs()), m = d.getMonth(), g = d.getDate(); return m === 11 && g >= 24 ? d.getFullYear() : m === 0 && g <= 6 ? d.getFullYear() - 1 : 0; } // 0: etkinlik yok
+function xmState() { // { all: bu yılbaşı toplam, n: bugün }
+  const o = store.get(KEY_XMAS, {}) || {}, s = xmSeason(), cur = !!s && o.s === s;
+  return { s, all: cur ? Math.max(0, +o.all || 0) : 0, n: cur && (o.day === dayKey() || ahead(o.day)) ? Math.max(0, +o.n || 0) : 0 };
+}
+function xmStart() { const x = xmState(); xmLeft = x.s && !tutorialPending ? Math.max(0, XM_DAY - x.n) : 0; xmNext = dist + 15; }
+function xmTick(gz) {
+  if (!xmLeft || dist < xmNext) return;
+  const s = simits.find(q => q.free && !q.taken && !q.gold && !q.th && !q.bal && !q.beach && !q.bin && !q.person && !q.pulled && q.mesh.visible && q.mesh.parent === scene && gz - q.z > 130 && gz - q.z < 230 && Math.abs(q.y - FLY_Y) < 0.6);
+  if (!s) { xmNext = dist + 6; return; }
+  const m = new THREE.Mesh(giftBoxGeo(), vcMat); m.position.copy(s.mesh.position); scene.remove(s.mesh); scene.add(m); s.mesh = m; s.xmas = true;
+  xmLeft--; xmNext = dist + XM_GAP;
+}
+function xmTake(s) {
+  const x = xmState(); if (!x.s || x.n >= XM_DAY) return;
+  store.set(KEY_XMAS, { s: x.s, day: dayKey(), n: x.n + 1, all: x.all + 1 }); wallet += XM_SIM; store.set(KEY_WALLET, wallet);
+  const hat = x.all + 1 >= XM_GOAL && !look.owned.includes(XM_HAT);
+  if (hat) { look.owned.push(XM_HAT); look.fresh.push(XM_HAT); store.set(KEY_LOOK, look); sfx.record(); } else sfx.power();
+  vibrate(hat ? [20, 30, 20] : 20);
+  sparkle(tmp.set(s.x, s.y, s.z), 30, 0xffd84a, 6, 0.8, 0.35); chunks.emit(tmp, 14, { speed: 5, life: 0.9, size: 0.1, color: [0xe0302f, 0xffd84a, 0xffffff], gravity: 7 });
+  popText(hat ? `🎁 ${tr('Yılbaşı şapkası')}` : look.owned.includes(XM_HAT) ? `🎁 +${fmt(XM_SIM)}` : `🎁 ${fmt(x.all + 1)}/${fmt(XM_GOAL)}`, tmp2.set(s.x, s.y + 1.4, s.z), 'shout cheer');
+}
+function renderXmas() { // menüdeki satır: dokununca gardıropta şapka açılır
+  const x = xmState(), own = look.owned.includes(XM_HAT), fresh = look.fresh.includes(XM_HAT), on = !!x.s && !tutorialPending && (!own || fresh) && $('vsPill').classList.contains('hidden');
+  show('xmasPill', on); if (!on) return;
+  $('xmasPill').textContent = own ? `🎁 ${tr('Yılbaşı şapkası')} · ${tr('Yeni')}` : `🎁 ${fmt(Math.min(x.all, XM_GOAL))}/${fmt(XM_GOAL)} · ${x.n >= XM_DAY ? tr('Yarın {n} yeni hediye').replace('{n}', fmt(XM_DAY)) : tr('Yılbaşı hediyeleri')}`;
+}
 const fishLocal = () => { const f = store.get(KEY_FISHDAY, {}) || {}; return f.day === dayKey() || ahead(f.day) ? f.n || 0 : 0; };
 const fishToday = () => Math.max(fishLocal(), fishSrv);
 const fishSync = take => fishDayRpc(take).then(n => { if (typeof n === 'number') fishSrv = n; });
@@ -6661,7 +6693,7 @@ function resetWorld(newWeather = true, at = AT_M) {
   planZones(); // uzun yolculuklar virajlardan önce bilinmeli
   gull.position.set(0, FLY_Y, 0); gull.rotation.set(0, 0, 0); tx = 0; vx = 0; windW0 = 0;
   runReal = 0; lastEatD = 0; noEat = 0; egg1818 = false; speed = 18; playT = 0; points = 0; simitCount = 0; goldCount = 0; banked = 0; recPaid = 0; recBase = 0; carry0 = Math.max(0, +store.get(KEY_CARRY, 0) || 0); combo = 0; bestCombo = 0; comboT = 0; dist = 0;
-  crashObs = null; crashT = 0; vy = 0; trauma = 0; hitStop = 0; timeScale = 1; invuln = 0; easeT = 0; smokeT = 0; splashed = false; revives = 0; fishRev = 0; adRevived = false; fishRun = 0; fishTry = 0; fishEarly = false; xpGot = 0;
+  crashObs = null; crashT = 0; vy = 0; trauma = 0; hitStop = 0; timeScale = 1; invuln = 0; easeT = 0; smokeT = 0; splashed = false; revives = 0; fishRev = 0; adRevived = false; fishRun = 0; fishTry = 0; fishEarly = false; xpGot = 0; xmLeft = 0;
   pw.magnet = pw.shield = pw.double = pw.tea = 0; teaK = 1;
   for (const k in run) run[k] = 0; tempos = []; tempoZ = 0; tempoN = 0; tempoK = 1; tempoIn = null; stopI = 1; pierI = 1; stopM = STOPS.map(s => s.m); shownStop = -1; newStop = 0; slowT = 0;
   Math.random = R0; setHeldSimit(ruleOn('giant') ? 2 : 1); // Dev simitler: yolcuların elindeki simit de dev
@@ -6918,6 +6950,7 @@ function showTitle() {
   requestAnimationFrame(() => { if (best && tb.scrollWidth > tb.clientWidth + 1) tb.textContent = fmt(best); }); // dar ekranda sığmazsa kelime düşer, sayı tam kalır (kupa ikonu zaten rekor)
   show('vsPill', !!vs && !vs.won);
   if (vs && !vs.won) $('vsPill').textContent = tr('Bir arkadaşın {s} puan yaptı. Geçebilir misin?').replace('{s}', fmt(vs.s));
+  renderXmas();
   audio.music(true);
   // günün ilk açılışında ödül kendiliğinden gelir; alınmadan geçilirse her oyun sonunda yeniden açılmaz (menüdeki nokta kalır)
   // adsız oyuncuya ad oturumda bir kez sorulur: kartta sorulduysa menüde yeniden açılmaz
@@ -6967,7 +7000,7 @@ function startGame() {
   misPending = true;
   if (back) { weather = back.weather; applyWeather(weather); setWeatherFx(weather, city.rainK); }
   resetWorld(!back && (daily || state !== 'title'), back ? back.dist : AT_M); state = 'play';
-  bagUsed = {}; if (back) restoreFlight(back); renderBag();
+  bagUsed = {}; if (back) restoreFlight(back); renderBag(); xmStart();
   qWarm = 4;
   show('title', false); show('over', false); show('hud'); show('pause', false);
   for (const id of ['missionsPanel', 'achPanel', 'dailyPanel', 'upPanel', 'boardPanel', 'profilePanel', 'settings', 'dayRunPanel', 'roadPanel', 'shopPanel', 'giftPanel', 'flightPanel']) show(id, false);
@@ -7050,7 +7083,7 @@ function showOver() {
   if (recGain) { recBase += recNew; recPaid += recGain; wallet += recGain; store.set(KEY_WALLET, wallet); }
   { const xp = Math.max(0, runXp() - xpGot), f0 = rank.xp / xpNeed(rank.lv); xpGot += xp; renderXp(xp, f0, addXp(xp)); }
   { // sıradaki kostüm: en ucuz alınmamış parçaya ne kadar kaldı
-    const next = COSTUMES.filter(c => !c.lv && !look.owned.includes(c.id)).map(c => [c, priceOf(c)]).sort((a, b) => a[1] - b[1])[0];
+    const next = COSTUMES.filter(c => !c.lv && !c.ev && !look.owned.includes(c.id)).map(c => [c, priceOf(c)]).sort((a, b) => a[1] - b[1])[0];
     show('overNext', false); // sıradaki kostüm çubuğu gösterilmez
     if (next) {
       const [c, p] = next, have = Math.min(wallet, p);
@@ -7331,7 +7364,7 @@ function dealToday() { // günün indirimi: yalnızca tarihten seçilir (gece 00
   if (d.day === day) return d.id;
   const h = hash('deal', day), n = COSTUMES.length;
   let id = '';
-  for (let i = 0; i < n; i++) { const c = COSTUMES[(h + i) % n]; if (!c.lv && !look.owned.includes(c.id)) { id = c.id; break; } }
+  for (let i = 0; i < n; i++) { const c = COSTUMES[(h + i) % n]; if (!c.lv && !c.ev && !look.owned.includes(c.id)) { id = c.id; break; } }
   store.set(KEY_DEAL, { day, id });
   return id;
 }
@@ -7445,7 +7478,7 @@ function renderWardrobe() {
   const box = $('costumes'); box.textContent = '';
   if (wardTab === 'setler') { store.set(KEY_SETSEEN, true); renderSets(box); show('cosAct', false); return; }
   // Kıyafet: göz / surat / boyun başlıkları (aynı başlıktakiler birbirinin yerine geçer)
-  const PARTS = { eyes: 'Göz', face: 'Surat', neck: 'Boyun' }, inTab = COSTUMES.filter(c => tabOf(c) === wardTab), parts = wardTab === 'kiyafet';
+  const PARTS = { eyes: 'Göz', face: 'Surat', neck: 'Boyun' }, inTab = COSTUMES.filter(c => tabOf(c) === wardTab && (!c.ev || xmSeason() || look.owned.includes(c.id))), parts = wardTab === 'kiyafet';
   if (parts) { const p = document.createElement('p'); p.className = 'cos-tip'; p.textContent = tr('Her bölümden bir parça takılır'); box.appendChild(p); }
   let part = '';
   for (const c of parts ? Object.keys(PARTS).flatMap(k => inTab.filter(x => x.slot === k)) : inTab) {
@@ -7453,13 +7486,14 @@ function renderWardrobe() {
     const own = look.owned.includes(c.id), on = look.on.includes(c.id);
     const b = document.createElement('button');
     const price = priceOf(c), deal = !own && price < c.price;
-    b.className = 'cos' + (on ? ' on' : '') + (own ? ' own' : c.lv || wallet < price ? ' poor' : '') + (cosSel === c.id ? ' sel' : '') + (deal ? ' deal' : '');
+    b.className = 'cos' + (on ? ' on' : '') + (own ? ' own' : c.lv || c.ev || wallet < price ? ' poor' : '') + (cosSel === c.id ? ' sel' : '') + (deal ? ' deal' : '');
     b.dataset.id = c.id;
     b.innerHTML = `<span class="cos-i">${COSTUME_SVG[c.id]}</span><b></b><small></small>`;
     b.querySelector('b').textContent = tr(c.name);
     const tag = b.querySelector('small');
     if (own) tag.textContent = on ? tr('Giyili') : tr('Giy');
     else if (c.lv) tag.textContent = `${tr('Sv')} ${fmt(c.lv)}`; // Martı Yolu'ndan açılır
+    else if (c.ev) tag.textContent = `🎁 ${fmt(Math.min(xmState().all, XM_GOAL))}/${fmt(XM_GOAL)}`; // hediye kutularıyla kazanılır
     else tag.innerHTML = `<svg class="ico"><use href="#i-simit"/></svg>${fmt(price)}` + (deal ? `<s>${fmt(c.price)}</s>` : '');
     if (deal) b.insertAdjacentHTML('beforeend', '<em class="cos-deal">-20%</em>');
     if (look.fresh.includes(c.id)) b.insertAdjacentHTML('beforeend', `<em class="cos-deal cos-new">${esc(tr('Yeni'))}</em>`);
@@ -7472,8 +7506,9 @@ function renderWardrobe() {
   show('cosAct', !!c);
   if (!c) return;
   const own = look.owned.includes(c.id);
-  act.classList.toggle('poor', !own && (c.lv || wallet < priceOf(c)));
+  act.classList.toggle('poor', !own && (c.lv || c.ev || wallet < priceOf(c)));
   if (!own && c.lv) act.textContent = `${tr('Martı Yolu')} · ${tr('Sv')} ${fmt(c.lv)}`;
+  else if (!own && c.ev) act.textContent = `🎁 ${fmt(Math.min(xmState().all, XM_GOAL))}/${fmt(XM_GOAL)}`;
   else if (!own) act.innerHTML = `${tr('Satın al')} <svg class="ico"><use href="#i-simit"/></svg>${fmt(priceOf(c))}`;
   else act.textContent = look.on.includes(c.id) ? tr('Çıkar') : tr('Giy');
 }
@@ -7534,6 +7569,7 @@ function pickCostume(c) {
   const own = look.owned.includes(c.id);
   const st = SETS.find(x => x.ids.includes(c.id)), note = $('wardNote');
   note.textContent = PERKS[c.id] ? `★ ${tr(PERKS[c.id])}` : ''; // özellik varsa yazar
+  if (c.ev && !own) { const s = document.createElement('span'); s.className = 'cos-swap'; s.textContent = tr('Uçarken hediye kutularını topla: günde {a}, toplam {b}').replace('{a}', fmt(XM_DAY)).replace('{b}', fmt(XM_GOAL)); note.appendChild(s); }
   { const old = tabOf(c) === 'kiyafet' && !look.on.includes(c.id) && COSTUMES.find(x => x.slot === c.slot && look.on.includes(x.id)); // aynı bölümde takılı parça varsa almadan önce söyler
     if (old) { const s = document.createElement('span'); s.className = 'cos-swap'; s.textContent = `${tr('Yerine geçer')}: ${tr(old.name)}`; note.appendChild(s); } }
   if (st) { // hangi setin parçası: dokununca Setler sekmesi açılır
@@ -7591,7 +7627,7 @@ let cosLock = 0, cosLockId = null; // satın alınca düğme "Çıkar"a döner: 
 function costumeAction() {
   const c = COSTUMES.find(x => x.id === cosSel);
   if (!c || (c.id === cosLockId && performance.now() < cosLock)) return;
-  if (!look.owned.includes(c.id) && c.lv) { sfx.click(); bump($('cosAct'), 'shake'); return; } // yoldan açılır, satılmaz
+  if (!look.owned.includes(c.id) && (c.lv || c.ev)) { sfx.click(); bump($('cosAct'), 'shake'); return; } // yoldan açılır, satılmaz
   if (!look.owned.includes(c.id)) {
     const price = priceOf(c);
     if (wallet < price) { sfx.click(); bump($('cosAct'), 'shake'); return; }
@@ -8072,7 +8108,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && Ma
 // (çark, görev, balık/mağaza sınırı, günün uçuşu, giriş) haftalarca kilitlemesin; ileri alarak alınan hak yine bugünden ve yarından düşer
 function fixFuture() {
   const t = new Date(nowMs()); t.setDate(t.getDate() + 1); const tm = dayKey(t), far = k => !!k && daysAgo(k) < -1;
-  for (const [key, f] of [[KEY_DAYRUN, 'day'], [KEY_FISHDAY, 'day'], [KEY_SHOPDAY, 'day'], [KEY_DAILY, 'last']]) { const o = store.get(key, null); if (o && far(o[f])) { o[f] = tm; store.set(key, o); } }
+  for (const [key, f] of [[KEY_DAYRUN, 'day'], [KEY_FISHDAY, 'day'], [KEY_SHOPDAY, 'day'], [KEY_XMAS, 'day'], [KEY_DAILY, 'last']]) { const o = store.get(key, null); if (o && far(o[f])) { o[f] = tm; store.set(key, o); } }
   if (far(store.get(KEY_FREESPIN, ''))) store.set(KEY_FREESPIN, tm);
   if (far(misLv.day)) { misLv.day = tm; store.set(KEY_MISLV, misLv); }
   if (far(visit.last)) { visit.last = tm; store.set(KEY_VISIT, visit); }
@@ -8740,6 +8776,7 @@ $('shopAsk').addEventListener('click', e => { e.stopPropagation(); if (e.target 
 onBtn('closeShop', () => { closeShopAsk(); show('shopPanel', false); $('titleWallet').textContent = walletTxt(); $('titleFish').textContent = fmt(fish); });
 onBtn('closeUps', () => { show('upPanel', false); $('titleWallet').textContent = walletTxt(); });
 onBtn('dailyBtn', () => openDaily());
+onBtn('xmasPill', () => seeCostume(XM_HAT));
 onBtn('modeBtn', () => openDayRun());
 onBtn('modeClassic', () => pickMode('classic'));
 $('modeList').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) { sfx.click(); pickMode(b.dataset.mode); } });
@@ -9562,6 +9599,7 @@ function frame() {
     }
   }
   if (MOBILE) for (const s of simits) { const far = g.z - s.z > SIMIT_VIEW; if (far && s.mesh.visible) { s.mesh.visible = false; s.culled = true; } else if (!far && s.culled) { s.mesh.visible = true; s.culled = false; } }
+  if (state === 'play') xmTick(g.z);
   for (const s of simits) if (s.free && !s.taken && !s.pulled && s.mesh.visible) { if (!s.th) s.mesh.rotation.y = t * 2.4 + s.z; if (s.gold && Math.random() < dt * 8) sparkle(s.mesh.position, 1, 0xffe08a, 1, 0.6, 0.4); }
   glintTick(dt, simits, gull.position.z);
   tickShipLights(dt, scene, camera, renderer, weather, gull.position.z);
@@ -9797,6 +9835,7 @@ function takeSimit(s) {
     chunks.emit(tmp, 7, { speed: 3, life: 0.7, size: 0.075, color: [0xc97835, 0xf6e2b3, 0xb8642a], gravity: 9 });
     vibrate(8);
   }
+  if (s.xmas) xmTake(s);
   bump(ui.score); // kapılan simit ekranda uçmaz: puan sayacı zıplar, o kadar
   flapBurst = Math.max(flapBurst, 0.4);
   if (s.person && s.person.feeder) { angry(s.person); points += 15 * m; shout(s.person, s, true); }
@@ -9845,7 +9884,7 @@ function weatherTick(dt) {
   if (weather === 'fog' && !zoneHere) { hornNext -= dt; if (hornNext <= 0) { hornNext = rand(40, 60); sfx.horn(0.45); } } // uzaktan, seyrek (12-20 sn'de bir çalınca bıktırıyordu); kara yolunda vapur yok
   if (weather === 'snow' && !tutorialPending) {
     const was = warmth;
-    if (dist >= 50) warmth -= dt / COLD_S * (perk('ice') ? 0.5 : perk('scarf') ? 0.7 : perk('beanie') ? 0.85 : perk('fular') ? 0.9 : 1); // Buz martısı %50, Atkı %30, Bere %15 yavaş üşür (toplanmaz)
+    if (dist >= 50) warmth -= dt / COLD_S * (perk('ice') ? 0.5 : perk('scarf') ? 0.7 : perk('beanie') || perk('noelbaba') ? 0.85 : perk('fular') ? 0.9 : 1); // Buz martısı %50, Atkı %30, Bere %15 yavaş üşür (toplanmaz)
     if (was >= 0.25 && warmth < 0.25) sfx.shiver(); // titreme başladı: 2 sn sonra donar
     warmth = Math.max(0, warmth); starve = warmth < 0.25;
     if (warmth <= 0) { sparkle(gull.position, 30, 0xdff6ff, 4, 0.8, 0.6); crash('soğuktan'); if (state === 'play') warmth = 0.35; } // donup düşer
@@ -10037,6 +10076,7 @@ window.__game = {
   get fish() { return fish; }, setFish, fishRevive, get fishCost() { return fishCost(); }, setFishOdds: (spawn, ok) => { fishSpawn = spawn; fishCatch = ok; },
   get movers() { return decor.filter(d => d.calm).map(d => ({ x: +d.mesh.position.x.toFixed(1), z: +d.z.toFixed(1), vz: d.vz })); }, get decorX() { return [...decor.filter(d => !d.calm), ...land].map(d => ({ x: +d.mesh.position.x.toFixed(1), z: +d.z.toFixed(1) })); },
   get hamsi() { return hamsiSets.map(s => ({ z: s.z, side: s.side, n: s.n, total: s.total, rolled: s.rolled, up: fishes.filter(f => f.hamsi === s && f.u >= 0).length, xs: fishes.filter(f => f.hamsi === s).map(f => [+f.ax.toFixed(2), +f.z.toFixed(1), f.done ? 1 : 0]), ahead: +(gull.position.z - s.z0).toFixed(1) })); },
+  get simitsRaw() { return simits; }, get xmas() { return { ...xmState(), left: xmLeft, boxes: simits.filter(s => s.xmas && !s.taken).map(s => ({ x: +s.x.toFixed(2), ahead: +(gull.position.z - s.z).toFixed(1) })) }; }, renderXmas,
   get fishes() { return fishes.filter(f => !f.hamsi).map(f => ({ u: +f.u.toFixed(2), done: f.done, ahead: +(gull.position.z - f.z).toFixed(1), ax: +f.ax.toFixed(2) })); },
   addFish: (ahead = 40, x = 0) => { const dir = 1, mm = new THREE.Mesh(FISH, vcMat); mm.visible = false; scene.add(mm); fishes.push({ mesh: mm, dir, ax: x, z: gull.position.z - ahead, w: 3.2, T: 0.85, lag: 0, u: -1, done: false, spin: 0, splT: 0 }); },
   setTx: v => (tx = v), setWeather: w => { weather = w; setWeatherFx(w, city.rainK); }, get wind() { return wind; }, get windW() { return windW0; }, get tx() { return tx; }, autopilot, startGame, showTitle, crash: (why = 'bacaya') => { const s = pw.shield, i = invuln, gd = god; pw.shield = 0; invuln = 0; god = false; crash(why); god = gd; if (state === 'play') { pw.shield = s; invuln = i; } },
