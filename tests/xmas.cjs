@@ -31,7 +31,7 @@ const ok = (c, m) => { console.log((c ? 'OK   ' : 'FAIL ') + m); if (!c) bad++; 
     ok(!q.errs.length, 'no page errors ' + q.errs.join('|')); await q.close();
     q = await open('2026-12-24T12:00', { s: 2026, day: '2026-12-24', n: 3, all: 3 }); // two boxes left today
     const w0 = +(await q.save('wallet')) || 0, r = await fly(q, 5, 900, 'flight'); ok(r.x.n === 5 && r.x.all === 5, `the last two boxes of the day in one flight (${r.x.n} by ${Math.round(r.d)} m)`);
-    ok(+(await q.save('wallet')) - w0 >= 20, 'each box pays 10 simits'); await q.p.waitForTimeout(12000); const z = await q.p.evaluate(() => __game.xmas); ok(z.n === 5 && !z.boxes.length && !z.left, 'no sixth box on the same day'); ok(!q.errs.length, 'no page errors ' + q.errs.join('|')); await q.close();
+    ok(+(await q.save('wallet')) - w0 >= 20, 'each box pays 10 simits'); await q.p.waitForTimeout(12000); const z = await q.p.evaluate(() => __game.xmas); ok(z.n === 5 && !z.boxes.length && !z.left, 'no sixth box on the same day'); await q.p.evaluate(() => __game.crash()); await q.p.waitForTimeout(3500); const e = await q.p.evaluate(() => { const x = document.getElementById('overEarn'); return { t: x.innerText, wide: x.scrollWidth > x.clientWidth + 1 }; }); await q.shot('over'); ok(/5\/15/.test(e.t) && !e.wide, 'game over card: ' + JSON.stringify(e.t)); ok(!q.errs.length, 'no page errors ' + q.errs.join('|')); await q.close();
     q = await open('2026-12-24T20:00', { s: 2026, day: '2026-12-24', n: 5, all: 5 }); ok(/5\/15.*Yarın 5 yeni/.test(await q.pill()), `day full: ${await q.pill()}`); await q.close();
   }
   if (PART !== '1') {

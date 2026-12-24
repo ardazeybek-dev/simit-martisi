@@ -6492,7 +6492,7 @@ let fishSrv = 0;
 // Uçuşta yolun üstündeki simitlerden biri hediye kutusuna döner (yeni yer üretilmez: rota ve günün uçuşu herkeste aynı kalır, kutu hep ulaşılır yerdedir).
 // Günde en çok XM_DAY kutu; XM_GOAL kutuda satılmayan yılbaşı şapkası. Her kutu cüzdana XM_SIM simit, puana etkisi yok.
 const KEY_XMAS = 'simit-martisi-xmas', XM_DAY = 5, XM_GOAL = 15, XM_SIM = 10, XM_GAP = 240, XM_HAT = 'noelbaba';
-let xmLeft = 0, xmNext = 0; // bu uçuşta çıkabilecek kutu, sıradakinin en erken metresi
+let xmLeft = 0, xmNext = 0, xmRun = 0; // bu uçuşta çıkabilecek kutu, sıradakinin en erken metresi, bu uçuşta alınan
 function xmSeason() { const d = new Date(nowMs()), m = d.getMonth(), g = d.getDate(); return m === 11 && g >= 24 ? d.getFullYear() : m === 0 && g <= 6 ? d.getFullYear() - 1 : 0; } // 0: etkinlik yok
 function xmState() { // { all: bu yılbaşı toplam, n: bugün }
   const o = store.get(KEY_XMAS, {}) || {}, s = xmSeason(), cur = !!s && o.s === s;
@@ -6507,7 +6507,7 @@ function xmTick(gz) {
   xmLeft--; xmNext = dist + XM_GAP;
 }
 function xmTake(s) {
-  const x = xmState(); if (!x.s || x.n >= XM_DAY) return;
+  const x = xmState(); if (!x.s || x.n >= XM_DAY) return; xmRun++;
   store.set(KEY_XMAS, { s: x.s, day: dayKey(), n: x.n + 1, all: x.all + 1 }); wallet += XM_SIM; store.set(KEY_WALLET, wallet);
   const hat = x.all + 1 >= XM_GOAL && !look.owned.includes(XM_HAT);
   if (hat) { look.owned.push(XM_HAT); look.fresh.push(XM_HAT); store.set(KEY_LOOK, look); sfx.record(); } else sfx.power();
@@ -6694,7 +6694,7 @@ function resetWorld(newWeather = true, at = AT_M) {
   planZones(); // uzun yolculuklar virajlardan önce bilinmeli
   gull.position.set(0, FLY_Y, 0); gull.rotation.set(0, 0, 0); tx = 0; vx = 0; windW0 = 0;
   runReal = 0; lastEatD = 0; noEat = 0; egg1818 = false; speed = 18; playT = 0; points = 0; simitCount = 0; goldCount = 0; banked = 0; recPaid = 0; recBase = 0; carry0 = Math.max(0, +store.get(KEY_CARRY, 0) || 0); combo = 0; bestCombo = 0; comboT = 0; dist = 0;
-  crashObs = null; crashT = 0; vy = 0; trauma = 0; hitStop = 0; timeScale = 1; invuln = 0; easeT = 0; smokeT = 0; splashed = false; revives = 0; fishRev = 0; adRevived = false; fishRun = 0; fishTry = 0; fishEarly = false; xpGot = 0; xmLeft = 0;
+  crashObs = null; crashT = 0; vy = 0; trauma = 0; hitStop = 0; timeScale = 1; invuln = 0; easeT = 0; smokeT = 0; splashed = false; revives = 0; fishRev = 0; adRevived = false; fishRun = 0; fishTry = 0; fishEarly = false; xpGot = 0; xmLeft = 0; xmRun = 0;
   pw.magnet = pw.shield = pw.double = pw.tea = 0; teaK = 1;
   for (const k in run) run[k] = 0; tempos = []; tempoZ = 0; tempoN = 0; tempoK = 1; tempoIn = null; stopI = 1; pierI = 1; stopM = STOPS.map(s => s.m); shownStop = -1; newStop = 0; slowT = 0;
   Math.random = R0; setHeldSimit(ruleOn('giant') ? 2 : 1); // Dev simitler: yolcuların elindeki simit de dev
@@ -7095,7 +7095,8 @@ function showOver() {
     const part = (k, s) => (k > 0 ? `${tr(s)}${k > 1 ? ' ×' + k : ''}` : '');
     $('overAch').innerHTML = `<svg><use href="#i-medal"/></svg>${[part(n, 'Yeni başarım!'), part(nb, 'Yeni rozet!')].filter(Boolean).join(' · ')}`; }
   $('overEarn').innerHTML = `<span id="earnN">+0 <svg class="ico"><use href="#i-simit"/></svg></span>`
-    + (fishRun ? `<span class="earn-fish">+${fmt(fishRun)} <svg class="ico"><use href="#i-fish"/></svg></span>` : '');
+    + (fishRun ? `<span class="earn-fish">+${fmt(fishRun)} <svg class="ico"><use href="#i-fish"/></svg></span>` : '')
+    + (xmRun && xmState().all <= XM_GOAL ? `<span class="earn-xmas">🎁 ${fmt(xmState().all)}/${fmt(XM_GOAL)}</span>` : '');
   show('hud', false); hideTutorial();
   // yeniden doğuş: balık harcayarak (her seferinde iki katı), portalda ayrıca uçuş başına bir kez ödüllü reklamla (iyi bir uçuşta)
   const canRevive = !!window.PF && !adRevived && final >= 250 && final >= prevBest * 0.4 && rewardReady();
