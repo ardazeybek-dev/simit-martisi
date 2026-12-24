@@ -33,10 +33,10 @@ const pct = (a, q) => a.length ? a[Math.min(a.length - 1, Math.floor(a.length * 
     await p.waitForTimeout(SECS * 1000);
     if (prof) fs.writeFileSync(process.env.PROF, JSON.stringify((await cdp.send('Profiler.stop')).profile));
     first = false;
-    const r = await p.evaluate(() => ({ f: window.__f, q: __game.quality, pr: __game.renderer.getPixelRatio() }));
+    const r = await p.evaluate(() => ({ f: window.__f, q: __game.quality, pr: __game.renderer.getPixelRatio(), cap: __game.cap30 }));
     const iv = r.f.map(x => x[0]).sort((a, b) => a - b), js = r.f.map(x => x[1]).sort((a, b) => a - b), calls = r.f.map(x => x[2]).sort((a, b) => a - b), tri = r.f.map(x => x[3]).sort((a, b) => a - b);
     const sum = iv.reduce((a, x) => a + x, 0);
-    console.log(`${(process.env.PHONE || 'mid').padEnd(4)} ${city.padEnd(12)} fps ${(iv.length / sum * 1000).toFixed(0)}  frame p50 ${pct(iv, .5).toFixed(0)} p95 ${pct(iv, .95).toFixed(0)} p99 ${pct(iv, .99).toFixed(0)} max ${pct(iv, 1).toFixed(0)} ms  >50 ${iv.filter(x => x > 50).length}  >100 ${iv.filter(x => x > 100).length}  js p50 ${pct(js, .5).toFixed(1)} p95 ${pct(js, .95).toFixed(1)}  calls ${pct(calls, .5)}/${pct(calls, 1)}  tris ${(pct(tri, .5) / 1000).toFixed(0)}k  q ${r.q} pr ${r.pr.toFixed(2)}`);
+    console.log(`${(process.env.PHONE || 'mid').padEnd(4)} ${city.padEnd(12)} fps ${(iv.length / sum * 1000).toFixed(0)}  frame p50 ${pct(iv, .5).toFixed(0)} p95 ${pct(iv, .95).toFixed(0)} p99 ${pct(iv, .99).toFixed(0)} max ${pct(iv, 1).toFixed(0)} ms  >50 ${iv.filter(x => x > 50).length}  >100 ${iv.filter(x => x > 100).length}  js p50 ${pct(js, .5).toFixed(1)} p95 ${pct(js, .95).toFixed(1)}  calls ${pct(calls, .5)}/${pct(calls, 1)}  tris ${(pct(tri, .5) / 1000).toFixed(0)}k  q ${r.q} pr ${r.pr.toFixed(2)}${r.cap ? ' cap30' : ''}`);
     const w = [...r.f].sort((a, b) => b[0] - a[0]).slice(0, 4); console.log('       worst: ' + w.map(x => `${x[0].toFixed(0)} ms (js ${x[1].toFixed(0)}) at ${x[4]} m`).join(', '));
     await ctx.close();
   }

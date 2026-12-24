@@ -7005,7 +7005,7 @@ function startGame() {
   if (back) { weather = back.weather; applyWeather(weather); setWeatherFx(weather, city.rainK); }
   resetWorld(!back && (daily || state !== 'title'), back ? back.dist : AT_M); state = 'play';
   bagUsed = {}; if (back) restoreFlight(back); renderBag(); xmStart();
-  qWarm = 4;
+  qWarm = 4; capStart();
   show('title', false); show('over', false); show('hud'); show('pause', false);
   for (const id of ['missionsPanel', 'achPanel', 'dailyPanel', 'upPanel', 'boardPanel', 'profilePanel', 'settings', 'dayRunPanel', 'roadPanel', 'shopPanel', 'giftPanel', 'flightPanel']) show(id, false);
   shownScore = shownSimit = shownDist = shownFish = -1; shownMult = 0; scoreLen = -1;
@@ -7042,7 +7042,7 @@ function crash(why) {
 function showOver() {
   if (!daily) store.set(KEY_FLIGHT, null);
   show('warm', false); shownWarm = -1; show('hungry', false); shownFull = -1;
-  state = 'over'; overLock = 0.8; applyQUp(); applyShadows();
+  state = 'over'; overLock = 0.8; capEnd(); applyQUp(); applyShadows();
   const final = total();
   const isBest = final > best, prevBest = best, askName = isBest && final > 0 && netOn() && !myName();
   if (isBest) { best = final; store.set(KEY_BEST, best); }
@@ -7450,7 +7450,7 @@ function mapGo() {
 function closeMap() {
   if (!mapping) return;
   mapping = false; map.on = false; show('worldMap', false);
-  renderer.setPixelRatio(Math.min(DPR, PR[quality])); // uçuşun çözünürlüğüne dön
+  renderer.setPixelRatio(flightPR()); // uçuşun çözünürlüğüne dön
   if (window.__reloadOnTitle && state === 'title') return reloadKeep(); // bekleyen sürüm yenilemesi
   if (state === 'title') { renderRouteMap(); renderMenuBadges(); show('title'); }
 }
@@ -9018,12 +9018,26 @@ let quality = QTOP, qFrames = 0, qTime = 0, fpsSmooth = 60, qWarm = 4, qGood = 0
 const qLock = /^[0123]$/.test(QS.get('q') || '') ? +QS.get('q') : -1;
 // öğrenilen kalite saklanır: zayıf telefon her açılışta ağır ayardan başlayıp ilk uçuşta yeniden düşmesin. max (çıkılamayan basamak) 3 gün sonra unutulur, yeniden denenir
 const KEY_Q = 'simit-martisi-quality';
+// En alt basamakta da yavaş kalan telefon: süreyi ekran kartı yiyorsa (kodun payı küçük) çözünürlük bir kez daha iner (PR_DEEP);
+// işlemci yiyorsa ya da o da yetmediyse uçuş sabit 30 kareye geçer: 60 ile 30 arasında gidip gelen hız, sabit 30'dan daha takılmalı görünür.
+// Bir kerelik yavaşlık (arka plan işi) telefonu 30'da bırakmasın: her uçuş serbest başlar, ancak üst üste iki uçuş 30'a düşerse bir gün boyunca 30'la kalkılır.
+const PR_DEEP = 1, SLOW_FPS = 40, CAP_MS = 1000 / 30 - 6, KEY_CAP = 'simit-martisi-cap'; // 6 ms pay: ekran 60, 90, 120 Hz de olsa 33 ms'ye denk gelen kare kaçmasın
+let deep = false, cap30 = false, qSlow = 0, capAt = 0, jsT = 0;
+const flightPR = () => Math.min(DPR, deep && quality === 0 ? PR_DEEP : PR[quality]);
+const capSaved = () => { const c = store.get(KEY_CAP, null); return c && Number.isInteger(c.n) && Date.now() - c.t < 864e5 ? c : { n: 0, t: 0 }; };
+function capStart() { qSlow = 0; cap30 = MOBILE && qLock < 0 && quality === 0 && capSaved().n >= 2; } // her kalkışta
+function capEnd() { if (!MOBILE || qLock >= 0 || runReal < 12) return; const c = capSaved(); if (!cap30) { if (c.n) store.set(KEY_CAP, { n: 0, t: 0 }); } else if (c.n < 2) store.set(KEY_CAP, { n: c.n + 1, t: Date.now() }); }
+function slowStep(js) { // en alt basamakta bir ölçüm penceresi (2,5 sn) daha yavaş geçti; js: kare süresinde kodun payı
+  if (++qSlow < 2 || cap30) return;
+  qSlow = 0;
+  if (!deep && js < 0.5 && DPR > PR_DEEP) { deep = true; setQuality(0); } else cap30 = true;
+}
 let qUp = -1; // uçuşta yükseltme yapılmaz (tampon yeniden ayrılırken kare düşer): menüye ya da oyun sonuna dönünce uygulanır
 function saveQ() { if (qLock < 0 && MOBILE) store.set(KEY_Q, { q: quality, max: qMax, t: Date.now() }); }
 function applyQUp() { if (qUp > quality) { setQuality(qUp); qGood = -1; saveQ(); } qUp = -1; }
 function setQuality(q) {
   quality = q;
-  renderer.setPixelRatio(Math.min(DPR, PR[q]));
+  renderer.setPixelRatio(flightPR());
   const size = q === QTOP && !MOBILE ? 1024 : 512; // orta kalitede de gölge var, sadece daha kaba
   if (sunLight.shadow.mapSize.x !== size) { sunLight.shadow.mapSize.set(size, size); sunLight.shadow.map?.dispose(); sunLight.shadow.map = null; }
   shadowWant = MOBILE ? q > 2 : q > 1; // telefonda gölge haritası yalnız en yüksek kalitede (martının altında blob gölge hep var)
@@ -9130,7 +9144,7 @@ function turnLabel() { const b = $('wardTurn'); if (!b) return; const back = pod
 function podRestore() { // karenin başında: martı dünyadaki yerine döner, oyun mantığı onu oradan sürer
   gull.position.copy(pod.home.p); gull.quaternion.copy(pod.home.q);
   if (gull.parent !== pod.parent && pod.parent) pod.parent.add(gull);
-  if (!dressing && pod.on) { pod.on = false; renderer.setPixelRatio(Math.min(DPR, PR[quality])); if (pod.dusk) { pod.dusk = 0; duskLook(0); } } // uçuşun çözünürlüğüne, havanın kendi tonuna dön
+  if (!dressing && pod.on) { pod.on = false; renderer.setPixelRatio(flightPR()); if (pod.dusk) { pod.dusk = 0; duskLook(0); } } // uçuşun çözünürlüğüne, havanın kendi tonuna dön
 }
 const POD_PR = Math.min(3, devicePixelRatio || 1); // podyumda yalnız martı çizilir: ekranın tam çözünürlüğü bedava (telefonda uçuş çözünürlüğüyle martı bulanık görünüyordu)
 function podDraw(dt) {
@@ -9198,8 +9212,13 @@ const FAR_SIDE_Z = -170; // yan ufuk gemisinin en ileri z'si (ön sıra −240't
 const _frustum = new THREE.Frustum(), _fw = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0), _qy = new THREE.Quaternion(), _m4 = new THREE.Matrix4();
 const HITCH_T = 0.12, HITCH_EASE = 0.6, FREEZE_T = 0.7; let hitchT = 0; // saniye: kısa donma, ağır çekimin süresi, uzun donma
 let firstFrame = true;
-function frame() {
+function frame(now) {
   requestAnimationFrame(frame);
+  if (cap30 && state === 'play' && now - capAt < CAP_MS) return; // sabit 30: aradaki ekran yenilemesi boş geçer, süre sonraki kareye eklenir
+  capAt = now;
+  const a = performance.now(); tick(); jsT += performance.now() - a;
+}
+function tick() {
   kitStep(25); // haritadan seçilen şehrin ufku ve vitrini: kare başına en çok ~25 ms kurulur (kuyruk boşsa iş yok; müzik 0,5 sn ileriye planlı, kesilmez)
   const rawDt = clock.getDelta(), realDt = Math.min(0.05, rawDt);
   hudT += rawDt; hudDue = hudT >= HUD_STEP;
@@ -9216,13 +9235,16 @@ function frame() {
     qFrames++; qTime += realDt;
     if (qTime > 2.5) {
       const f = qFrames / qTime;
+      const js = jsT / (qTime * 1000);
       if (qLock >= 0) {}
+      else if (MOBILE && quality === 0 && f < SLOW_FPS) { qGood = 0; slowStep(js); }
       else if (f < 42 && quality > 0) { if (qGood < 0) qMax = quality - 1; qUp = -1; setQuality(quality - 1); qGood = 0; saveQ(); }
       else if (f > 56 && quality < qMax && ++qGood >= 4) { if (MOBILE) { qUp = quality + 1; qGood = 0; } else { setQuality(quality + 1); qGood = -1; } } // -1: yeni çıkıldı
       else if (f <= 56 && qGood > 0) qGood = 0;
-      qFrames = 0; qTime = 0;
+      if (f >= SLOW_FPS) qSlow = 0;
+      qFrames = 0; qTime = 0; jsT = 0;
     }
-  } else if (state !== 'play') { qFrames = 0; qTime = 0; }
+  } else { jsT = 0; if (state !== 'play') { qFrames = 0; qTime = 0; } }
   padTick();
   if (state === 'paused') { syncBatches(scene, camera); renderer.render(scene, camera); return; }
 
@@ -10073,7 +10095,7 @@ if (QS.has('gece3') || QS.has('amk')) {
 }
 window.__game = {
   get state() { return state; }, get podYaw() { return pod.yaw; }, get podCam() { return pod.cam.position.toArray().map(v => +v.toFixed(3)); }, get score() { return total(); }, get simits() { return simitCount; }, get z() { return gull.position.z; }, get x() { return gull.position.x; },
-  get fps() { return Math.round(fpsSmooth); }, get quality() { return quality; }, get dist() { return dist; }, get combo() { return combo; }, get beachMiss() { return beachMiss; }, setCombo: n => { combo = n; comboT = comboT0(); }, get powers() { return { ...pw }; },
+  get fps() { return Math.round(fpsSmooth); }, get quality() { return quality; }, get cap30() { return cap30; }, set cap30(v) { cap30 = v; }, get deep() { return deep; }, slowStep, get dist() { return dist; }, get combo() { return combo; }, get beachMiss() { return beachMiss; }, setCombo: n => { combo = n; comboT = comboT0(); }, get powers() { return { ...pw }; },
   genTo: z => generate(z), genLog: on => { const l = genLog; genLog = on ? [] : null; return l; },
   get wallet() { return wallet; }, get rank() { return { ...rank }; }, addXp, setWallet: n => { wallet = n; store.set(KEY_WALLET, n); }, get look() { return JSON.parse(JSON.stringify(look)); },
   openWardrobe, closeWardrobe, get missions() { return JSON.parse(JSON.stringify(missions)); },
