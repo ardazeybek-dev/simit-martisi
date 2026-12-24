@@ -4658,9 +4658,28 @@ function updateRenk(dt, gz) {
 // samba geçidi parçaları
 const davul = (u, x, z) => zPost(u, BR.davulGeo((Math.random() * 3) | 0), x, SAM_Y, z, BR.DAVUL.r, BR.DAVUL.h, 'davula');
 const _im = new THREE.Matrix4(), _iq = new THREE.Quaternion(), _ip = new THREE.Vector3(), _is = new THREE.Vector3(1, 1, 1);
-function crowdRows(u, pts, geo, n, y) { // aynı figürden çok sayıda: çeşit başına tek çizim. pts: [x, z]
+// aynı figürden çok sayıda: çeşit başına tek çizim. pts: [x, z]
+// window(gz) her karede çağrılır: arkada kalan figür çizilmez, gölgeye yalnız gölge kutusuna düşebilenler girer
+const CROWD_BACK = 40, CROWD_SH = 60;
+function crowdRows(u, pts, geo, n, y) {
   const by = Array.from({ length: n }, () => []); pts.forEach((p, i) => by[i % n].push(p));
-  return by.map((ps, v) => { if (!ps.length) return null; const im = new THREE.InstancedMesh(geo(v), vcMat, ps.length); ps.forEach(([x, z], i) => { _iq.setFromAxisAngle(_up, rand(-0.5, 0.5)); im.setMatrixAt(i, _im.compose(_ip.set(x, 0, z), _iq, _is)); }); im.position.y = y; im.castShadow = true; im.frustumCulled = false; u.obj.add(im); return im; }).filter(Boolean);
+  return by.map((ps, v) => {
+    if (!ps.length) return null;
+    ps.sort((p, q) => q[1] - p[1]);
+    const im = new THREE.InstancedMesh(geo(v), vcMat, ps.length), all = new Float32Array(ps.length * 16);
+    ps.forEach(([x, z], i) => { _iq.setFromAxisAngle(_up, rand(-0.5, 0.5)); _im.compose(_ip.set(x, 0, z), _iq, _is).toArray(all, i * 16); });
+    im.instanceMatrix.array.set(all); im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    let from = 0, near = 0, shown = ps.length;
+    im.userData.all = all; im.userData.window = gz => {
+      let a = 0, c;
+      while (a < ps.length && ps[a][1] > gz + CROWD_BACK) a++;
+      for (c = a; c < ps.length && ps[c][1] > gz - CROWD_SH;) c++;
+      if (a !== from) { from = a; im.instanceMatrix.array.set(all.subarray(a * 16)); im.instanceMatrix.needsUpdate = true; }
+      im.count = shown = ps.length - a; near = c - a; im.visible = shown > 0;
+    };
+    im.onBeforeShadow = () => { im.count = near; }; im.onAfterShadow = () => { im.count = shown; };
+    im.position.y = y; im.castShadow = true; im.frustumCulled = false; u.obj.add(im); return im;
+  }).filter(Boolean);
 }
 const samSegs = {
   dans(u, z0, len) { // dansçı sıralarının arasındaki yol sağa sola kıvrılır: yol c(z), yarı genişliği 1,6 (dansçının kutusuna kadar)
@@ -4670,7 +4689,7 @@ const samSegs = {
       if (i % 2 === 0) addSimit(c(z - 2.3), FLY_Y, z - 2.3, i % 12 === 10);
     }
     const ms = crowdRows(u, pts, v => BR.dansGeo(v * 2), 3, SAM_Y);
-    zAnims.push({ z0, z1: z0 - len, tick: () => ms.forEach((q, i) => { q.position.y = SAM_Y + Math.abs(Math.sin(t * 5.2 + i * 1.05)) * 0.4; }) });
+    zAnims.push({ z0, z1: z0 - len, tick: (dt, gz) => ms.forEach((q, i) => { q.userData.window(gz); q.position.y = SAM_Y + Math.abs(Math.sin(t * 5.2 + i * 1.05)) * 0.4; }) });
   },
   davul(u, z0, len, d) { blockRows(u, z0, len, d, (x, z) => davul(u, x, z)); },
   araba(u, z0, len, d) { zRollers(u, z0, len, d, () => BR.samArabaGeo((Math.random() * 3) | 0), SAM_Y, (x, z) => davul(u, x, z)); },

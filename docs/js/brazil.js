@@ -27,7 +27,7 @@ export function tribunGeo(v = 0, stad = false) {
     else for (let i = 0; i < 8; i++) k.add(cone(0.5, 1.1, 4), i % 2 ? WHITE : YEL, 0.28, 1.1, -7 + i * 2, 0, 0, 0, 0.3, 1, 1);
     for (let j = 0; j < 6; j++) {
       const x = -1.6 - j * 1.9, y = 1.4 + j * 1.5; k.add(box(1.9, y + 0.2, W), j % 2 ? 0xd8d2c6 : 0xc8c0b2, x, y / 2, 0);
-      for (let z = -W / 2 + 0.7; z < W / 2; z += 1.25) { if (r() < 0.1) continue; const c = C[Math.floor(r() * C.length)], h = r() * 0.3, dz = (r() - 0.5) * 0.3; k.add(box(0.7, 1.0, 0.75), c, x, y + 0.7 + h, z + dz).add(ball(0.32, 6, 5), SKIN[Math.floor(r() * 4)], x, y + 1.5 + h, z + dz); if (r() < 0.3) k.add(box(0.16, 0.9, 0.16), SKIN[0], x + 0.2, y + 1.9 + h, z + dz + 0.42, 0, 0, 0.2); else if (r() < 0.12) k.add(box(0.06, 1.6, 0.06), WOOD, x, y + 2.3 + h, z + dz - 0.4).add(box(0.05, 0.7, 1.1), FEST[Math.floor(r() * 7)], x, y + 2.8 + h, z + dz + 0.1); }
+      for (let z = -W / 2 + 0.7; z < W / 2; z += 1.25) { if (r() < 0.1) continue; const c = C[Math.floor(r() * C.length)], h = r() * 0.3, dz = (r() - 0.5) * 0.3; k.add(box(0.7, 1.0, 0.75), c, x, y + 0.7 + h, z + dz).add(j < 2 ? ball(0.32, 6, 4) : new THREE.IcosahedronGeometry(0.34, 0), SKIN[Math.floor(r() * 4)], x, y + 1.5 + h, z + dz); if (r() < 0.3) k.add(box(0.16, 0.9, 0.16), SKIN[0], x + 0.2, y + 1.9 + h, z + dz + 0.42, 0, 0, 0.2); else if (r() < 0.12) k.add(box(0.06, 1.6, 0.06), WOOD, x, y + 2.3 + h, z + dz - 0.4).add(box(0.05, 0.7, 1.1), FEST[Math.floor(r() * 7)], x, y + 2.8 + h, z + dz + 0.1); }
     }
     k.add(box(1, 11, W), stad ? 0x3a5a9a : PUR, -12.6, 5.5, 0);
     return k.build();
@@ -66,7 +66,7 @@ export function dansGeo(v = 0) {
     const k = new Kit(), A = FEST[v % 7], B = FEST[(v * 2 + 3) % 7], S = SKIN[v % 4];
     k.add(cone(1.05, 2.4, 10), A, 0, 1.2, 0).add(cone(0.85, 1.6, 10), B, 0, 2.2, 0).add(cyl(0.42, 0.5, 1.3, 8), B, 0, 3.4, 0).add(ball(0.46, 9, 7), S, 0, 4.5, 0).add(box(0.34, 0.1, 0.1), 0xe23a5a, 0, 4.3, 0.42);
     for (const s of [-1, 1]) k.add(ball(0.08, 5, 4), DARK, s * 0.17, 4.6, 0.41).add(stick(V(s * 0.4, 3.8, 0), V(s * 0.85, 4.7, 0.2), 0.13, 6), S).add(ball(0.2, 6, 5), YEL, s * 0.85, 4.8, 0.2);
-    for (let i = 0; i < 9; i++) { const a = (i - 4) * 0.17; k.add(ball(0.22, 6, 5), i % 2 ? A : B, Math.sin(a) * 0.95, 5.0 + Math.cos(a) * 1.2, -0.15, 0, 0, -a, 0.7, 3.3, 0.5); }
+    for (let i = 0; i < 9; i++) { const a = (i - 4) * 0.17; k.add(ball(0.22, 5, 4), i % 2 ? A : B, Math.sin(a) * 0.95, 5.0 + Math.cos(a) * 1.2, -0.15, 0, 0, -a, 0.7, 3.3, 0.5); }
     k.add(tor(0.48, 0.09, 5, 12), YEL, 0, 4.85, 0, Math.PI / 2);
     return k.build();
   });
