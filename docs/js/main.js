@@ -162,6 +162,8 @@ function useCity(c, lazy = false) { // lazy: haritadan seçim, ufuk silüeti kar
   STOPS = c.stops.map(([name, m, to, gift]) => ({ name, m: Math.round(m * STOP_K), to, gift }));
   const job = setCityLook(c.id, lazy); if (job) kitJob(job);
   setBait(c.bait);
+  // hediye kutusunun ve balığın yazısı uçuşta ilk kez çıkınca ~60 ms takılıyordu (yavaş telefon taklidi): menüde en önce ölçülür
+  preBuild([() => { if (xmSeason()) { giftBoxGeo(); warmPop(`🎁 ${fmt(1)}/${fmt(XM_GOAL)}`, 'shout cheer'); } }, () => { warmPop(tr(c.hamsi ? 'Hamsi!' : 'Balık!'), 'shout cheer'); warmPop(tr('Kaçtı!'), 'shout'); }]);
   if (c.country === 'jp') preBuild(japanJobs(c.id)); else if (c.country === 'it') preBuild(italyJobs(c.id)); else if (c.country === 'eg') preBuild(EG.egyptJobs(c.id)); else if (c.country === 'br') preBuild(BR.brazilJobs(c.id)); else if (c.country === 'us') preBuild(US.usaJobs(c.id)); else if (c.country === 'fr') preBuild(FR.franceJobs(c.id)); else if (c.country === 'gb') preBuild(GB.englandJobs(c.id)); else if (c.country === 'es') preBuild(ES.spainJobs(c.id)); else if (c.country === 'de') preBuild(DE.germanyJobs(c.id)); if (c.country !== 'jp') preBuild(EV.eventJobs(c.country)); // Japonya: uzun yolculuk maketleri (taksi, neon blok, tren, ray, tünel) boşta önceden
   preBuild(['shout', 'shout cheer'].flatMap(k => Array.from({ length: 24 }, (_, i) => () => { const s = cityLines(c, k === 'shout')[i]; if (s) warmPop(s, k); })));
   if (c.sutun || c.kale) preBuild([...COL_FALL.map((_, i) => () => colonnadeGeo(i)), ...KALE_OFF_ALL.map(o => () => kaleGeo(o))]);
@@ -6261,7 +6263,7 @@ function extendZones(limit) { // son iskeleden sonraki tekrarlar, üretimin ön�
 const zoneAt = z => zones.find(u => z <= u.z0 && z >= u.z1) || null;
 const zoneNear = (z, pad) => zones.some(u => z < u.z0 + pad && z > u.z1 - pad);
 function buildZone(u) {
-  u.built = true; u.obj = ZONE_KINDS[u.kind].ground(u); scene.add(u.obj);
+  u.built = true; u.obj = ZONE_KINDS[u.kind].ground(u); u.obj.userData.fogCut = true; scene.add(u.obj);
   for (const m of u.obj.children) if (m.geometry === ZONE_BOX && m.material.polygonOffset) m.position.y -= clamp(m.position.y - 0.62, 0, GROUND_DROP);
   const K = ZONE_KINDS[u.kind]; if (K.intro) K.intro(u); else spawnGap(false, 40, true); // giriş: kapının altı yalnız simit
 }
