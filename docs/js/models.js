@@ -283,7 +283,9 @@ export function setPooled(on, renderer) {
 }
 export const isPooled = () => pooled;
 export async function checkPool(renderer) { if (pooled && !(await poolTest(renderer))) { console.warn('pool: wrong picture, old path'); poolOk = false; setPooled(false); } } // sürücü yanlış çiziyorsa eski yola dön
+const FOG_CUT = 90; // uzun yolculukta sisin bittiği yerden bu kadar ötesi çizilmez (bütünüyle sis rengindeydi, üçgenlerin yarısından çoğu oradaydı). Pay: virajda yolun ötesi göze daha yakın düşer
 export function syncBatches(scene, camera) {
+  const cutZ = camera && scene.fog ? camera.position.z - scene.fog.far - FOG_CUT : -Infinity;
   scene.matrixWorldAutoUpdate = false; // render bir daha hesaplamasın
   scene.updateMatrixWorld();
   if (camera) { camera.updateMatrixWorld(); _frus.setFromProjectionMatrix(_pv.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); }
@@ -298,7 +300,7 @@ export function syncBatches(scene, camera) {
     if (camera) { // kamera dışı: çizme (gölge düşürebilsin diye küre biraz büyük)
       const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere();
       _sph.copy(g.boundingSphere).applyMatrix4(o.matrixWorld); _sph.radius *= 1.3;
-      if (!_frus.intersectsSphere(_sph)) return;
+      if (!_frus.intersectsSphere(_sph) || (_sph.center.z + _sph.radius < cutZ && o.parent.userData.fogCut)) return;
     }
     if (pooled && o.geometry.attributes.color) { poolAdd(o.geometry, o.material, MAT_KEY.get(o.material), o.matrixWorld); return; } // köşe rengi olmayan (resimli: bayrak, ok levhası) model başına InstancedMesh'te kalır
     const key = o.geometry.id * MAT_MAX + MAT_KEY.get(o.material); // sayı anahtar: kare başına yüzlerce yazı üretip çöp toplamayı tetiklemesin

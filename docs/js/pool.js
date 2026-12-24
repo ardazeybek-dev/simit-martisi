@@ -73,7 +73,7 @@ function meshOf(scene, page, mat) {
   const key = page.id + '|' + mat.id; let e = meshes.get(key);
   if (!e) {
     const g = new THREE.InstancedBufferGeometry(), tab = { value: 0 };
-    g.setAttribute('position', page.pos); g.setAttribute('aCol', page.col);
+    g.setAttribute('position', page.pos); g.setAttribute('aCol', page.col); g.boundingSphere = new THREE.Sphere(); // hazır verilir: yoksa three.js sıralama için bütün sayfayı (160 bin köşe) tarıyor, uçuşta yeni sayfa açılınca takılıyordu
     const mesh = new THREE.Mesh(g, poolMat(mat, { tex: uTex, tab }));
     mesh.frustumCulled = false; mesh.matrixAutoUpdate = false;
     e = { mesh, g, tab, starts: new Int32Array(SLOTS), counts: new Int32Array(SLOTS), inst: new Int32Array(SLOTS), n: 0 };
