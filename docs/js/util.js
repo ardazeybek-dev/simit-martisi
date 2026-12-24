@@ -108,6 +108,39 @@ function flat(geo) {
   }
   return out;
 }
+// Aynı düzlemde üst üste binen iki farklı renkli yüz aynı piksel için yarışır: uçarken kenarı tarak gibi titrer (tests/coplanar.cjs listeler).
+// Parçaların eksenlere dik düz yüzleri (kutu yüzü, silindir tepesi) düzlemlerine göre toplanır; çakışanlardan küçük olan LIFT kadar öne alınır.
+// Yüzün bütün köşeleri birlikte kayar: parça kapalı kalır, aralık açılmaz. Alt yüzlere bakılmaz (görünmez).
+const LIFT = 0.012, LIFT_MAX = 3, SAME = 0.004;
+function* liftFaces(parts) {
+  const planes = new Map(); let seen = 0;
+  for (let i = 0; i < parts.length; i++) {
+    const p = parts[i]; if (p.color === null) continue; // hazır gövde kendi içinde düzeltildi
+    const a = p.g.attributes.position.array, m = a.length; let x0 = 1e9, y0 = 1e9, z0 = 1e9, x1 = -1e9, y1 = -1e9, z1 = -1e9;
+    for (let j = 0; j < m; j += 3) { const x = a[j], y = a[j + 1], z = a[j + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+    for (let e = 0; e < 5; e++) { // +y, -x, +x, -z, +z
+      const k = e ? (e < 3 ? 0 : 2) : 1, s = e && e & 1 ? -1 : 1, d = e === 0 ? y1 : e === 1 ? x0 : e === 2 ? x1 : e === 3 ? z0 : z1, u = (k + 1) % 3 - k, w = (k + 2) % 3 - k, lo = d - 1e-4, hi = d + 1e-4;
+      let n = 0, r0 = 1e9, r1 = -1e9, r2 = 1e9, r3 = -1e9;
+      for (let j = k; j < m; j += 3) { const v = a[j]; if (v < lo || v > hi) continue; const x = a[j + u], y = a[j + w]; n++; if (x < r0) r0 = x; if (x > r1) r1 = x; if (y < r2) r2 = y; if (y > r3) r3 = y; }
+      const area = (r1 - r0) * (r3 - r2); if (n < 3 || !(area > 1e-3)) continue;
+      const f = { p, i, k, s, d, r: [r0, r1, r2, r3], lv: 0, area }, key = e * 1e6 + Math.round(d / 0.05), L = planes.get(key); if (L) L.push(f); else planes.set(key, [f]);
+    }
+    if ((seen += a.length) > 9000) { seen = 0; yield; }
+  }
+  for (const L of planes.values()) {
+    if (L.length < 2) continue;
+    L.sort((x, y) => y.area - x.area || x.i - y.i); // büyük yüz yerinde kalır, ayrıntı öne çıkar
+    for (let i = 1; i < L.length; i++) {
+      const f = L[i], r = f.r;
+      for (let j = 0; j < i; j++) {
+        const g = L[j], q = g.r; if (g.lv < f.lv || g.p.color === f.p.color || Math.abs(g.d - f.d) > SAME) continue;
+        if (Math.min(r[1], q[1]) - Math.max(r[0], q[0]) > 0.01 && Math.min(r[3], q[3]) - Math.max(r[2], q[2]) > 0.01) f.lv = Math.min(LIFT_MAX, g.lv + 1);
+      }
+      if (f.lv) { const a = f.p.g.attributes.position.array; for (let j = f.k; j < a.length; j += 3) if (Math.abs(a[j] - f.d) < 1e-4) a[j] = f.d + f.s * f.lv * LIFT; }
+    }
+    yield;
+  }
+}
 const partOf = p => { // tembel parça: geometri (make), kopya ve dönüşüm şimdi yapılır
   const geo = p.make ? p.make() : p.geo, g = geo.index ? flat(geo) : p.make ? geo : geo.clone();
   return p.m ? g.applyMatrix4(p.m) : g;
@@ -145,6 +178,7 @@ export class Kit {
   }
   *steps(out, { smooth = false } = {}) { // her parçadan ve her ~1500 köşeden sonra durulabilir
     for (const p of this.parts) if (!p.g) { p.g = partOf(p); yield; } // eskisi gibi parça Kit'te kalır (aynı Kit yeniden build edilebilir)
+    yield* liftFaces(this.parts);
     let n = 0;
     for (const p of this.parts) n += p.g.attributes.position.count;
     const pos = new Float32Array(n * 3), col = new Float32Array(n * 3), nor = smooth ? new Float32Array(n * 3) : null;
