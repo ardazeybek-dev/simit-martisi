@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { scene, camera } from './scene.js';
-import { rand, canvasTex } from './util.js';
+import { rand, canvasTex, view } from './util.js';
 
 // ---------------- havuzlu parçacıklar (tek InstancedMesh = tek draw call) ----------------
 class Pool {
@@ -169,7 +169,7 @@ const popLayer = document.getElementById('pops');
 // balonun genişliği yazı tipinden hesaplanır: offsetWidth uçuşun ortasında bütün sayfanın düzenini hesaplatıyordu (zayıf telefonda ~15 ms)
 const popG = document.createElement('canvas').getContext('2d'), popFont = {}, popW = new Map();
 function popWidth(el, text, cls) {
-  const key = `${cls}|${innerWidth}x${innerHeight}`;
+  const key = `${cls}|${view.w}x${view.h}`;
   let f = popFont[key];
   if (!f) { const s = getComputedStyle(el); f = popFont[key] = { font: `${s.fontWeight} ${s.fontSize} ${s.fontFamily}`, pad: ['paddingLeft', 'paddingRight', 'borderLeftWidth', 'borderRightWidth'].reduce((n, k) => n + (parseFloat(s[k]) || 0), 0) }; }
   const k = f.font + text; let w = popW.get(k);
@@ -186,16 +186,16 @@ export function popText(text, worldPos, cls = '', edge = null) { // edge: { p: d
   if (v3.z > 1 || (!edge && Math.abs(v3.x) > 1.05) || Math.abs(v3.y) > 1.05) return; // kenar balonu dar ekranda dışarı düşse de ekrana sıkıştırılır
   const el = document.createElement('div');
   el.className = 'pop ' + cls; el.textContent = text;
-  const x = (v3.x * 0.5 + 0.5) * innerWidth, y = (-v3.y * 0.5 + 0.5) * innerHeight;
+  const x = (v3.x * 0.5 + 0.5) * view.w, y = (-v3.y * 0.5 + 0.5) * view.h;
   popLayer.appendChild(el);
   let w = popWidth(el, text, cls);
   // yolcu lafı tek satır, genişliği içeriği kadar (dar boşluğa sıkıştırınca "Ciddi misin şu / an?" diye bölünüyordu);
   // ekrana sığmayan uzun çeviri kelime sınırında dengeli iki satıra iner. Açılışta balon 1,12 kat büyür: pay ona göre
-  const wMax = Math.floor((edge ? innerWidth * 0.46 : innerWidth - 12) / 1.12); // laf balonu ekranın yarısını geçmez: yolu ve ekranı kapatmasın
+  const wMax = Math.floor((edge ? view.w * 0.46 : view.w - 12) / 1.12); // laf balonu ekranın yarısını geçmez: yolu ve ekranı kapatmasın
   if (edge && w > wMax) { el.classList.add('wrap'); el.style.maxWidth = `${wMax}px`; w = el.offsetWidth; }
   // yolcu lafı: martının uçabildiği şeridin hemen dışında, martının yanında; iç kenarı sınırda, balon dışa taşar (yolu kapatmaz)
   const cx = edge ? x + edge.side * w / 2 : x, m = edge ? w * 0.56 + 6 : w / 2 + 8;
-  el.style.left = `${Math.min(Math.max(cx, m), innerWidth - m)}px`; el.style.top = `${Math.max(y, innerHeight * 0.22)}px`;
+  el.style.left = `${Math.min(Math.max(cx, m), view.w - m)}px`; el.style.top = `${Math.max(y, view.h * 0.22)}px`;
   setTimeout(() => el.remove(), /shout/.test(cls) ? 1150 : 1650); // laf ve "Kaçtı!" kısa kalır
   return el;
 }

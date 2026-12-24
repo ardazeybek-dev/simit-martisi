@@ -108,6 +108,10 @@ function flat(geo) {
   }
   return out;
 }
+// ekran boyutu: innerWidth okumak tarayıcıya sayfa düzenini o an hesaplatır (yazı eklendiyse yavaş telefonda ~30 ms). Uçuşta buradan okunur
+export const view = { w: innerWidth, h: innerHeight };
+export const readView = () => { view.w = innerWidth; view.h = innerHeight; };
+addEventListener('resize', readView);
 // Aynı düzlemde üst üste binen iki farklı renkli yüz aynı piksel için yarışır: uçarken kenarı tarak gibi titrer (tests/coplanar.cjs listeler).
 // Parçaların eksenlere dik düz yüzleri (kutu yüzü, silindir tepesi) düzlemlerine göre toplanır; çakışanlardan küçük olan LIFT kadar öne alınır.
 // Yüzün bütün köşeleri birlikte kayar: parça kapalı kalır, aralık açılmaz. Alt yüzlere bakılmaz (görünmez).

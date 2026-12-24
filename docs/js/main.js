@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Kit, rand, pick, clamp, damp, store, vcMat, softMat, canvasTex, seeded, hash, kitLazy, kitStep, kitJob, stepJob, kitIdle } from './util.js';
+import { Kit, rand, pick, clamp, damp, store, vcMat, softMat, canvasTex, seeded, hash, kitLazy, kitStep, kitJob, stepJob, kitIdle, view, readView } from './util.js';
 import { MOBILE, renderer, scene, camera, sky, far, farShips, FAR_SHIP_W, updateWater, waveAt, placeSun, sunLight, BEND, BEND2, LEVEL, setHeading, applyWeather, setCityLook, tickFar, duskLook, PAL } from './scene.js';
 import { CITIES, cityOf, JP_NAMES } from './cities.js';
 import { pickWeather, weatherOk, setWeatherFx, updateWeatherFx } from './weather.js';
@@ -6990,6 +6990,7 @@ function resumeFlight(end) {
 }
 function startGame() {
   recShowClose();
+  readView(); // boyut olayını kaçıran telefon olursa uçuş yine doğru genişlikle başlar
   if (!cityOpen(city)) { bump($('cityPick'), 'shake'); vibrate(30); return; }
   cdHold = 0; // haritada yeni seçilen şehrin yarım kalan ufku/vitrini geri sayımda kare kare biter (eskiden burada tek seferde: telefonda 1+ sn donma)
   show('giftPill', false);
@@ -8610,17 +8611,17 @@ function easeIn() { easeT = EASE_T; }
 // Çubuk bu sürükleme boyundadır: top normalde parmakla birebir gider.
 const PAD_SPAN = 0.5, STEER_M = 18; // STEER_M: ekran kenarından bu kadar px içerisi = şeridin kenarı
 let padId = -1, padX0 = 0, padV = 0;
-const padSpan = () => clamp(innerWidth * PAD_SPAN, 160, 320);
+const padSpan = () => clamp(view.w * PAD_SPAN, 160, 320);
 function steerFromX(clientX) {
   // ekranın ortadaki %80'i tüm şeridi kapsar → kenara doğru biraz daha yaslanmak virajda savrulmayı yener
-  setTx(clamp((clientX / innerWidth - 0.5) / 0.35, -1, 1) * EDGE);
+  setTx(clamp((clientX / view.w - 0.5) / 0.35, -1, 1) * EDGE);
 }
 function steerDrag(clientX) {
   // kenarı geçen sürükleme biriktirilmez (ters yöne çekince martı anında döner, ölü bölge yok);
   // parmağın o yönde ekranda kalan yolu şeridin kalanına yetmiyorsa hassasiyet o yönde artar → ekran kenarına varan parmak martıyı da kenara götürür
   const dx = clientX - padX0, base = 2 * EDGE / padSpan();
   let g = base;
-  if (dx > 0) g = Math.max(base, (EDGE - padV) / Math.max(4, innerWidth - STEER_M - padX0));
+  if (dx > 0) g = Math.max(base, (EDGE - padV) / Math.max(4, view.w - STEER_M - padX0));
   else if (dx < 0) g = Math.max(base, (EDGE + padV) / Math.max(4, padX0 - STEER_M));
   padV = clamp(padV + dx * g, -EDGE, EDGE); padX0 = clientX;
   setTx(padV);
@@ -9804,7 +9805,7 @@ function coinFly(gold, sel = '.sub .ico', icon = 'i-simit') {
   if (icon === 'i-simit') coinT = now;
   coinV.copy(gull.position).project(camera);
   // hedef ikonun yeri önbellekte: her simitte getBoundingClientRect düzeni zorla hesaplatırdı (boyut değişince sıfırlanır)
-  const x = (coinV.x * 0.5 + 0.5) * innerWidth, y = (-coinV.y * 0.5 + 0.5) * innerHeight, r = coinRect[sel] || ico().getBoundingClientRect();
+  const x = (coinV.x * 0.5 + 0.5) * view.w, y = (-coinV.y * 0.5 + 0.5) * view.h, r = coinRect[sel] || ico().getBoundingClientRect();
   if (r.width > 0) coinRect[sel] = r; // gizliyken ölçülen boş kutu saklanmaz
   const el = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   el.setAttribute('class', 'coin-fly' + (gold ? ' gold' : '')); el.innerHTML = `<use href="#${icon}"/>`;
