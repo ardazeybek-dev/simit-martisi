@@ -138,11 +138,16 @@ async function main() {
       await g(() => clearInterval(window.__smokeCr));
       check(await g(() => document.getElementById('recShow').classList.contains('hidden')), `${city}: record screen came before the game-over card (it must wait for the flight to really end)`);
       await page.waitForTimeout(900); await page.click('#homeBtn'); // a new best shows the record scene only when leaving the card
-      if (await g(() => !document.getElementById('recShow').classList.contains('hidden'))) {
-        await page.waitForTimeout(900); await page.click('#recShow');
-        step(`${city}: Main menu -> record screen -> tap`);
+      // on a slow machine the record scene can open well after the click: tap it whenever it shows
+      for (let t = Date.now(), seen = false; await g(() => window.__game.state !== 'title');) {
+        if (Date.now() - t > 20000) throw new Error(city + ': Main menu did not reach the title screen');
+        if (await g(() => !document.getElementById('recShow').classList.contains('hidden'))) {
+          await page.waitForTimeout(900); await page.click('#recShow', { timeout: 2000 }).catch(() => {});
+          if (!seen) step(`${city}: Main menu -> record screen -> tap`);
+          seen = true;
+        }
+        await page.waitForTimeout(100);
       }
-      await page.waitForFunction(() => window.__game.state === 'title', null, { timeout: 20000 }).catch(() => { throw new Error(city + ': Main menu did not reach the title screen'); });
       await g(() => window.__game.showTitle());
       await page.waitForTimeout(1200); // anything that pops up on the title by itself does so within a second
       const prof = await g(() => !document.getElementById('profilePanel').classList.contains('hidden'));
