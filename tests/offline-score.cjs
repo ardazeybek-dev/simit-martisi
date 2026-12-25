@@ -86,7 +86,7 @@ async function main() {
     console.log(JSON.stringify(card));
   } finally {
     await browser.close();
-    if (server) try { execSync(`taskkill /pid ${server.pid} /T /F`, { stdio: 'ignore' }); } catch (e) {}
+    if (server) try { if (process.platform === 'win32') execSync(`taskkill /pid ${server.pid} /T /F`, { stdio: 'ignore' }); else server.kill(); } catch (e) {}
   }
   if (fails.length) { console.log('OFFLINE FAIL: ' + fails.join(' | ')); process.exit(1); }
   console.log('OFFLINE OK');

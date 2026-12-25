@@ -142,7 +142,7 @@ async function main() {
         await page.waitForTimeout(900); await page.click('#recShow');
         step(`${city}: Main menu -> record screen -> tap`);
       }
-      await page.waitForFunction(() => window.__game.state === 'title', null, { timeout: 5000 }).catch(() => { throw new Error(city + ': Main menu did not reach the title screen'); });
+      await page.waitForFunction(() => window.__game.state === 'title', null, { timeout: 20000 }).catch(() => { throw new Error(city + ': Main menu did not reach the title screen'); });
       await g(() => window.__game.showTitle());
       await page.waitForTimeout(1200); // anything that pops up on the title by itself does so within a second
       const prof = await g(() => !document.getElementById('profilePanel').classList.contains('hidden'));

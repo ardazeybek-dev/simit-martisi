@@ -67,7 +67,8 @@ async function main() {
     await page.evaluate(() => { document.getElementById('delOpen').click(); });
     await wait(200);
     await page.evaluate(() => { document.getElementById('delGo').click(); });
-    await page.waitForFunction(() => /silindi|deleted/i.test(document.getElementById('delNote').textContent), null, { timeout: 8000 });
+    // the button goes away only after the server answered; the warning text already says "deleted" in English
+    await page.waitForFunction(() => document.getElementById('delGo').classList.contains('hidden'), null, { timeout: 8000 });
     if (!calls.includes('delete_player')) fail = 'delete_player was not called';
 
     // reload (app reopened) + leaderboard open + a sync: none of them may register again
@@ -112,7 +113,7 @@ async function main() {
     }
   } finally {
     await browser.close();
-    if (server) try { execSync(`taskkill /pid ${server.pid} /T /F`, { stdio: 'ignore' }); } catch (e) {}
+    if (server) try { if (process.platform === 'win32') execSync(`taskkill /pid ${server.pid} /T /F`, { stdio: 'ignore' }); else server.kill(); } catch (e) {}
   }
   if (fail) { console.log('DELETE FAIL: ' + fail); process.exit(1); }
   console.log('DELETE OK (' + calls.join(',') + ')');
