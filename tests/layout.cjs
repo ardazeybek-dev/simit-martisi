@@ -56,7 +56,7 @@ function scan() {
     server = spawn('python', ['serve.py', String(PORT)], { cwd: path.join(__dirname, '..'), stdio: 'ignore', windowsHide: true });
     for (let i = 0; i < 50 && !await up(); i++) await new Promise(r => setTimeout(r, 200));
   }
-  const browser = await playwright.chromium.launch({ headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+  const browser = await playwright.chromium.launch({ headless: true, args: ['--mute-audio', ...(process.platform === 'win32' ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])] });
   const bad = new Map();
   let scans = 0;
   try {

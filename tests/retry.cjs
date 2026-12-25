@@ -1,6 +1,7 @@
 // node tests/retry.cjs: oyun dosyalarından biri inmezse sayfa kendini yeniden dener mi (en çok 3 kez), düzelince açılır mı
 const path = require('path'), { spawn } = require('child_process');
-const pw = require(path.join(process.env.APPDATA, 'npm/node_modules/@playwright/cli/node_modules/playwright'));
+const NPM = path.join(process.env.APPDATA || '', 'npm/node_modules');
+let pw; for (const p of [path.join(NPM, '@playwright/cli/node_modules/playwright'), path.join(NPM, 'playwright'), 'playwright']) { try { pw = require(p); break; } catch (e) {} }
 const PORT = process.env.PORT || 8765, URL0 = `http://localhost:${PORT}/`;
 let bad = 0; const ok = (c, m) => { console.log((c ? '  ok  ' : 'FAIL  ') + m); if (!c) bad++; };
 (async () => {

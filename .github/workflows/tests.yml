@@ -1,0 +1,42 @@
+# Browser tests of the web game, on software rendering (no GPU on the runner). Each script starts its own server and
+# blocks or fakes every leaderboard request. The Android emulator and phone-speed tests stay manual: they need a device or a GPU.
+name: Tests
+
+on:
+  push:
+    paths: ['docs/**', 'tests/**', 'serve.py', '.github/workflows/tests.yml']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  browser:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: smoke, run: 'CITIES=istanbul,tokyo node tests/smoke.cjs' }
+          - { name: every route can be flown, run: 'node tests/passable.cjs 1 20' , server: true }
+          - { name: layout, run: 'LANGS=tr,en,de,ru node tests/layout.cjs' }
+          - { name: offline score, run: 'node tests/offline-score.cjs' }
+          - { name: delete account, run: 'node tests/delete-account.cjs' }
+          - { name: reload after a failed file, run: 'node tests/retry.cjs' }
+          - { name: sound and names, run: 'node tests/names.cjs && node tests/sound.cjs' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - if: matrix.server
+        run: python serve.py > /dev/null 2>&1 &
+      - run: ${{ matrix.run }}

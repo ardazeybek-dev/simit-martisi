@@ -2,7 +2,8 @@
 //   notes open softly (no level jump = click), noise effects never run past the noise buffer, the sea loop has no seam,
 //   the mix stays under full level, ferry horns never overlap, the music survives a frozen frame and a pause, sound comes back after a quick pause + resume
 const path = require('path'), { spawn } = require('child_process');
-const pw = require(path.join(process.env.APPDATA, 'npm/node_modules/@playwright/cli/node_modules/playwright'));
+const NPM = path.join(process.env.APPDATA || '', 'npm/node_modules');
+let pw; for (const p of [path.join(NPM, '@playwright/cli/node_modules/playwright'), path.join(NPM, 'playwright'), 'playwright']) { try { pw = require(p); break; } catch (e) {} }
 const PORT = process.env.PORT || 8765, URL0 = `http://localhost:${PORT}/`;
 let bad = 0; const ok = (c, m) => { console.log((c ? '  ok  ' : 'FAIL  ') + m); if (!c) bad++; };
 (async () => {
