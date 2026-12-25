@@ -137,15 +137,15 @@ async function main() {
       await page.waitForFunction(() => window.__game.state === 'over', null, { timeout: 15000 }).catch(async () => { const st = await g(() => [window.__game.state, window.__game.dist]).catch(() => '?'); throw new Error(city + ': crash did not end the flight, state ' + JSON.stringify(st)); });
       await g(() => clearInterval(window.__smokeCr));
       check(await g(() => document.getElementById('recShow').classList.contains('hidden')), `${city}: record screen came before the game-over card (it must wait for the flight to really end)`);
-      await page.waitForTimeout(900); await page.click('#homeBtn'); // a new best shows the record scene only when leaving the card
-      // on a slow machine the record scene can open well after the click: tap it whenever it shows
+      // the card ignores taps for a moment, counted in frames, so a slow machine needs a second tap;
+      // a new best then shows the record scene, which is tapped away as well
       for (let t = Date.now(), seen = false; await g(() => window.__game.state !== 'title');) {
         if (Date.now() - t > 20000) throw new Error(city + ': Main menu did not reach the title screen');
         if (await g(() => !document.getElementById('recShow').classList.contains('hidden'))) {
           await page.waitForTimeout(900); await page.click('#recShow', { timeout: 2000 }).catch(() => {});
           if (!seen) step(`${city}: Main menu -> record screen -> tap`);
           seen = true;
-        }
+        } else if (await g(() => !document.getElementById('over').classList.contains('hidden'))) await page.click('#homeBtn', { timeout: 2000 }).catch(() => {});
         await page.waitForTimeout(100);
       }
       await g(() => window.__game.showTitle());
