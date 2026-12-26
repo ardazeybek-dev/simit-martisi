@@ -7,8 +7,8 @@ android {
         applicationId "com.simitmartisi.game"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 31420
-        versionName "3.14.20"
+        versionCode 31421
+        versionName "3.14.21"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
