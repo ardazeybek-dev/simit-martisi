@@ -536,8 +536,12 @@ function gapKind(first, quiet, z0, d) {
 }
 let lastPw = '';
 const pickPw = arr => { const a = arr.filter(x => x !== lastPw), k = pick(a.length ? a : [null]); if (k) lastPw = k; return k; }; // aynı güç art arda çıkmaz
-// güç bitmeden yenisi gelmesin: martı oraya vardığında hâlâ sürecek güç ya da önde zaten bekleyen aynı güç üretilmez (uzun kalkan + nazar = sınırsız kalkan olmasın)
-const pwFree = (k, z) => !(pw[k] > (gull.position.z - z) / Math.max(speed, 15)) && !powerups.some(p => !p.taken && p.kind === k);
+// güçler arka arkaya gelmesin: önde tek baloncuk durur, güç bittikten sonra PW_REST kadar (rastgele, tahmin edilemesin) güçsüz uçulur, sonraki ilk açık suda yenisi çıkar.
+// Eskiden her açık suda sabit şanstı: yükseltilmiş güçlerle 4 km'den sonra uçuşun %95'i güçle geçiyordu. Ölçüm: tests/power-gap.cjs
+const PW_REST = [1, 30], PW_DAY = 20; // PW_DAY: günün uçuşunda güç süresi herkes için bu sayılır (yer, oyuncunun yükseltmesine bağlı olmasın)
+let pwWait = 0, pwZ = 0; // pwWait: kalan ara (sn, güç sürerken ve baloncuk öndeyken durur), pwZ: günün uçuşunda sıradaki baloncuğun en erken yeri
+const pwLeft = () => Math.max(pw.magnet, pw.shield, pw.double, pw.tea), pwAhead = () => powerups.some(p => !p.taken && p.z < gull.position.z);
+const pwReady = z => (daily ? z < pwZ : !pwAhead() && (gull.position.z - z) / Math.max(speed, 15) > pwLeft() + pwWait);
 // İzmir'den sonraki şehirlerde özel parçalar sık (açık suyun yerini alır): kalan açık suda ara sıra bir rakip daha, 10 km'deki rakip sayısı eskisiyle aynı kalsın
 const SPECIAL_RIV = () => (difficulty() < 0.6 ? 0 : city.rivK || 0); // oran cities.js rivK
 function spawnGap(first, fixLen, quiet) {
@@ -605,13 +609,14 @@ function spawnGap(first, fixLen, quiet) {
       fishes.push({ mesh: m, dir, ax: rand(-LANE + 1.2, LANE - 1.2), z: z0 - rand(12, len - 8), w: rand(2.8, 3.8), T: rand(0.75, 0.95), lag: rand(-0.06, 0.1), u: -1, done: false, spin: 0, splT: 0 });
     }
     seedAt('gf', genN); // balık atılıp atılmamasından bağımsız: günün uçuşunda güç ve şamandıralar herkes için aynı
-    if (segCount > 4 && Math.random() < 0.27) { // güçlendirme: açık suların ~%27'sinde, ilk birkaç açık suda yok (0,33 → 0,27 → 0,2 → 0,27: %20'de güç çok az geliyordu, Arda v3.13.25)
+    if (segCount > 4 && pwReady(z0 - len * 0.5)) { // güçlendirme: ilk birkaç açık suda yok, sonra ara dolunca
       const z = z0 - len * 0.5;
-      const kind = pickPw(['magnet', 'double', 'shield', 'tea'].concat(perk('nazar') ? ['shield'] : [], perk('ari') ? ['magnet'] : [], city.id === 'rize' ? ['tea', 'tea'] : []).filter(k => pwFree(k, z) && (k !== 'shield' || -z / 2 > 1500))); // kalkan tek pay ve ilk 1,5 km'de yok (geç oyunda iki paydı) // Nazar: kalkan daha sık // Rize: çay üç pay
+      const kind = pickPw(['magnet', 'double', 'shield', 'tea'].concat(perk('nazar') ? ['shield'] : [], perk('ari') ? ['magnet'] : [], city.id === 'rize' ? ['tea', 'tea'] : []).filter(k => k !== 'shield' || -z / 2 > 1500)); // kalkan tek pay ve ilk 1,5 km'de yok (geç oyunda iki paydı) // Nazar: kalkan daha sık // Rize: çay üç pay
       if (kind) {
       const x = clamp(Math.sin((z0 - z) * 0.09 + ph + 1.6) * amp, -LANE + 0.6, LANE - 0.6);
       const p = makePowerUp(kind); p.position.set(x, FLY_Y, z); scene.add(p);
       powerups.push({ g: p, kind, x, y: FLY_Y, z });
+      pwWait = rand(...PW_REST); pwZ = z - (PW_DAY + pwWait) * spdAt(-z / 2) * cityKAt(-z / 2);
       }
     }
     for (let i = 0; i < (THROW_ON ? 1 : 2); i++) {
@@ -6684,7 +6689,7 @@ const run = { near: 0, power: 0, steal: 0, turn: 0, dolphin: 0, bridge: 0, feed:
 
 function resetWorld(newWeather = true, at = AT_M) {
   seedAt('w'); genN = 0; turnN = 0; zoneFogReset();
-  clearWorld(); genZ = -8; segCount = 0; convoy = longSea = false; lastGap = ''; lastPw = ''; sceneryZ = 10; maidenZ = city.maiden ? rand(-500, -300) : -Infinity; cruiseZ = rand(-120, -40); anchorZ = rand(-60, -10);
+  clearWorld(); genZ = -8; segCount = 0; convoy = longSea = false; lastGap = ''; lastPw = ''; pwWait = rand(...PW_REST); pwZ = 0; sceneryZ = 10; maidenZ = city.maiden ? rand(-500, -300) : -Infinity; cruiseZ = rand(-120, -40); anchorZ = rand(-60, -10);
   bridgeZ = !(city.bridges || city.kopru || city.gokkusagi) ? -Infinity : BRIDGE_SOON || KOPRU_SOON || GOKKUSAGI_SOON ? -90 : city.gokkusagi ? -rand(1700, 1900) : city.kopru ? -rand(2650, 2850) : -rand(1150, 1450); // ilk köprü Karaköy'den sonra, 1915 Köprüsü Köprübaşı'ndan önce (~1,35 km)
   imbatZ = !(city.imbat || city.mill || city.akinti || city.irmak || city.ucak || city.sakura || city.kar || city.konfeti || city.lav) ? -Infinity : IMBAT_SOON || MILL_SOON || AKINTI_SOON || IRMAK_SOON || UCAK_SOON || SAKURA_SOON || KAR_SOON || KONF_SOON || LAV_SOON ? -90 : city.lav ? -rand(640, 760) : city.sakura || city.kar || city.konfeti ? -rand(1150, 1350) : city.ucak ? -rand(1050, 1250) : city.mill ? -rand(3000, 3200) : city.akinti ? -rand(1350, 1550) : city.irmak ? -rand(1400, 1600) : -rand(800, 1000); // ilk imbat Göztepe'den sonra, ilk değirmenler ~0,65-0,75 km, ilk akıntı ~0,7 km, Kızılırmak ağzı ~0,7-0,8 km (Samsun'un ilk özelliği), kalkan uçak ~0,55-0,6 km (Rize'nin ilk özelliği)
   pirateZ = !(city.pirate || city.gulet || city.feribot || city.dalga || city.mavna) ? -Infinity : PIRATE_SOON || GULET_SOON || FERRY_SOON || DALGA_SOON || MAVNA_SOON ? -90 : city.dalga ? -rand(2400, 2600) : city.mavna ? -rand(1650, 1850) : city.gulet ? -rand(2600, 2800) : city.feribot ? -rand(950, 1150) : -rand(1050, 1300); // ilk korsan teknesi Kaleiçi'nden sonra, ilk gulet / feribot ~0,5 km (şehrin ilk özelliği), ilk dalga ~1,25 km, ilk çay mavnası ~0,85-0,9 km
@@ -8509,6 +8514,7 @@ function useBag(k) {
   const l = startPws(), i = l.indexOf(k); if (i < 0) return;
   l.splice(i, 1); store.set(KEY_STARTPW, l); bagUsed[k] = true;
   pw[k] = Math.max(0, pw[k]) + dur(k); sfx.power(); vibrate(20); renderPowers();
+  powerups = powerups.filter(p => { const d = gull.position.z - p.z; if (p.taken || d < 90 || d / Math.max(speed, 15) > pwLeft() + 1) return true; scene.remove(p.g); return false; }); // çantadan açılan güç sürerken uzaktaki baloncuk gelmesin (yakındaki göz önünde silinmez)
   const b = $('bag').querySelector(`[data-k=${k}]`); if (b) b.remove();
 }
 function tickPowers() {
@@ -9411,13 +9417,6 @@ function tick() {
         if (p.taken || Math.abs(p.z - g.z) > HIT.power || Math.abs(p.x - g.x) > HIT.power) continue;
         p.taken = true; scene.remove(p.g);
         pw[p.kind] = dur(p.kind); renderPowers(); run.power++;
-        for (const q of powerups) { // öndeki aynı güç, bu bitmeden gelmesin: başka bir güce döner (hepsi sürüyorsa kalkar)
-          if (q.taken || q.kind !== p.kind) continue;
-          const alt = ['magnet', 'double', 'tea', 'shield'].find(k => k !== p.kind && !(pw[k] > 0) && !powerups.some(o => !o.taken && o.kind === k));
-          scene.remove(q.g);
-          if (!alt) { q.taken = true; continue; }
-          q.kind = alt; q.g = makePowerUp(alt); q.g.position.set(q.x, q.y, q.z); scene.add(q.g);
-        }
         hitStop = 0.05; trauma = Math.min(1, trauma + 0.2);
         sparkle(tmp.set(p.x, p.y, p.z), 40, new THREE.Color(POWER[p.kind].color).getHex(), 7, 0.8, 0.5);
         sfx.power(); vibrate(25);
@@ -9462,6 +9461,7 @@ function tick() {
       if (comboT > 0) { comboT -= dt * (pw.tea > 0 ? 0.5 : 1); if (comboT <= 0) comboDrop(); } // Çay Molası: dünya %60'a iner, kombo halkası ayrıca yarı hızda boşalır (simitlerle aynı oranda yavaşlayınca fark edilmiyordu)
       if ((cryT -= dt) < 0) { cryT = rand(6, 12); sfx.cry(0.08 + Math.random() * 0.05); }
       for (const k in pw) if (pw[k] > 0) { pw[k] -= k === 'tea' ? dt / teaK : dt; if (pw[k] <= 0) { pw[k] = 0; renderPowers(); } } // çayın kendi süresi gerçek zamanla iner, diğer güçler yavaşlar
+      if (pwWait > 0 && !pwLeft() && !pwAhead()) pwWait -= dt;
       if (invuln > 0) invuln -= dt;
       if (smokeT > 0) smokeT -= dt;
       // öğretici
@@ -10116,7 +10116,7 @@ window.__game = {
   addFish: (ahead = 40, x = 0) => { const dir = 1, mm = new THREE.Mesh(FISH, vcMat); mm.visible = false; scene.add(mm); fishes.push({ mesh: mm, dir, ax: x, z: gull.position.z - ahead, w: 3.2, T: 0.85, lag: 0, u: -1, done: false, spin: 0, splT: 0 }); },
   setTx: v => (tx = v), setWeather: w => { weather = w; setWeatherFx(w, city.rainK); }, get wind() { return wind; }, get windW() { return windW0; }, get tx() { return tx; }, autopilot, startGame, showTitle, crash: (why = 'bacaya') => { const s = pw.shield, i = invuln, gd = god; pw.shield = 0; invuln = 0; god = false; crash(why); god = gd; if (state === 'play') { pw.shield = s; invuln = i; } },
   get rivals() { return rivals.map(r => r.kind); }, addRival: (kind, ahead = 30, x = 0, sw = 2) => addRival(gull.position.z - ahead, x, sw, kind), addKite: (ahead = 30, x = 0, sw = 1.5) => addKite(x, gull.position.z - ahead, sw), get weather() { return weather; }, get ferries() { return ferries.map(f => ({ zFront: f.zFront, zBack: f.zBack, x: f.x })); },
-  get farStop() { return farStop; }, reloadKeep, get busy() { return dressing || mapping || ['missionsPanel', 'achPanel', 'dailyPanel', 'upPanel', 'boardPanel', 'profilePanel', 'settings', 'dayRunPanel', 'roadPanel', 'shopPanel', 'giftPanel', 'flightPanel'].some(id => !$(id).classList.contains('hidden')); }, get pws() { return powerups.map(p => p.kind); }, get thrown() { return { ...thrownStat }; },
+  get farStop() { return farStop; }, reloadKeep, get busy() { return dressing || mapping || ['missionsPanel', 'achPanel', 'dailyPanel', 'upPanel', 'boardPanel', 'profilePanel', 'settings', 'dayRunPanel', 'roadPanel', 'shopPanel', 'giftPanel', 'flightPanel'].some(id => !$(id).classList.contains('hidden')); }, get pws() { return powerups.map(p => p.kind); }, get pwAll() { return powerups.filter(p => !p.taken).map(p => ({ kind: p.kind, x: p.x, ahead: gull.position.z - p.z })); }, get thrown() { return { ...thrownStat }; },
   get tempo() { return { k: +tempoK.toFixed(3), speed: +speed.toFixed(2), list: tempos.map(u => `${u.kind}${(-u.z0 / 2) | 0}-${(-u.z1 / 2) | 0}`) }; },
   get cam() { return camera.position.toArray().map(v => +v.toFixed(2)); }, get pirateZ() { return pirates.map(p => ({ z: p.z, x: +p.g.position.x.toFixed(2) })); }, get crashY() { return +gull.position.y.toFixed(2); }, get deadPose() { return { cam: [...camera.position.toArray(), camera.rotation.z].map(v => +v.toFixed(4)), wing: +gull.userData.wings[0].arm.rotation.z.toFixed(4), y: +gull.position.y.toFixed(3) }; }, get obsAll() { return obstacles.map(o => ({ kind: o.kind, x: +o.x.toFixed(2), z: +o.z.toFixed(2), hd: o.r ? o.hd / (1 - o.r) : o.hd, hw: o.hw, top: o.top, fix: !!o.fix, mv: !!o.mv })); }, get simAll() { return simits.filter(s => !s.person).map(s => ({ x: +(s.th ? s.th.cx : s.x).toFixed(2), y: +s.y.toFixed(2), z: +(s.th ? s.th.cz : s.z).toFixed(2), th: !!s.th, half: !!s.piece })); }, get hungerS() { return city.hunger || 8; }, get rivAll() { return rivals.map(r => ({ x: +r.mesh.position.x.toFixed(2), z: +r.mesh.position.z.toFixed(2) })); }, get kiteAll() { return kites.map(k => ({ x: +k.g.position.x.toFixed(2), z: +k.z.toFixed(2) })); }, get ferryAll() { return ferries.map(f => ({ zFront: f.zFront, zBack: f.zBack })); }, get decorIn() { return decor.filter(d => Math.abs(d.mesh.position.x) < 7).length; },
   get obs() { return obstacles.filter(o => o.top < 30 && o.z < gull.position.z && o.z > gull.position.z - 120).map(o => ({ kind: o.kind, x: +o.x.toFixed(2), z: +o.z.toFixed(2), hd: o.hd, hw: o.hw })); },
@@ -10175,7 +10175,7 @@ window.__game = {
     cols: sutuns.flatMap(s => s.cols.map(c => ({ z: c.z, hd: c.o.hd, at: Array.from({ length: 21 }, (_, i) => { const dz = (i - 10) * 0.1, b = colBox(c.xb, c.side, colTh(c.ta - dz / s.v), FLY_Y); return b ? [+(b.x - b.hw).toFixed(3), +(b.x + b.hw).toFixed(3)] : null; }) }))) }; }, // sütun: martının z'si c.z + (i-10)*0,1 iken kutu // deneme: geçilebilirlik denetimi
   get thrown() { return { ...thrownStat, live: simits.filter(s => s.th).length, boats: boats.length, scene: scene.children.length, flying: simits.filter(s => s.th && !s.taken && s.th.u > 0.45 && s.th.u < 0.8).length }; },
   get mem() { return { ...renderer.info.memory, programs: renderer.info.programs.length }; }, get renderer() { return renderer; }, get scene() { return scene; }, get camera() { return camera; }, get glint() { return glint; },
-  pause, resume, get turns() { return turns.map(u => ({ ...u })); }, get bank() { return lean; }, get heading() { return heading; }, get speed() { return speed; }, addPoints: n => (points += n), power: (k) => { pw[k] = dur(k); renderPowers(); }, get ups() { return { ...ups }; }, setGod: (b) => (god = !!b), spdAt: m => spdAt(m) * cityKAt(m), get cityIdx() { return cityIdx(); }, setQuality,
+  pause, resume, get turns() { return turns.map(u => ({ ...u })); }, get bank() { return lean; }, get heading() { return heading; }, get speed() { return speed; }, addPoints: n => (points += n), power: (k) => { pw[k] = dur(k); renderPowers(); }, get ups() { return { ...ups }; }, setUps: n => { for (const k in ups) ups[k] = n; }, setGod: (b) => (god = !!b), spdAt: m => spdAt(m) * cityKAt(m), get cityIdx() { return cityIdx(); }, setQuality,
 };
 // ses bağlamı başlık ekranında boşta kurulur (askıda); ilk dokunuş yalnızca açar → kalkış karesi donmaz
 setTimeout(() => (window.requestIdleCallback || (f => f()))(() => audio.prepare(), { timeout: 2000 }), 1200);
