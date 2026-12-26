@@ -571,6 +571,7 @@ function spawnGap(first, fixLen, quiet) {
       for (let j = 0; j < (two ? 2 : 1); j++) {
       let side = j ? -s0 : s0; const z = two ? z0 - (j ? rand(len * 0.6, len - 10) : rand(12, len * 0.4)) : z0 - rand(14, len - 12), xa = rand(-2.7, 2.7), k = rand(0.12, 0.18); // yavaş kayar: martı gelirken okunabilsin
       if (imbats.some(m => m.bank && -m.dir === side && Math.abs(z - m.bank.position.z) < 66)) side = -side; // Samsun ırmak kıyısının içinde beklemesin: öbür yandan gelsin
+      if (padSide(z) === side) side = -side; // Rize: havalimanı dolgusunun içinden geçmesin, açık denizden gelsin
       const b = makeSailboat(); b.rotation.y = -side * Math.PI / 2; scene.add(b); addShipLights(b, 'sail');
       const o = { x: xa + side * SAIL_OFF, z, hw: SAIL_HW, hd: 0.45, top: FLY_Y + 4, kind: 'yelkene', passed: false }; // martı boyunda yelkenler gövdenin bir yanına uzanır: kutu yelkenlerin üstünde
       obstacles.push(o); crossers.push({ mesh: b, o, xa, side, k, z, ph: Math.random() * 6 });
@@ -590,7 +591,7 @@ function spawnGap(first, fixLen, quiet) {
     // Tepe noktası martının geçeceği ana denk gelir: tam üstünden geçen "Yunus!" bonusu alır, kombo süresi tazelenir. Çarpmak yok.
     const pods = kind === 'pod' ? 2 : kind !== 'quiet' && d > 0.15 && len > 30 && Math.random() < 0.38 ? 1 : 0;
     for (let k = 0; k < pods; k++) {
-      const dir = pods === 2 ? (k ? -1 : 1) * (len % 2 < 1 ? 1 : -1) : pick([-1, 1]), z = pods === 2 ? z0 - len * (k ? 0.74 : 0.32) : z0 - rand(12, len - 10), ax = rand(-2.4, 2.4), n = (pods === 2 ? 3 : 2) + (Math.random() < 0.45 ? 1 : 0);
+      const dir = pods === 2 ? (k ? -1 : 1) * (len % 2 < 1 ? 1 : -1) : pick([-1, 1]), z = pods === 2 ? z0 - len * (k ? 0.74 : 0.32) : z0 - rand(12, len - 10), ps = padSide(z), ax = ps ? ps * rand(-2.4, 0) : rand(-2.4, 2.4), n = (pods === 2 ? 3 : 2) + (Math.random() < 0.45 ? 1 : 0);
       for (let i = 0, dz = 0; i < n; i++, dz += rand(1.6, 2.8)) {
         const m = new THREE.Mesh(DOLPHIN, vcMat); m.castShadow = true; m.rotation.y = dir > 0 ? 0 : Math.PI; scene.add(m);
         dolphins.push({ mesh: m, dir, ax: ax + rand(-0.9, 0.9), z: z - dz, w: rand(4.2, 5.6), T: rand(0.95, 1.25), lag: rand(-0.08, 0.14), u: -1, got: false, ph: Math.random() * 6 });
@@ -614,7 +615,7 @@ function spawnGap(first, fixLen, quiet) {
       }
     }
     for (let i = 0; i < (THROW_ON ? 1 : 2); i++) {
-      const b = new THREE.Mesh(BUOY, vcMat); b.position.set(pick([-1, 1]) * rand(7, 11), 0, z0 - rand(5, len));
+      const b = new THREE.Mesh(BUOY, vcMat); b.position.set(pick([-1, 1]) * rand(7, 11), 0, z0 - rand(5, len)); if (padSide(b.position.z) * b.position.x > 0) b.position.x *= -1; // Rize: şamandıra dolgunun içinde durmaz
       scene.add(b); decor.push({ mesh: b, z: b.position.z, ph: Math.random() * 6 });
     }
   }
@@ -879,13 +880,20 @@ function updateSteam(dt) {
 // gelince frenler bırakılır: uçak pistte hızlanır, pistle hizalanır, kalkar ve denizin üstüne dönerek martının önünde tırmanır; yelpaze onunla gidip söner.
 // Ayar: JET_PUSH (en çok itiş), JET_LEN (yelpaze boyu), JET_A (bekleyişteki açı), UCAK_ACC (kalkış ivmesi), imbatZ aralığı. ?ucak → hemen gelir
 const UCAK_SOON = QS.has('ucak'), JET_PUSH = 2.8, JET_LEN = 70, JET_A = 0.35, JET_SPOOL = 1.6, UCAK_ACC = 44, UCAK_RISE = 52, PLANE_S = 1.5, JET_EXH = 1.3 * PLANE_S; // PLANE_S: uçağın ölçeği (martının yanında dev görünsün)
+const CRUISE_PAD_X = 84; // dolgunun yanındaki yolcu gemisi en az bu kadar açıkta
 const _jn = new THREE.Vector3();
 function spawnUcak() {
-  if (turnAhead(120)) { spawnGap(false); return; } // jet yelpazesi ve kalkış virajın içine taşmasın: uçak virajdan sonra
+  if (turnAhead(RUNWAY_LEN + 36)) { spawnGap(false); return; } // dolgunun tamamı düzlükte: virajda deniz kıvrılır, düz dolgu kıvrılmaz ve şeridin üstüne binerdi
   const z0 = genZ, dir = pick([-1, 1]), sd = -dir, srcZ = z0 - 66, zEnd = srcZ - 20;
   const g = new THREE.Group(); scene.add(g);
   const padZ = z0 - 4 - RUNWAY_LEN / 2; // dolgunun ortası: pist parçanın başından kalkış ucuna kadar uzanır (önceki parçanın kıyısına taşmaz)
   decor = decor.filter(d => (d.z < padZ + RUNWAY_LEN / 2 + 6 && d.z > padZ - RUNWAY_LEN / 2 - 6 && d.mesh.position.x * sd > 5.5 ? (scene.remove(d.mesh), false) : true)); // dolgunun içine düşen kıyı dekoru
+  land = land.filter(l => { // kıyının büyükleri: Kız Kulesi dolguya düşerse kalkar, eğik yolcu gemisi açığa kayar (pruvası piste giriyordu)
+    if (l.mesh.position.x * sd < 0 || Math.abs(l.z - padZ) > RUNWAY_LEN / 2 + 90) return true;
+    if (Math.abs(l.mesh.position.x) < 50) { if (Math.abs(l.z - padZ) > RUNWAY_LEN / 2 + 14) return true; scene.remove(l.mesh); return false; }
+    if (l.crowd) l.mesh.position.x = sd * Math.max(CRUISE_PAD_X, Math.abs(l.mesh.position.x));
+    return true;
+  });
   const pad = new THREE.Mesh(runwayGeo(), vcMat); pad.position.set(sd * (LANE + 2.6), 0, padZ); if (sd < 0) pad.rotation.y = Math.PI; pad.receiveShadow = true; g.add(pad);
   // uçak: burun (sd·sin a, -cos a) yönünde; kuyruk şeride yakın (LANE+4,5), motorların arkası (src) yelpazenin tepesi
   const a = JET_A, n = { x: sd * Math.sin(a), z: -Math.cos(a) };
@@ -3377,7 +3385,7 @@ function spawnScenery(limit) {
       cruiseZ = sceneryZ - rand(380, 700);
       if (!nearStop(sceneryZ - 40, 80) && !land.some(l => l.mesh.position.x > 30 && l.mesh.position.x < 45 && Math.abs(l.z - sceneryZ) < 220)) { // Kız Kulesi bu yakadaysa gemi çıkmaz
         const c = makeCruise(), flip = Math.random() < 0.5;
-        c.position.set(rand(62, 88), 0, sceneryZ - 40); c.scale.setScalar(rand(1.4, 1.7)); c.rotation.y = rand(-0.25, 0.25) + (flip ? Math.PI : 0);
+        c.position.set(rand(62, 88), 0, sceneryZ - 40); if ([-80, 0, 80].some(q => padSide(sceneryZ - 40 + q) > 0)) c.position.x = Math.max(c.position.x, CRUISE_PAD_X); c.scale.setScalar(rand(1.4, 1.7)); c.rotation.y = rand(-0.25, 0.25) + (flip ? Math.PI : 0);
         c.userData.face = flip ? Math.PI / 2 : -Math.PI / 2; // yolcular koridora (martıya) dönük
         scene.add(c); land.push({ mesh: c, z: sceneryZ - 40, crowd: true }); addShipLights(c, 'cruise');
       }
@@ -6347,7 +6355,7 @@ function spRiv(fn) {
   if (len > 40 && difficulty() > 0.6) for (let k = 0; k < 2; k++) if (Math.random() < cityG() * (k ? 0.35 : 0.7)) addRival(z0 - rand(14, len - 10), rand(-3, 3), rand(0.6, 1.4), undefined, z0 - 4);
 }
 function generateIn(limit) {
-  extendZones(limit - 2000); planTurns(limit - 200); planTempo(limit - 200); Math.random = R0; spawnScenery(limit);
+  extendZones(limit - 2000); planTurns(limit - 290); planTempo(limit - 200); Math.random = R0; spawnScenery(limit);
   let purgeFrom = obstacles.length;
   const purge = () => { if (obstacles.length > purgeFrom) purgeSimits(obstacles.slice(purgeFrom)); purgeFrom = obstacles.length; };
   while (genZ > limit) {

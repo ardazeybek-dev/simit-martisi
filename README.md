@@ -36,6 +36,7 @@ The tests drive the real game in a browser or on an Android emulator. These run 
 |---|---|
 | `smoke.cjs` | every menu panel opens and closes, the game flies on autopilot, no page or console error |
 | `passable.cjs` | a simulated perfect player gets through every route, so no stretch is impossible |
+| `runway.cjs` | Rize: no boat, buoy or turn runs into the airport fill beside the lane |
 | `layout.cjs` | no text or button sticks out on small phones, sideways phones and desktop, in several languages |
 | `offline-score.cjs` | a flight without internet keeps its score and sends it when the network returns |
 | `delete-account.cjs` | a deleted account is not created again until the player asks for one |
